@@ -4321,6 +4321,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day23: {
+    title: "Day 23 · The Arcade", dur: 97.1, audioOffset: 1.0, weather: "clear",
+    hook: { from: 48.1, lines: ["A BOX OF", "WALKIE-TALKIES.", "AND THEY WORK."] },
+    cam: [[0, 1335, 836, 170], [2.9, 1333, 840, 150], [5.77, 1321, 846, 130], [13.39, 1327, 848, 110], [13.71, 1337, 852, 84], [16.51, 1337, 852, 78], [16.62, 1339, 840, 120], [34.73, 1339, 840, 104], [34.76, 442, 514, 96], [42.81, 442, 514, 88], [42.84, 1339, 844, 96], [48.02, 1339, 844, 86], [48.05, 424, 498, 150], [53.74, 424, 498, 140], [53.77, 376, 490, 96], [60.62, 376, 490, 88], [60.72, 374, 492, 90], [68.3, 374, 492, 80], [68.4, 430, 500, 260], [74.4, 420, 500, 300], [74.43, 300, 480, 340], [78.05, 260, 476, 380], [78.15, 760, 700, 1000], [97.1, 760, 700, 940]],
+    hour: [[0, 11.0], [34.64, 13.0], [34.71, 16.6], [42.76, 16.8], [42.79, 13.2], [47.97, 13.4], [48.0, 15.4], [68.3, 16.2], [68.35, 16.4], [97.1, 18.0]],
+    events: [[0, "away", ["Seth", "Elder", "Jeremy"]], [0, "calm", [1280, 790, 1410, 900]], [2.5, "run", ["Seth", "Elder", "Jeremy"], "arcade", {"near": 110, "hold": 99}], [68.2, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Francis", "Jack", "Carl", "Javier", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Steve", "Kim", "Larry", "Hudson", "Opeta Teo", "Johnny", "Albin Parson", "Kathryn", "Caleb", "Officer John"]]],
+    captions: [[1.0, 2.95, "title", "OAKHAVEN", "DAY 23"], [5.87, 9.37, "capTop", "SETH · ELDER · JEREMY"], [18.43, 23.01, "capTop", "SNACK BAR · +8 FOOD · +10 WATER"], [23.26, 26.74, "capTop", "FIRST-AID KIT · +3 MEDICINE"], [27.07, 34.84, "capTop", "WIRING · SPEAKERS · CIRCUIT BOARDS · A CAR BATTERY"], [35.06, 42.95, "capTop", "NOISE MAKERS + TRIPWIRE TRAPS"], [43.14, 48.07, "capTop", "THE PRIZE COUNTER · WALKIE-TALKIES"], [54.07, 60.52, "capTop", "SCOUTS: TANNY · MARCO · KATHRYN"], [61.02, 66.22, "capTop", "FRANCIS · WESTON · AMNIC0RE"], [66.37, 68.2, "capTop", "FENCE 98%"], [68.7, 74.42, "capTop", "FOOD: 2 DAYS · WATER: 2 · HORDE IN 5 DAYS"], [78.25, 91.47, "vote", "WHERE NEXT?", ["FUNHOUSE", "FIRE TRUCK", "AIR FREIGHT"]], [91.52, 97.1, "card", "WHERE NEXT?", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day22: {
     title: "Day 22 · Horde Night", dur: 134.9, audioOffset: 1.0, weather: "clear",
     hook: { from: 23.1, lines: ["THEY CAME", "FROM THE WEST.", "441 OF THEM."] },
