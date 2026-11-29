@@ -9,7 +9,7 @@
    [
     "ARCADE",
     0,
-    "Medium danger and never searched. Anything could be inside, or nothing at all.",
+    "Medium danger and never searched. Wiring, speakers and circuit boards for the engineers' noise makers and traps.",
     "arcade",
     "🕹"
    ],
@@ -1189,9 +1189,10 @@
    "dest": "arcade",
    "difficulty": "medium",
    "squad": [
-    "Sam"
+    "Artemis",
+    "Kim"
    ],
-   "loot": "A sack of quarters, a car battery and the prize counter’s candy",
+   "loot": "Wiring, speakers, circuit boards and a car battery out of the old machines: everything the engineers need for noise makers and traps",
    "place": "Starlight Arcade"
   },
   {
@@ -4248,14 +4249,17 @@
   "found": "Living under the old water tower in the woods. Followed the tower crew home on Day 13 and won't leave Kim's side."
  },
  "traps": {
-  "horde_day": 14,
-  "defense": 15,
-  "needs": "fair",
+  "horde_day": 28,
+  "defense": 25,
+  "needs": "arcade",
   "by": [
+   "Artemis",
+   "Frost",
+   "Kim",
    "Hudson",
    "Johnny"
   ],
-  "note": "Hudson and Johnny's booby traps on the wall, built from fairground ride parts"
+  "note": "the engineers' noise makers and tripwire traps, built from the arcade's wiring and speakers"
  },
  "npcs": [
   {

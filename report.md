@@ -19,4 +19,4 @@
 **Horde:** reaches the fence in 6 days (Day 28).
 **New survivors (0):** none
 **Followers:** 110  |  **Tomorrow is Day 22**
-**Tomorrow's vote:** Day 22. Two days of food, two days of water, and the horde reaches the fence in six. Where do the squads go? 🕹 ARCADE (Medium danger and never searched. Anything could be inside, or nothing at all.) / 🛒 MARKET (Easy run, but we've been here before. Safer ground, and likely picked over.) / ⛽ GAS (Easy run, never searched. Low risk, and fuel is down to 30.)
+**Tomorrow's vote:** Day 22. Two days of food, two days of water, and the horde reaches the fence in six. Where do the squads go? 🕹 ARCADE (Medium danger and never searched. Wiring, speakers and circuit boards for the engineers' noise makers and traps.) / 🛒 MARKET (Easy run, but we've been here before. Safer ground, and likely picked over.) / ⛽ GAS (Easy run, never searched. Low risk, and fuel is down to 30.)
