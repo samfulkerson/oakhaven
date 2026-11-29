@@ -4,7 +4,7 @@
  "followers": 112,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 23. Kim's hands are burned and she's out until Day 24. Food and water last two more days. Where do we search?",
+  "q": "Day 23. Food and water last two more days. Where do we search?",
   "opts": [
    [
     "FUNHOUSE",
@@ -276,7 +276,7 @@
     "hair": "#d9b45a",
     "bun": 1
    },
-   "outings": 1
+   "outings": 2
   },
   {
    "name": "Gary Finklestein",
@@ -358,7 +358,7 @@
    "role": "Sharpshooter",
    "bio": "Jeremy is a stranded soldier who has been waiting for orders for way too long and is ready to take the shot himself.",
    "joined": 4,
-   "outings": 1,
+   "outings": 2,
    "gear": [
     {
      "kind": "weapon",
@@ -478,7 +478,7 @@
    "bio": "Elder keeps the old engines running and the grumbling loud, a wrench in one hand and a sigh in the other.",
    "joined": 8,
    "day_outings": 2,
-   "outings": 1
+   "outings": 2
   },
   {
    "name": "Shawn",
@@ -536,7 +536,7 @@
    "role": "Engineer",
    "bio": "Artemis is an electrician who loves apocalypse vibes and can wire anything to anything.",
    "joined": 10,
-   "outings": 2,
+   "outings": 1,
    "day_outings": 3
   },
   {
@@ -695,12 +695,8 @@
    "role": "Engineer",
    "bio": "Kim is an electrician who's tagging along with wstonkiethsteward to keep the lights on.",
    "joined": 11,
-   "outings": 3,
-   "day_outings": 2,
-   "status": "injured",
-   "injury": "burned hands",
-   "injured_until": 24,
-   "injured_on": 22
+   "outings": 2,
+   "day_outings": 2
   },
   {
    "name": "Larry",
@@ -865,7 +861,7 @@
    "bio": "John was a riot-control cop before the fall. He knows how to move a crowd, even a dead one.",
    "joined": 16,
    "day_outings": 3,
-   "outings": 2,
+   "outings": 1,
    "gear": [
     {
      "kind": "armor",
@@ -1196,9 +1192,9 @@
    "place": "Starlight Arcade",
    "done_day": 22,
    "last_squad": [
-    "Artemis",
-    "Kim",
-    "Officer John"
+    "Seth",
+    "Elder",
+    "Jeremy"
    ]
   },
   {
@@ -3957,25 +3953,24 @@
      "kind": "run",
      "difficulty": "medium",
      "squad": [
-      "Artemis",
-      "Kim",
-      "Officer John"
+      "Seth",
+      "Elder",
+      "Jeremy"
      ],
      "results": [
       {
-       "name": "Artemis",
-       "ig": "artemistheproto",
+       "name": "Seth",
+       "ig": "uriahwilde",
        "outcome": "ok"
       },
       {
-       "name": "Kim",
-       "ig": "kim.cheyanne",
-       "outcome": "injured",
-       "detail": "burned hands, out until Day 24"
+       "name": "Elder",
+       "ig": "themortimer",
+       "outcome": "ok"
       },
       {
-       "name": "Officer John",
-       "ig": "randommeyhem2",
+       "name": "Jeremy",
+       "ig": "intrepid11",
        "outcome": "ok"
       }
      ],
