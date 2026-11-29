@@ -9,6 +9,7 @@
 **Supplies left:** food for 2 days, water for 2 days, 99 rounds, fence at 98%
 **Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 3 of them (pipe taps and filters): +6 water; Victoria stretched every meal: +5 food.
 **Camp:** Rain catchers: 43 of us, barrels on every roof and gutter: +22 water. It rained all night and every barrel filled. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).
+**Camp:** The arcade was full of what the engineers needed: wiring, speakers and circuit boards pulled out of the old machines, and a car battery. Kim burned her hands on that battery getting it out. Artemis, Frost, Hudson and Johnny are already at the workbench building noise makers and tripwire traps for the next horde.
 **Horde:** reaches the fence in 5 days (Day 28).
 **New survivors (0):** none
 **Followers:** 112  |  **Tomorrow is Day 23**
