@@ -619,7 +619,14 @@
    "bio": "Spenz is a sniper who never misses, mostly because nobody sees them coming.",
    "joined": 10,
    "day_outings": 2,
-   "outings": 2
+   "outings": 2,
+   "gear": [
+    {
+     "kind": "armor",
+     "name": "Hockey shin guards",
+     "icon": "shins"
+    }
+   ]
   },
   {
    "name": "Marco",
@@ -730,7 +737,14 @@
    "bio": "Opeta Teo is an archer who crafts his own bow and arrows and picks off the undead from a safe distance.",
    "joined": 12,
    "outings": 2,
-   "day_outings": 3
+   "day_outings": 3,
+   "gear": [
+    {
+     "kind": "armor",
+     "name": "Hockey shin guards",
+     "icon": "shins"
+    }
+   ]
   },
   {
    "name": "Johnny",
@@ -4179,6 +4193,13 @@
    "kind": "good",
    "title": "Welder's leather jacket",
    "text": "Jeff found a welder's leather jacket hanging in the Hollow Creek workshop. Heavy cowhide, made to stop sparks. It'll stop teeth too."
+  },
+  {
+   "day": 23,
+   "who": "Opeta Teo, Spenz",
+   "kind": "good",
+   "title": "Hockey shin guards",
+   "text": "The crawlers in the corn nearly got both of them. So Opeta Teo and Spenz went through the arcade's lost-and-found and came out with two pairs of hockey shin guards. They wear them everywhere now."
   }
  ],
  "zombie_types": [
