@@ -879,23 +879,23 @@
   {
    "dest": "pharmacy",
    "difficulty": "easy",
-   "squad": [
-    "Sam"
-   ],
    "loot": "Painkillers and a roll of gauze from under the counter",
    "place": "Pharmacy",
-   "done_day": 1
+   "done_day": 1,
+   "last_squad": [
+    "Sam"
+   ]
   },
   {
    "dest": "diner",
    "difficulty": "easy",
-   "squad": [
-    "Tanny",
-    "Francis"
-   ],
    "loot": "Canned peaches and a tin of coffee from the walk-in",
    "place": "Rosie’s Diner",
-   "done_day": 8
+   "done_day": 8,
+   "last_squad": [
+    "Tanny",
+    "Francis"
+   ]
   },
   {
    "dest": "gas",
@@ -909,55 +909,50 @@
   {
    "dest": "market",
    "difficulty": "easy",
-   "squad": [
-    "Tanny"
-   ],
    "loot": "Six cans of beans from the stockroom",
    "place": "Fresh Market",
-   "done_day": 2
+   "done_day": 2,
+   "last_squad": [
+    "Tanny"
+   ]
   },
   {
    "dest": "hardware",
    "difficulty": "easy",
-   "squad": [
-    "Sam"
-   ],
    "loot": "Plywood, a crowbar and a box of screws",
    "place": "Hardware store",
-   "done_day": 3
+   "done_day": 3,
+   "last_squad": [
+    "Sam"
+   ]
   },
   {
    "dest": "gunshop",
    "difficulty": "medium",
-   "squad": [
+   "loot": "Twelve rounds from behind the pawn counter",
+   "place": "Gun & Pawn",
+   "done_day": 11,
+   "last_squad": [
     "Sam",
     "Artemis",
     "Spenz"
-   ],
-   "loot": "Twelve rounds from behind the pawn counter",
-   "place": "Gun & Pawn",
-   "done_day": 11
+   ]
   },
   {
    "dest": "port",
    "difficulty": "medium",
-   "squad": [
+   "loot": "A pallet of army rations from a split container",
+   "place": "Pier 9 warehouse",
+   "done_day": 4,
+   "last_squad": [
     "Sam",
     "Jeremy",
     "Jaylozy"
-   ],
-   "loot": "A pallet of army rations from a split container",
-   "place": "Pier 9 warehouse",
-   "done_day": 4
+   ]
   },
   {
    "dest": "ranger",
    "difficulty": "medium",
-   "squad": [
-    "Sam",
-    "Gabe",
-    "Jack"
-   ],
    "loot": "The rangers' gun locker: rifles, a shotgun, a revolver, blades and boxes of ammo",
    "place": "Ranger station",
    "haul": {
@@ -1005,41 +1000,46 @@
     ]
    },
    "done_day": 6,
-   "haul_taken": 7
+   "haul_taken": 7,
+   "last_squad": [
+    "Sam",
+    "Gabe",
+    "Jack"
+   ]
   },
   {
    "dest": "hangar",
    "difficulty": "medium",
-   "squad": [
+   "loot": "A flare gun and a drum of aviation fuel",
+   "place": "Hangar 2",
+   "done_day": 10,
+   "last_squad": [
     "Sam",
     "Frost",
     "Joseph"
-   ],
-   "loot": "A flare gun and a drum of aviation fuel",
-   "place": "Hangar 2",
-   "done_day": 10
+   ]
   },
   {
    "dest": "firestation",
    "difficulty": "medium",
-   "squad": [
+   "loot": "Two axes, a fire blanket and an oxygen tank",
+   "place": "Fire Station 3",
+   "done_day": 16,
+   "last_squad": [
     "Sam",
     "Francis",
     "Amnic0re"
-   ],
-   "loot": "Two axes, a fire blanket and an oxygen tank",
-   "place": "Fire Station 3",
-   "done_day": 16
+   ]
   },
   {
    "dest": "maple",
    "difficulty": "easy",
-   "squad": [
-    "Sam"
-   ],
    "loot": "Canned soup and a shotgun with four shells",
    "place": "Maple Court",
-   "done_day": 8
+   "done_day": 8,
+   "last_squad": [
+    "Sam"
+   ]
   },
   {
    "dest": "storage",
@@ -1053,96 +1053,96 @@
   {
    "dest": "mall",
    "difficulty": "medium",
-   "squad": [
+   "loot": "Batteries and walkie-talkies from the electronics store",
+   "place": "Oakhaven Mall",
+   "done_day": 12,
+   "last_squad": [
     "Jack",
     "Opeta Teo",
     "Bob"
-   ],
-   "loot": "Batteries and walkie-talkies from the electronics store",
-   "place": "Oakhaven Mall",
-   "done_day": 12
+   ]
   },
   {
    "dest": "freight",
    "difficulty": "medium",
-   "squad": [
+   "loot": "A crate of canned tuna from a split boxcar",
+   "place": "Freight yard",
+   "done_day": 9,
+   "last_squad": [
     "Sam",
     "Victoria",
     "Elder"
-   ],
-   "loot": "A crate of canned tuna from a split boxcar",
-   "place": "Freight yard",
-   "done_day": 9
+   ]
   },
   {
    "dest": "farm",
    "difficulty": "easy",
-   "squad": [
-    "Jeff",
-    "Weston"
-   ],
    "loot": "Seed packets, a sack of feed corn and two very angry chickens",
    "place": "Hollow Creek Farm",
    "scouted": 4,
-   "done_day": 10
+   "done_day": 10,
+   "last_squad": [
+    "Jeff",
+    "Weston"
+   ]
   },
   {
    "dest": "fair",
    "difficulty": "medium",
-   "squad": [
+   "loot": "Candy, funnel cake mix and a megaphone",
+   "place": "Fairground",
+   "done_day": 12,
+   "last_squad": [
     "Hudson",
     "Johnny",
     "Seth"
-   ],
-   "loot": "Candy, funnel cake mix and a megaphone",
-   "place": "Fairground",
-   "done_day": 12
+   ]
   },
   {
    "dest": "harbor",
    "difficulty": "medium",
-   "squad": [
+   "loot": "A flare kit, binoculars and a harbor chart with the island marked",
+   "place": "Harbor Master",
+   "done_day": 13,
+   "last_squad": [
     "Sam",
     "Larry",
     "Ben"
-   ],
-   "loot": "A flare kit, binoculars and a harbor chart with the island marked",
-   "place": "Harbor Master",
-   "done_day": 13
+   ]
   },
   {
    "dest": "hunter",
    "difficulty": "medium",
-   "squad": [
+   "loot": "A crossbow, a quiver of bolts, a strip of dried venison, and two full rain barrels behind the cabin",
+   "place": "Hunter’s cabin",
+   "done_day": 14,
+   "last_squad": [
     "Sam",
     "Albin Parson",
     "John"
-   ],
-   "loot": "A crossbow, a quiver of bolts, a strip of dried venison, and two full rain barrels behind the cabin",
-   "place": "Hunter’s cabin",
-   "done_day": 14
+   ]
   },
   {
    "dest": "cold",
    "difficulty": "medium",
-   "squad": [
+   "loot": "A pallet of salted fish and a case of canned coffee",
+   "place": "Cold Storage",
+   "done_day": 15,
+   "last_squad": [
     "Sam",
     "Kathryn",
     "Marco"
-   ],
-   "loot": "A pallet of salted fish and a case of canned coffee",
-   "place": "Cold Storage",
-   "done_day": 15
+   ]
   },
   {
    "dest": "greenhouse",
    "difficulty": "easy",
-   "squad": [
-    "Sam"
-   ],
    "loot": "Seed trays, a sack of fertilizer and a hand pump",
    "place": "Hollow Creek greenhouse",
-   "done_day": 18
+   "done_day": 18,
+   "last_squad": [
+    "Sam"
+   ]
   },
   {
    "dest": "airfreight",
@@ -1156,29 +1156,29 @@
   {
    "dest": "checkpoint",
    "difficulty": "hard",
-   "squad": [
-    "Steve",
-    "Caleb",
-    "Francis",
-    "Officer Reyes"
-   ],
    "loot": "A radio log, two MREs and a box of 5.56 rounds under a cot",
    "place": "Army checkpoint",
    "risk": [
     0.4,
     0.05
    ],
-   "done_day": 17
+   "done_day": 17,
+   "last_squad": [
+    "Steve",
+    "Caleb",
+    "Francis",
+    "Officer Reyes"
+   ]
   },
   {
    "dest": "surplus",
    "difficulty": "easy",
-   "squad": [
-    "Ryan"
-   ],
    "loot": "A gas mask, wool blankets and a pair of boots that almost fit",
    "place": "Army surplus store",
-   "done_day": 19
+   "done_day": 19,
+   "last_squad": [
+    "Ryan"
+   ]
   },
   {
    "dest": "funhouse",
@@ -1192,26 +1192,26 @@
   {
    "dest": "arcade",
    "difficulty": "medium",
-   "squad": [
+   "loot": "Wiring, speakers, circuit boards and a car battery out of the old machines: everything the engineers need for noise makers and traps",
+   "place": "Starlight Arcade",
+   "done_day": 22,
+   "last_squad": [
     "Artemis",
     "Kim",
     "Officer John"
-   ],
-   "loot": "Wiring, speakers, circuit boards and a car battery out of the old machines: everything the engineers need for noise makers and traps",
-   "place": "Starlight Arcade",
-   "done_day": 22
+   ]
   },
   {
    "dest": "showbarn",
    "difficulty": "medium",
-   "squad": [
+   "loot": "Bags of feed, a stock trailer hitch and three goats that followed him home",
+   "place": "4-H show barn",
+   "done_day": 21,
+   "last_squad": [
     "Hudson",
     "Johnny",
     "Ben"
-   ],
-   "loot": "Bags of feed, a stock trailer hitch and three goats that followed him home",
-   "place": "4-H show barn",
-   "done_day": 21
+   ]
   }
  ],
  "missions": [

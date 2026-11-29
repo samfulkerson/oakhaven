@@ -272,6 +272,11 @@ def mission_crew(data):
     return set(m.get("squad", [])) if m else set()
 
 
+def trips(s):
+    """How much someone has been out: voted runs and missions count full, small daytime runs count half."""
+    return s.get("outings", 0) + 0.5 * s.get("day_outings", 0)
+
+
 def pick_squad(data, kind, item, rng, busy=(), at_least=1):
     living = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= data["day"] and s["name"] not in busy]
     by_name = {s["name"]: s for s in living}
@@ -285,7 +290,7 @@ def pick_squad(data, kind, item, rng, busy=(), at_least=1):
         want = 1
     rest = [s for s in living if s not in squad]
     rng.shuffle(rest)
-    rest.sort(key=lambda s: s.get("outings", 0))          # spread the work: people who've been out least go first
+    rest.sort(key=trips)                                   # spread the work: people who've been out least go first
     roles_have = {role_of(s) for s in squad}
     for need in ("Medic", "Sharpshooter"):                 # on hard and deadly outings, try to bring a medic and a shooter
         if item.get("difficulty") in ("hard", "deadly") and need not in roles_have:
@@ -368,7 +373,8 @@ def resolve_outing(data, kind, item, rng, busy=(), at_least=1):
     # progress
     if kind == "run":
         item["done_day"] = data["day"]
-        item["squad"] = [s["name"] for s in squad if s.get("status") != "dead"] or item.get("squad", [])
+        item["last_squad"] = [s["name"] for s in squad]     # remembered for the record, but a return trip picks a fresh crew
+        item.pop("squad", None)
     else:
         item["days"] = item.get("days") or MISSION_DAYS.get(diff, 3)
         item["days_done"] = item.get("days_done", 0) + 1
@@ -445,7 +451,7 @@ def run_schedule(data, new_day, rng):
             fit = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= new_day]
             s = next((s for s in fit if s["name"] == ev.get("who")), None) \
                 or next((s for s in fit if s.get("role") == ev.get("role", "Scout") and not s.get("protected")), None) \
-                or next((s for s in sorted(fit, key=lambda s: s.get("outings", 0)) if not s.get("protected")), None)
+                or next((s for s in sorted(fit, key=trips) if not s.get("protected")), None)
             if not s:
                 news.append("Nobody was fit to go scouting.")
                 continue
@@ -633,7 +639,7 @@ def plan_day_runs(data, new_day, rng):
     h = data.get("horde") or {}
     safe = h.get("day") is not None and 0 <= h["day"] - new_day <= 1          # no injuries right before a horde night
     n = max(1, min(3, len(fit) // 4))          # a few small runs a day, not a constant stream
-    pool = sorted(fit, key=lambda s: (s.get("day_outings", 0), rng.random()))
+    pool = sorted(fit, key=lambda s: (trips(s), rng.random()))      # the least-used people go first
     used = {k: 0 for k in DAY_CAP}
     runs = []
     for i, t in enumerate(sorted(rng.sample(DAY_TIMES, n))):
