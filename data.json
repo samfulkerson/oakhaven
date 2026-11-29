@@ -14,11 +14,11 @@
     "🤡"
    ],
    [
-    "MARKET",
+    "FIRE TRUCK",
     0,
-    "Known ground and an easy run. We've already picked it once.",
-    "market",
-    "🛒"
+    "Easy. Frost frees Engine 3's rusted valves for the rest of the water.",
+    "firestation",
+    "🚒"
    ],
    [
     "AIR FREIGHT",
@@ -28,7 +28,7 @@
     "🛫"
    ]
   ],
-  "how": "Comment FUNHOUSE, MARKET or AIR FREIGHT (or its emoji) on the Day 23 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment FUNHOUSE, FIRE TRUCK or AIR FREIGHT (or its emoji) on the Day 23 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -1907,13 +1907,13 @@
  "stock": [
   [
    "Food",
-   89,
+   97,
    200,
    "rations"
   ],
   [
    "Water",
-   87,
+   97,
    200,
    "rations"
   ],
@@ -1931,7 +1931,7 @@
   ],
   [
    "Medicine",
-   13,
+   16,
    50,
    "doses"
   ],
@@ -3997,7 +3997,7 @@
    "camp": [
     "Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 3 of them (pipe taps and filters): +6 water; Victoria stretched every meal: +5 food.",
     "Rain catchers: 43 of us, barrels on every roof and gutter: +22 water. It rained all night and every barrel filled. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).",
-    "The arcade was full of what the engineers needed: wiring, speakers and circuit boards pulled out of the old machines, and a car battery. Artemis, Frost, Hudson and Johnny are already at the workbench building noise makers and tripwire traps for the next horde."
+    "The arcade was worth the trip. Behind the snack bar: cases of sealed soda and candy (+8 food, +10 water). In the staff room, a first-aid kit nobody had touched (+3 medicine). Out of the old machines: wiring, speakers, circuit boards and a car battery, and Artemis, Frost, Hudson and Johnny are already at the workbench building noise makers and tripwire traps for the next horde. And at the prize counter, a box of walkie-talkies that actually work. Tanny, Marco and Kathryn will be out watching when the next horde gathers, and they'll radio back where to hold."
    ],
    "horde": null,
    "returned": [],
@@ -4311,13 +4311,14 @@
   "kind": "rain"
  },
  "intel": {
-  "horde_day": 14,
+  "horde_day": 28,
   "defense": 25,
   "by": [
    "Tanny",
-   "Marco"
+   "Marco",
+   "Kathryn"
   ],
-  "note": "Tanny and Marco scouted the twins on Mill Street on Day 12."
+  "note": "Walkie-talkies from the arcade's prize counter: the scouts can watch the horde gather and radio back where to hold."
  },
  "dog": {
   "with": "Kim",
