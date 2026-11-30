@@ -1160,8 +1160,16 @@
    "squad": [
     "Sam"
    ],
-   "loot": "A crate of medical supplies addressed to Mercy Hospital",
-   "place": "Air Freight terminal"
+   "loot": "A crate of medical supplies addressed to Mercy Hospital, pallets of airline meals and bottled water, and a radio in the control tower that's still on",
+   "place": "Air Freight terminal",
+   "haul": {
+    "stock": {
+     "Food": 20,
+     "Water": 12
+    },
+    "why": "airline meals and bottled water from the cargo bay",
+    "note": "The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over. Nobody could tell how old it was."
+   }
   },
   {
    "dest": "checkpoint",
