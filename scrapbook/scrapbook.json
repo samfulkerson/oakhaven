@@ -2,6 +2,24 @@
   "note": "The Oakhaven scrapbook: every camera roll from every mission. Newest first. Each photo lives in scrapbook/<id>-<n>.jpg (1080x1350) with a 432x540 copy in scrapbook/thumbs/. 'who' lists the survivors in a photo; a photo without 'who' counts everyone in the roll's crew.",
   "rolls": [
     {
+      "id": "day22-arcade",
+      "day": 22,
+      "place": "The Starlight Arcade",
+      "by": "Seth",
+      "crew": ["Seth", "Jeremy", "Elder"],
+      "intro": "You voted ARCADE. Seth took the camera. Jeremy held the door. Elder went to work.",
+      "outro": "Soda, candy, a first-aid kit, the guts of the machines for the engineers' traps, and a box of walkie-talkies.",
+      "photos": [
+        {"time": "10:52", "who": ["Jeremy", "Elder"], "note": "Nobody had been inside since it started."},
+        {"time": "11:04", "who": ["Elder"], "note": "No power. Dust on every screen."},
+        {"time": "11:12", "who": ["Seth"], "note": "Behind the snack bar: sealed soda and candy. In the staff room, a first-aid kit nobody had touched."},
+        {"time": "11:41", "who": ["Elder"], "note": "Elder took the machines apart for the engineers: wiring, speakers, circuit boards, a car battery."},
+        {"time": "11:58", "who": ["Seth"], "note": "The prize counter. A whole box of walkie-talkies."},
+        {"time": "12:30", "who": ["Jeremy", "Elder"], "note": "Hudson's wheelbarrow earned its keep."},
+        {"time": "17:14", "who": [], "note": "Back at the radio table. Batteries in. Tanny took the first one."}
+      ]
+    },
+    {
       "id": "day15-horde",
       "day": 15,
       "place": "Horde night at the laundromat",
