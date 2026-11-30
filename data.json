@@ -1165,7 +1165,7 @@
      "Water": 12
     },
     "why": "airline meals and bottled water from the cargo bay",
-    "note": "The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over. Nobody could tell how old it was."
+    "note": "The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over: \"This is Fort Corran. Fort Corran is secure. We have food, power and medical. Travel by daylight. Approach the west gate with your hands where we can see them. Fort Corran is secure.\" Nobody could tell how old it was. Vic says the smoke over the fort was still there this morning."
    },
    "done_day": 23,
    "last_squad": [
@@ -4088,7 +4088,7 @@
     "Scrap": -3
    },
    "camp": [
-    "The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over. Nobody could tell how old it was.",
+    "The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over: \"This is Fort Corran. Fort Corran is secure. We have food, power and medical. Travel by daylight. Approach the west gate with your hands where we can see them. Fort Corran is secure.\" Nobody could tell how old it was. Vic says the smoke over the fort was still there this morning.",
     "Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.",
     "Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen)."
    ],
