@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 23,
+ "day": 24,
  "followers": 112,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 23. Food and water last two more days. Where do we search?",
+  "q": "Day 24. Food and water last two more days, and the horde reaches the fence on Day 28. Where do the squads go?",
   "opts": [
    [
     "FUNHOUSE",
     0,
-    "Never searched. Fresh ground, but nobody knows what's inside.",
+    "Never searched. Big unknowns and a big gamble. Nobody knows what's inside.",
     "funhouse",
     "🤡"
    ],
    [
-    "FIRE TRUCK",
+    "MARKET",
     0,
-    "Easy. Frost frees Engine 3's rusted valves for the rest of the water.",
-    "firestation",
-    "🚒"
+    "Visited before. Easy ground, but the shelves may be picked clean.",
+    "market",
+    "🛒"
    ],
    [
-    "AIR FREIGHT",
+    "FIRE STATION",
     0,
-    "Never searched and medium risk. A big terminal, so a big unknown.",
-    "airfreight",
-    "🛫"
+    "Needs a plumber to free Engine 3's rusted valves. Easy ground.",
+    "firestation",
+    "🚒"
    ]
   ],
-  "how": "Comment FUNHOUSE, FIRE TRUCK or AIR FREIGHT (or its emoji) on the Day 23 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment FUNHOUSE, MARKET or FIRE STATION (or its emoji) on the Day 24 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -64,7 +64,7 @@
    "role": "Sharpshooter",
    "bio": "Jaylozy joins as a Sharpshooter, ready to take the shot when the moment comes.",
    "joined": 2,
-   "outings": 1,
+   "outings": 2,
    "day_outings": 2,
    "gear": [
     {
@@ -263,7 +263,7 @@
    "role": "Radio Operator",
    "bio": "Seth manages e-commerce by day and knows his way around IT, so he's ready to keep the radios humming.",
    "joined": 2,
-   "day_outings": 2,
+   "day_outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -477,7 +477,7 @@
    "role": "Mechanic",
    "bio": "Elder keeps the old engines running and the grumbling loud, a wrench in one hand and a sigh in the other.",
    "joined": 8,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2
   },
   {
@@ -502,7 +502,7 @@
    "role": "Decoy",
    "bio": "Ryan is a professional break dancer who can outmove any zombie, though the undead may still challenge him to a dance-off.",
    "joined": 9,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2,
    "gear": [
     {
@@ -518,7 +518,7 @@
    "role": "Guard",
    "bio": "Reyes chained the station doors in week two and lived in the basement on evidence-room rations. Still wears the badge.",
    "joined": 10,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2
   },
   {
@@ -653,7 +653,7 @@
    "bio": "Amnic0re is a server repair tech who spent his spare time doomsday prepping, and now finally gets to use it.",
    "joined": 10,
    "day_outings": 2,
-   "outings": 1
+   "outings": 2
   },
   {
    "name": "John",
@@ -661,7 +661,7 @@
    "role": "Scavenger",
    "bio": "John is a paranoid mushroom grower and canning expert with a spear, a fear of the dead, and a lot of jars.",
    "joined": 10,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 1
   },
   {
@@ -671,7 +671,7 @@
    "bio": "Vic is a blacksmith with a taste for big rewards, aiming for the Hangar and maybe the Farm on the way back.",
    "joined": 11,
    "day_outings": 2,
-   "outings": 1,
+   "outings": 2,
    "gear": [
     {
      "kind": "weapon",
@@ -865,7 +865,7 @@
    "role": "Sharpshooter",
    "bio": "Caleb hunts and traps for a living, so the zombies never see him coming.",
    "joined": 16,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 1
   },
   {
@@ -1157,9 +1157,6 @@
   {
    "dest": "airfreight",
    "difficulty": "medium",
-   "squad": [
-    "Sam"
-   ],
    "loot": "A crate of medical supplies addressed to Mercy Hospital, pallets of airline meals and bottled water, and a radio in the control tower that's still on",
    "place": "Air Freight terminal",
    "haul": {
@@ -1169,7 +1166,14 @@
     },
     "why": "airline meals and bottled water from the cargo bay",
     "note": "The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over. Nobody could tell how old it was."
-   }
+   },
+   "done_day": 23,
+   "last_squad": [
+    "Amnic0re",
+    "Jaylozy",
+    "Vic"
+   ],
+   "haul_taken": 24
   },
   {
    "dest": "checkpoint",
@@ -1925,13 +1929,13 @@
  "stock": [
   [
    "Food",
-   97,
+   95,
    200,
    "rations"
   ],
   [
    "Water",
-   97,
+   104,
    200,
    "rations"
   ],
@@ -1943,25 +1947,25 @@
   ],
   [
    "Ammo",
-   99,
+   93,
    500,
    "rds"
   ],
   [
    "Medicine",
-   16,
+   37,
    50,
    "doses"
   ],
   [
    "Scrap",
-   47,
+   44,
    200,
    "units"
   ],
   [
    "Barricades",
-   98,
+   100,
    100,
    "%"
   ]
@@ -4024,16 +4028,89 @@
     "Bob & Opeta Teo → Cold Storage (11:50): +1 food",
     "Adam & Sam → Oakhaven Mall (15:05): nothing"
    ]
+  },
+  {
+   "day": 23,
+   "vote": {
+    "question": "Day 23. Food and water last two more days. Where do we search?",
+    "results": {
+     "AIR FREIGHT": 4,
+     "FUNHOUSE": 1
+    },
+    "winner": "AIR FREIGHT",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DgVA9O0ycWs/"
+   },
+   "outings": [
+    {
+     "target": "Air Freight terminal",
+     "key": "airfreight",
+     "first": true,
+     "kind": "run",
+     "difficulty": "medium",
+     "squad": [
+      "Amnic0re",
+      "Jaylozy",
+      "Vic"
+     ],
+     "results": [
+      {
+       "name": "Amnic0re",
+       "ig": "andrew_nelson99",
+       "outcome": "ok"
+      },
+      {
+       "name": "Jaylozy",
+       "ig": "jaemos16",
+       "outcome": "ok"
+      },
+      {
+       "name": "Vic",
+       "ig": "victorioussecrt",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Food": -2,
+    "Water": 7,
+    "Ammo": -6,
+    "Medicine": 21,
+    "Fuel": 0,
+    "Barricades": 2,
+    "Scrap": -3
+   },
+   "camp": [
+    "The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over. Nobody could tell how old it was.",
+    "Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen)."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "Caleb & Officer Reyes → Hollow Creek Farm (11:50): +1 food",
+    "Ryan & Elder → Freight yard (13:30): +2 water",
+    "John & Seth → Starlight Arcade (15:05): +1 water"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Scrap": 6,
-  "Food": -22,
+  "Food": -2,
+  "Water": 7,
   "Ammo": -6,
-  "Water": -1,
+  "Medicine": 21,
   "Fuel": 0,
-  "Barricades": 13
+  "Barricades": 2,
+  "Scrap": -3
  },
  "schedule": [],
  "broadcast": {
@@ -4226,15 +4303,15 @@
   100
  ],
  "undead": {
-  "count": 28310,
+  "count": 28307,
   "last": {
-   "day": 22,
-   "killed": 15,
-   "turned": 3,
+   "day": 23,
+   "killed": 12,
+   "turned": 9,
    "arrived": 0
   }
  },
- "last_run": 1795954249,
+ "last_run": 1796038043,
  "horde": {
   "day": 28,
   "week": 4,
@@ -4331,8 +4408,8 @@
   ]
  },
  "weather": {
-  "day": 23,
-  "kind": "rain"
+  "day": 24,
+  "kind": "clear"
  },
  "intel": {
   "horde_day": 28,
@@ -4388,46 +4465,46 @@
   }
  ],
  "day_runs": {
-  "day": 23,
+  "day": 24,
   "runs": [
    {
-    "time": "11:50",
-    "dest": "farm",
+    "time": "08:40",
+    "dest": "surplus",
     "crew": [
-     "Caleb",
-     "Officer Reyes"
+     "Kathryn",
+     "Caleb"
+    ],
+    "find": {
+     "Scrap": 2
+    },
+    "event": "ok",
+    "line": "Kathryn: Found 2 car doors for the fence. Heading home."
+   },
+   {
+    "time": "11:50",
+    "dest": "hangar",
+    "crew": [
+     "Francis",
+     "Officer John"
     ],
     "find": {
      "Food": 1
     },
     "event": "ok",
-    "line": "Caleb: Found 1 cans of soup behind the counter. Heading home."
-   },
-   {
-    "time": "13:30",
-    "dest": "freight",
-    "crew": [
-     "Ryan",
-     "Elder"
-    ],
-    "find": {
-     "Water": 2
-    },
-    "event": "ok",
-    "line": "Ryan: Found 2 containers of rainwater worth boiling. Heading home."
+    "line": "Francis: Found 1 boxes of crackers nobody wanted. Heading home."
    },
    {
     "time": "15:05",
-    "dest": "arcade",
+    "dest": "harbor",
     "crew": [
      "John",
-     "Seth"
+     "Larry"
     ],
     "find": {
-     "Water": 1
+     "Food": 2
     },
     "event": "ok",
-    "line": "John: Found 1 containers of rainwater worth boiling. Heading home."
+    "line": "John: Found 2 jars of peanut butter in a back room. Heading home."
    }
   ]
  }

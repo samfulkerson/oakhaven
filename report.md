@@ -1,16 +1,16 @@
-# Oakhaven: Day 22 recap
+# Oakhaven: Day 23 recap
 
-**Vote:** ARCADE 6, GAS 2. Winner: ARCADE.
-**Run: Starlight Arcade** (medium), squad: Seth, Elder, Jeremy
-- Everyone came home
-**Small runs today:** Marco & Weston → Cold Storage (08:40): +3 scrap · Bob & Opeta Teo → Cold Storage (11:50): +1 food · Adam & Sam → Oakhaven Mall (15:05): nothing
-**Undead in Oakhaven:** 28,310 (−15 killed, +3 newly turned)
-**Stockpile:** Scrap 47 (+3 small runs, +12 Starlight Arcade, -3 fence repairs, -3 fence repairs, -3 fence repairs) · Food 97 (+8 the arcade snack bar, +1 small runs, +4 foraging the block, +3 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +2 Mateen's roof garden, +3 Greenhouse salvage, -43 eaten) · Ammo 99 (-6 Starlight Arcade run) · Water 97 (+10 the arcade snack bar, +6 pipe taps and filters, +22 rain catchers, +4 The windmill pump, +10 Tap the water tower, -43 drunk) · Fuel 30 (+2 gas station pumps, -2 Laundromat generator) · Medicine 16 (+3 the arcade first-aid kit) · Barricades 98 (-2 the dead at the fence (the floodlight keeps them back), +5 Francis rebuilt a section, +5 Weston rebuilt a section, +5 Amnic0re rebuilt a section)
-**Supplies left:** food for 2 days, water for 2 days, 99 rounds, fence at 98%
-**Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 3 of them (pipe taps and filters): +6 water; Victoria stretched every meal: +5 food.
-**Camp:** Rain catchers: 43 of us, barrels on every roof and gutter: +22 water. It rained all night and every barrel filled. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).
-**Camp:** The arcade was worth the trip. Behind the snack bar: cases of sealed soda and candy (+8 food, +10 water). In the staff room, a first-aid kit nobody had touched (+3 medicine). Out of the old machines: wiring, speakers, circuit boards and a car battery, and Artemis, Frost, Hudson and Johnny are already at the workbench building noise makers and tripwire traps for the next horde. And at the prize counter, a box of walkie-talkies that actually work. Tanny, Marco and Kathryn will be out watching when the next horde gathers, and they'll radio back where to hold.
-**Horde:** reaches the fence in 5 days (Day 28).
+**Vote:** AIR FREIGHT 4, FUNHOUSE 1. Winner: AIR FREIGHT.
+**Run: Air Freight terminal** (medium), squad: Amnic0re, Jaylozy, Vic
+- Everyone came back in one piece.
+**Small runs today:** Caleb & Officer Reyes → Hollow Creek Farm (11:50): +1 food · Ryan & Elder → Freight yard (13:30): +2 water · John & Seth → Starlight Arcade (15:05): +1 water
+**Undead in Oakhaven:** 28,307 (−12 killed, +9 newly turned)
+**Stockpile:** Food 95 (+1 small runs, +20 airline meals and bottled water from the cargo bay, +4 foraging the block, +3 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +2 Mateen's roof garden, +3 Greenhouse salvage, -43 eaten) · Water 104 (+3 small runs, +12 airline meals and bottled water from the cargo bay, +10 pipe taps and filters, +11 rain catchers, +4 The windmill pump, +10 Tap the water tower, -43 drunk) · Ammo 93 (-6 Air Freight terminal run) · Medicine 37 (+21 Air Freight terminal) · Fuel 30 (+2 gas station pumps, -2 Laundromat generator) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +4 Francis rebuilt a section) · Scrap 44 (-3 fence repairs)
+**Supplies left:** food for 2 days, water for 2 days, 93 rounds, fence at 100%
+**Camp:** The Air Freight terminal was worth the risk. A crate of medical supplies addressed to Mercy Hospital, still sealed. In the cargo bay, pallets of airline meals and cases of bottled water nobody ever loaded. And up in the control tower, the radio was still on, playing the same recorded message over and over. Nobody could tell how old it was.
+**Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.
+**Camp:** Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).
+**Horde:** reaches the fence in 4 days (Day 28).
 **New survivors (0):** none
-**Followers:** 112  |  **Tomorrow is Day 23**
-**Tomorrow's vote:** Day 23. Food and water last two more days. Where do we search? 🤡 FUNHOUSE (Never searched. Fresh ground, but nobody knows what's inside.) / 🚒 FIRE TRUCK (Easy. Frost frees Engine 3's rusted valves for the rest of the water.) / 🛫 AIR FREIGHT (Never searched and medium risk. A big terminal, so a big unknown.)
+**Followers:** 112  |  **Tomorrow is Day 24**
+**Tomorrow's vote:** Day 24. Food and water last two more days, and the horde reaches the fence on Day 28. Where do the squads go? 🤡 FUNHOUSE (Never searched. Big unknowns and a big gamble. Nobody knows what's inside.) / 🛒 MARKET (Visited before. Easy ground, but the shelves may be picked clean.) / 🚒 FIRE STATION (Needs a plumber to free Engine 3's rusted valves. Easy ground.)
