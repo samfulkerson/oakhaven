@@ -1369,7 +1369,8 @@
    "crew": "12 fighters + 1 mechanic",
    "reward": "Military supplies and a helicopter",
    "name": "Fort Corran",
-   "area": "Eastside"
+   "area": "Eastside",
+   "from_day": 35
   },
   {
    "poi": "radio",
@@ -1378,7 +1379,8 @@
    "crew": "1 engineer + 1 radio operator + the tower generator",
    "reward": "Find out who keeps saying three words on 88.1",
    "name": "KOAK radio tower",
-   "area": "Eastside"
+   "area": "Eastside",
+   "from_day": 30
   },
   {
    "name": "Clear the runway",
@@ -1644,7 +1646,7 @@
    "squad": [
     "Frost"
    ],
-   "goal": "Go back to Fire Station 3 with a plumber and free the rusted valves on Engine 3 to drain the rest of its water tank.",
+   "goal": "Go back to Fire Station 3 with Frost and free the rusted valves on Engine 3 to drain the rest of its water tank.",
    "crew": "Frost the plumber and someone to watch his back",
    "reward": "+40 water",
    "gain": {
@@ -1747,16 +1749,16 @@
     606,
     460
    ],
-   "status": "rumor",
-   "clue": "The kiosk kept a standby generator out back to run the pumps.",
+   "status": "found",
+   "clue": "The kiosk ran the pumps off a standby generator out back, behind the propane cage.",
    "crew": "1 mechanic + 2 haulers",
    "fuel": "20 L gasoline",
-   "powers": "The pumps, canopy lights and price sign",
+   "powers": "The pumps, the canopy lights and the price sign. Once it runs, the pumps fill our cans every night.",
    "found_by": "gas",
    "needs": [
     {
-     "label": "Hoses and a fan belt from the hardware store",
-     "dest": "hardware"
+     "label": "A crew to clear the station and free the pumps",
+     "dest": "gas"
     },
     {
      "label": "A mechanic",
@@ -1767,7 +1769,10 @@
      "people": 6
     }
    ],
-   "burn": 3
+   "burn": 3,
+   "yield": {
+    "Fuel": 8
+   }
   },
   {
    "id": "diner",
@@ -1777,27 +1782,34 @@
     592,
     392
    ],
-   "status": "rumor",
-   "clue": "Rosie ran the walk-in freezer off her own generator. Something in there still hums at night.",
+   "status": "found",
+   "clue": "On the Day 8 diner run, Frost heard something humming in Rosie's walk-in. It's her freezer generator, out of gas.",
    "crew": "1 mechanic + 1 cook",
    "fuel": "15 L gasoline",
-   "powers": "The neon sign, the kitchen and a working freezer",
+   "powers": "The neon sign, the kitchen and a working walk-in freezer: food keeps instead of spoiling.",
    "found_by": "diner",
    "needs": [
     {
-     "label": "15 L of gasoline from the gas station",
-     "dest": "gas"
+     "label": "15 L of gasoline, once the gas pumps run",
+     "fuel": 15
+    },
+    {
+     "label": "A crew back to Rosie's to get it running",
+     "dest": "diner"
     },
     {
      "label": "A mechanic",
      "role": "Mechanic"
     },
     {
-     "label": "A cook to run the kitchen",
-     "role": "Cook"
+     "label": "A chef to run the kitchen",
+     "role": "Chef"
     }
    ],
-   "burn": 2
+   "burn": 2,
+   "yield": {
+    "Food": 2
+   }
   },
   {
    "id": "port",
@@ -1822,10 +1834,30 @@
     166
    ],
    "status": "rumor",
-   "clue": "Hangar 2 had a ground power cart for starting planes.",
+   "clue": "Hangar 2 had a ground power cart for starting planes. Hook it to the control tower and the radio can talk back, not just listen.",
    "crew": "2 mechanics + 2 haulers",
    "fuel": "Aviation fuel from the trucks",
-   "powers": "The control tower, runway lights and the terminal"
+   "powers": "The control tower: the radio can transmit, so Oakhaven can answer the Fort Corran broadcast.",
+   "found_by": "hangar",
+   "burn": 3,
+   "needs": [
+    {
+     "label": "The ground power cart from Hangar 2",
+     "dest": "hangar"
+    },
+    {
+     "label": "A mechanic to get it running",
+     "role": "Mechanic"
+    },
+    {
+     "label": "An engineer to wire the tower",
+     "role": "Engineer"
+    },
+    {
+     "label": "A radio operator",
+     "role": "Radio Operator"
+    }
+   ]
   },
   {
    "id": "hospital",
@@ -4507,5 +4539,12 @@
     "line": "John: Found 2 jars of peanut butter in a back room. Heading home."
    }
   ]
- }
+ },
+ "story_queue": [
+  {
+   "day": 25,
+   "who": "Frost",
+   "text": "Frost has a plan, and it starts with fuel. One generator and 30 liters won't get us through the winter, or keep the floodlights on when the horde hits on Day 28. First goal: the gas station's pumps. Elias overheard. \"Out back, behind the propane cage. Breaker's on the left.\" He used to fill up there every Sunday after church, with the boys. Frost checked. Elias was right."
+  }
+ ]
 }

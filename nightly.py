@@ -1098,6 +1098,11 @@ def keep_stockpile(data, outings, rng, new_day):
         elif not g.get("dry"):
             g["dry"] = True
             notes.append(f"The {g['name']} ran out of fuel and went dark.")
+    # what each running generator gives back every night (data.json power[].yield, e.g. {"Fuel": 8}: the gas pumps fill our cans)
+    for g in data.get("power", []):
+        if g.get("status") == "running" and not g.get("dry"):
+            for item, amt in (g.get("yield") or {}).items():
+                add(item, amt, g["name"])
 
     # the dead wear the fence down; builders and scrap patch it up
     lit_now = any(g.get("status") == "running" and not g.get("dry") for g in data.get("power", []))
@@ -1214,9 +1219,10 @@ def vote_options(data, new_day, rng, missions_ok=True):
                 and new_day >= m.get("from_day", 0)]          # "from_day": keep a mission off the ballot until a set day
     if missions_ok and missions and picks and rng.random() < .5:
         picks[-1] = ("mission", rng.choice(missions))
-    want = {}
-    for d, g, l in power_wants(data):
-        want.setdefault(d, (g, l))
+    want, pw = {}, power_wants(data)
+    for d, g, l in pw:
+        if g == pw[0][1]:                    # the power project works one generator at a time, in order: the first unfinished one sets the ballot
+            want.setdefault(d, (g, l))
     if want and not any(it.get("dest") in want for _, it in picks):     # one option always moves the power project along
         r = next((r for r in runs if r["dest"] in want), None)
         if r:
