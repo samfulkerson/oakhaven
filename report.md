@@ -13,4 +13,4 @@
 **Horde:** reaches the fence in 4 days (Day 28).
 **New survivors (0):** none
 **Followers:** 112  |  **Tomorrow is Day 24**
-**Tomorrow's vote:** Day 24. Food and water last two more days, and the horde reaches the fence on Day 28. Where do the squads go? 🤡 FUNHOUSE (Never searched. Big unknowns and a big gamble. Nobody knows what's inside.) / 🛒 MARKET (Visited before. Easy ground, but the shelves may be picked clean.) / 🚒 FIRE STATION (Needs a plumber to free Engine 3's rusted valves. Easy ground.)
+**Tomorrow's vote:** Day 24. Food and water last two more days, and the horde reaches the fence on Day 28. Where do the squads go? 🤡 FUNHOUSE (Never searched. Big unknowns and a big gamble. Nobody knows what's inside.) / 🛒 MARKET (Visited before. Easy ground, but the shelves may be picked clean.) / 🚒 FIRE STATION (Easy. Frost frees Engine 3's rusted valves for the rest of the water.)

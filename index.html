@@ -4323,6 +4323,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day24: {
+    title: "Day 24 · The Broadcast", dur: 96.0, audioOffset: 1.0, weather: "clear",
+    hook: { from: 47.6, lines: ["FORT CORRAN", "IS SECURE."] },
+    cam: [[0, 832, 110, 120], [1.6, 826, 114, 150], [2.9, 784, 142, 170], [5.72, 784, 146, 150], [14.44, 784, 140, 120], [14.62, 774, 138, 110], [20.54, 774, 138, 100], [20.62, 784, 128, 110], [34.75, 784, 128, 96], [34.9, 830, 118, 100], [46.04, 834, 108, 70], [46.24, 834, 108, 66], [49.11, 876, 144, 180], [53.46, 1200, 220, 380], [57.96, 1330, 240, 300], [58.39, 1450, 300, 260], [64.46, 1520, 330, 200], [64.56, 424, 498, 180], [67.43, 424, 498, 170], [67.46, 430, 500, 260], [75.44, 420, 500, 300], [75.54, 760, 700, 1000], [96.0, 760, 700, 940]],
+    hour: [[0, 11.0], [45.84, 13.5], [46.34, 14.0], [64.46, 14.6], [64.51, 15.6], [96.0, 17.4]],
+    events: [[0, "away", ["Amnic0re", "Jaylozy", "Vic"]], [0, "calm", [700, 80, 870, 190]], [2.5, "run", ["Amnic0re", "Jaylozy", "Vic"], "airfreight", {"near": 120, "hold": 99}], [64.36, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Francis", "Jack", "Carl", "Javier", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Steve", "Kim", "Larry", "Hudson", "Opeta Teo", "Johnny", "Albin Parson", "Kathryn", "Caleb", "Officer John"]]],
+    captions: [[1.0, 2.95, "title", "OAKHAVEN", "DAY 24"], [5.82, 10.25, "capTop", "AMNIC0RE · JAYLOZY · VIC"], [20.72, 28.81, "capTop", "MERCY HOSPITAL CRATE · +21 MEDICINE"], [29.17, 34.75, "capTop", "AIRLINE MEALS + WATER · +20 FOOD · +12 WATER"], [46.29, 49.21, "capTop", "📻 \"THIS IS FORT CORRAN. FORT CORRAN IS SECURE.\""], [49.58, 53.21, "capTop", "📻 \"FOOD, POWER AND MEDICAL. TRAVEL BY DAYLIGHT.\""], [53.46, 57.86, "capTop", "📻 \"APPROACH THE WEST GATE.\""], [58.49, 64.36, "capTop", "HOW OLD IS THE MESSAGE?"], [64.86, 67.45, "capTop", "ALL THREE CAME HOME"], [67.56, 75.34, "capTop", "FOOD: 2 DAYS · WATER: 2 · HORDE IN 4 DAYS"], [75.64, 90.62, "vote", "WHERE NEXT?", ["FUNHOUSE", "MARKET", "FIRE STATION"]], [90.67, 96.0, "card", "WHERE NEXT?", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day23: {
     title: "Day 23 · The Arcade", dur: 97.1, audioOffset: 1.0, weather: "clear",
     hook: { from: 48.1, lines: ["A BOX OF", "WALKIE-TALKIES.", "AND THEY WORK."] },
