@@ -2714,6 +2714,54 @@ function buildBG() {
   P(x, 500, 186, '#6e6c64', 1, 6); P(x, 506, 180, '#2a3a6a', 22, 7);
   P(x, 772, 418, '#6e6c64', 1, 10); P(x, 762, 410, '#2a3a6a', 26, 7); text(x, 'PORT', 764, 411, '#f0ece2');
 
+  // ---- more detail where the map was thin (Day 25): Fort Corran's south yard, the KOAK lot, the east shore, the freight yard,
+  //      the mall lot, and a few more wrecks downtown. Drawn before the trees, so the trees grow around them.
+  {
+    const R = (X, Y, w, h, c) => P(x, X, Y, c, w, h);
+    const armyTruck = (X, Y, burned) => {            // a deuce-and-a-half from above, nose south: canvas bed, then the cab
+      const cv = burned ? '#2a2620' : '#5a6a44', cv2 = burned ? '#1a1814' : '#4a5838', cab = burned ? '#24201a' : '#4a5a3a';
+      R(X + 1, Y + 1, 9, 22, 'rgba(0,0,0,.35)'); R(X, Y, 9, 15, cv); for (let i = 2; i < 15; i += 4) R(X, Y + i, 9, 1, cv2);
+      R(X, Y + 15, 9, 7, cab); R(X + 1, Y + 19, 7, 2, burned ? '#141210' : '#2a3a44'); R(X + 1, Y + 22, 7, 1, '#1a1a1a');
+      if (burned) for (let i = 0; i < 8; i++) R(X + (hash2(X, i, 801) * 9 | 0), Y + (hash2(Y, i, 802) * 22 | 0), 1, 1, '#5a4a3a');
+    };
+    // FORT CORRAN, south yard: a truck rammed out through the south wall, a stalled convoy, sandbag lines, the covered stretchers
+    R(1460, 415, 22, 6, '#45473a'); for (let i = 0; i < 14; i++) R(1456 + (hash2(i, 3, 803) * 30 | 0), 410 + (hash2(i, 4, 804) * 12 | 0), 2, 1, hash2(i, 5, 805) > .5 ? '#8a8a80' : '#6e6e66');
+    armyTruck(1466, 398); for (let y = 330; y < 398; y += 3) { R(1467, y, 2, 1, '#3a3c30'); R(1473, y, 2, 1, '#3a3c30'); }   // and its tracks
+    armyTruck(1532, 322); armyTruck(1548, 320, true); armyTruck(1564, 340);
+    sandbags(x, 1490, 405, 40); sandbags(x, 1326, 404, 56);
+    for (let i = 0; i < 6; i++) { R(1490 + i * 4, 354, 3, 8, '#d8d6cc'); R(1490 + i * 4, 354, 3, 1, '#b8b6ac'); R(1490 + i * 4, 362, 3, 1, 'rgba(0,0,0,.3)'); }
+    trash(x, 1470, 334, 24, 811); trash(x, 1520, 386, 16, 812);
+    // KOAK: the station billboard by the road, its news van rolled on its side, a generator trailer, equipment cases
+    R(1350, 974, 1, 9, '#3a3c3e'); R(1374, 974, 1, 9, '#3a3c3e'); R(1340, 960, 46, 14, '#1a1a1a'); R(1341, 961, 44, 12, '#e8e4da'); R(1341, 969, 44, 4, '#b8302a');
+    textC(x, 'KOAK 88.1', 1363, 962, '#1a1a1a'); R(1342, 970, 2, 2, '#e8e4da'); R(1381, 970, 2, 2, '#e8e4da');
+    R(1442, 966, 18, 9, 'rgba(0,0,0,.35)'); R(1440, 960, 16, 7, '#e8e4da'); R(1440, 963, 16, 2, '#b8302a'); R(1440, 960, 16, 1, '#bcbab2'); R(1455, 961, 2, 5, '#2a3a44');
+    R(1444, 956, 5, 4, '#9aa0a4'); R(1445, 955, 3, 1, '#c8ccd0');   // the dish, knocked off the roof
+    R(1563, 994, 12, 6, '#6a6e72'); R(1564, 995, 10, 2, '#d9b02a'); R(1562, 1000, 2, 1, '#1a1a1a'); R(1573, 1000, 2, 1, '#1a1a1a');
+    for (const [cx, cy] of [[1512, 1000], [1517, 1002], [1510, 1004]]) R(cx, cy, 4, 2, '#2a2a2a');
+    // the east shore: a boat ramp with a truck still backed down it, a bait shop, kayaks pulled up on the sand, little docks
+    R(1198, 751, 30, 9, '#8a8a84'); for (let X = 1200; X < 1228; X += 3) R(X, 752, 1, 7, '#7a7a74'); DRY.push([1196, 750, 32, 11]);
+    car(x, 1224, 751, '#7a3b33', null, 'pickup'); R(1206, 754, 18, 1, '#3a3a3a');
+    R(1203, 752, 13, 5, '#e8e6de'); R(1203, 752, 13, 1, '#ffffff'); R(1206, 753, 4, 3, '#2a52c8'); R(1201, 753, 3, 3, 'rgba(27,50,64,.55)');   // the boat, half in the water
+    R(1238, 646, 20, 13, '#1a1a1a'); R(1239, 646, 18, 6, '#6a5a44'); R(1239, 652, 18, 6, '#a89a7a'); R(1243, 655, 4, 3, '#2a2a2a'); R(1249, 654, 6, 3, '#2a3a44');
+    R(1240, 660, 16, 5, '#3a7a8a'); text(x, 'BAIT', 1241, 660, '#e8e4da');
+    for (const [kx, ky, col] of [[1206, 638, '#c8302a'], [1209, 643, '#e8c02a'], [1205, 828, '#3a8a4a'], [1207, 833, '#e86a2a']]) { R(kx, ky, 10, 2, col); R(kx + 3, ky, 3, 2, '#1a1a1a'); }
+    for (const dy of [470, 544, 618, 798, 878]) { R(1186, dy, 18, 3, '#6b5034'); for (let X = 1187; X < 1204; X += 3) R(X, dy, 1, 3, '#5a4128'); DRY.push([1186, dy, 18, 3]); }
+    // the freight yard: stacked containers, a forklift, a semi trailer with its doors open, a fuel tanker nobody drove away
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) { const [a, b] = pick(() => hash2(i, r, 813), CONT); container(x, 1186 + i * 15, 1052 + r * 7, a, b); }
+    R(1124, 1078, 7, 7, '#d9b02a'); R(1125, 1079, 5, 3, '#2a2a2a'); R(1131, 1080, 4, 1, '#8a8e90'); R(1131, 1083, 4, 1, '#8a8e90'); R(1125, 1085, 2, 1, '#1a1a1a'); R(1129, 1085, 2, 1, '#1a1a1a');
+    R(938, 1052, 36, 9, 'rgba(0,0,0,.35)'); R(936, 1050, 30, 8, '#d8d6cc'); for (let X = 938; X < 966; X += 3) R(X, 1051, 1, 6, '#c4c2b8');
+    R(966, 1050, 2, 8, '#3a3a3a'); R(968, 1050, 8, 8, '#2e5a8a'); R(973, 1051, 3, 6, '#1c2a34'); R(934, 1049, 2, 3, '#d8d6cc'); R(934, 1056, 2, 3, '#d8d6cc');
+    R(940, 1078, 30, 7, 'rgba(0,0,0,.35)'); R(938, 1076, 26, 7, '#b8bcc0'); R(938, 1076, 26, 2, '#e0e4e8'); R(938, 1081, 26, 1, '#8a8e92');
+    R(964, 1076, 2, 7, '#3a3a3a'); R(966, 1076, 8, 7, '#b8302a'); R(971, 1077, 3, 5, '#1c2a34'); R(944, 1078, 12, 2, '#b8302a'); R(945, 1078, 10, 1, '#e8e4da');
+    // the mall: a FEMA banner over the doors, cars left crooked in the lot, a line of carts, a Guard checkpoint behind sandbags
+    R(558, 1105, 30, 9, '#1a1a1a'); R(559, 1106, 28, 7, '#e8e4da'); textC(x, 'FEMA', 573, 1107, '#1f3f8a');
+    car(x, 518, 1148, '#2e5a8a'); car(x, 562, 1171, '#c8862a'); car(x, 612, 1142, '#6a6e72'); carV(x, 652, 1158, '#a8402e'); carV(x, 734, 1140, '#3a7a4a'); car(x, 588, 1186, '#3f3a34');
+    for (let i = 0; i < 9; i++) { R(600 + i * 4, 1131, 3, 2, '#9aa0a4'); R(600 + i * 4, 1133, 1, 1, '#4a4a4a'); }
+    sandbags(x, 694, 1178, 46); car(x, 670, 1186, '#4a5a3a', '#3a4a2a', 'suv');
+    // downtown: more wrecks in the Fresh Market lot and outside Fire Station 3
+    car(x, 694, 598, '#7a3b33'); carV(x, 728, 588, '#3f5466'); car(x, 652, 612, '#2a2622'); trash(x, 660, 600, 14, 814);
+    car(x, 260, 876, '#24201a', '#1a1814'); trash(x, 300, 880, 12, 815);
+  }
   // ---- trees scattered over the bare grass: anywhere a patch of plain ground is still empty after everything else is drawn,
   //      an autumn tree (now and then a dead one) takes root. Lawns, fields, lots and roads aren't plain ground, so they stay as they are.
   {
