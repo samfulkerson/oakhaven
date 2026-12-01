@@ -3510,17 +3510,21 @@ function drawSprite(img, x, y, flip, scale = 1, alpha = 1, lying = false) {
 }
 function poseOf(e) { return e.moving ? ((e.step / 2.5 | 0) % 2 ? 'w0' : 'w1') : 'stand'; }
 
+// the actors drawn this frame: a light fixed to a wall (the laundromat's candles, lantern and floodlights) hides behind anyone standing in front of it
+let FRONT = [];
+const behind = (px, py) => FRONT.some(a => a.y >= py && a.y - 15 <= py && Math.abs(a.x - px) <= 4);
+const PB = (c, x, y, col, w = 1, h = 1) => { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (!behind(x + i, y + j)) P(c, x + i, y + j, col); };
 // things that give off their own light: drawn into the albedo in plain mode, into an emissive layer in FX mode
 function drawEmissive(c, dark, inView, part) {
   if (part !== 'late') {
     for (let i = 0; i < 5; i++) P(c, BARREL[0] - 2 + (rand() * 5 | 0), BARREL[1] - 5 - (rand() * 4 | 0), rand() < .4 ? '#f6d36a' : '#e8742a');
     for (const [fx, fy, n] of [[744, 44, 14], [690, 704, 8]]) if (inView(fx, fy)) for (let i = 0; i < n; i++) P(c, fx - 6 + (rand() * 12 | 0), fy - (rand() * 7 | 0), rand() < .35 ? '#f6d36a' : rand() < .6 ? '#e8742a' : '#c83a1a');
-    if (people.some(e => e.inside)) { P(c, 440, 488, '#ffcf6a'); P(c, 440, 487, '#fff2b8'); }
+    if (people.some(e => e.inside)) { PB(c, 440, 488, '#ffcf6a'); PB(c, 440, 487, '#fff2b8'); }
     if (dark > .3) for (const [wx, wy] of clearedWins()) if (inView(wx, wy)) P(c, wx, wy, (frame + wx * 7) % 97 < 90 ? '#ffcf6a' : '#c98a3a');
     if (powered('substation')) { P(c, 407, 355, '#3fbf6a', 5, 9); P(c, 405, 357, '#3fbf6a', 9, 5); P(c, 408, 356, '#8fe8a8', 3, 1); for (const [lx, ly] of STREETLIGHTS) P(c, lx, ly, '#fff2b8', 2, 1); P(c, 733, 488, 'rgba(255,90,70,.6)', 18, 1); }
     if (powered('diner')) { P(c, 534, 366, '#e04a8a', 40, 7); textC(c, 'DINER', 554, 367, '#ffe8f2'); P(c, 514, 374, 'rgba(255,230,170,.45)', 30, 4); P(c, 564, 374, 'rgba(255,230,170,.45)', 30, 4); }
     if (powered('gas')) { P(c, 504, 486, '#1a1a1a', 17, 7); text(c, '3.99', 506, 488, '#ffb84a'); P(c, 569, 479, 'rgba(255,235,190,.5)', 9, 4); P(c, 590, 479, 'rgba(255,235,190,.5)', 9, 4); }
-    if (powered('laundromat')) { FENCE_LAMPS.forEach(([cx, cy], i) => { if (!lampOut(i)) P(c, cx, cy, '#fff8d8', 2, 2); }); P(c, 423, 486, '#fff2b8', 2, 2); P(c, 405, 488, '#f6d36a'); P(c, 409, 489, '#f6d36a'); P(c, 438, 488, '#f6d36a'); }
+    if (powered('laundromat')) { FENCE_LAMPS.forEach(([cx, cy], i) => { if (!lampOut(i)) PB(c, cx, cy, '#fff8d8', 2, 2); }); PB(c, 423, 486, '#fff2b8', 2, 2); PB(c, 405, 488, '#f6d36a'); PB(c, 409, 489, '#f6d36a'); PB(c, 438, 488, '#f6d36a'); }
     if (powered('hospital')) { for (let X = 512; X < 608; X += 8) if (X < 550 || X > 568) P(c, X, 260, 'rgba(255,245,220,.6)', 5, 3); if ((frame >> 5) % 2) P(c, 608, 207, '#ff3a2a'); }
     if (powered('airport')) { P(c, 593, 104, 'rgba(200,235,255,.5)', 30, 8); P(c, 422, 159, 'rgba(255,240,200,.35)', 136, 6); if ((frame >> 5) % 2) P(c, 608, 90, '#ff3a2a'); for (let X = 232; X < 820; X += 20) { P(c, X, 28, '#fff2b8'); P(c, X, 61, '#fff2b8'); } }
     if (powered('lighthouse')) P(c, 994, 33, '#fffbe0', 5, 2);
@@ -3652,6 +3656,7 @@ function draw() {
   dogStep(); if (dog && !dog.hidden && inView(dog.x, dog.y)) actors.push(dog);
   for (const z of zombies) if (inView(z.x, z.y)) actors.push(z);
   actors.sort((a, b) => a.y - b.y);
+  FRONT = actors;
   for (const a of actors) {
     if (a.kind === 'dog') { drawDog(a); continue; }
     if (a.kind === 'z') {
