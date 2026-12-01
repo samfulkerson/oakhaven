@@ -1189,16 +1189,47 @@ function buildBG() {
   P(x, 886, 832, '#141414', 22, 30); P(x, 887, 834, '#a8302a', 20, 26); P(x, 887, 834, '#141414', 20, 2); P(x, 891, 840, '#e8e4da', 12, 10); P(x, 892, 842, '#1c2a34', 10, 2); P(x, 895, 836, '#2a2a2a', 4, 4); P(x, 886, 856, '#e8e4da', 22, 1);
   for (let y = 836; y < 860; y += 4) { P(x, 885, y, '#1a1a1a', 1, 3); P(x, 908, y, '#1a1a1a', 1, 3); }
   DRY.push([884, 830, 26, 34]);
-  // cargo ship Mara (bow north)
-  const sx = 902, sy = 420, sw = 64, sh = 220;
-  for (let r = 0; r < sh; r++) { const w = r < 30 ? Math.round(sw * Math.sqrt(r / 30)) : sw; const ox = sx + ((sw - w) >> 1); P(x, ox, sy + r, '#1a1212', w, 1); if (w > 4) P(x, ox + 2, sy + r, r % 9 === 0 ? '#4a3232' : '#3a2424', w - 4, 1); }
-  P(x, sx + 6, sy + 34, '#4a4a42', sw - 12, 140);
-  for (let y = sy + 38; y < sy + 168; y += 7) for (let X = sx + 8; X < sx + sw - 20; X += 15) { if (hash2(X, y, 107) < .2) continue; const [a, b] = pick(() => hash2(X, y, 108), CONT); container(x, X, y, a, b); }
-  P(x, sx + 8, sy + 180, '#d8d6cc', sw - 16, 28); for (let X = sx + 10; X < sx + sw - 10; X += 4) P(x, X, sy + 184, '#1c2a34', 2, 3); P(x, sx + 8, sy + 192, '#bcbab2', sw - 16, 1);
-  P(x, sx + 26, sy + 196, '#b8302a', 12, 10); P(x, sx + 26, sy + 196, '#141414', 12, 2);
-  textC(x, 'MARA', sx + sw / 2, sy + sh - 9, '#d8d6cc');
-  P(x, 880, 518, '#6b5034', 22, 4); for (let i = 0; i < 22; i += 2) P(x, 880 + i, 518, '#5a4128', 1, 4);
-  SMOKE.push([sx + 32, sy + 196, 1]);
+  // cargo ship Mara (bow north): a long hull that narrows to a sharp bow, bays of containers stowed lengthwise and lashed down,
+  // a forecastle with winches and anchor chain, the white accommodation block near the stern with bridge wings, lifeboats and a funnel
+  const sx = 902, sy = 420, sw = 64, sh = 220, cx3 = sx + sw / 2;
+  const hullW = r => r < 54 ? sw * Math.pow(r / 54, .55) : r > sh - 10 ? sw - (r - (sh - 10)) * 1.6 : sw;
+  for (let r = 0; r < sh; r++) {
+    const w = Math.max(2, Math.round(hullW(r))), ox = Math.round(cx3 - w / 2);
+    P(x, ox, sy + r, '#141010', w, 1);                                                     // the hull's black topside
+    if (w > 6) { P(x, ox + 2, sy + r, '#6a2620', w - 4, 1); P(x, ox + 1, sy + r, '#2a2222'); P(x, ox + w - 2, sy + r, '#2a2222'); }   // red deck, a dark rail
+  }
+  for (let r = 8; r < sh - 6; r += 3) { const w = Math.round(hullW(r)); P(x, Math.round(cx3 - w / 2), sy + r, '#3a3232'); P(x, Math.round(cx3 + w / 2) - 1, sy + r, '#3a3232'); }   // rail stanchions
+  // forecastle: a mast, two winches, the anchor chains running to the hawse pipes
+  P(x, cx3 - 1, sy + 14, '#d8d6cc', 2, 2); P(x, cx3, sy + 10, '#8a8e90', 1, 5);
+  for (const dx of [-10, 7]) { P(x, cx3 + dx, sy + 30, '#3a3e42', 4, 4); P(x, cx3 + dx + 1, sy + 31, '#6a6e72', 2, 2); for (let i = 0; i < 9; i++) P(x, cx3 + dx + 1 + Math.sign(dx) * (i >> 1), sy + 29 - i, i % 2 ? '#5a5a54' : '#3a3a34'); }
+  P(x, sx + 10, sy + 44, '#9a2e24', sw - 20, 2);                                           // the breakwater
+  // the container bays: 40-footers stowed fore-and-aft, eight across, with a lashing bridge between bays
+  const BAY0 = sy + 50, BAYH = 14, NB = 8, cols = 8, cw = 6;
+  for (let b = 0; b < NB; b++) {
+    const by = BAY0 + b * (BAYH + 2);
+    P(x, sx + 4, by - 2, '#5a5e60', sw - 8, 2); P(x, sx + 4, by - 2, '#8a8e90', sw - 8, 1);           // lashing bridge
+    for (let k = 0; k < cols; k++) {
+      if (hash2(b, k, 131) < .07) { P(x, sx + 7 + k * (cw + 1), by, '#4a4e50', cw, BAYH); continue; }  // an empty slot: the hatch cover shows
+      const [col, dk] = pick(() => hash2(b, k, 132), CONT), X = sx + 7 + k * (cw + 1);
+      P(x, X, by, col, cw, BAYH); for (let j = 1; j < BAYH; j += 2) P(x, X + 1, by + j, dk, cw - 2, 1);  // corrugated roof
+      P(x, X, by, 'rgba(255,255,255,.15)', cw, 1); P(x, X + cw - 1, by, dk, 1, BAYH); P(x, X, by + BAYH - 1, 'rgba(0,0,0,.3)', cw, 1);
+    }
+  }
+  // the accommodation block, set near the stern: bridge wings over the side, a row of bridge windows, a radar mast
+  const ay = BAY0 + NB * (BAYH + 2) + 2;
+  P(x, sx - 3, ay, '#bcbab2', sw + 6, 3); P(x, sx - 3, ay, '#e8e6de', sw + 6, 1);          // the bridge deck and its wings
+  for (let X = sx; X < sx + sw - 2; X += 3) P(x, X, ay + 1, '#1c2a34', 2, 1);              // bridge windows
+  P(x, sx + 6, ay + 3, '#e2e0d8', sw - 12, 18); P(x, sx + 6, ay + 3, '#f2f0e8', sw - 12, 1);
+  for (let y = ay + 6; y < ay + 20; y += 4) for (let X = sx + 9; X < sx + sw - 9; X += 4) P(x, X, y, '#3a4a54', 2, 2);   // cabin portholes
+  P(x, cx3 - 1, ay + 4, '#8a8e90', 2, 6); P(x, cx3 - 5, ay + 6, '#8a8e90', 10, 1); P(x, cx3 + 3, ay + 5, '#e03a2e');       // the radar mast
+  // lifeboats in their davits either side, and the funnel behind
+  for (const lx of [sx + 1, sx + sw - 5]) { P(x, lx, ay + 6, '#e8642a', 4, 11); P(x, lx + 1, ay + 7, '#f6a43a', 2, 9); P(x, lx, ay + 6, '#1a1a1a', 4, 1); }
+  const fy = ay + 23; P(x, cx3 - 6, fy, '#1a1a1a', 12, 9); P(x, cx3 - 5, fy + 1, '#b8302a', 10, 5); P(x, cx3 - 5, fy + 3, '#e8e6de', 10, 1); P(x, cx3 - 3, fy + 2, '#141414', 6, 2);
+  // the stern: mooring winches and bollards, the name
+  for (const dx of [-14, 10]) { P(x, cx3 + dx, sy + sh - 12, '#3a3e42', 4, 3); P(x, cx3 + dx + 1, sy + sh - 11, '#6a6e72', 2, 1); }
+  textC(x, 'MARA', cx3, sy + sh - 7, '#d8d6cc');
+  P(x, 880, 518, '#6b5034', 22, 4); for (let i = 0; i < 22; i += 2) P(x, 880 + i, 518, '#5a4128', 1, 4);   // the gangway to the quay
+  SMOKE.push([cx3, fy + 2, 1]);
   // gantry cranes reaching over the water
   const crane = (X, Y) => {
     P(x, X, Y, '#d9b02a', 2, 22); P(x, X + 22, Y, '#d9b02a', 2, 22); P(x, X - 2, Y, '#b8901a', 28, 3);
@@ -1212,7 +1243,27 @@ function buildBG() {
   for (const [bx, by] of [[904, 300], [960, 360], [930, 700], [990, 520]]) { P(x, bx, by, '#b8302a', 2, 2); P(x, bx - 1, by + 2, 'rgba(255,255,255,.2)', 4, 1); }
   for (let i = 0; i < 16; i++) P(x, 980 + i, 690 - i, '#8a8a84'); P(x, 974, 692, '#e8e4da', 18, 3); P(x, 974, 692, 'rgba(27,50,64,.6)', 18, 3);
   P(x, 850, 120, '#6b5034', 60, 4); for (let X = 852; X < 910; X += 8) P(x, X, 124, '#3b2c20', 1, 3);
-  for (const [bx, by, col] of [[858, 108, '#e8e6de'], [880, 128, '#2a52c8'], [898, 108, '#c86a2a']]) { P(x, bx, by, col, 10, 4); P(x, bx + 2, by + 1, '#3a2a1a', 6, 2); }
+  // the marina: three small boats tied up along the dock, bows out, each with a little cabin, a windshield and an outboard motor
+  const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+  const boat = (bx, by, hull, trim, dir) => {          // top-down, 17 long and 7 wide; dir 1 = bow to the right
+    const L = 17, at2 = c => dir > 0 ? bx + c : bx + L - 1 - c, dk = shade(hull, .55), lt = shade(hull, 1.15);
+    P(x, Math.min(at2(1), at2(L - 2)), by + 7, 'rgba(0,0,0,.25)', L - 3, 1);                               // a shadow on the water
+    for (let c = 0; c < L; c++) {
+      const hw = c <= 8 ? 3 : 3 * (1 - Math.pow((c - 8) / 8.2, 1.4)), top = Math.round(by + 3 - hw), bot = Math.round(by + 3 + hw);
+      for (let r = top; r <= bot; r++) P(x, at2(c), r, r === top ? lt : r === bot ? dk : hull);
+      if (c === 0) P(x, at2(c), top, dk, 1, bot - top + 1);
+    }
+    for (let c = 1; c < 4; c++) P(x, at2(c), by + 1, '#cfc8b4', 1, 5);                                    // the cockpit
+    P(x, at2(1), by + 1, trim, 1, 5);                                                                       // a stripe across the transom
+    for (let c = 4; c < 9; c++) P(x, at2(c), by + 1, '#f2eee2', 1, 5);                                    // the cabin
+    for (let c = 5; c < 8; c++) { P(x, at2(c), by + 1, '#2a3a44'); P(x, at2(c), by + 5, '#2a3a44'); }      // cabin windows
+    P(x, at2(9), by + 1, '#6aa0b8', 1, 5); P(x, at2(9), by + 2, '#a8d4e4', 1, 2);                         // the windshield
+    P(x, at2(12), by + 3, trim); P(x, at2(13), by + 3, trim);                                              // a stripe up the bow
+    P(x, at2(-1), by + 2, '#2a2a2a', 1, 3); P(x, at2(-2), by + 3, '#1a1a1a');                             // the outboard motor
+    P(x, at2(L), by + 3, 'rgba(255,255,255,.22)'); P(x, at2(L + 1), by + 3, 'rgba(255,255,255,.12)');      // a ripple at the bow
+  };
+  boat(852, 110, '#e8e6de', '#2a52c8', 1); boat(888, 109, '#c86a2a', '#e8e6de', -1); boat(868, 126, '#2a52c8', '#e8e6de', 1);
+  for (const [lx, ly] of [[862, 117], [895, 116], [878, 125]]) P(x, lx, ly, '#c8b890', 1, 3);              // mooring lines to the dock
   for (let a = -16; a <= 16; a++) for (let b = -12; b <= 12; b++) if (a * a / 256 + b * b / 144 < 1 && hash2(a, b, 109) > .2) P(x, 996 + a, 62 + b, hash2(a, b, 110) > .5 ? '#5a5650' : '#6e6a64');
   P(x, 993, 36, '#e8e6de', 7, 26); for (let y = 40; y < 62; y += 8) P(x, 993, y, '#b8302a', 7, 3); P(x, 992, 32, '#2a2a2a', 9, 4); P(x, 994, 33, '#f6e8a0', 5, 2); P(x, 991, 31, '#1a1a1a', 11, 1);
   LIGHTS.push([996, 33, 10, .9, '255,240,170', 'steady', 'lighthouse'], [996, 33, 0, 1, '255,240,170', 'beam', 'lighthouse']);
