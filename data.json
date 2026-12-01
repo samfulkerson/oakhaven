@@ -4202,7 +4202,7 @@
    },
    "camp": [
     "Frost has a plan, and it starts with fuel. One generator and 30 liters won't get us through the winter, or keep the floodlights on when the horde hits on Day 28. First goal: the gas station's pumps. Elias overheard. \"Out back, behind the propane cage. Breaker's on the left.\" He used to fill up there every Sunday after church, with the boys. Frost checked. Elias was right.",
-    "The Funhouse paid off. Behind the concession stand, Tanny, Artemis and Gabe found the back stock nobody ever sold: cases of nacho cheese pouches, popcorn kernels and boxes of cotton candy sugar (+12 food). Tanny wanted the mirror maze. They carried it home panel by panel, and Artemis is standing the mirrors along the fence under the floodlights, so on horde night the light reaches twice as far. And behind the last mirror, Gabe found a sleeping bag, a row of empty cans and a candle burned down to nothing. Somebody has been living in the Funhouse. In a room full of mirrors, nobody could tell how many.",
+    "The Funhouse paid off. Behind the concession stand, Tanny, Artemis and Gabe found the back stock nobody ever sold: cases of nacho cheese pouches, popcorn kernels and boxes of cotton candy sugar (+12 food). And behind the last mirror, Gabe found a sleeping bag, a row of empty cans and a candle burned down to nothing. Somebody has been living in the Funhouse. In a room full of mirrors, nobody could tell how many.",
     "Camp jobs: 4 of them (foraging the block): +4 food; Mateen (the farm plots): +3 food; 4 of them (pipe taps and filters): +8 water; Marco and Kathryn (snares and hunting): +2 food; Victoria stretched every meal: +5 food.",
     "Rain catchers: 43 of us, barrels on every roof and gutter: +22 water. A storm came through and the barrels overflowed. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen)."
    ],
@@ -4277,13 +4277,6 @@
    "id": "wheelbarrow",
    "day": 22,
    "note": "Hudson's wheelbarrow from the 4-H show barn: runs bring home more"
-  },
-  {
-   "id": "mirrors",
-   "name": "Mirror maze panels",
-   "by": "Tanny",
-   "day": 24,
-   "note": "The Funhouse mirror maze, carried home panel by panel and set along the fence under the floodlights: on horde night the light reaches twice as far."
   }
  ],
  "income": [

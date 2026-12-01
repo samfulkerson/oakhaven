@@ -547,8 +547,6 @@ def horde_night(data, rng, day):
     if lit:                                               # the floodlights: the light draws more of them in, but now the shooters can see
         shooters = sum(1 for s in fit if s.get("role") == "Sharpshooter" or any(g.get("icon") in ("rifle", "pistol") for g in s.get("gear", [])))
         flood = FLOOD_BASE + FLOOD_PER_SHOOTER * shooters
-        if has_feat(data, "mirrors"):                   # the Funhouse mirror panels along the fence throw the light twice as far
-            flood = round(flood * 1.5)
         defense += flood
     cutter = next((n for n in data.get("npcs", []) if n.get("status") == "outside" and (n.get("cut_light") or {}).get("horde_day") == day), None)
     cut_lost = 0
