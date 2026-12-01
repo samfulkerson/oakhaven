@@ -639,10 +639,35 @@ def plan_day_runs(data, new_day, rng):
     h = data.get("horde") or {}
     safe = h.get("day") is not None and 0 <= h["day"] - new_day <= 1          # no injuries right before a horde night
     n = max(1, min(3, len(fit) // 4))          # a few small runs a day, not a constant stream
+    # runs Sam asked for by hand ("planned_day_runs": {day, time, dest, place, crew, line, scare, find}) go first, as written
+    planned, later = [], []
+    for p in data.get("planned_day_runs") or []:
+        (planned if p.get("day") == new_day else later if p.get("day", 0) > new_day else []).append(p)
+    if later:
+        data["planned_day_runs"] = later
+    else:
+        data.pop("planned_day_runs", None)
+    fit_names = {s["name"] for s in fit}
+    runs = []
+    for p in planned:
+        if not all(n in fit_names for n in p["crew"]):          # someone's hurt or busy: the run waits a day, the whole crew goes together
+            p["day"] = new_day + 1
+            data.setdefault("planned_day_runs", []).append(p)
+            continue
+        crew = p["crew"]
+        if p.get("report"):                     # what they come back with goes into the next night's report
+            data.setdefault("story_queue", []).append({"day": new_day + 1, "who": crew[0], **p["report"]})
+        run = {k: v for k, v in p.items() if k not in ("day", "report")}
+        run.update(crew=crew, find=p.get("find", {}), event=p.get("event", "scare" if p.get("scare") else "ok"))
+        runs.append(run)
+        fit = [s for s in fit if s["name"] not in crew]
     pool = sorted(fit, key=lambda s: (trips(s), rng.random()))      # the least-used people go first
     used = {k: 0 for k in DAY_CAP}
-    runs = []
-    for i, t in enumerate(sorted(rng.sample(DAY_TIMES, n))):
+    for r in runs:
+        for k, v in r["find"].items():
+            used[k] = used.get(k, 0) + v
+    free_times = [t for t in DAY_TIMES if t not in {r["time"] for r in runs}]
+    for i, t in enumerate(sorted(rng.sample(free_times, min(n, len(free_times))))):
         crew = [pool.pop(0)["name"] for _ in range(2 if len(pool) >= 2 and len(fit) > 3 else 1) if pool]
         if not crew:
             break
@@ -668,6 +693,7 @@ def plan_day_runs(data, new_day, rng):
         elif risk < .17:
             run.update(event="scare", scare=f"{crew[-1]}: " + rng.choice(SCARES))
         runs.append(run)
+    runs.sort(key=lambda r: r["time"])
     data["day_runs"] = {"day": new_day, "runs": runs}
 
 
@@ -681,7 +707,7 @@ def settle_day_runs(data, day, rng):
         for k, v in r.get("find", {}).items():
             total[k] = total.get(k, 0) + v
         what = ", ".join(f"+{v} {UNITS[k]}" for k, v in r.get("find", {}).items()) or "nothing"
-        place = next((place_name("run", x) for x in data.get("runs", []) if x["dest"] == r["dest"]), r["dest"].title())
+        place = r.get("place") or next((place_name("run", x) for x in data.get("runs", []) if x["dest"] == r["dest"]), r["dest"].title())
         lines.append(f"{' & '.join(r['crew'])} → {place} ({r['time']}): {what}" + (" (a close call)" if r["event"] == "scare" else ""))
         for name in r["crew"]:
             s = next((s for s in data["survivors"] if s["name"] == name), None)
@@ -967,6 +993,8 @@ def keep_stockpile(data, outings, rng, new_day):
             continue
         if b.get("item") and b.get("amt"):
             add(b["item"], b["amt"], b.get("why", "story"))
+        if b.get("intel"):                       # a scouting report: what the scouts saw changes how the camp holds on horde night
+            data.setdefault("intel", {}).update(b["intel"])
         notes.append(b["text"])
     left = [b for b in queue if b.get("day", 0) > new_day]
     if left:

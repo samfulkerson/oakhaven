@@ -4633,5 +4633,32 @@
    "who": "Sam",
    "text": "The first snow came the morning after the horde. It fell all day, soft and quiet, over the fence, the yard, the street, and everything the horde left in it. The leaves are gone. Winter is here."
   }
+ ],
+ "planned_day_runs": [
+  {
+   "day": 26,
+   "time": "08:40",
+   "dest": "fortwall",
+   "place": "Fort Corran",
+   "crew": [
+    "Tanny",
+    "Kathryn"
+   ],
+   "scare": "Tanny: South wall's open. A truck went straight through it. The yard's full of them. Uniforms. Soldiers, dozens, and they heard the wire. We're pulling back.",
+   "line": "Kathryn: Couldn't get past the fence. Too many of them. Going home the long way, west, to get eyes on the horde.",
+   "report": {
+    "text": "Tanny and Kathryn went to scout Fort Corran. They got as far as the south wall, where an army truck had rammed straight out through it, and no farther. The yard was full of the dead in uniform, dozens of soldiers, and they all turned at the sound of the wire. No way in and nothing useful, so the scouts left. On the way home they swung west and watched the horde gather. The twins are out front like always. It's big, it's still growing, and it's drifting toward the west fence. Their call: it hits horde night, after dark, straight at the west side.",
+    "intel": {
+     "horde_day": 28,
+     "defense": 40,
+     "by": [
+      "Tanny",
+      "Kathryn",
+      "Marco"
+     ],
+     "note": "Tanny and Kathryn watched the horde gather west of town on the way back from the Fort: it's coming straight at the west fence, and the camp knows where to hold."
+    }
+   }
+  }
  ]
 }

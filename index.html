@@ -711,6 +711,7 @@ const POIS = {
   fair: { name: 'Fairground', area: 'Eastside', box: [1316, 668, 28, 20], door: [1330, 688], entry: [1280, 694], approach: [[1330, 694], [1330, 691]], win: [[1500, 600], [1390, 780]] },
   prison: { name: 'Blackrock Penitentiary', area: 'The Bay', box: [1010, 300, 120, 160], door: [1010, 380], locked: true, nosolid: true },
   fort: { name: 'Fort Corran', area: 'Eastside', box: [1310, 40, 280, 380], door: [1310, 240], locked: true, nosolid: true },
+  fortwall: { name: 'Fort Corran south wall', area: 'Eastside', box: [1460, 404, 24, 12], door: [1470, 421], entry: [1280, 434], approach: [[1340, 438], [1470, 438], [1470, 424]], win: [], nosolid: true },
   checkpoint: { name: 'Army checkpoint', area: 'Eastside', box: [1222, 262, 44, 28], door: [1244, 290], entry: [1280, 300], approach: [[1244, 300], [1244, 293]], win: [[1230, 284], [1258, 284]] },
   surplus: { name: 'Army surplus store', area: 'Eastside', box: [1222, 330, 48, 30], door: [1246, 360], entry: [1280, 370], approach: [[1246, 370], [1246, 363]], win: [[1231, 357], [1261, 357]] },
   funhouse: { name: 'Fun House', area: 'Fairground', box: [1322, 600, 56, 34], door: [1350, 634], entry: [1280, 694], approach: [[1350, 694], [1350, 637]], win: [[1329, 630], [1371, 630]] },
@@ -3304,7 +3305,8 @@ function stepDayRuns() {
   for (const x of DAY_RUNS) {
     if (x.state !== 'pending' || h < x.at) continue;
     if (h - x.at > 1) { tallyFind(x); continue; }     // already over before this page opened
-    const r = DATA.runs.find(q => q.dest === x.dest), crew = x.crew.map(n => byName[n]).filter(Boolean);
+    // a planned run can go somewhere that isn't a mission (Tanny's look at the Fort): it gets its own run card for the day
+    const r = DATA.runs.find(q => q.dest === x.dest) || (POIS[x.dest] && POIS[x.dest].path && (x.r || (x.r = { dest: x.dest, difficulty: 'hard', squad: [], place: x.place || POIS[x.dest].name, status: 'queued' }))), crew = x.crew.map(n => byName[n]).filter(Boolean);
     if (!r || !crew.length) { tallyFind(x); continue; }
     if (active.some(a => a.r === r) || crew.some(e => e.mode === 'run' || e.mode === 'away' || e.mode === 'watch')) continue;    // wait until they're free
     x.state = 'out'; launch(r, crew, x);
