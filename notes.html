@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oakhaven Found Notes</title>
+<meta name="description" content="Notes, letters and diaries the Oakhaven survivors found on their runs, written by the people who were here when it started.">
+<meta property="og:title" content="Oakhaven Found Notes">
+<meta property="og:description" content="What the people of Oakhaven left behind.">
+<meta property="og:image" content="scrapbook/day7-ranger-4.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Found notes: the same gunmetal console as the live map, holding the notes, letters and diaries the survivors
+   brought home from their runs, each on its own scrap of paper, newest on top. */
+:root{
+  --bg:#0c0f11; --bg-2:#10151a; --panel:#141a1e; --line:#253037; --line-2:#34424b;
+  --fg:#e7e9e4; --muted:#8a979d; --dim:#5f6c72;
+  --accent:#f2a93b; --accent-ink:#1b1206; --accent-soft:rgba(242,169,59,.14);
+  --paper:#2b251d; --paper-2:#332b21; --paper-ink:#efe3cc; --paper-dim:#b9a98c;
+  --frame:#ece6d8; --frame-ink:#2a2620;
+  --f-pixel:"Pixelify Sans","Courier New",monospace;
+  --f-head:"Chakra Petch","Barlow","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --f-hand:"Caveat","Bradley Hand","Segoe Print",cursive;
+  --r:4px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.5;min-height:100vh;
+  background:radial-gradient(1200px 500px at 70% -10%,rgba(242,169,59,.06),transparent 60%),radial-gradient(900px 600px at 0% 30%,rgba(80,120,110,.07),transparent 60%),var(--bg)}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1180px;margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* top bar, as on the map */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(16,21,26,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.topbar::before{content:"";display:block;height:3px;background:repeating-linear-gradient(-45deg,var(--accent) 0 10px,#1b1206 10px 20px);opacity:.9}
+.topbar .inner{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;min-width:0}
+.brand b{font-family:var(--f-pixel);font-weight:700;font-size:24px;letter-spacing:.06em;line-height:1}
+.brand b span{color:var(--accent)}
+@media (max-width:420px){.brand small{display:none}}
+.brand small{font-family:var(--f-head);font-weight:600;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.back{margin-left:auto;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--accent);border-radius:var(--r);padding:8px 14px;white-space:nowrap}
+.back:hover{filter:brightness(1.08)}
+.back svg{width:15px;height:15px}
+
+/* intro */
+.hero{padding-block:28px 6px}
+.kicker{font-family:var(--f-head);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-family:var(--f-head);font-weight:700;font-size:clamp(38px,7.5vw,62px);line-height:.95;margin:8px 0 12px;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.hero p{margin:0;color:var(--muted);max-width:60ch;text-wrap:pretty}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stat{font-family:var(--f-mono);font-size:12px;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px}
+.stat b{color:var(--fg);font-weight:500}
+
+/* the notes */
+.pile{display:grid;gap:42px;padding-block:22px 60px;max-width:760px;margin-inline:auto}
+.note{position:relative;margin:0;padding:30px clamp(18px,5vw,44px) 26px clamp(26px,6vw,54px);color:#2a2620;border-radius:2px;
+  transform:rotate(var(--rot,0deg));box-shadow:0 18px 36px -14px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.4)}
+.note.lined{background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,110,160,.28) 31px 32px),linear-gradient(90deg,transparent 0 clamp(18px,4.4vw,40px),rgba(200,70,60,.35) 0 calc(clamp(18px,4.4vw,40px) + 1px),transparent 0),#efe8d6;
+  background-position:0 22px,0 0,0 0}
+.note.plain{background:radial-gradient(120% 90% at 80% 10%,rgba(255,255,255,.25),transparent 60%),#e8dcc0}
+.note.receipt{background:#f1efe8;max-width:420px;padding-left:clamp(18px,5vw,34px);
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle at 6px 0,transparent 5px,#000 5.5px) bottom left/12px 8px repeat-x;
+          mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,radial-gradient(circle at 6px 0,transparent 5px,#000 5.5px) bottom left/12px 8px repeat-x}
+.note.receipt .text{font-family:var(--f-mono);font-size:14.5px;line-height:1.6;color:#3a3630}
+.note::before{content:"";position:absolute;top:-12px;left:calc(50% - 44px + var(--tx,0px));width:88px;height:24px;transform:rotate(var(--trot,-3deg));
+  background:repeating-linear-gradient(90deg,rgba(242,169,59,.55) 0 6px,rgba(242,169,59,.42) 6px 12px);box-shadow:0 1px 2px rgba(0,0,0,.25);opacity:.85}
+.note .tag{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 14px}
+.note .stamp{font-family:var(--f-head);font-weight:700;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#b8452a;border:2px solid currentColor;border-radius:3px;padding:2px 7px;transform:rotate(-2deg)}
+.note .what{font-family:var(--f-mono);font-size:12px;color:#6b6252}
+.note .text{font-family:var(--f-hand);font-weight:500;font-size:clamp(22px,3.2vw,26px);line-height:32px;white-space:pre-line;margin:0;text-wrap:pretty}
+.note .found{display:block;margin-top:20px;line-height:1.7;padding-top:10px;border-top:1px dashed rgba(42,38,32,.25);font-family:var(--f-mono);font-size:12px;color:#6b6252}
+.note .found b{color:#2a2620;font-weight:500}
+.still{max-width:760px;margin:0 auto 30px;border:1px dashed var(--line-2);border-radius:6px;padding:18px 20px;color:var(--muted);text-align:center;font-size:14px}
+.still b{color:var(--fg);font-family:var(--f-mono);font-weight:500}
+.empty{color:var(--muted);padding:30px 0}
+@media (max-width:520px){.note{--rot:0deg !important}}
+footer{color:var(--dim);font-size:12.5px;padding-bottom:40px;text-align:center}
+</style>
+
+<header class="topbar gut">
+  <div class="inner">
+    <a class="brand" href="./"><b>OAK<span>HAVEN</span></b><small>Found notes</small></a>
+    <a class="back" href="./">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      Live map
+    </a>
+  </div>
+</header>
+
+<main class="gut">
+  <div class="inner">
+    <section class="hero">
+      <div class="kicker">Left behind</div>
+      <h1>Found notes</h1>
+      <p>Notes, letters and diaries the survivors brought home from their runs. Written by the people who were here when it started. Newest on top.</p>
+      <div class="stats" id="stats"></div>
+    </section>
+    <div class="pile" id="pile" aria-live="polite"></div>
+    <div class="still" id="still" hidden></div>
+    <footer>More turn up on the runs. Want to be the one who finds the next one? Comment your name and job on <a href="https://www.instagram.com/surviveoakhaven/" target="_blank" rel="noopener">@surviveoakhaven</a>. · <a href="scrapbook.html">Scrapbook</a></footer>
+  </div>
+</main>
+
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+function show(d) {
+  const all = d.notes || [], found = all.filter(n => n.found_day && n.found_day <= d.day).sort((a, b) => b.found_day - a.found_day);
+  const place = dest => ((d.runs || []).find(r => r.dest === dest) || {}).place || (dest === 'fortwall' ? 'Fort Corran' : dest.replace(/^./, c => c.toUpperCase()));
+  document.getElementById('stats').innerHTML = `<span class="stat"><b>${found.length}</b> found</span><span class="stat">Day <b>${d.day}</b></span>`;
+  const pile = document.getElementById('pile');
+  pile.innerHTML = found.length ? found.map(n => {
+    const h = hash(n.id), rot = ((h % 7) - 3) * .45, kind = n.paper || (/receipt/.test(n.what) ? 'receipt' : /notebook|log|book|diary|pad/.test(n.what) ? 'lined' : 'plain');
+    return `<article class="note ${kind}" id="${esc(n.id)}" style="--rot:${rot}deg;--trot:${(h % 5) - 3}deg;--tx:${(h % 41) - 20}px">
+      <div class="tag"><span class="stamp">Day ${n.found_day} · ${esc(place(n.dest))}</span><span class="what">${esc(n.what)}</span></div>
+      <p class="text">${esc(n.text)}</p>
+      <span class="found">Written by <b>${esc(n.by)}</b> · Found by <b>${esc(n.found_by || 'a scout')}</b>${n.found_with && n.found_with.length ? ' with ' + n.found_with.map(esc).join(', ') : ''}</span>
+    </article>`;
+  }).join('') : '<p class="empty">Nothing yet. The runs are still looking.</p>';
+  const left = all.length - found.length, still = document.getElementById('still');
+  if (left > 0) { still.hidden = false; still.innerHTML = `There's more out there. <b>${left}</b> more notes somewhere in Oakhaven.`; }
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ block: 'start' }); }
+}
+fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(show).catch(() => { document.getElementById('pile').innerHTML = '<p class="empty">Couldn’t load the notes. Try again in a minute.</p>'; });
+</script>

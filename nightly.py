@@ -694,6 +694,11 @@ def plan_day_runs(data, new_day, rng):
             run.update(event="scare", scare=f"{crew[-1]}: " + rng.choice(SCARES))
         runs.append(run)
     runs.sort(key=lambda r: r["time"])
+    note = find_note(data, new_day, rng, [(r["dest"], r["crew"][0], r["crew"]) for r in runs if r.get("dest") != "fortwall"])
+    if note:
+        r = next(r for r in runs if r["dest"] == note["dest"] and r["crew"][0] == note["found_by"])
+        r["note"] = note["id"]
+        r["line"] = f"{r['crew'][-1] if len(r['crew']) > 1 else r['crew'][0]}: Found something. {note['what'][0].upper() + note['what'][1:]}. You should read this. Heading home."
     data["day_runs"] = {"day": new_day, "runs": runs}
 
 
@@ -721,6 +726,30 @@ def settle_day_runs(data, day, rng):
     for k, v in total.items():
         data.setdefault("camp_bonus", []).append({"item": k, "amt": v, "why": "small runs"})
     return lines, total
+
+
+# ---------------------------------------------------------------- 3d1. found notes
+# Notes, letters and diaries written by people who were here when it started. Sam's list in data.json "notes"
+# ({id, dest, what, by, text, from_day?}). Every few days a run (the voted one or a small one) turns one up at its
+# destination: never two within NOTE_GAP days, and one is sure to turn up by NOTE_SURE days. The site lists the found ones.
+NOTE_GAP, NOTE_SURE, NOTE_CHANCE = 3, 6, .4
+
+
+def find_note(data, day, rng, places):
+    """places: [(dest, finder, others)] where people went. Maybe one of them turns up a note; returns it or None."""
+    notes = data.get("notes") or []
+    if not notes or not places:
+        return None
+    last = max([n.get("found_day", 0) for n in notes] + [data.get("notes_from", 0)])
+    gap = day - last
+    if gap < NOTE_GAP or (gap < NOTE_SURE and rng.random() > NOTE_CHANCE):
+        return None
+    for dest, finder, others in rng.sample(places, len(places)):
+        n = next((n for n in notes if not n.get("found_day") and n.get("dest") == dest and day >= n.get("from_day", 0)), None)
+        if n:
+            n.update(found_day=day, found_by=finder, found_with=[o for o in others if o != finder])
+            return n
+    return None
 
 
 # ---------------------------------------------------------------- 3d2. the weather, rolled once a day so every visitor sees the same sky
@@ -1367,6 +1396,8 @@ def main():
     if split and not any(o.get("second") for o in outings):
         split = None                                       # not enough people to spare today
     new_day = day + 1
+    back = [(o.get("key"), [r["name"] for r in o["results"] if r["outcome"] != "dead"]) for o in outings if o.get("squad") and o.get("kind") == "run"]
+    find_note(data, day, rng, [(k, alive[0], alive) for k, alive in back if alive])
     trips = scout_trips(data, new_day, rng, outings)
     roll_weather(data, new_day, random.Random(f"oakhaven-weather-{new_day}-{os.environ.get('OAKHAVEN_SEED', '')}"))
     ledger, stock_notes = keep_stockpile(data, outings, rng, new_day)
@@ -1405,7 +1436,8 @@ def main():
                                   "reel": ig["reel"]["permalink"] if ig and ig.get("reel") else None},
              "outings": outings, "healed": healed, "joined": [s["name"] for s in added], "waiting": len(data.get("waitlist", [])), "power": power_news,
              "stock": data.get("stock_change", {}), "camp": stock_notes,
-             "horde": horde, "returned": returned, "story": story, "day_runs": day_lines}
+             "horde": horde, "returned": returned, "story": story, "day_runs": day_lines,
+             "notes": [n["id"] for n in data.get("notes") or [] if n.get("found_day") == day] or None}
     data.setdefault("log", []).append(entry)
     data["log"] = data["log"][-60:]                      # keep the file small: the last two months
 
@@ -1447,6 +1479,10 @@ def main():
             lines.append(f"- Hurt: {h_}")
     if day_lines:
         lines.append("**Small runs today:** " + " · ".join(day_lines))
+    for n_ in [n for n in data.get("notes") or [] if n.get("found_day") == day]:
+        where = next((place_name("run", r) for r in data.get("runs", []) if r["dest"] == n_["dest"]), n_["dest"].title())
+        lines.append(f"**Found a note:** {n_['found_by']} found {n_['what']} at {where}, written by {n_['by']}. Full text on the Found Notes page. "
+                     f"For the Reel, end on a line or two of it:\n> " + n_["text"].replace("\n", "\n> "))
     if healed:
         lines.append(f"**Back on their feet:** {', '.join(healed)}")
     for r_ in returned:

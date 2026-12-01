@@ -4660,5 +4660,113 @@
     }
    }
   }
- ]
+ ],
+ "notes": [
+  {
+   "id": "walt",
+   "dest": "pharmacy",
+   "what": "a note taped to the register",
+   "by": "Walt, the pharmacist",
+   "text": "Wednesday. Out of insulin by noon. Mrs. Hale came back at four for her husband's and I told her the truth. She thanked me. She stood at this counter and thanked me.\n\nIf you're reading this, the back stockroom has gauze and saline. Take it. Somebody should use it.\n\nI'm going home to Ruth. Twelve blocks. I've walked it every night for thirty-one years."
+  },
+  {
+   "id": "rosie",
+   "dest": "diner",
+   "what": "pages from an order pad by the grill",
+   "by": "Rosie",
+   "text": "Kept the grill on for anybody who came.\nTuesday: fed 31.\nWednesday: 12.\nThursday: 4. One was the Pruitt boy's father. He asked if I'd seen his wife. I said no and gave him extra bacon and he didn't eat it.\nFriday: nobody.\n\nI made the pancakes anyway. Set them on the counter where everybody used to sit.\nThe gas went out at two."
+  },
+  {
+   "id": "receipt",
+   "dest": "gas",
+   "what": "the back of a receipt roll",
+   "by": "the night clerk",
+   "text": "2:10 AM. Six army trucks, no headlights, headed up toward the fort.\n3:40 AM. They came back the other way. Fast. One was missing its back gate.\n4:15 AM. Radio says stay indoors.\n4:16 AM. I'm indoors.\n\nNobody stopped for gas. First night in eleven years nobody stopped for gas."
+  },
+  {
+   "id": "calendar",
+   "dest": "maple",
+   "what": "a kitchen calendar",
+   "by": "the family at number 6",
+   "text": "Every square crossed off in red up to a Sunday. Under it, in pencil:\n\nWent to Linda's in Millbrook. Took the dog. Back when it's over.\nDon't worry about the plants.\n\nThe next square, in different handwriting: We came back for you. Where are you?"
+  },
+  {
+   "id": "unit114",
+   "dest": "storage",
+   "what": "a spiral notebook on a cot in unit 114",
+   "by": "whoever slept in unit 114",
+   "text": "They don't check the units. I've got water, a radio and my dad's watch.\n\nDay 6. Radio says the fort's taking people. Radio says don't come to the fort. Same station, an hour apart.\nDay 9. Radio stopped.\nDay 11. I can hear them in the hallway. Slow. Like they're reading the numbers on the doors.\nDay 12. Dad's watch stopped too. I wound it anyway. I'm going to keep winding it."
+  },
+  {
+   "id": "engine3",
+   "dest": "firestation",
+   "what": "the station's run log",
+   "by": "Lt. Dana Cole, Engine 3",
+   "text": "0302. Mill Street. Two men in traffic. PD on scene.\n0415. Mill Street again.\n0530. Mill Street. Then Harbor Lane. Then all of it.\n\nCap says we hold the station. Cap is wrong, and Cap is not coming back to hear me say it.\nWe went out on every call. We came back with fewer of us every time.\n\nIf you find this: Engine 3's keys are on the hook. She runs. Take her and go do some good."
+  },
+  {
+   "id": "pilot",
+   "dest": "hangar",
+   "what": "a note on a flight plan clipboard",
+   "by": "Capt. R. Abbott",
+   "text": "Nine hours on the taxiway waiting on the tower. Tower never answered.\n\n64 passengers. When they asked me what was happening I said weather. I said it nine hours in a row in my calm voice.\n\nAt seven we opened the doors and let everyone walk home. A woman hugged me on the stairs and said I'd done a good job.\nI hadn't done anything. I just didn't want to be the one to tell them."
+  },
+  {
+   "id": "bev",
+   "dest": "farm",
+   "what": "a letter on the kitchen table, weighed down with a coffee can",
+   "by": "Hal",
+   "text": "Bev,\n\nLet the cows out. Figured they had a better chance in the field than in the barn. The old girl wouldn't go. She stood at the gate looking at the house like she was waiting on you too.\n\nYou said you'd be back by supper Friday. It's Tuesday. That's all right. You were always late.\n\nI'm going to sit on the porch like I said I would. Coffee's in the can.\n\nHal"
+  },
+  {
+   "id": "count",
+   "dest": "mall",
+   "what": "a sheet of paper pinned up in the security office",
+   "by": "mall security",
+   "text": "SHELTERING HERE. NAMES. PLEASE SIGN IN.\n\nForty-one names. Most crossed out. Down the margin, a count in pen, written smaller each time:\n41\n38\n30\n22\n9\n\nAt the bottom: Gates open at noon. Going to try for the fort. God bless whoever reads this. We tried to keep it nice in here."
+  },
+  {
+   "id": "guard",
+   "dest": "checkpoint",
+   "what": "an unsent letter in an ammo can",
+   "by": "Pfc. Travis Doyle",
+   "text": "Mom,\n\nThey told us it was a chemical spill. They told us to turn everybody back. Nobody gets past the checkpoint, no exceptions.\n\nToday a man walked up the road carrying his wife. She wasn't moving. He kept asking us to just look at her. Just look at her. Sergeant said turn him back, and I did.\n\nI keep seeing his face when I close my eyes. I don't think I'm the good guy in this, Mom. I'm sorry. I love you. Tell Kenny he can have the truck."
+  },
+  {
+   "id": "light",
+   "dest": "harbor",
+   "what": "the last page of the harbor log",
+   "by": "the harbor master",
+   "text": "Every boat that could float left by Tuesday. A few that couldn't, too.\n\nWe lost the Ellie May and the Dutchman past the breakwater. Saw their lights go out from up here.\n\nI'm staying to keep the light on. Someone has to keep the light on, in case one of them turns around and needs to find the way back in."
+  },
+  {
+   "id": "door",
+   "dest": "cold",
+   "what": "a note taped to a freezer door, and the door chained shut",
+   "by": "L.",
+   "text": "DO NOT OPEN.\n\nMy husband is inside. He's not my husband anymore.\n\nI was supposed to do it. Everybody on the radio says you have to. I stood here with the bar for an hour.\n\nHe was so good to me for twenty-six years. I couldn't do it. I'm sorry.\n\nPlease don't open it. Please don't hurt him either.\n—L."
+  },
+  {
+   "id": "trail",
+   "dest": "ranger",
+   "what": "the trail sign-in book",
+   "by": "hikers at the ranger station",
+   "text": "Two full pages of names, dates and trails. Then:\n\nGreg + Shannon, Ridge Loop, 2 adults. Out: ______\nThe Morenos, Falls Trail, 3 adults. Out: ______\nPete, Ridge Loop, 1. Out: ______\n\nUnder it, a ranger's note: Waited at the trailhead until dark both nights. Left the porch light on. Left water. If you made it down, I'm sorry I couldn't wait longer."
+  },
+  {
+   "id": "cabin",
+   "dest": "hunter",
+   "what": "a note nailed inside the cabin door",
+   "by": "Gene",
+   "text": "Forty years up here alone. My choice. Told anybody who'd listen I didn't need a soul.\n\nFunny how it feels different now that it's not a choice.\n\nWhoever finds this: the rifle's sighted in, there's venison in the smokehouse and the stove draws better with the left flue open. Use it all. Don't feel bad.\nI'd have liked to meet you."
+  },
+  {
+   "id": "dee",
+   "dest": "market",
+   "what": "a note on the back of a price label, stuck to register 3",
+   "by": "Dee",
+   "text": "Mom,\n\nIf you come here looking for me, I went with the bus to the high school. They said there's food and a doctor.\n\nWear your good shoes, not the slippers. It's a long walk.\n\nI waited till four. I'm sorry I couldn't wait longer.\nI love you. I'll leave a note at the high school too.\n\n—Dee"
+  }
+ ],
+ "notes_from": 22
 }
