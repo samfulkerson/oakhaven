@@ -1790,7 +1790,7 @@
     592,
     392
    ],
-   "status": "repairing",
+   "status": "found",
    "clue": "On the Day 8 diner run, Frost heard something humming in Rosie's walk-in. It's her freezer generator, out of gas.",
    "crew": "1 mechanic + 1 cook",
    "fuel": "15 L gasoline",
@@ -1799,9 +1799,7 @@
    "needs": [
     {
      "label": "15 L of gasoline, once the gas pumps run",
-     "fuel": 15,
-     "done": true,
-     "day": 24
+     "fuel": 15
     },
     {
      "label": "A crew back to Rosie's to get it running",
@@ -1813,16 +1811,13 @@
     },
     {
      "label": "A chef to run the kitchen",
-     "role": "Chef",
-     "done": true,
-     "day": 24
+     "role": "Chef"
     }
    ],
    "burn": 2,
    "yield": {
     "Food": 2
-   },
-   "progress": 50
+   }
   },
   {
    "id": "port",
@@ -1986,7 +1981,7 @@
   ],
   [
    "Fuel",
-   15,
+   30,
    200,
    "L"
   ],
@@ -4195,16 +4190,14 @@
    "waiting": 0,
    "power": [
     "Gas station standby: A mechanic ✓",
-    "Gas station standby: 6 survivors to haul it and guard the pumps ✓",
-    "Rosie’s freezer generator: 15 L of gasoline, once the gas pumps run ✓",
-    "Rosie’s freezer generator: A chef to run the kitchen ✓"
+    "Gas station standby: 6 survivors to haul it and guard the pumps ✓"
    ],
    "stock": {
     "Scrap": 13,
     "Food": -21,
     "Ammo": -6,
     "Water": 1,
-    "Fuel": -15,
+    "Fuel": 0,
     "Barricades": 0
    },
    "camp": [
@@ -4228,7 +4221,7 @@
   "Food": -21,
   "Ammo": -6,
   "Water": 1,
-  "Fuel": -15,
+  "Fuel": 0,
   "Barricades": 0
  },
  "schedule": [],

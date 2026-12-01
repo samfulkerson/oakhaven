@@ -1170,6 +1170,7 @@ def power_progress(data, outings, new_day, ledger=None):
             news.append(f"⚡ The {g['name']} is RUNNING. {g.get('powers', '')}")
         elif done:
             g["status"], g["progress"] = "repairing", round(done / len(needs) * 100) if done < len(needs) else 99
+        break                                # the power project works one generator at a time, in order
     return news
 
 
