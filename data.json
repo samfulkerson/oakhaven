@@ -4768,5 +4768,107 @@
    "text": "Mom,\n\nIf you come here looking for me, I went with the bus to the high school. They said there's food and a doctor.\n\nWear your good shoes, not the slippers. It's a long walk.\n\nI waited till four. I'm sorry I couldn't wait longer.\nI love you. I'll leave a note at the high school too.\n\n—Dee"
   }
  ],
- "notes_from": 22
+ "notes_from": 22,
+ "echoes": [
+  {
+   "id": "bev-shirt",
+   "after": "bev",
+   "dests": [
+    "farm"
+   ],
+   "gap": 2,
+   "radio": "One of them was on the porch at the farm. Work shirt. The name patch says Hal.",
+   "text": "There was a walker on the porch steps at Hollow Creek Farm when they came up the drive. Tan work shirt, faded, with a name patch over the pocket: HAL. He was sitting down. He didn't get up until they were almost to the steps.\n\nThey put him down as gently as you can do a thing like that, and left him on the porch, facing the road."
+  },
+  {
+   "id": "bev-wallet",
+   "after": "bev-shirt",
+   "dests": [
+    "market",
+    "mall",
+    "pharmacy",
+    "diner",
+    "hardware"
+   ],
+   "gap": 2,
+   "radio": "Dropped one outside {place}. A wallet fell out of its pocket. You need to see the name on it.",
+   "text": "A walker came at them outside {place}. When it went down, a wallet fell out of its coat pocket.\n\nInside: a driver's license for Beverly Ann Hollis, Hollow Creek Road. A photo of a man in a tan work shirt holding a calf. A grocery list in her handwriting: coffee, flour, call Marlene.\n\nShe was trying to get home for supper Friday. She almost made it to the truck.",
+   "at": {
+    "market": "the Fresh Market",
+    "mall": "the mall",
+    "pharmacy": "the pharmacy",
+    "diner": "Rosie's",
+    "hardware": "the hardware store"
+   }
+  },
+  {
+   "id": "door-flowers",
+   "after": "door",
+   "dests": [
+    "cold"
+   ],
+   "gap": 2,
+   "radio": "Freezer at Cold Storage is still chained. Somebody's been back. There's flowers.",
+   "text": "The freezer at Cold Storage is still chained shut. Somebody has been back since: there's a jar of wildflowers on the floor by the door, mostly dead now, and a second note under it in the same handwriting.\n\n\"Came back to say goodbye. Couldn't do that either. —L.\""
+  },
+  {
+   "id": "door-key",
+   "after": "door-flowers",
+   "dests": [
+    "harbor",
+    "port",
+    "freight",
+    "cold"
+   ],
+   "gap": 2,
+   "radio": "Got one in a housecoat. She had a key on a string around her neck. A wedding ring too.",
+   "text": "A walker in a housecoat came out from between the containers. When it was over, they found a shoelace around her neck with two things on it: a padlock key and a wedding ring.\n\nThe key fits the chain on the freezer at Cold Storage. Nobody has used it. Nobody is going to."
+  },
+  {
+   "id": "rosie-apron",
+   "after": "rosie",
+   "dests": [
+    "diner"
+   ],
+   "gap": 2,
+   "radio": "Rosie's still here. Behind the counter. Apron and all.",
+   "text": "Rosie is still at the diner. Pink apron, name tag, standing behind the grill like it's the breakfast rush. She didn't come at them. She just stood there with the spatula in her hand, waiting on an order.\n\nNobody wanted to be the one. {finder} did it. After, somebody set her name tag on the counter where everybody used to sit, next to the plate."
+  },
+  {
+   "id": "guard-tags",
+   "after": "guard",
+   "dests": [
+    "surplus",
+    "checkpoint",
+    "freight",
+    "airfreight"
+   ],
+   "gap": 3,
+   "radio": "One in fatigues, caught in the wire. Name tape says Doyle.",
+   "text": "A walker in fatigues was tangled in the wire by the road, still trying to get through. Name tape: DOYLE. Two dog tags: DOYLE, TRAVIS J.\n\nSomebody remembered the letter from the ammo can. {finder} put the tags in the envelope with it. There's no mail anymore. They're keeping it anyway, in case."
+  },
+  {
+   "id": "walt-ruth",
+   "after": "walt",
+   "dests": [
+    "maple"
+   ],
+   "gap": 2,
+   "radio": "There's a note on a front door at Maple Court. It's for Walt. The pharmacist.",
+   "text": "On a front door at Maple Court, a note in a woman's handwriting, curled from the rain:\n\n\"Walt. Fire's too close, they're making us leave. Gone to Carol's. Come find me. I love you. —Ruth\"\n\nTwelve blocks. He walked them like he said he would. She was already gone."
+  },
+  {
+   "id": "dee-slippers",
+   "after": "dee",
+   "dests": [
+    "market",
+    "pharmacy",
+    "diner",
+    "hardware"
+   ],
+   "gap": 2,
+   "radio": "Had to drop one on the way. An older lady. She was in house slippers.",
+   "text": "A walker was coming up the middle of the street toward the Fresh Market, slow. An older woman in a cardigan. House slippers.\n\nShe came looking.\n\nOn the way home, {finder} went into the market and stood at register 3 for a long time. Dee's note is still stuck to it. We left it there."
+  }
+ ]
 }
