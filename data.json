@@ -1,10 +1,10 @@
 {
  "handle": "@surviveoakhaven",
- "day": 25,
+ "day": 26,
  "followers": 114,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 25. Frost's fuel plan starts at the gas station, but it hasn't been cleared yet. Three choices, one squad. Where do we send them?",
+  "q": "Day 26. The pumps are humming, but we have food for one day and water for two. The horde reaches the fence in two days. Where do we send the crew?",
   "opts": [
    [
     "STORAGE UNITS",
@@ -14,21 +14,21 @@
     "📦"
    ],
    [
-    "MARKET",
+    "DINER",
     0,
-    "We've been here before. The layout is known, but it isn't new.",
-    "market",
-    "🛒"
+    "Rosie's freezer generator needs a crew to get it running.",
+    "diner",
+    "🍳"
    ],
    [
-    "GAS",
+    "PHARMACY",
     0,
-    "Frost's plan starts here. Clearing the pumps is the fuel we need most.",
-    "gas",
-    "⛽"
+    "Easy run, but we've been here before. Shelves may be picked clean.",
+    "pharmacy",
+    "💊"
    ]
   ],
-  "how": "Comment STORAGE UNITS, MARKET or GAS (or its emoji) on the Day 25 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment STORAGE UNITS, DINER or PHARMACY (or its emoji) on the Day 26 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -350,7 +350,7 @@
    "bio": "Mateen swapped spreadsheets for seed packets and intends to keep the entire camp fed and green.",
    "joined": 4,
    "outings": 2,
-   "day_outings": 2
+   "day_outings": 3
   },
   {
    "name": "Jeremy",
@@ -652,7 +652,7 @@
    "role": "Builder",
    "bio": "Amnic0re is a server repair tech who spent his spare time doomsday prepping, and now finally gets to use it.",
    "joined": 10,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2
   },
   {
@@ -686,7 +686,7 @@
    "role": "EMT",
    "bio": "Steve is a firefighter who discovered the fire truck still has water in it and shared the news with the scavengers.",
    "joined": 11,
-   "day_outings": 2,
+   "day_outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -728,7 +728,7 @@
    "bio": "Hudson is an electrician who keeps the lights on, even when the dead come knocking.",
    "joined": 12,
    "day_outings": 2,
-   "outings": 2
+   "outings": 3
   },
   {
    "name": "Opeta Teo",
@@ -761,7 +761,7 @@
    "role": "Medic",
    "bio": "Albin Parson wanted to be a General Surgeon, which makes him a medic with big ambitions and very strict rules about who gets through the door.",
    "joined": 14,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2
   },
   {
@@ -856,7 +856,7 @@
    },
    "bio": "Kathryn spent her days as a fitness instructor, so she can outrun the undead and still has energy to push for the radio tower.",
    "joined": 14,
-   "day_outings": 3,
+   "day_outings": 4,
    "outings": 1
   },
   {
@@ -865,7 +865,7 @@
    "role": "Sharpshooter",
    "bio": "Caleb hunts and traps for a living, so the zombies never see him coming.",
    "joined": 16,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 1
   },
   {
@@ -910,11 +910,12 @@
   {
    "dest": "gas",
    "difficulty": "easy",
-   "squad": [
-    "Sam"
-   ],
    "loot": "Two jerry cans of fuel and a case of bottled water",
-   "place": "Gas station"
+   "place": "Gas station",
+   "done_day": 25,
+   "last_squad": [
+    "Hudson"
+   ]
   },
   {
    "dest": "market",
@@ -1752,7 +1753,7 @@
     606,
     460
    ],
-   "status": "repairing",
+   "status": "running",
    "clue": "The kiosk ran the pumps off a standby generator out back, behind the propane cage.",
    "crew": "1 mechanic + 2 haulers",
    "fuel": "20 L gasoline",
@@ -1761,7 +1762,9 @@
    "needs": [
     {
      "label": "A crew to clear the station and free the pumps",
-     "dest": "gas"
+     "dest": "gas",
+     "done": true,
+     "day": 25
     },
     {
      "label": "A mechanic",
@@ -1780,7 +1783,7 @@
    "yield": {
     "Fuel": 8
    },
-   "progress": 67
+   "on_day": 25
   },
   {
    "id": "diner",
@@ -1969,25 +1972,25 @@
  "stock": [
   [
    "Food",
-   86,
+   64,
    200,
    "rations"
   ],
   [
    "Water",
-   105,
+   117,
    200,
    "rations"
   ],
   [
    "Fuel",
-   30,
+   55,
    200,
    "L"
   ],
   [
    "Ammo",
-   72,
+   70,
    500,
    "rds"
   ],
@@ -4214,15 +4217,77 @@
     "Francis & Officer John → Hangar 2 (11:50): +1 food",
     "John & Larry → Harbor Master (15:05): +2 food"
    ]
+  },
+  {
+   "day": 25,
+   "vote": {
+    "question": "Day 25. Frost's fuel plan starts at the gas station, but it hasn't been cleared yet. Three choices, one squad. Where do we send them?",
+    "results": {
+     "GAS": 3,
+     "MARKET": 1
+    },
+    "winner": "GAS",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DgaTtGYyMw1/"
+   },
+   "outings": [
+    {
+     "target": "Gas station",
+     "key": "gas",
+     "first": true,
+     "kind": "run",
+     "difficulty": "easy",
+     "squad": [
+      "Hudson"
+     ],
+     "results": [
+      {
+       "name": "Hudson",
+       "ig": "hay_ant_hud",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [
+    "Gas station standby: A crew to clear the station and free the pumps ✓",
+    "⚡ The Gas station standby is RUNNING. The pumps, the canopy lights and the price sign. Once it runs, the pumps fill our cans every night."
+   ],
+   "stock": {
+    "Food": -22,
+    "Scrap": 0,
+    "Ammo": -2,
+    "Fuel": 25,
+    "Water": 12,
+    "Barricades": 0
+   },
+   "camp": [
+    "Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 4 of them (pipe taps and filters): +8 water; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen)."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "Kathryn & Amnic0re → Maple Court (10:15): nothing",
+    "Mateen & Steve → Maple Court (11:50): +1 food",
+    "Caleb & Albin Parson → Fun House (15:05): +3 scrap"
+   ],
+   "notes": null
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Scrap": 13,
-  "Food": -9,
-  "Ammo": -6,
-  "Water": 1,
-  "Fuel": 0,
+  "Food": -22,
+  "Scrap": 0,
+  "Ammo": -2,
+  "Fuel": 25,
+  "Water": 12,
   "Barricades": 0
  },
  "schedule": [],
@@ -4423,15 +4488,15 @@
   100
  ],
  "undead": {
-  "count": 28295,
+  "count": 28298,
   "last": {
-   "day": 24,
-   "killed": 15,
-   "turned": 3,
+   "day": 25,
+   "killed": 3,
+   "turned": 6,
    "arrived": 0
   }
  },
- "last_run": 1796122595,
+ "last_run": 1796168679,
  "horde": {
   "day": 28,
   "week": 4,
@@ -4528,8 +4593,8 @@
   ]
  },
  "weather": {
-  "day": 25,
-  "kind": "storm"
+  "day": 26,
+  "kind": "fog"
  },
  "intel": {
   "horde_day": 28,
@@ -4584,80 +4649,26 @@
    }
   }
  ],
- "day_runs": {
-  "day": 25,
-  "runs": [
-   {
-    "time": "10:15",
-    "dest": "maple",
-    "crew": [
-     "Kathryn",
-     "Amnic0re"
-    ],
-    "find": {},
-    "event": "ok",
-    "line": "Kathryn: Picked clean. Nothing worth carrying. Heading home."
-   },
-   {
-    "time": "11:50",
-    "dest": "maple",
-    "crew": [
-     "Mateen",
-     "Steve"
-    ],
-    "find": {
-     "Food": 1
-    },
-    "event": "ok",
-    "line": "Mateen: Found 1 jars of peanut butter in a back room. Heading home."
-   },
-   {
-    "time": "15:05",
-    "dest": "funhouse",
-    "crew": [
-     "Caleb",
-     "Albin Parson"
-    ],
-    "find": {
-     "Scrap": 3
-    },
-    "event": "ok",
-    "line": "Caleb: Found 3 loads of sheet metal and wire. Heading home."
-   }
-  ]
- },
  "winter_from": 29,
  "story_queue": [
   {
    "day": 29,
    "who": "Sam",
    "text": "The first snow came the morning after the horde. It fell all day, soft and quiet, over the fence, the yard, the street, and everything the horde left in it. The leaves are gone. Winter is here."
-  }
- ],
- "planned_day_runs": [
+  },
   {
-   "day": 26,
-   "time": "08:40",
-   "dest": "fortwall",
-   "place": "Fort Corran",
-   "crew": [
-    "Tanny",
-    "Kathryn"
-   ],
-   "scare": "Tanny: South wall's open. A truck went straight through it. The yard's full of them. Uniforms. Soldiers, dozens, and they heard the wire. We're pulling back.",
-   "line": "Kathryn: Couldn't get past the fence. Too many of them. Going home the long way, west, to get eyes on the horde.",
-   "report": {
-    "text": "Tanny and Kathryn went to scout Fort Corran. They got as far as the south wall, where an army truck had rammed straight out through it, and no farther. The yard was full of the dead in uniform, dozens of soldiers, and they all turned at the sound of the wire. No way in and nothing useful, so the scouts left. On the way home they swung west and watched the horde gather. The twins are out front like always. It's big, it's still growing, and it's drifting toward the west fence. Their call: it hits horde night, after dark, straight at the west side.",
-    "intel": {
-     "horde_day": 28,
-     "defense": 40,
-     "by": [
-      "Tanny",
-      "Kathryn",
-      "Marco"
-     ],
-     "note": "Tanny and Kathryn watched the horde gather west of town on the way back from the Fort: it's coming straight at the west fence, and the camp knows where to hold."
-    }
+   "day": 27,
+   "who": "Tanny",
+   "text": "Tanny and Kathryn went to scout Fort Corran. They got as far as the south wall, where an army truck had rammed straight out through it, and no farther. The yard was full of the dead in uniform, dozens of soldiers, and they all turned at the sound of the wire. No way in and nothing useful, so the scouts left. On the way home they swung west and watched the horde gather. The twins are out front like always. It's big, it's still growing, and it's drifting toward the west fence. Their call: it hits horde night, after dark, straight at the west side.",
+   "intel": {
+    "horde_day": 28,
+    "defense": 40,
+    "by": [
+     "Tanny",
+     "Kathryn",
+     "Marco"
+    ],
+    "note": "Tanny and Kathryn watched the horde gather west of town on the way back from the Fort: it's coming straight at the west fence, and the camp knows where to hold."
    }
   }
  ],
@@ -4870,5 +4881,60 @@
    "radio": "Had to drop one on the way. An older lady. She was in house slippers.",
    "text": "A walker was coming up the middle of the street toward the Fresh Market, slow. An older woman in a cardigan. House slippers.\n\nShe came looking.\n\nOn the way home, {finder} went into the market and stood at register 3 for a long time. Dee's note is still stuck to it. We left it there."
   }
- ]
+ ],
+ "day_runs": {
+  "day": 26,
+  "runs": [
+   {
+    "time": "08:40",
+    "dest": "fortwall",
+    "place": "Fort Corran",
+    "crew": [
+     "Tanny",
+     "Kathryn"
+    ],
+    "scare": "Tanny: South wall's open. A truck went straight through it. The yard's full of them. Uniforms. Soldiers, dozens, and they heard the wire. We're pulling back.",
+    "line": "Kathryn: Couldn't get past the fence. Too many of them. Going home the long way, west, to get eyes on the horde.",
+    "find": {},
+    "event": "scare"
+   },
+   {
+    "time": "11:50",
+    "dest": "gunshop",
+    "crew": [
+     "Jeremy",
+     "John"
+    ],
+    "find": {},
+    "event": "ok",
+    "line": "Jeremy: Picked clean. Nothing worth carrying. Heading home."
+   },
+   {
+    "time": "13:30",
+    "dest": "gunshop",
+    "crew": [
+     "Larry",
+     "Vic"
+    ],
+    "find": {
+     "Ammo": 4
+    },
+    "event": "ok",
+    "line": "Larry: Found 4 rounds in a glovebox. Heading home."
+   },
+   {
+    "time": "15:05",
+    "dest": "checkpoint",
+    "crew": [
+     "Spenz",
+     "Jaylozy"
+    ],
+    "find": {
+     "Scrap": 2
+    },
+    "event": "ok",
+    "line": "Spenz: Found 2 armfuls of planks and bolts. Heading home."
+   }
+  ]
+ }
 }
