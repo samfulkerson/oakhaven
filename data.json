@@ -4618,5 +4618,13 @@
     "line": "Caleb: Found 3 loads of sheet metal and wire. Heading home."
    }
   ]
- }
+ },
+ "winter_from": 29,
+ "story_queue": [
+  {
+   "day": 29,
+   "who": "Sam",
+   "text": "The first snow came the morning after the horde. It fell all day, soft and quiet, over the fence, the yard, the street, and everything the horde left in it. The leaves are gone. Winter is here."
+  }
+ ]
 }

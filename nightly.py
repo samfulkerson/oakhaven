@@ -699,10 +699,12 @@ def settle_day_runs(data, day, rng):
 
 # ---------------------------------------------------------------- 3d2. the weather, rolled once a day so every visitor sees the same sky
 # data.json "weather": {"day": N, "kind": clear | wind | fog | rain | storm | snow}. Rain fills the barrels. Set "season": "winter" in
-# data.json to turn rain into snow; set "weather_next": "storm" to choose tomorrow's weather by hand (for a story beat).
+# data.json to turn rain into snow ("winter_from": N switches it on, with a first snowfall, on day N); set "weather_next": "storm" to choose tomorrow's weather by hand (for a story beat).
 WEATHER = [("clear", 50), ("wind", 14), ("fog", 14), ("rain", 16), ("storm", 6)]
 def roll_weather(data, new_day, rng):
     kind = data.pop("weather_next", None) or rng.choices([k for k, _ in WEATHER], [w for _, w in WEATHER])[0]
+    if data.get("winter_from") and new_day >= data["winter_from"] and data.get("season") != "winter":
+        data["season"], kind = "winter", "snow"       # the first snow: winter starts today, on the live map and in every Reel from here on
     if data.get("season") == "winter" and kind in ("rain", "storm"):
         kind = "snow"
     data["weather"] = {"day": new_day, "kind": kind}
