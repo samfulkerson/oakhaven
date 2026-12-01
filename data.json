@@ -1987,7 +1987,7 @@
   ],
   [
    "Ammo",
-   87,
+   72,
    500,
    "rds"
   ],
@@ -4398,6 +4398,13 @@
    "kind": "good",
    "title": "Hockey shin guards",
    "text": "The crawlers in the corn nearly got both of them. So Opeta Teo and Spenz went through the arcade's lost-and-found and came out with two pairs of hockey shin guards. They wear them everywhere now."
+  },
+  {
+   "day": 25,
+   "who": "Opeta Teo, Spenz, Jeremy, Quinn, Jaylozy, Caleb",
+   "kind": "good",
+   "title": "The shooting contest",
+   "text": "The six sharpshooters set up tin cans in the park to settle who's the best shot. Spenz says he never misses. He missed once. Opeta Teo won with an arrow through the bullseye, and he's the only one who didn't use a bullet. The contest cost the camp 15 rounds."
   }
  ],
  "zombie_types": [
