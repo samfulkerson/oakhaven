@@ -4323,6 +4323,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day25: {
+    title: "Day 25 · The Funhouse", dur: 94.8, audioOffset: 1.0, weather: "clear",
+    hook: { from: 31.4, lines: ["SOMEBODY HAS", "BEEN LIVING HERE."] },
+    cam: [[0, 1350, 624, 130], [1.6, 1350, 622, 116], [2.9, 1350, 644, 170], [6.03, 1350, 648, 150], [17.06, 1350, 636, 110], [17.11, 1346, 628, 104], [31.24, 1346, 628, 94], [31.35, 1380, 616, 70], [42.36, 1382, 614, 60], [42.46, 426, 512, 110], [54.17, 426, 512, 96], [54.23, 596, 472, 150], [58.17, 602, 468, 96], [62.62, 605, 466, 74], [62.65, 426, 512, 90], [69.11, 426, 512, 84], [69.14, 430, 500, 260], [76.41, 420, 500, 300], [76.51, 760, 700, 1000], [94.8, 760, 700, 940]],
+    hour: [[0, 11.0], [42.06, 13.4], [42.41, 15.0], [69.14, 15.6], [69.44, 15.8], [94.8, 17.4]],
+    events: [[0, "away", ["Tanny", "Artemis", "Gabe"]], [0, "calm", [1300, 580, 1420, 700]], [2.5, "run", ["Tanny", "Artemis", "Gabe"], "funhouse", {"near": 120, "hold": 99}], [68.94, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Francis", "Jack", "Carl", "Javier", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Steve", "Kim", "Larry", "Hudson", "Opeta Teo", "Johnny", "Albin Parson", "Kathryn", "Caleb", "Officer John"]]],
+    captions: [[1.0, 2.95, "title", "OAKHAVEN", "DAY 25"], [6.13, 10.58, "capTop", "TANNY · ARTEMIS · GABE"], [21.31, 31.24, "capTop", "THE CONCESSION STAND · +12 FOOD"], [31.55, 42.26, "capTop", "SOMEBODY HAS BEEN LIVING HERE"], [42.76, 54.17, "capTop", "FROST'S PLAN: FUEL FIRST"], [54.43, 58.01, "capTop", "⛽ THE GAS STATION"], [58.22, 62.57, "capTop", "\"OUT BACK, BEHIND THE PROPANE CAGE.\""], [66.67, 69.04, "capTop", "ELIAS WAS RIGHT"], [69.44, 76.31, "capTop", "FOOD: 2 DAYS · WATER: 2 · FUEL: 30 L · HORDE IN 3 DAYS"], [76.61, 89.38, "vote", "WHERE NEXT?", ["STORAGE UNITS", "MARKET", "GAS"]], [89.43, 94.8, "card", "WHERE NEXT?", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day24: {
     title: "Day 24 · The Broadcast", dur: 96.0, audioOffset: 1.0, weather: "clear",
     hook: { from: 47.6, lines: ["FORT CORRAN", "IS SECURE."] },
