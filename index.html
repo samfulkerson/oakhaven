@@ -1014,6 +1014,34 @@ function buildBG() {
   bldg(x, [168, 738, 30, 24], { roof: '#6a6a64', roof2: '#5a5a54', wall: '#8a8a84', wall2: '#7a7a74', trim: '#2a2a2a', face: 12 });
   P(x, 179, 754, '#100f0d', 6, 8); P(x, 171, 752, '#d9b02a', 5, 5); P(x, 173, 753, '#1a1a1a', 1, 3);
   P(x, 136, 684, '#c9a22a', 43, 7); text(x, 'SUBSTATION', 138, 685, '#1a1a1a');
+  // more substation detail: steel gantries over the transformers, the bus and its breakers, cable trench, the diesel backup
+  //   (the "City substation backup" mission), its fuel tank, a utility bucket truck, an open gate, warning signs, oil stains
+  for (const gx of [119, 141, 163]) { for (let y = 695; y < 703; y++) { P(x, gx, y, '#8a8e92'); P(x, gx + 19, y, '#8a8e92'); } P(x, gx, 695, '#a6aaac', 20, 1); P(x, gx + 1, 696, '#6a6e72', 18, 1);
+    for (let i = 0; i < 6; i++) { P(x, gx + 1 + i * 3, 697 + (i % 2), '#6a6e72'); } }                          // a lattice frame over each one
+  for (const [tx] of [[122], [144], [166]]) { for (const ix of [3, 7, 11]) P(x, tx + ix, 696, '#3a3c3e', 1, 2); P(x, tx + 13, 708, '#2a2c2e', 2, 3); P(x, tx + 1, 714, '#5a3a22', 3, 1); }   // drop leads, a cooling fan, rust
+  P(x, 118, 724, '#3a3c3e', 74, 1); P(x, 118, 728, '#3a3c3e', 74, 1);                                    // three-phase bus
+  for (let X = 118; X <= 190; X += 12) { P(x, X - 1, 725, '#d8d6cc', 3, 1); P(x, X - 1, 729, '#d8d6cc', 3, 1); }   // insulators on the posts
+  for (let X = 121; X < 190; X += 12) { P(x, X, 730, 'rgba(0,0,0,.35)', 7, 6); P(x, X, 729, '#7a7e82', 6, 6); P(x, X, 729, '#9aa0a4', 6, 1); P(x, X + 1, 731, hash2(X, 1, 141) > .6 ? '#3fbf6a' : '#b8302a', 1, 1); P(x, X + 3, 731, '#1a1a1a', 2, 3); }   // breakers
+  for (let X = 116; X < 166; X += 2) P(x, X, 737, X % 4 ? '#3a3a36' : '#45453f', 2, 2);               // a covered cable trench to the control hut
+  // the diesel backup: a big generator housing with a radiator grille, an exhaust stack, its own day tank
+  P(x, 118, 760, 'rgba(0,0,0,.38)', 34, 3); P(x, 116, 742, '#5a5e4a', 34, 18); P(x, 116, 742, '#7a7e66', 34, 2); P(x, 116, 759, '#3e4234', 34, 1);
+  for (let y = 745; y < 757; y += 2) P(x, 118, y, '#2a2c24', 8, 1);                                    // radiator grille
+  for (let X = 130; X < 146; X += 5) { P(x, X, 746, '#4a4e3c', 4, 9); P(x, X + 1, 747, '#6a6e58', 2, 1); }     // access doors
+  P(x, 147, 747, '#d9b02a', 2, 2); P(x, 147, 751, '#b8302a', 2, 1);                                       // panel lights, dead
+  P(x, 142, 738, '#3a3c3e', 3, 5); P(x, 142, 737, '#1a1a1a', 3, 1); P(x, 141, 734, 'rgba(40,40,40,.5)', 5, 3);   // exhaust stack and soot
+  P(x, 155, 750, 'rgba(0,0,0,.35)', 12, 10); P(x, 153, 748, '#d8d6cc', 11, 10); P(x, 153, 748, '#f0eee6', 11, 1); P(x, 154, 752, '#b8302a', 9, 1); P(x, 156, 754, '#1a1a1a', 5, 1);   // the fuel tank
+  P(x, 150, 755, '#2a2a2a', 3, 1);
+  // a utility bucket truck that never left, parked by the third transformer, boom folded
+  P(x, 188, 698, 'rgba(0,0,0,.35)', 11, 22); P(x, 187, 696, '#e8e4da', 10, 20); P(x, 187, 702, '#d9782a', 10, 1); P(x, 188, 711, '#2a3a44', 8, 3); P(x, 188, 714, '#d0ccc2', 8, 2);
+  P(x, 190, 697, '#9aa0a4', 3, 10); P(x, 189, 696, '#d9b02a', 5, 3);                                     // boom and bucket
+  // the east gate stands open; somebody cut the chain
+  P(x, 203, 736, '#7a7e80', 1, 1); for (let i = 0; i < 12; i++) P(x, 204 + (i * .7 | 0), 736 + i, i % 2 ? '#7a7e80' : '#55585a'); P(x, 200, 744, '#9aa0a4', 2, 1); P(x, 202, 745, '#9aa0a4', 2, 1);
+  // DANGER HIGH VOLTAGE signs on the fence
+  for (const X of [126, 158, 196]) { P(x, X, 692, '#f0eee6', 5, 3); P(x, X, 692, '#b8302a', 5, 1); P(x, X + 2, 693, '#1a1a1a', 1, 2); }
+  for (const Y of [712, 752]) { P(x, 111, Y, '#f0eee6', 3, 4); P(x, 111, Y, '#b8302a', 3, 1); }
+  // oil stains and weeds in the gravel
+  for (const [ox, oy, w] of [[150, 718, 5], [172, 718, 4], [128, 740, 4], [160, 742, 6]]) P(x, ox, oy, 'rgba(20,18,14,.45)', w, 2);
+  for (let i = 0; i < 30; i++) { const X = 114 + (hash2(i, 7, 142) * 88 | 0), Y = 694 + (hash2(i, 8, 142) * 72 | 0); P(x, X, Y, i % 3 ? '#4a5a34' : '#5a6a3a'); }
     trees.sort((a, b) => a[1] - b[1]).forEach(([px, py, s]) => (hash2(px, py, 98) > .93 ? deadTree(x, px, py) : hash2(px, py, 99) > .55 ? fallTree(x, px, py, px * 7 + py) : pine(x, px, py, s, px + py)));
   // ---- the old Oakhaven water tower in a clearing off Elm Street: four legs, cross braces, a ladder and a catwalk, in a clearing.
   //      Frost says it still holds water and feeds the east mains (the "Tap the water tower" mission)
