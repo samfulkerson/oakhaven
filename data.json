@@ -4789,7 +4789,9 @@
    ],
    "gap": 2,
    "radio": "One of them was on the porch at the farm. Work shirt. The name patch says Hal.",
-   "text": "There was a walker on the porch steps at Hollow Creek Farm when they came up the drive. Tan work shirt, faded, with a name patch over the pocket: HAL. He was sitting down. He didn't get up until they were almost to the steps.\n\nThey put him down as gently as you can do a thing like that, and left him on the porch, facing the road."
+   "text": "There was a walker on the porch steps at Hollow Creek Farm when they came up the drive. Tan work shirt, faded, with a name patch over the pocket: HAL. He was sitting down. He didn't get up until they were almost to the steps.\n\nThey put him down as gently as you can do a thing like that, and left him on the porch, facing the road.",
+   "photo": "scrapbook/echoes/bev-shirt.jpg",
+   "time": "16:05"
   },
   {
    "id": "bev-wallet",
@@ -4810,7 +4812,9 @@
     "pharmacy": "the pharmacy",
     "diner": "Rosie's",
     "hardware": "the hardware store"
-   }
+   },
+   "photo": "scrapbook/echoes/bev-wallet.jpg",
+   "time": "12:40"
   },
   {
    "id": "door-flowers",

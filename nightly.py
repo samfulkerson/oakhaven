@@ -1524,7 +1524,8 @@ def main():
     for e_ in [e for e in data.get("echoes") or [] if e.get("found_day") == day]:
         first = next((n for n in data.get("notes") or [] if n["id"] == e_["after"].split("-")[0]), None)
         lines.append(f"**Tied to a found note{(' (' + first['by'] + ')') if first else ''}:** {e_['found_by']}'s crew, at the {next((place_name('run', r) for r in data.get('runs', []) if r['dest'] == e_['found_at']), e_['found_at'])}. "
-                     "Shown under the note on the Found Notes page. For the Reel, a quiet beat:\n> " + e_["text"].replace("\n", "\n> "))
+                     "Shown under the note on the Found Notes page." + (f" Photo for the Reel: {e_['photo']} (stamp it DAY {day:02d} {e_.get('time', '15:10')} with photos/camera.py)." if e_.get("photo") else "")
+                     + " For the Reel, a quiet beat:\n> " + e_["text"].replace("\n", "\n> "))
     if healed:
         lines.append(f"**Back on their feet:** {', '.join(healed)}")
     for r_ in returned:

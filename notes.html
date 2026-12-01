@@ -82,6 +82,8 @@ a{color:inherit}
 .note .echo{margin:22px -6px 0;padding:14px 16px 12px;background:rgba(42,38,32,.07);border-left:3px solid #b8452a;border-radius:2px}
 .note .echo .tag{margin-bottom:8px}
 .note .echo .stamp{font-size:10.5px;color:#8a3a24}
+.note .ephoto{display:block;width:min(100%,380px);height:auto;aspect-ratio:4/5;margin:4px 0 14px;background:#1a1712;border:8px solid var(--frame);border-bottom-width:26px;border-radius:2px;
+  box-shadow:0 10px 18px -8px rgba(0,0,0,.6);transform:rotate(-1.2deg)}
 .note .etext{font-family:var(--f-body);font-size:16px;line-height:1.55;color:#2a2620;white-space:pre-line;margin:0;text-wrap:pretty}
 .note .efound{display:block;margin-top:8px;font-family:var(--f-mono);font-size:11.5px;color:#6b6252}
 .note .efound b{color:#2a2620;font-weight:500}
@@ -136,12 +138,31 @@ function show(d) {
       <p class="text">${esc(n.text)}</p>
       <span class="found">Written by <b>${esc(n.by)}</b> · Found by <b>${esc(n.found_by || 'a scout')}</b>${n.found_with && n.found_with.length ? ' with ' + n.found_with.map(esc).join(', ') : ''}</span>
       ${later(n.id).map(e => `<div class="echo" id="${esc(e.id)}"><div class="tag"><span class="stamp">Later · Day ${e.found_day} · ${esc(place(e.found_at))}</span></div>
+        ${e.photo ? `<canvas class="ephoto" width="1080" height="1350" data-src="${esc(e.photo)}" data-stamp="DAY ${String(e.found_day).padStart(2, '0')} ${esc(e.time || '15:10')}" role="img" aria-label="Photo from the camp camera, Day ${e.found_day}"></canvas>` : ''}
         <p class="etext">${esc(e.text)}</p><span class="efound">Found by <b>${esc(e.found_by)}</b>${e.found_with && e.found_with.length ? ' with ' + e.found_with.map(esc).join(', ') : ''}</span></div>`).join('')}
     </article>`;
   }).join('') : '<p class="empty">Nothing yet. The runs are still looking.</p>';
   const left = all.length - found.length, still = document.getElementById('still');
   if (left > 0) { still.hidden = false; still.innerHTML = `There's more out there. <b>${left}</b> more notes somewhere in Oakhaven.`; }
+  document.querySelectorAll('canvas.ephoto').forEach(develop);
   if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ block: 'start' }); }
+}
+// the camp camera's orange seven-segment date stamp, drawn the same way photos/camera.py draws it on the camera roll
+const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', D: 'bcdeg', A: 'abcefg', Y: 'bcdfg', ' ': '' };
+function stampOn(c, text, s = 22) {
+  const t = Math.max(2, s >> 2), adv = s + t + Math.floor(s * .55);
+  const w = [...text].reduce((a, ch) => a + (ch === ':' ? Math.floor(s * .45) : adv), 0);
+  const x0 = c.canvas.width - w - 46, y0 = c.canvas.height - 2 * s - t - 44;
+  const draw = () => { let x = x0;
+    for (const ch of text) {
+      if (ch === ':') { c.fillRect(x, y0 + (s >> 1), t, t); c.fillRect(x, y0 + s + (s >> 1), t, t); x += Math.floor(s * .45); continue; }
+      const B = { a: [x + t, y0, s - t, t], g: [x + t, y0 + s, s - t, t], d: [x + t, y0 + 2 * s, s - t, t], f: [x, y0 + t, t, s - t], b: [x + s, y0 + t, t, s - t], e: [x, y0 + s + t, t, s - t], c: [x + s, y0 + s + t, t, s - t] };
+      for (const k of SEG[ch] || '') c.fillRect(...B[k]);
+      x += adv; } };
+  c.save(); c.fillStyle = 'rgb(255,150,40)'; c.shadowColor = 'rgba(255,150,40,.9)'; c.shadowBlur = 12; draw(); c.shadowBlur = 0; draw(); c.restore();
+}
+function develop(cv) {
+  const im = new Image(); im.onload = () => { const c = cv.getContext('2d'); c.drawImage(im, 0, 0, 1080, 1350); stampOn(c, cv.dataset.stamp); }; im.src = cv.dataset.src;
 }
 fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(show).catch(() => { document.getElementById('pile').innerHTML = '<p class="empty">Couldn’t load the notes. Try again in a minute.</p>'; });
 </script>
