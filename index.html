@@ -3510,6 +3510,29 @@ function drawSprite(img, x, y, flip, scale = 1, alpha = 1, lying = false) {
 }
 function poseOf(e) { return e.moving ? ((e.step / 2.5 | 0) % 2 ? 'w0' : 'w1') : 'stand'; }
 
+// fire: a flame shape that breathes. Each column licks up and down on its own rhythm; a deep red rim, an orange body,
+// a yellow core and a white-hot base. Now and then a tongue breaks off at the top, and embers drift up into the dark.
+const FIRE_COLS = ['#7a1a10', '#b8301a', '#e8642a', '#f6a43a', '#ffd86a', '#fff4c8'];
+function drawFire(c, x, y, w, h, seed) {
+  const t = frame * .23 + seed * 13.7;
+  for (let i = -w; i <= w; i++) {
+    const e = Math.abs(i) / (w + .6), shape = 1 - e * e;
+    const lick = .55 + .25 * Math.sin(t + i * 1.9) + .2 * Math.sin(t * 1.7 - i * 2.6 + seed);
+    const hh = Math.max(1, Math.round(h * shape * lick));
+    for (let j = 0; j < hh; j++) {
+      const up = j / hh, heat = (1 - up) * (1 - e * .8);                 // hottest low and in the middle
+      let k = heat > .78 ? 5 : heat > .6 ? 4 : heat > .42 ? 3 : heat > .22 ? 2 : 1;
+      if (j === hh - 1) k = Math.min(k, 2);                               // every tongue ends in a darker red tip
+      if (w < 3) k = Math.min(k, 3 + (j === 0 && i === 0 ? 1 : 0));        // a small fire burns orange, not white-hot
+      P(c, x + i, y - j, FIRE_COLS[k]);
+    }
+    if (Math.sin(t * 2.3 + i * 4.1) > .82) P(c, x + i, y - hh - 1 - ((frame >> 1) % 2), FIRE_COLS[2]);   // a tongue breaking off
+  }
+  P(c, x - w, y + 1, FIRE_COLS[1], w * 2 + 1, 1);                         // the coals
+  if (frame % Math.max(2, 9 - w) === 0 && parts.length < 400)              // embers
+    parts.push({ x: x + (rand() - .5) * w * 2, y: y - h * .6, vx: (rand() - .5) * .25 + (typeof windX === 'function' ? windX() * .4 : 0), vy: -.35 - rand() * .3, life: 18 + rand() * 16 | 0, col: rand() < .5 ? '#ffb04a' : '#ff7a2a' });
+}
+
 // the actors drawn this frame: a light fixed to a wall (the laundromat's candles, lantern and floodlights) hides behind anyone standing in front of it
 let FRONT = [];
 const behind = (px, py) => FRONT.some(a => a.y >= py && a.y - 15 <= py && Math.abs(a.x - px) <= 4);
@@ -3517,8 +3540,8 @@ const PB = (c, x, y, col, w = 1, h = 1) => { for (let i = 0; i < w; i++) for (le
 // things that give off their own light: drawn into the albedo in plain mode, into an emissive layer in FX mode
 function drawEmissive(c, dark, inView, part) {
   if (part !== 'late') {
-    for (let i = 0; i < 5; i++) P(c, BARREL[0] - 2 + (rand() * 5 | 0), BARREL[1] - 5 - (rand() * 4 | 0), rand() < .4 ? '#f6d36a' : '#e8742a');
-    for (const [fx, fy, n] of [[744, 44, 14], [690, 704, 8]]) if (inView(fx, fy)) for (let i = 0; i < n; i++) P(c, fx - 6 + (rand() * 12 | 0), fy - (rand() * 7 | 0), rand() < .35 ? '#f6d36a' : rand() < .6 ? '#e8742a' : '#c83a1a');
+    drawFire(c, BARREL[0], BARREL[1] - 5, 2, 6, 1);
+    for (const [fx, fy, w, h, k] of [[744, 44, 6, 11, 2], [690, 704, 4, 9, 3]]) if (inView(fx, fy)) drawFire(c, fx, fy, w, h, k);
     if (people.some(e => e.inside)) { PB(c, 440, 488, '#ffcf6a'); PB(c, 440, 487, '#fff2b8'); }
     if (dark > .3) for (const [wx, wy] of clearedWins()) if (inView(wx, wy)) P(c, wx, wy, (frame + wx * 7) % 97 < 90 ? '#ffcf6a' : '#c98a3a');
     if (powered('substation')) { P(c, 407, 355, '#3fbf6a', 5, 9); P(c, 405, 357, '#3fbf6a', 9, 5); P(c, 408, 356, '#8fe8a8', 3, 1); for (const [lx, ly] of STREETLIGHTS) P(c, lx, ly, '#fff2b8', 2, 1); P(c, 733, 488, 'rgba(255,90,70,.6)', 18, 1); }
