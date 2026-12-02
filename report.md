@@ -1,17 +1,18 @@
-# Oakhaven: Day 25 recap
+# Oakhaven: Day 26 recap
 
-**Vote:** GAS 3, MARKET 1. Winner: GAS.
-**Run: Gas station** (easy), squad: Hudson
+**Run: U-Store-It units** (easy), squad: Kim
 - Everyone came back in one piece.
-**Small runs today:** Kathryn & Amnic0re → Maple Court (10:15): nothing · Mateen & Steve → Maple Court (11:50): +1 food · Caleb & Albin Parson → Fun House (15:05): +3 scrap
-**Undead in Oakhaven:** 28,298 (−3 killed, +6 newly turned)
-**Power:** Gas station standby: A crew to clear the station and free the pumps ✓
-**Power:** ⚡ The Gas station standby is RUNNING. The pumps, the canopy lights and the price sign. Once it runs, the pumps fill our cans every night.
-**Stockpile:** Food 64 (+1 small runs, +4 foraging the block, +3 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +2 Mateen's roof garden, +3 Greenhouse salvage, -43 eaten) · Scrap 57 (+3 small runs, -3 fence repairs) · Ammo 70 (-2 Gas station run) · Fuel 55 (+25 Gas station, +2 gas station pumps, -2 Laundromat generator) · Water 117 (+22 Gas station, +8 pipe taps and filters, +11 rain catchers, +4 The windmill pump, +10 Tap the water tower, -43 drunk) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
-**Supplies left:** food for 1 day, water for 2 days, 70 rounds, fence at 100%
+**Small runs today:** Tanny & Kathryn → Fort Corran (08:40): nothing (a close call) · Jeremy & John → Gun & Pawn (11:50): nothing · Larry & Vic → Gun & Pawn (13:30): +4 rounds · Spenz & Jaylozy → Army checkpoint (15:05): +2 scrap
+**Undead in Oakhaven:** 28,301 (−3 killed, +6 newly turned)
+**Power:** Rosie’s freezer generator: 15 L of gasoline, once the gas pumps run ✓
+**Power:** Rosie’s freezer generator: A mechanic ✓
+**Power:** Rosie’s freezer generator: A chef to run the kitchen ✓
+**Stockpile:** Ammo 72 (+4 small runs, -2 U-Store-It units run) · Scrap 77 (+2 small runs, +21 U-Store-It units, -3 fence repairs) · Food 54 (+13 U-Store-It units, +4 foraging the block, +3 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +2 Mateen's roof garden, +3 Greenhouse salvage, -43 eaten) · Water 107 (+8 pipe taps and filters, +11 rain catchers, +4 The windmill pump, +10 Tap the water tower, -43 drunk) · Fuel 45 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, +8 Gas station standby, -15 Rosie’s freezer generator's first tank, from the stockpile) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
+**Supplies left:** food for 1 day, water for 2 days, 72 rounds, fence at 100%
+**Camp:** Tanny and Kathryn went to scout Fort Corran. They got as far as the south wall, where an army truck had rammed straight out through it, and no farther. The yard was full of the dead in uniform, dozens of soldiers, and they all turned at the sound of the wire. No way in and nothing useful, so the scouts left. On the way home they swung west and watched the horde gather. The twins are out front like always. It's big, it's still growing, and it's drifting toward the west fence. Their call: it hits horde night, after dark, straight at the west side.
 **Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 4 of them (pipe taps and filters): +8 water; Victoria stretched every meal: +5 food.
 **Camp:** Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).
-**Horde:** reaches the fence in 2 days (Day 28).
+**Horde:** reaches the fence in 1 day (Day 28).
 **New survivors (0):** none
-**Followers:** 114  |  **Tomorrow is Day 26**
-**Tomorrow's vote:** Day 26. The pumps are humming, but we have food for one day and water for two. The horde reaches the fence in two days. Where do we send the crew? 📦 STORAGE UNITS (A quick run. Low risk.) / 🍳 DINER (Rosie's freezer generator needs a crew to get it running.) / 💊 PHARMACY (Easy run, but we've been here before. Shelves may be picked clean.)
+**Followers:** 114  |  **Tomorrow is Day 27**
+**Tomorrow's vote:** Day 27. The horde reaches our west fence tomorrow night, and food and water are almost gone. Where do we send the crew? 🛒 MARKET (Easy, known ground. Quick in and out before the horde closes in.) / 🌲 RANGER (Medium risk, visited before. A longer run with the horde moving in.) / 🍳 DINER (Easy run to Rosie's. The freezer generator still needs a crew there.)
