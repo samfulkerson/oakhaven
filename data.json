@@ -4713,7 +4713,7 @@
    "dest": "firestation",
    "what": "the station's run log",
    "by": "Lt. Dana Cole, Engine 3",
-   "text": "0302. Mill Street. Two men in traffic. PD on scene.\n0415. Mill Street again.\n0530. Mill Street. Then Harbor Lane. Then all of it.\n\nCap says we hold the station. Cap is wrong, and Cap is not coming back to hear me say it.\nWe went out on every call. We came back with fewer of us every time.\n\nIf you find this: Engine 3's keys are on the hook. She runs. Take her and go do some good."
+   "text": "2121. Mill Street. Two men in traffic. PD on scene.\n2340. Mill Street again.\n0215. Mill Street. Then Harbor Lane. Then all of it.\n\nCap says we hold the station. Cap is wrong, and Cap is not coming back to hear me say it.\nWe went out on every call. We came back with fewer of us every time.\n\nIf you find this: Engine 3's keys are on the hook. She runs. Take her and go do some good."
   },
   {
    "id": "pilot",
@@ -4777,6 +4777,15 @@
    "what": "a note on the back of a price label, stuck to register 3",
    "by": "Dee",
    "text": "Mom,\n\nIf you come here looking for me, I went with the bus to the high school. They said there's food and a doctor.\n\nWear your good shoes, not the slippers. It's a long walk.\n\nI waited till four. I'm sorry I couldn't wait longer.\nI love you. I'll leave a note at the high school too.\n\n—Dee"
+  },
+  {
+   "id": "ski",
+   "dest": "freight",
+   "planned": true,
+   "what": "a pocket notebook in the glovebox of Unit 14, a police cruiser nose-down in the ditch",
+   "by": "Officer Danny Kowalski, Unit 14",
+   "paper": "lined",
+   "text": "2119. Mill St. Two males, matching blue coats, walking in traffic. Cuffed one. The other got me on the left forearm before Rey pulled him off.\n2131. Rey asked. Told him it's a scratch from the cuffs.\n\nIt's not a scratch. I've read the bulletins they won't put on the air. I know what it is.\n\nIf I tell him, he stays. He'll sit with me in the back of this car until it's done, and then he won't make it home either.\n\nSo it's a scratch.\n\n0340. Hands won't stop shaking. Told Rey I'm cold. He gave me his jacket.\n0510. Told him I'd walk the last block and meet him at the car.\n\nRey, if you're reading this: you'd have stayed. That's why I didn't tell you. Go home.\n\n—Ski"
   }
  ],
  "notes_from": 22,
@@ -4884,6 +4893,28 @@
    "gap": 2,
    "radio": "Had to drop one on the way. An older lady. She was in house slippers.",
    "text": "A walker was coming up the middle of the street toward the Fresh Market, slow. An older woman in a cardigan. House slippers.\n\nShe came looking.\n\nOn the way home, {finder} went into the market and stood at register 3 for a long time. Dee's note is still stuck to it. We left it there."
+  },
+  {
+   "id": "ski-belt",
+   "after": "ski",
+   "planned": true,
+   "dests": [
+    "hardware"
+   ],
+   "gap": 3,
+   "radio": "Found a police duty belt hung on a fence. The badge on it says Kowalski. Somebody find Reyes before we get back.",
+   "text": "A police duty belt was hanging from a fence post outside the hardware store, buckled, like somebody hung it up at the end of a shift. Holster empty. Clipped to it: a badge, KOWALSKI, Oakhaven PD, and a pair of handcuffs, open. The cuffs from Mill Street.\n\n{finder} carried it home and handed it to Reyes. He turned the badge over in his hand for a long time. He didn't say anything. It's on the nail over his cot now."
+  },
+  {
+   "id": "ski-end",
+   "after": "ski-belt",
+   "planned": true,
+   "dests": [
+    "freight"
+   ],
+   "gap": 1,
+   "radio": "Reyes: Dispatch, Unit 14. Show my partner ten-seven. End of shift.",
+   "text": "Unit 14 was still in the ditch by the freight yard, but the driver's door was open now. A walker was standing in it in what was left of a police uniform, the radio handset in his hand, the cord stretched as far as it goes. Like he was waiting on dispatch.\n\nReyes saw him first. He asked everybody to step back. Nobody argued.\n\nHe did it himself, and he did it quick. Then he sat down in the ditch next to him for a while. Then he reached into the car, took the handset and keyed it.\n\n\"Dispatch, Unit 14. Show my partner ten-seven. End of shift.\"\n\nNobody answered. He hung the handset back on the dash and walked home with his hand on Ski's badge."
   }
  ],
  "day_runs": {
@@ -4940,5 +4971,63 @@
     "line": "Spenz: Found 2 armfuls of planks and bolts. Heading home."
    }
   ]
- }
+ },
+ "planned_day_runs": [
+  {
+   "day": 27,
+   "time": "10:15",
+   "dest": "freight",
+   "crew": [
+    "*",
+    "*"
+   ],
+   "finds": [
+    "ski"
+   ],
+   "line": "{finder}: Found a police cruiser in the ditch by the freight yard. Unit 14. There's a notebook in the glovebox. I think it's for Reyes."
+  },
+  {
+   "day": 30,
+   "time": "11:50",
+   "dest": "hardware",
+   "crew": [
+    "*",
+    "*"
+   ],
+   "finds": [
+    "ski-belt"
+   ],
+   "line": "{finder}: Found a police duty belt hung on a fence. The badge on it says Kowalski. Somebody find Reyes before we get back."
+  },
+  {
+   "day": 31,
+   "time": "13:30",
+   "dest": "freight",
+   "crew": [
+    "Officer Reyes",
+    "*",
+    "*"
+   ],
+   "finds": [
+    "ski-end"
+   ],
+   "scare": "Reyes: Everybody stay back. Please. This one's mine.",
+   "line": "Reyes: Dispatch, Unit 14. Show my partner ten-seven. End of shift.",
+   "report": {
+    "text": "Reyes found his partner yesterday, at Unit 14 by the freight yard. He put Ski to rest himself, then signed him off on the radio. He wears Ski's badge now, pinned under his own.",
+    "gear": {
+     "kind": "keepsake",
+     "name": "Ski's badge",
+     "icon": "badge"
+    },
+    "highlight": {
+     "who": "Officer Reyes",
+     "kind": "good",
+     "title": "End of shift",
+     "text": "Reyes found his partner, Officer Danny Kowalski, at Unit 14 by the freight yard. He put him to rest himself and signed him off on the radio: ten-seven, end of shift. He wears Ski's badge under his own now."
+    }
+   },
+   "event": "ok"
+  }
+ ]
 }

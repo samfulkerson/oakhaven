@@ -649,20 +649,39 @@ def plan_day_runs(data, new_day, rng):
         data.pop("planned_day_runs", None)
     fit_names = {s["name"] for s in fit}
     runs = []
+    lore = {x["id"]: x for x in (data.get("notes") or []) + (data.get("echoes") or [])}
     for p in planned:
-        if not all(n in fit_names for n in p["crew"]):          # someone's hurt or busy: the run waits a day, the whole crew goes together
+        named = [n for n in p["crew"] if n != "*"]
+        waiting = [f for f in p.get("finds", []) if lore.get(f, {}).get("after") and not lore.get(lore[f]["after"], {}).get("found_day")]
+        if not all(n in fit_names for n in named) or waiting:   # someone's hurt or busy, or the find before this one hasn't turned up: wait a day
             p["day"] = new_day + 1
             data.setdefault("planned_day_runs", []).append(p)
             continue
-        crew = p["crew"]
+        # "*" in a planned crew: whoever fit has been out least goes
+        extra = [s["name"] for s in sorted(fit, key=lambda s: (trips(s), rng.random())) if s["name"] not in named][:p["crew"].count("*")]
+        crew = named + extra
         if p.get("report"):                     # what they come back with goes into the next night's report
             data.setdefault("story_queue", []).append({"day": new_day + 1, "who": crew[0], **p["report"]})
-        run = {k: v for k, v in p.items() if k not in ("day", "report")}
+        for f in p.get("finds", []):            # a note or follow-up written into this run: it turns up today, found by this crew
+            x = lore.get(f)
+            if x and not x.get("found_day"):
+                finder = crew[0]
+                where = next((place_name("run", r) for r in data.get("runs", []) if r["dest"] == p["dest"]), p["dest"].title())
+                x.update(found_day=new_day, found_by=finder, found_with=[c for c in crew if c != finder], found_at=p["dest"])
+                for k in ("text", "radio"):
+                    if x.get(k):
+                        x[k] = x[k].replace("{place}", where).replace("{finder}", finder).replace("{crew}", " and ".join(c for c in crew if c != finder) or finder)
+        run = {k: v for k, v in p.items() if k not in ("day", "report", "finds")}
+        for k in ("line", "scare"):
+            if run.get(k):
+                run[k] = run[k].replace("{finder}", crew[0])
+        if p.get("finds"):
+            run["note"] = p["finds"][0]
         run.update(crew=crew, find=p.get("find", {}), event=p.get("event", "scare" if p.get("scare") else "ok"))
         runs.append(run)
         fit = [s for s in fit if s["name"] not in crew]
     seen_ = {x["id"]: x.get("found_day") for x in (data.get("notes") or []) + (data.get("echoes") or [])}
-    pull = sorted({d_ for e in data.get("echoes") or [] if not e.get("found_day") and seen_.get(e.get("after")) and new_day - seen_[e["after"]] >= e.get("gap", 2)
+    pull = sorted({d_ for e in data.get("echoes") or [] if not e.get("found_day") and not e.get("planned") and seen_.get(e.get("after")) and new_day - seen_[e["after"]] >= e.get("gap", 2)
                    for d_ in e.get("dests", []) if d_ in places})
     pool = sorted(fit, key=lambda s: (trips(s), rng.random()))      # the least-used people go first
     used = {k: 0 for k in DAY_CAP}
@@ -746,17 +765,24 @@ def settle_day_runs(data, day, rng):
 NOTE_GAP, NOTE_SURE, NOTE_CHANCE = 3, 6, .4
 
 
+def near_planned(data, day, window=2):
+    """A note or follow-up written into a planned run lands within a couple of days: random finds stay out of its way."""
+    days = [p.get("day", 0) for p in data.get("planned_day_runs") or [] if p.get("finds")]
+    days += [x.get("found_day", 0) for x in (data.get("notes") or []) + (data.get("echoes") or []) if x.get("planned") and x.get("found_day")]
+    return any(abs(d - day) <= window for d in days)
+
+
 def find_note(data, day, rng, places):
     """places: [(dest, finder, others)] where people went. Maybe one of them turns up a note; returns it or None."""
     notes = data.get("notes") or []
-    if not notes or not places:
+    if not notes or not places or near_planned(data, day):
         return None
     last = max([n.get("found_day", 0) for n in notes] + [data.get("notes_from", 0)])
     gap = day - last
     if gap < NOTE_GAP or (gap < NOTE_SURE and rng.random() > NOTE_CHANCE):
         return None
     for dest, finder, others in rng.sample(places, len(places)):
-        n = next((n for n in notes if not n.get("found_day") and n.get("dest") == dest and day >= n.get("from_day", 0)), None)
+        n = next((n for n in notes if not n.get("found_day") and not n.get("planned") and n.get("dest") == dest and day >= n.get("from_day", 0)), None)
         if n:
             n.update(found_day=day, found_by=finder, found_with=[o for o in others if o != finder])
             return n
@@ -771,14 +797,14 @@ ECHO_GAP, ECHO_CHANCE, ECHO_PULL = 2, .8, .5
 
 def find_echo(data, day, rng, places):
     echoes = data.get("echoes") or []
-    if not echoes or not places:
+    if not echoes or not places or near_planned(data, day):
         return None
     if any(n.get("found_day") == day for n in data.get("notes") or []):
         return None
     if day - max([e.get("found_day", 0) for e in echoes] + [0]) < ECHO_GAP:
         return None
     seen = {x["id"]: x.get("found_day") for x in (data.get("notes") or []) + echoes}
-    ready = [e for e in echoes if not e.get("found_day") and seen.get(e.get("after")) and day - seen[e["after"]] >= e.get("gap", 2)]
+    ready = [e for e in echoes if not e.get("found_day") and not e.get("planned") and seen.get(e.get("after")) and day - seen[e["after"]] >= e.get("gap", 2)]
     for dest, finder, others in rng.sample(places, len(places)):
         e = next((e for e in ready if dest in e.get("dests", [])), None)
         if e and rng.random() < ECHO_CHANCE:
@@ -1061,6 +1087,11 @@ def keep_stockpile(data, outings, rng, new_day):
             add(b["item"], b["amt"], b.get("why", "story"))
         if b.get("intel"):                       # a scouting report: what the scouts saw changes how the camp holds on horde night
             data.setdefault("intel", {}).update(b["intel"])
+        if b.get("gear") and who:                # a story beat can hand someone a keepsake: {"kind", "name", "icon"}
+            if not any(g.get("name") == b["gear"].get("name") for g in who.get("gear", [])):
+                who.setdefault("gear", []).append(b["gear"])
+        if b.get("highlight"):                   # ...and a line on their profile
+            data.setdefault("highlights", []).append({"day": new_day - 1, **b["highlight"]})
         notes.append(b["text"])
     left = [b for b in queue if b.get("day", 0) > new_day]
     if left:
