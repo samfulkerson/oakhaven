@@ -4785,7 +4785,17 @@
    "what": "a pocket notebook in the glovebox of Unit 14, a police cruiser nose-down in the ditch",
    "by": "Officer Danny Kowalski, Unit 14",
    "paper": "lined",
-   "text": "2119. Mill St. Two males, matching blue coats, walking in traffic. Cuffed one. The other got me on the left forearm before Rey pulled him off.\n2131. Rey asked. Told him it's a scratch from the cuffs.\n\nIt's not a scratch. I've read the bulletins they won't put on the air. I know what it is.\n\nIf I tell him, he stays. He'll sit with me in the back of this car until it's done, and then he won't make it home either.\n\nSo it's a scratch.\n\n0340. Hands won't stop shaking. Told Rey I'm cold. He gave me his jacket.\n0510. Told him I'd walk the last block and meet him at the car.\n\nRey, if you're reading this: you'd have stayed. That's why I didn't tell you. Go home.\n\n—Ski"
+   "text": "2119. Mill St. Two males, matching blue coats, walking in traffic. Cuffed one. The other got me on the left forearm before Rey pulled him off.\n2131. Rey asked. Told him it's a scratch from the cuffs.\n\nIt's not a scratch. I've read the bulletins they won't put on the air. I know what it is.\n\nIf I tell him, he stays. He'll sit with me in the back of this car until it's done, and then he won't make it home either.\n\nSo it's a scratch.\n\n0340. Hands won't stop shaking. Told Rey I'm cold. He gave me his jacket.\n0510. Told him I'd walk the last block and meet him at the car.\n\nRey, if you're reading this: you'd have stayed. That's why I didn't tell you. Go home.\n\n—Ski",
+   "photos": [
+    {
+     "src": "scrapbook/echoes/ski-cruiser.jpg",
+     "time": "10:22"
+    },
+    {
+     "src": "scrapbook/echoes/ski-notebook.jpg",
+     "time": "10:31"
+    }
+   ]
   }
  ],
  "notes_from": 22,
@@ -4833,7 +4843,9 @@
    ],
    "gap": 2,
    "radio": "Freezer at Cold Storage is still chained. Somebody's been back. There's flowers.",
-   "text": "The freezer at Cold Storage is still chained shut. Somebody has been back since: there's a jar of wildflowers on the floor by the door, mostly dead now, and a second note under it in the same handwriting.\n\n\"Came back to say goodbye. Couldn't do that either. —L.\""
+   "text": "The freezer at Cold Storage is still chained shut. Somebody has been back since: there's a jar of wildflowers on the floor by the door, mostly dead now, and a second note under the jar in the same handwriting.\n\n\"Please, don't open. It's not dead. It's not dead. It's still hungry. Forgive me.\"\n\nShe came back. She stood here again. She still couldn't.",
+   "photo": "scrapbook/echoes/door-flowers.jpg",
+   "time": "14:48"
   },
   {
    "id": "door-key",
@@ -4907,7 +4919,9 @@
    ],
    "gap": 3,
    "radio": "Found a police duty belt hung on a fence. The badge on it says Kowalski. Somebody find Reyes before we get back.",
-   "text": "A police duty belt was hanging from a fence post outside the hardware store, buckled, like somebody hung it up at the end of a shift. Holster empty. Clipped to it: a badge, KOWALSKI, Oakhaven PD, and a pair of handcuffs, open. The cuffs from Mill Street.\n\n{finder} carried it home and handed it to Reyes. He turned the badge over in his hand for a long time. He didn't say anything. It's on the nail over his cot now."
+   "text": "A police duty belt was hanging from a fence post outside the hardware store, buckled, like somebody hung it up at the end of a shift. Holster empty. Clipped to it: a badge, KOWALSKI, Oakhaven PD, and a pair of handcuffs, open. The cuffs from Mill Street.\n\n{finder} carried it home and handed it to Reyes. He turned the badge over in his hand for a long time. He didn't say anything. It's on the nail over his cot now.",
+   "photo": "scrapbook/echoes/ski-belt.jpg",
+   "time": "12:05"
   },
   {
    "id": "ski-end",

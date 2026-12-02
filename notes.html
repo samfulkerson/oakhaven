@@ -155,7 +155,7 @@ function show(d) {
       <div class="tag"><span class="stamp">Day ${n.found_day} · ${esc(place(n.dest))}</span><span class="what">${esc(n.what)}</span></div>
       <p class="text">${esc(n.text)}</p>
       <span class="found">Written by <b>${esc(n.by)}</b> · Found by <b>${esc(n.found_by || 'a scout')}</b>${n.found_with && n.found_with.length ? ' with ' + n.found_with.map(esc).join(', ') : ''}</span>
-      ${later(n.id).length ? `<div class="later">${later(n.id).map((e, k) => {
+      ${later(n.id).length || (n.photos || []).length ? `<div class="later">${(n.photos || []).map((ph, k) => `<div class="pwrap" style="--r:${k % 2 ? 1.8 : -2.2}deg"><canvas class="ephoto" width="1080" height="1350" data-src="${esc(ph.src)}" data-stamp="DAY ${String(n.found_day).padStart(2, '0')} ${esc(ph.time || '15:10')}" role="img" aria-label="Photo from the camp camera, Day ${n.found_day}"></canvas></div>`).join('')}${later(n.id).map((e, k) => {
         const hh = hash(e.id), r = ((hh % 5) - 2) * .8 || 1.2;
         const ph = e.photo ? `<div class="pwrap" style="--r:${-r}deg"><canvas class="ephoto" width="1080" height="1350" data-src="${esc(e.photo)}" data-stamp="DAY ${String(e.found_day).padStart(2, '0')} ${esc(e.time || '15:10')}" role="img" aria-label="Photo from the camp camera, Day ${e.found_day}"></canvas></div>` : '';
         const who = esc(e.found_by) + (e.found_with && e.found_with.length ? ' (with ' + e.found_with.map(esc).join(', ') + ')' : '');
