@@ -9,7 +9,7 @@
 <meta property="og:image" content="scrapbook/day7-ranger-4.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500;700&family=Shadows+Into+Light&display=swap">
 <style>
 /* Found notes: the same gunmetal console as the live map, holding the notes, letters and diaries the survivors
    brought home from their runs, each on its own scrap of paper, newest on top. */
@@ -24,6 +24,7 @@
   --f-body:"Barlow","Helvetica Neue",Arial,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --f-hand:"Caveat","Bradley Hand","Segoe Print",cursive;
+  --f-camp:"Shadows Into Light","Gloria Hallelujah","Comic Neue",cursive;
   --r:4px; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -79,14 +80,31 @@ a{color:inherit}
 .note .text{font-family:var(--f-hand);font-weight:500;font-size:clamp(22px,3.2vw,26px);line-height:32px;white-space:pre-line;margin:0;text-wrap:pretty}
 .note .found{display:block;margin-top:20px;line-height:1.7;padding-top:10px;border-top:1px dashed rgba(42,38,32,.25);font-family:var(--f-mono);font-size:12px;color:#6b6252}
 .note .found b{color:#2a2620;font-weight:500}
-.note .echo{margin:22px -6px 0;padding:14px 16px 12px;background:rgba(42,38,32,.07);border-left:3px solid #b8452a;border-radius:2px}
-.note .echo .tag{margin-bottom:8px}
-.note .echo .stamp{font-size:10.5px;color:#8a3a24}
-.note .ephoto{display:block;width:min(100%,380px);height:auto;aspect-ratio:4/5;margin:4px 0 14px;background:#1a1712;border:8px solid var(--frame);border-bottom-width:26px;border-radius:2px;
-  box-shadow:0 10px 18px -8px rgba(0,0,0,.6);transform:rotate(-1.2deg)}
-.note .etext{font-family:var(--f-body);font-size:16px;line-height:1.55;color:#2a2620;white-space:pre-line;margin:0;text-wrap:pretty}
-.note .efound{display:block;margin-top:8px;font-family:var(--f-mono);font-size:11.5px;color:#6b6252}
-.note .efound b{color:#2a2620;font-weight:500}
+.note .later{display:grid;gap:26px;margin:30px 0 4px;justify-items:start}
+.note .later > *:nth-child(even){justify-self:end}
+/* a photo off the camp camera, taped on */
+.note .ephoto{position:relative;display:block;width:min(86%,360px);height:auto;aspect-ratio:4/5;background:#1a1712;border:9px solid var(--frame);border-bottom-width:30px;border-radius:2px;
+  box-shadow:0 12px 20px -8px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.25);transform:rotate(var(--r,-2deg))}
+.note .pwrap{position:relative;display:block;width:min(86%,360px)}
+.note .pwrap .ephoto{width:100%}
+.note .pwrap::before,.note .pwrap::after{content:"";position:absolute;z-index:2;top:-9px;width:64px;height:20px;opacity:.85;
+  background:repeating-linear-gradient(90deg,rgba(242,236,220,.75) 0 5px,rgba(230,222,200,.62) 5px 10px);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.note .pwrap::before{left:-14px;transform:rotate(-32deg)}
+.note .pwrap::after{right:-14px;transform:rotate(30deg)}
+/* the camp's own note about it: a scrap torn off a yellow legal pad, taped over the bottom of the original */
+.note .echo{position:relative;width:min(92%,560px);padding:20px 22px 16px 26px;color:#2b2a40;
+  background:repeating-linear-gradient(180deg,transparent 0 27px,rgba(70,110,170,.32) 27px 28px) 0 14px/100% 100%,linear-gradient(90deg,transparent 0 14px,rgba(200,70,60,.4) 14px 15px,transparent 15px),#f3e6a2;
+  transform:rotate(var(--r,1.4deg));box-shadow:0 14px 22px -10px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.2);
+  -webkit-mask:linear-gradient(#000,#000) bottom/100% calc(100% - 6px) no-repeat,radial-gradient(circle at 5px 6px,#000 4px,transparent 4.5px) top left/9px 6px repeat-x;
+          mask:linear-gradient(#000,#000) bottom/100% calc(100% - 6px) no-repeat,radial-gradient(circle at 5px 6px,#000 4px,transparent 4.5px) top left/9px 6px repeat-x}
+.note .ewrap{position:relative;display:block;width:min(92%,560px)}
+.note .ewrap .echo{width:100%}
+.note .ewrap::before{content:"";position:absolute;z-index:2;top:-8px;left:calc(50% - 40px);width:80px;height:22px;transform:rotate(var(--t,-4deg));opacity:.85;
+  background:repeating-linear-gradient(90deg,rgba(242,236,220,.78) 0 5px,rgba(230,222,200,.64) 5px 10px);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.note .ehead{font-family:var(--f-camp);font-size:clamp(19px,2.6vw,22px);line-height:28px;margin:0;color:#8a2f22;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.note .etext{font-family:var(--f-camp);font-size:clamp(19px,2.6vw,22px);line-height:28px;color:#24253a;white-space:pre-line;margin:0;text-wrap:pretty}
+.note .efound{display:block;font-family:var(--f-camp);font-size:clamp(18px,2.4vw,21px);line-height:28px;color:#3a3c58;text-align:right;margin:0}
+@media (max-width:520px){.note .later > *{justify-self:center !important}.note .echo{padding:18px 14px 14px 22px}}
 .still{max-width:760px;margin:0 auto 30px;border:1px dashed var(--line-2);border-radius:6px;padding:18px 20px;color:var(--muted);text-align:center;font-size:14px}
 .still b{color:var(--fg);font-family:var(--f-mono);font-weight:500}
 .empty{color:var(--muted);padding:30px 0}
@@ -137,9 +155,12 @@ function show(d) {
       <div class="tag"><span class="stamp">Day ${n.found_day} · ${esc(place(n.dest))}</span><span class="what">${esc(n.what)}</span></div>
       <p class="text">${esc(n.text)}</p>
       <span class="found">Written by <b>${esc(n.by)}</b> · Found by <b>${esc(n.found_by || 'a scout')}</b>${n.found_with && n.found_with.length ? ' with ' + n.found_with.map(esc).join(', ') : ''}</span>
-      ${later(n.id).map(e => `<div class="echo" id="${esc(e.id)}"><div class="tag"><span class="stamp">Later · Day ${e.found_day} · ${esc(place(e.found_at))}</span></div>
-        ${e.photo ? `<canvas class="ephoto" width="1080" height="1350" data-src="${esc(e.photo)}" data-stamp="DAY ${String(e.found_day).padStart(2, '0')} ${esc(e.time || '15:10')}" role="img" aria-label="Photo from the camp camera, Day ${e.found_day}"></canvas>` : ''}
-        <p class="etext">${esc(e.text)}</p><span class="efound">Found by <b>${esc(e.found_by)}</b>${e.found_with && e.found_with.length ? ' with ' + e.found_with.map(esc).join(', ') : ''}</span></div>`).join('')}
+      ${later(n.id).length ? `<div class="later">${later(n.id).map((e, k) => {
+        const hh = hash(e.id), r = ((hh % 5) - 2) * .8 || 1.2;
+        const ph = e.photo ? `<div class="pwrap" style="--r:${-r}deg"><canvas class="ephoto" width="1080" height="1350" data-src="${esc(e.photo)}" data-stamp="DAY ${String(e.found_day).padStart(2, '0')} ${esc(e.time || '15:10')}" role="img" aria-label="Photo from the camp camera, Day ${e.found_day}"></canvas></div>` : '';
+        const who = esc(e.found_by) + (e.found_with && e.found_with.length ? ' (with ' + e.found_with.map(esc).join(', ') + ')' : '');
+        return ph + `<div class="ewrap" id="${esc(e.id)}" style="--t:${(hh % 7) - 3}deg"><div class="echo" style="--r:${r}deg"><p class="ehead">Day ${e.found_day}, ${esc(place(e.found_at))}</p><p class="etext">${esc(e.text)}</p><p class="efound">— ${who}</p></div></div>`;
+      }).join('')}</div>` : ''}
     </article>`;
   }).join('') : '<p class="empty">Nothing yet. The runs are still looking.</p>';
   const left = all.length - found.length, still = document.getElementById('still');
