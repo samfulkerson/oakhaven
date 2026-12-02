@@ -4846,7 +4846,9 @@
    ],
    "gap": 2,
    "radio": "Got one in a housecoat. She had a key on a string around her neck. A wedding ring too.",
-   "text": "A walker in a housecoat came out from between the containers. When it was over, they found a shoelace around her neck with two things on it: a padlock key and a wedding ring.\n\nThe key fits the chain on the freezer at Cold Storage. Nobody has used it. Nobody is going to."
+   "text": "A walker in a housecoat came out from between the containers. When it was over, they found a shoelace around her neck with two things on it: a padlock key and a wedding ring.\n\nThe key fits the chain on the freezer at Cold Storage. Nobody has used it. Nobody is going to.",
+   "photo": "scrapbook/echoes/door-key.jpg",
+   "time": "14:20"
   },
   {
    "id": "rosie-apron",
@@ -4856,7 +4858,9 @@
    ],
    "gap": 2,
    "radio": "Rosie's still here. Behind the counter. Apron and all.",
-   "text": "Rosie is still at the diner. Pink apron, name tag, standing behind the grill like it's the breakfast rush. She didn't come at them. She just stood there with the spatula in her hand, waiting on an order.\n\nNobody wanted to be the one. {finder} did it. After, somebody set her name tag on the counter where everybody used to sit, next to the plate."
+   "text": "Rosie is still at the diner. Pink apron with ROSIE stitched on it, standing behind the grill like it's the breakfast rush. She didn't come at them. She just stood there with the spatula in her hand, waiting on an order.\n\nNobody wanted to be the one. {finder} did it. After, somebody folded her apron and set it on the counter where everybody used to sit, next to the plate.",
+   "photo": "scrapbook/echoes/rosie-apron.jpg",
+   "time": "10:35"
   },
   {
    "id": "guard-tags",
