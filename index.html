@@ -4526,6 +4526,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day26: {
+    title: "Day 26 · The Lights", dur: 74.0, audioOffset: 1.0, weather: [[0, "clear"], [36.5, "fog"], [74.0, "fog"]],
+    hook: { from: 18.7, lines: ["HUDSON.", "ALONE.", "LIGHTS ON."] },
+    cam: [[0, 588, 498, 170], [1.6, 588, 496, 160], [2.9, 584, 508, 190], [6.33, 592, 518, 140], [9.57, 596, 498, 120], [9.74, 588, 474, 110], [12.82, 590, 474, 100], [13.05, 605, 472, 84], [19.37, 605, 472, 74], [19.46, 590, 480, 128], [23.2, 582, 498, 124], [26.29, 582, 498, 114], [26.39, 584, 490, 96], [32.12, 584, 490, 88], [32.25, 582, 478, 84], [36.4, 582, 478, 78], [36.5, 430, 528, 150], [38.0, "follow", "Tanny", 130], [46.25, "follow", "Tanny", 116], [46.28, 430, 500, 260], [53.52, 420, 500, 300], [53.62, 760, 700, 1000], [74.0, 760, 700, 940]],
+    hour: [[0, 18.2], [13.15, 18.6], [19.41, 18.8], [36.4, 18.95], [36.45, 18.95], [36.55, 31.4], [46.58, 32.2], [74.0, 33.0]],
+    events: [[0, "away", ["Hudson", "Tanny", "Kathryn"]], [0, "power", "gas", false], [3.2, "walk", "Hudson", [[548, 552], [608, 552], [608, 490], [605, 474]]], [19.51, "power", "gas", true], [36.4, "walk", "Tanny", [[424, 514], [424, 552], [488, 552], [488, 432], [700, 432]]], [36.4, "walk", "Kathryn", [[424, 506], [424, 514], [424, 552], [488, 552], [488, 432], [700, 432]]], [46.08, "stand", ["Sam", "Jaylozy", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Francis", "Jack", "Carl", "Javier", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Steve", "Kim", "Larry", "Hudson", "Opeta Teo", "Johnny", "Albin Parson", "Caleb", "Officer John"]]],
+    captions: [[1.0, 2.95, "title", "OAKHAVEN", "DAY 26"], [3.0, 6.11, "capTop", "THE VOTE: GAS 3 · MARKET 1"], [6.43, 9.67, "capTop", "HUDSON · ELECTRICIAN"], [17.99, 19.47, "capTop", "\"BREAKER ON THE LEFT.\""], [26.49, 32.12, "capTop", "+25 L FUEL"], [32.35, 36.2, "capTop", "+22 WATER"], [37.1, 40.9, "capTop", "TANNY · KATHRYN · SCOUTS"], [41.09, 46.28, "capTop", "DESTINATION: FORT CORRAN"], [46.58, 53.42, "capTop", "1 DAY OF FOOD · HORDE IN 2"], [53.72, 68.24, "vote", "WHERE NEXT?", ["STORAGE UNITS", "DINER", "PHARMACY"]], [68.29, 74.0, "card", "WHERE NEXT?", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day25: {
     title: "Day 25 · The Funhouse", dur: 94.8, audioOffset: 1.0, weather: "clear",
     hook: { from: 31.4, lines: ["SOMEBODY HAS", "BEEN LIVING HERE."] },
