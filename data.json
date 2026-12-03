@@ -4359,7 +4359,10 @@
     "Larry & Vic → Gun & Pawn (13:30): +4 rounds",
     "Spenz & Jaylozy → Army checkpoint (15:05): +2 scrap"
    ],
-   "notes": null
+   "notes": [
+    "rosie",
+    "rosie-apron"
+   ]
   }
  ],
  "hungry_days": 0,
@@ -4751,7 +4754,13 @@
    "dest": "diner",
    "what": "pages from an order pad by the grill",
    "by": "Rosie",
-   "text": "Kept the grill on for anybody who came.\nTuesday: fed 31.\nWednesday: 12.\nThursday: 4. One was the Pruitt boy's father. He asked if I'd seen his wife. I said no and gave him extra bacon and he didn't eat it.\nFriday: nobody.\n\nI made the pancakes anyway. Set them on the counter where everybody used to sit.\nThe gas went out at two."
+   "text": "Kept the grill on for anybody who came.\nTuesday: fed 31.\nWednesday: 12.\nThursday: 4. One was the Pruitt boy's father. He asked if I'd seen his wife. I said no and gave him extra bacon and he didn't eat it.\nFriday: nobody.\n\nI made the pancakes anyway. Set them on the counter where everybody used to sit.\nThe gas went out at two.",
+   "found_day": 26,
+   "found_by": "Kim",
+   "found_with": [
+    "Weston"
+   ],
+   "found_at": "diner"
   },
   {
    "id": "receipt",
@@ -4942,9 +4951,15 @@
    ],
    "gap": 2,
    "radio": "Rosie's still here. Behind the counter. Apron and all.",
-   "text": "Rosie is still at the diner. Pink apron with ROSIE stitched on it, standing behind the grill like it's the breakfast rush. She didn't come at them. She just stood there with the spatula in her hand, waiting on an order.\n\nNobody wanted to be the one. {finder} did it. After, somebody folded her apron and set it on the counter where everybody used to sit, next to the plate.",
+   "text": "Rosie is still at the diner. Pink apron with ROSIE stitched on it, standing behind the grill like it's the breakfast rush. She didn't come at them. She just stood there with the spatula in her hand, waiting on an order.\n\nNobody wanted to be the one. Weston did it. After, somebody folded her apron and set it on the counter where everybody used to sit, next to the plate.",
    "photo": "scrapbook/echoes/rosie-apron.jpg",
-   "time": "10:35"
+   "time": "10:35",
+   "found_day": 26,
+   "found_by": "Weston",
+   "found_with": [
+    "Kim"
+   ],
+   "found_at": "diner"
   },
   {
    "id": "guard-tags",

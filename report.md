@@ -4,6 +4,19 @@
 **Run: Rosie’s Diner** (easy), squad: Kim, Weston
 - Everyone came back in one piece.
 **Small runs today:** Tanny & Kathryn → Fort Corran (08:40): nothing (a close call) · Jeremy & John → Gun & Pawn (11:50): nothing · Larry & Vic → Gun & Pawn (13:30): +4 rounds · Spenz & Jaylozy → Army checkpoint (15:05): +2 scrap
+**Found a note:** Kim found pages from an order pad by the grill at Rosie’s Diner, written by Rosie. Full text on the Found Notes page. For the Reel, end on a line or two of it:
+> Kept the grill on for anybody who came.
+> Tuesday: fed 31.
+> Wednesday: 12.
+> Thursday: 4. One was the Pruitt boy's father. He asked if I'd seen his wife. I said no and gave him extra bacon and he didn't eat it.
+> Friday: nobody.
+> 
+> I made the pancakes anyway. Set them on the counter where everybody used to sit.
+> The gas went out at two.
+**Tied to a found note (Rosie):** Weston's crew, at the Rosie’s Diner. Shown under the note on the Found Notes page. Photo for the Reel: scrapbook/echoes/rosie-apron.jpg (stamp it DAY 26 10:35 with photos/camera.py). For the Reel, a quiet beat:
+> Rosie is still at the diner. Pink apron with ROSIE stitched on it, standing behind the grill like it's the breakfast rush. She didn't come at them. She just stood there with the spatula in her hand, waiting on an order.
+> 
+> Nobody wanted to be the one. Weston did it. After, somebody folded her apron and set it on the counter where everybody used to sit, next to the plate.
 **Undead in Oakhaven:** 28,301 (−3 killed, +6 newly turned)
 **Power:** Rosie’s freezer generator: 15 L of gasoline, once the gas pumps run ✓
 **Power:** Rosie’s freezer generator: A crew back to Rosie's to get it running ✓
