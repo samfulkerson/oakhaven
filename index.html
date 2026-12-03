@@ -1443,7 +1443,7 @@ function buildBG() {
   car(x, 512, 394, '#2a8a8a', '#d8d6cc'); car(x, 580, 398, '#c03a2e'); car(x, 534, 404, '#e8e6de', '#1a1a1a');
   for (const [tx, tq] of [[516, 386], [528, 388]]) { P(x, tx, tq, '#c8d0d2', 5, 2); P(x, tx + 2, tq + 2, '#6a6e70', 1, 2); }
   trash(x, 588, 384, 10, 12);
-  LIGHTS.push([554, 359, 22, .8, '240,80,150', 'flicker', 'diner'], [604, 342, 14, .6, '255,90,70', 'steady', 'diner'], [530, 376, 12, .6, '255,235,190', 'steady', 'diner'], [580, 376, 12, .6, '255,235,190', 'steady', 'diner']);
+  LIGHTS.push([554, 352, 26, .45, '240,80,150', 'flicker', 'diner'], [604, 342, 14, .6, '255,90,70', 'steady', 'diner'], [530, 376, 12, .6, '255,235,190', 'steady', 'diner'], [580, 376, 12, .6, '255,235,190', 'steady', 'diner']);
 
   // ---- Gas station (old 272,112 -> 496,440)
   at(x, 224, 328, () => {
@@ -3679,7 +3679,7 @@ function drawEmissive(c, dark, inView, part) {
     if (people.some(e => e.inside)) { PB(c, 440, 488, '#ffcf6a'); PB(c, 440, 487, '#fff2b8'); }
     if (dark > .3) for (const [wx, wy] of clearedWins()) if (inView(wx, wy)) P(c, wx, wy, (frame + wx * 7) % 97 < 90 ? '#ffcf6a' : '#c98a3a');
     if (powered('substation')) { P(c, 407, 355, '#3fbf6a', 5, 9); P(c, 405, 357, '#3fbf6a', 9, 5); P(c, 408, 356, '#8fe8a8', 3, 1); for (const [lx, ly] of STREETLIGHTS) P(c, lx, ly, '#fff2b8', 2, 1); P(c, 733, 488, 'rgba(255,90,70,.6)', 18, 1); }
-    if (powered('diner')) { P(c, 534, 366, '#e04a8a', 40, 7); textC(c, 'DINER', 554, 367, '#ffe8f2'); P(c, 514, 374, 'rgba(255,230,170,.45)', 30, 4); P(c, 564, 374, 'rgba(255,230,170,.45)', 30, 4); }
+    if (powered('diner')) { P(c, 534, 366, '#5a1030', 40, 7); P(c, 534, 366, '#e04a8a', 40, 1); P(c, 534, 372, '#e04a8a', 40, 1); textC(c, 'DINER', 554, 367, '#ff7ab8'); P(c, 514, 374, 'rgba(255,230,170,.45)', 30, 4); P(c, 564, 374, 'rgba(255,230,170,.45)', 30, 4); }
     if (powered('gas')) {
       P(c, 504, 486, '#1a1a1a', 17, 7); text(c, '3.99', 506, 488, '#ffb84a');
       P(c, 569, 479, '#e8b860', 9, 4); P(c, 590, 479, '#e8b860', 9, 4); P(c, 570, 480, '#ffe2a0', 7, 1); P(c, 591, 480, '#ffe2a0', 7, 1);   // the store windows, lit
