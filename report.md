@@ -1,7 +1,7 @@
 # Oakhaven: Day 26 recap
 
 **Vote:** DINER 5. Winner: DINER.
-**Run: Rosie’s Diner** (easy), squad: Kim
+**Run: Rosie’s Diner** (easy), squad: Kim, Weston
 - Everyone came back in one piece.
 **Small runs today:** Tanny & Kathryn → Fort Corran (08:40): nothing (a close call) · Jeremy & John → Gun & Pawn (11:50): nothing · Larry & Vic → Gun & Pawn (13:30): +4 rounds · Spenz & Jaylozy → Army checkpoint (15:05): +2 scrap
 **Undead in Oakhaven:** 28,301 (−3 killed, +6 newly turned)

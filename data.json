@@ -546,7 +546,7 @@
    "bio": "Weston is a carpenter who will build you a fortress, then argue about the door hinges.",
    "joined": 10,
    "day_outings": 3,
-   "outings": 2,
+   "outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -903,7 +903,8 @@
    "place": "Rosie’s Diner",
    "done_day": 26,
    "last_squad": [
-    "Kim"
+    "Kim",
+    "Weston"
    ]
   },
   {
@@ -4308,12 +4309,18 @@
      "kind": "run",
      "difficulty": "easy",
      "squad": [
-      "Kim"
+      "Kim",
+      "Weston"
      ],
      "results": [
       {
        "name": "Kim",
        "ig": "kim.cheyanne",
+       "outcome": "ok"
+      },
+      {
+       "name": "Weston",
+       "ig": "westonkeithsteward",
        "outcome": "ok"
       }
      ],
