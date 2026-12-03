@@ -1,9 +1,7 @@
 name: Oakhaven nightly
 
 on:
-  schedule:
-    - cron: "7 5 * * *"        # 05:07 UTC = 11:07 pm Central in winter, 12:07 am in summer
-  workflow_dispatch:            # the "Run workflow" button on the Actions tab
+  workflow_dispatch:            # the "Run workflow" button on the Actions tab (run by hand each morning; no schedule)
     inputs:
       dry_run:
         description: "Dry run: show what would happen, change nothing"
