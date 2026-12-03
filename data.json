@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 26,
+ "day": 27,
  "followers": 114,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 26. The pumps are humming, but we have food for one day and water for two. The horde reaches the fence in two days. Where do we send the crew?",
+  "q": "Day 27. Food lasts one more day, and the horde is drifting toward our west fence. Where do we send the runs?",
   "opts": [
    [
     "STORAGE UNITS",
     0,
-    "A quick run. Low risk.",
+    "Never searched, so nobody knows what's behind those doors. Could be empty, could be gold.",
     "storage",
     "📦"
    ],
    [
-    "DINER",
+    "MARKET",
     0,
-    "Rosie's freezer generator needs a crew to get it running.",
-    "diner",
-    "🍳"
+    "Food is down to one day. We've been here before, so don't expect much.",
+    "market",
+    "🛒"
    ],
    [
     "PHARMACY",
     0,
-    "Easy run, but we've been here before. Shelves may be picked clean.",
+    "Visited before, so the shelves may be thin. Easy run, but the cupboards could be bare.",
     "pharmacy",
     "💊"
    ]
   ],
-  "how": "Comment STORAGE UNITS, DINER or PHARMACY (or its emoji) on the Day 26 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment STORAGE UNITS, MARKET or PHARMACY (or its emoji) on the Day 27 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -65,7 +65,7 @@
    "bio": "Jaylozy joins as a Sharpshooter, ready to take the shot when the moment comes.",
    "joined": 2,
    "outings": 2,
-   "day_outings": 2,
+   "day_outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -86,7 +86,7 @@
    "bio": "Tanny is a professional hiker who knows every trail, making them a natural Scout.",
    "joined": 2,
    "outings": 2,
-   "day_outings": 3,
+   "day_outings": 4,
    "gear": [
     {
      "kind": "weapon",
@@ -366,7 +366,7 @@
      "icon": "spear"
     }
    ],
-   "day_outings": 2
+   "day_outings": 3
   },
   {
    "name": "Victoria",
@@ -618,7 +618,7 @@
    "role": "Sharpshooter",
    "bio": "Spenz is a sniper who never misses, mostly because nobody sees them coming.",
    "joined": 10,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2,
    "gear": [
     {
@@ -661,7 +661,7 @@
    "role": "Scavenger",
    "bio": "John is a paranoid mushroom grower and canning expert with a spear, a fear of the dead, and a lot of jars.",
    "joined": 10,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 1
   },
   {
@@ -670,7 +670,7 @@
    "role": "Gunsmith",
    "bio": "Vic is a blacksmith with a taste for big rewards, aiming for the Hangar and maybe the Farm on the way back.",
    "joined": 11,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2,
    "gear": [
     {
@@ -702,7 +702,7 @@
    "role": "Engineer",
    "bio": "Kim is an electrician who's tagging along with wstonkiethsteward to keep the lights on.",
    "joined": 11,
-   "outings": 2,
+   "outings": 3,
    "day_outings": 2
   },
   {
@@ -711,7 +711,7 @@
    "role": "EMT",
    "bio": "Larry wants to be a firefighter, rushing toward the flames and the zombies alike.",
    "joined": 12,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 1,
    "gear": [
     {
@@ -856,7 +856,7 @@
    },
    "bio": "Kathryn spent her days as a fitness instructor, so she can outrun the undead and still has energy to push for the radio tower.",
    "joined": 14,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 1
   },
   {
@@ -901,10 +901,9 @@
    "difficulty": "easy",
    "loot": "Canned peaches and a tin of coffee from the walk-in",
    "place": "Rosie’s Diner",
-   "done_day": 8,
+   "done_day": 26,
    "last_squad": [
-    "Tanny",
-    "Francis"
+    "Kim"
    ]
   },
   {
@@ -1793,7 +1792,7 @@
     592,
     392
    ],
-   "status": "found",
+   "status": "running",
    "clue": "On the Day 8 diner run, Frost heard something humming in Rosie's walk-in. It's her freezer generator, out of gas.",
    "crew": "1 mechanic + 1 cook",
    "fuel": "15 L gasoline",
@@ -1802,25 +1801,34 @@
    "needs": [
     {
      "label": "15 L of gasoline, once the gas pumps run",
-     "fuel": 15
+     "fuel": 15,
+     "done": true,
+     "day": 26
     },
     {
      "label": "A crew back to Rosie's to get it running",
-     "dest": "diner"
+     "dest": "diner",
+     "done": true,
+     "day": 26
     },
     {
      "label": "A mechanic",
-     "role": "Mechanic"
+     "role": "Mechanic",
+     "done": true,
+     "day": 26
     },
     {
      "label": "A chef to run the kitchen",
-     "role": "Chef"
+     "role": "Chef",
+     "done": true,
+     "day": 26
     }
    ],
    "burn": 2,
    "yield": {
     "Food": 2
-   }
+   },
+   "on_day": 26
   },
   {
    "id": "port",
@@ -1972,7 +1980,7 @@
  "stock": [
   [
    "Food",
-   64,
+   62,
    200,
    "rations"
   ],
@@ -1984,13 +1992,13 @@
   ],
   [
    "Fuel",
-   55,
+   45,
    200,
    "L"
   ],
   [
    "Ammo",
-   70,
+   72,
    500,
    "rds"
   ],
@@ -2002,7 +2010,7 @@
   ],
   [
    "Scrap",
-   57,
+   56,
    200,
    "units"
   ],
@@ -4279,15 +4287,81 @@
     "Caleb & Albin Parson → Fun House (15:05): +3 scrap"
    ],
    "notes": null
+  },
+  {
+   "day": 26,
+   "vote": {
+    "question": "Day 26. The pumps are humming, but we have food for one day and water for two. The horde reaches the fence in two days. Where do we send the crew?",
+    "results": {
+     "DINER": 5
+    },
+    "winner": "DINER",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/Dgc2TXnRZFP/"
+   },
+   "outings": [
+    {
+     "target": "Rosie’s Diner",
+     "key": "diner",
+     "first": false,
+     "kind": "run",
+     "difficulty": "easy",
+     "squad": [
+      "Kim"
+     ],
+     "results": [
+      {
+       "name": "Kim",
+       "ig": "kim.cheyanne",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [
+    "Rosie’s freezer generator: 15 L of gasoline, once the gas pumps run ✓",
+    "Rosie’s freezer generator: A crew back to Rosie's to get it running ✓",
+    "Rosie’s freezer generator: A mechanic ✓",
+    "Rosie’s freezer generator: A chef to run the kitchen ✓",
+    "⚡ The Rosie’s freezer generator is RUNNING. The neon sign, the kitchen and a working walk-in freezer: food keeps instead of spoiling."
+   ],
+   "stock": {
+    "Ammo": 2,
+    "Scrap": -1,
+    "Food": -2,
+    "Water": 0,
+    "Fuel": -10,
+    "Barricades": 0
+   },
+   "camp": [
+    "Tanny and Kathryn went to scout Fort Corran. They got as far as the south wall, where an army truck had rammed straight out through it, and no farther. The yard was full of the dead in uniform, dozens of soldiers, and they all turned at the sound of the wire. No way in and nothing useful, so the scouts left. On the way home they swung west and watched the horde gather. The twins are out front like always. It's big, it's still growing, and it's drifting toward the west fence. Their call: it hits horde night, after dark, straight at the west side.",
+    "Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 4 of them (pipe taps and filters): +8 water; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen)."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "Tanny & Kathryn → Fort Corran (08:40): nothing (a close call)",
+    "Jeremy & John → Gun & Pawn (11:50): nothing",
+    "Larry & Vic → Gun & Pawn (13:30): +4 rounds",
+    "Spenz & Jaylozy → Army checkpoint (15:05): +2 scrap"
+   ],
+   "notes": null
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": -22,
-  "Scrap": 0,
-  "Ammo": -2,
-  "Fuel": 25,
-  "Water": 12,
+  "Ammo": 2,
+  "Scrap": -1,
+  "Food": -2,
+  "Water": 0,
+  "Fuel": -10,
   "Barricades": 0
  },
  "schedule": [],
@@ -4488,15 +4562,15 @@
   100
  ],
  "undead": {
-  "count": 28298,
+  "count": 28301,
   "last": {
-   "day": 25,
+   "day": 26,
    "killed": 3,
    "turned": 6,
    "arrived": 0
   }
  },
- "last_run": 1796168679,
+ "last_run": 1796273559,
  "horde": {
   "day": 28,
   "week": 4,
@@ -4593,18 +4667,18 @@
   ]
  },
  "weather": {
-  "day": 26,
+  "day": 27,
   "kind": "fog"
  },
  "intel": {
   "horde_day": 28,
-  "defense": 25,
+  "defense": 40,
   "by": [
    "Tanny",
-   "Marco",
-   "Kathryn"
+   "Kathryn",
+   "Marco"
   ],
-  "note": "Walkie-talkies from the arcade's prize counter: the scouts can watch the horde gather and radio back where to hold."
+  "note": "Tanny and Kathryn watched the horde gather west of town on the way back from the Fort: it's coming straight at the west fence, and the camp knows where to hold."
  },
  "dog": {
   "with": "Kim",
@@ -4655,21 +4729,6 @@
    "day": 29,
    "who": "Sam",
    "text": "The first snow came the morning after the horde. It fell all day, soft and quiet, over the fence, the yard, the street, and everything the horde left in it. The leaves are gone. Winter is here."
-  },
-  {
-   "day": 27,
-   "who": "Tanny",
-   "text": "Tanny and Kathryn went to scout Fort Corran. They got as far as the south wall, where an army truck had rammed straight out through it, and no farther. The yard was full of the dead in uniform, dozens of soldiers, and they all turned at the sound of the wire. No way in and nothing useful, so the scouts left. On the way home they swung west and watched the horde gather. The twins are out front like always. It's big, it's still growing, and it's drifting toward the west fence. Their call: it hits horde night, after dark, straight at the west side.",
-   "intel": {
-    "horde_day": 28,
-    "defense": 40,
-    "by": [
-     "Tanny",
-     "Kathryn",
-     "Marco"
-    ],
-    "note": "Tanny and Kathryn watched the horde gather west of town on the way back from the Fort: it's coming straight at the west fence, and the camp knows where to hold."
-   }
   }
  ],
  "notes": [
@@ -4795,7 +4854,13 @@
      "src": "scrapbook/echoes/ski-notebook.jpg",
      "time": "10:31"
     }
-   ]
+   ],
+   "found_day": 27,
+   "found_by": "Officer John",
+   "found_with": [
+    "Jeff"
+   ],
+   "found_at": "freight"
   }
  ],
  "notes_from": 22,
@@ -4935,75 +5000,7 @@
    "text": "Unit 14 was still in the ditch by the freight yard, but the driver's door was open now. A walker was standing in it in what was left of a police uniform, the radio handset in his hand, the cord stretched as far as it goes. Like he was waiting on dispatch.\n\nReyes saw him first. He asked everybody to step back. Nobody argued.\n\nHe did it himself, and he did it quick. Then he sat down in the ditch next to him for a while. Then he reached into the car, took the handset and keyed it.\n\n\"Dispatch, Unit 14. Show my partner ten-seven. End of shift.\"\n\nNobody answered. He hung the handset back on the dash and walked home with his hand on Ski's badge."
   }
  ],
- "day_runs": {
-  "day": 26,
-  "runs": [
-   {
-    "time": "08:40",
-    "dest": "fortwall",
-    "place": "Fort Corran",
-    "crew": [
-     "Tanny",
-     "Kathryn"
-    ],
-    "scare": "Tanny: South wall's open. A truck went straight through it. The yard's full of them. Uniforms. Soldiers, dozens, and they heard the wire. We're pulling back.",
-    "line": "Kathryn: Couldn't get past the fence. Too many of them. Going home the long way, west, to get eyes on the horde.",
-    "find": {},
-    "event": "scare"
-   },
-   {
-    "time": "11:50",
-    "dest": "gunshop",
-    "crew": [
-     "Jeremy",
-     "John"
-    ],
-    "find": {},
-    "event": "ok",
-    "line": "Jeremy: Picked clean. Nothing worth carrying. Heading home."
-   },
-   {
-    "time": "13:30",
-    "dest": "gunshop",
-    "crew": [
-     "Larry",
-     "Vic"
-    ],
-    "find": {
-     "Ammo": 4
-    },
-    "event": "ok",
-    "line": "Larry: Found 4 rounds in a glovebox. Heading home."
-   },
-   {
-    "time": "15:05",
-    "dest": "checkpoint",
-    "crew": [
-     "Spenz",
-     "Jaylozy"
-    ],
-    "find": {
-     "Scrap": 2
-    },
-    "event": "ok",
-    "line": "Spenz: Found 2 armfuls of planks and bolts. Heading home."
-   }
-  ]
- },
  "planned_day_runs": [
-  {
-   "day": 27,
-   "time": "10:15",
-   "dest": "freight",
-   "crew": [
-    "*",
-    "*"
-   ],
-   "finds": [
-    "ski"
-   ],
-   "line": "{finder}: Found a police cruiser in the ditch by the freight yard. Unit 14. There's a notebook in the glovebox. I think it's for Reyes."
-  },
   {
    "day": 30,
    "time": "11:50",
@@ -5047,5 +5044,59 @@
    },
    "event": "ok"
   }
- ]
+ ],
+ "day_runs": {
+  "day": 27,
+  "runs": [
+   {
+    "time": "10:15",
+    "dest": "freight",
+    "crew": [
+     "Officer John",
+     "Jeff"
+    ],
+    "line": "Officer John: Found a police cruiser in the ditch by the freight yard. Unit 14. There's a notebook in the glovebox. I think it's for Reyes.",
+    "note": "ski",
+    "find": {},
+    "event": "ok"
+   },
+   {
+    "time": "11:50",
+    "dest": "mall",
+    "crew": [
+     "Francis",
+     "Caleb"
+    ],
+    "find": {},
+    "event": "ok",
+    "line": "Francis: Picked clean. Nothing worth carrying. Heading home."
+   },
+   {
+    "time": "13:30",
+    "dest": "airfreight",
+    "crew": [
+     "Bob",
+     "Victoria"
+    ],
+    "find": {
+     "Food": 1
+    },
+    "event": "ok",
+    "line": "Bob: Found 1 cans of soup behind the counter. Heading home."
+   },
+   {
+    "time": "15:05",
+    "dest": "airfreight",
+    "crew": [
+     "Larry",
+     "Albin Parson"
+    ],
+    "find": {
+     "Scrap": 1
+    },
+    "event": "ok",
+    "line": "Larry: Found 1 armfuls of planks and bolts. Heading home."
+   }
+  ]
+ }
 }
