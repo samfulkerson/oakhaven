@@ -3210,9 +3210,44 @@ function shoot(from, target, hitChance) {
 }
 // the small groups out on the map save the camp's few rounds: they fight up close with whatever they carry
 const swings = [];
+// a real swing: for a blow, the figure is drawn without its weapon and the weapon's own pixels are swung around the hand:
+// a short wind-up behind the shoulder, a fast chop down in front, a beat, then back. Poles (spear, boat hook) jab instead.
+const SWING = 18, WPN = new Map();
+function bareLook(look) { const r = look.role === 'Guard' || look.role === 'Sharpshooter' ? '' : look.role; return { ...look, axe: 0, weapon: '', role: r }; }
+function weaponPix(look) {
+  const full = sprite(look, 'stand');
+  if (WPN.has(full)) return WPN.get(full);
+  const a = full.getContext('2d').getImageData(0, 0, GW, GH).data, b = sprite(bareLook(look), 'stand').getContext('2d').getImageData(0, 0, GW, GH).data, out = [];
+  for (let Y = 0; Y < GH; Y++) for (let X = 0; X < GW; X++) {
+    const i = (Y * GW + X) * 4;
+    if (a[i + 3] && (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || !b[i + 3])) out.push([X, Y, `rgb(${a[i]},${a[i + 1]},${a[i + 2]})`, a[i] + a[i + 1] + a[i + 2] < 60]);
+  }
+  out.sort((p, q) => q[3] - p[3]);                                  // dark outline first, the steel and wood on top of it
+  const jab = look.weapon === 'spear' || look.weapon === 'hook';
+  const v = { px: out, jab }; WPN.set(full, v); return v;
+}
+function swingAngle(k, jab) {
+  const ease = t => t * t * (3 - 2 * t);
+  if (jab) return k < .2 ? 1.25 * ease(k / .2) : k < .7 ? 1.25 : 1.25 * (1 - ease((k - .7) / .3));
+  if (k < .28) return -.85 * ease(k / .28);                          // wind up, back over the shoulder
+  if (k < .46) return -.85 + 2.75 * ease((k - .28) / .18);           // the chop, fast
+  if (k < .7) return 1.9;                                            // follow-through, held a beat
+  return 1.9 * (1 - ease((k - .7) / .3));                            // and back to carrying it
+}
+function drawSwing(a, w) {
+  const k = 1 - a.swingT / SWING, t = swingAngle(k, w.jab), cs = Math.cos(t), sn = Math.sin(t);
+  const push = w.jab ? 3.5 * Math.sin(Math.min(1, k / .5) * Math.PI) : 0, x0 = Math.round(a.x), y0 = Math.round(a.y);
+  for (const [X, Y, col] of w.px) {
+    const rx = X - 9, ry = Y - 8, px = 9 + rx * cs - ry * sn + push, py = 8 + rx * sn + ry * cs;
+    const dx = a.flip ? 4 - px : px - 5;
+    P(f, Math.round(x0 + dx), Math.round(y0 + py - 12), col);
+  }
+}
 function melee(from, target, hitChance) {
   from.flip = target.x < from.x;
-  swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
+  const w = from.look && !from.look.zombie && weaponPix(from.look);
+  if (w && w.px.length) from.swingT = SWING;
+  else swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
   if (rand() < hitChance && --target.hp <= 0) target.dying = 1;
 }
 function line(c, x0, y0, x1, y1, col) {
@@ -3569,6 +3604,7 @@ function update() {
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; if (--p.life <= 0) parts.splice(i, 1); }
   for (let i = shots.length - 1; i >= 0; i--) if (--shots[i].life <= 0) shots.splice(i, 1);
   for (let i = swings.length - 1; i >= 0; i--) if (--swings[i].life <= 0) swings.splice(i, 1);
+  for (const e of people) if (e.swingT > 0) e.swingT--;
   stepRun();
   if (frame % 1500 === 900) campChatter();
 }
@@ -3822,6 +3858,7 @@ function draw() {
   for (const z of zombies) if (inView(z.x, z.y)) actors.push(z);
   actors.sort((a, b) => a.y - b.y);
   FRONT = actors;
+  const swingers = [];
   for (const a of actors) {
     if (a.kind === 'dog') { drawDog(a); continue; }
     if (a.kind === 'z') {
@@ -3830,9 +3867,11 @@ function draw() {
       else drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1);
     } else {
       const spin = (a.spinUntil > frame && !a.moving) || (a.look.role === 'Decoy' && !a.moving && runWait < 1e8 && (frame + (a.x | 0) * 7) % 540 < 40);   // now and then the decoy throws a quick spin, just to stay loose
-      drawSprite(sprite(a.look, poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, a.fade == null ? 1 : a.fade);
+      if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, a.fade == null ? 1 : a.fade); swingers.push(a); }
+      else drawSprite(sprite(a.look, poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, a.fade == null ? 1 : a.fade);
     }
   }
+  for (const a of swingers) drawSwing(a, weaponPix(a.look));   // the weapon on top, so a blow is never hidden behind the one it lands on
   drawCrows(inView);
   for (const p of parts) if (inView(p.x, p.y)) { f.globalAlpha = Math.min(1, p.life / 40) * .7; P(f, Math.round(p.x), Math.round(p.y), p.col); }
   f.globalAlpha = 1;
