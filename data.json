@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 27,
- "followers": 114,
+ "day": 28,
+ "followers": 115,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 27. Food lasts one more day, and the horde is drifting toward our west fence. Where do we send the runs?",
+  "q": "Day 28. Food lasts one more day, and the horde hits tonight. Do we risk a run for supplies, or hold the line at home?",
   "opts": [
    [
-    "STORAGE UNITS",
+    "PHARMACY",
     0,
-    "Never searched, so nobody knows what's behind those doors. Could be empty, could be gold.",
-    "storage",
-    "📦"
+    "Easy, been before. Medicine could help, but nothing's guaranteed.",
+    "pharmacy",
+    "💊"
    ],
    [
     "MARKET",
     0,
-    "Food is down to one day. We've been here before, so don't expect much.",
+    "Easy, been before. We need food badly, but it's still a gamble.",
     "market",
     "🛒"
    ],
    [
-    "PHARMACY",
+    "FORTIFY",
     0,
-    "Visited before, so the shelves may be thin. Easy run, but the cupboards could be bare.",
-    "pharmacy",
-    "💊"
+    "Mission: double the fence before tonight's horde. Means no supply run.",
+    "fortify",
+    "🧱"
    ]
   ],
-  "how": "Comment STORAGE UNITS, MARKET or PHARMACY (or its emoji) on the Day 27 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment PHARMACY, MARKET or FORTIFY (or its emoji) on the Day 28 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -379,7 +379,7 @@
     "hair": "#3b2416",
     "long": 1
    },
-   "day_outings": 3,
+   "day_outings": 4,
    "outings": 2
   },
   {
@@ -399,7 +399,7 @@
      "name": "Digital camera"
     }
    ],
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 1
   },
   {
@@ -478,7 +478,7 @@
    "bio": "Elder keeps the old engines running and the grumbling loud, a wrench in one hand and a sigh in the other.",
    "joined": 8,
    "day_outings": 3,
-   "outings": 2
+   "outings": 3
   },
   {
    "name": "Shawn",
@@ -602,7 +602,7 @@
    "role": "Mechanic",
    "bio": "Jeff is a mechanic who can fix any vehicle, as long as it isn't on fire.",
    "joined": 10,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 2,
    "gear": [
     {
@@ -643,7 +643,7 @@
    "role": "Scavenger",
    "bio": "Bob is old but wise, has seen it all, and knows exactly which places still have supplies.",
    "joined": 10,
-   "day_outings": 3,
+   "day_outings": 4,
    "outings": 2
   },
   {
@@ -711,7 +711,7 @@
    "role": "EMT",
    "bio": "Larry wants to be a firefighter, rushing toward the flames and the zombies alike.",
    "joined": 12,
-   "day_outings": 5,
+   "day_outings": 6,
    "outings": 1,
    "gear": [
     {
@@ -761,7 +761,7 @@
    "role": "Medic",
    "bio": "Albin Parson wanted to be a General Surgeon, which makes him a medic with big ambitions and very strict rules about who gets through the door.",
    "joined": 14,
-   "day_outings": 3,
+   "day_outings": 4,
    "outings": 2
   },
   {
@@ -865,7 +865,7 @@
    "role": "Sharpshooter",
    "bio": "Caleb hunts and traps for a living, so the zombies never see him coming.",
    "joined": 16,
-   "day_outings": 5,
+   "day_outings": 6,
    "outings": 1
   },
   {
@@ -874,7 +874,7 @@
    "role": "Guard",
    "bio": "John was a riot-control cop before the fall. He knows how to move a crowd, even a dead one.",
    "joined": 16,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 1,
    "gear": [
     {
@@ -883,6 +883,13 @@
      "icon": "vest"
     }
    ]
+  },
+  {
+   "name": "Mikhail",
+   "ig": "locchail",
+   "role": "Scout",
+   "bio": "Mikhail was a detective before the apocalypse, so he'll spot trouble long before it spots him.",
+   "joined": 28
   }
  ],
  "runs": [
@@ -1055,11 +1062,12 @@
   {
    "dest": "storage",
    "difficulty": "easy",
-   "squad": [
-    "Sam"
-   ],
    "loot": "Unit 14: camping gear and a generator repair manual",
-   "place": "U-Store-It units"
+   "place": "U-Store-It units",
+   "done_day": 27,
+   "last_squad": [
+    "Elder"
+   ]
   },
   {
    "dest": "mall",
@@ -1981,25 +1989,25 @@
  "stock": [
   [
    "Food",
-   62,
+   51,
    200,
    "rations"
   ],
   [
    "Water",
-   117,
+   109,
    200,
    "rations"
   ],
   [
    "Fuel",
-   45,
+   48,
    200,
    "L"
   ],
   [
    "Ammo",
-   72,
+   70,
    500,
    "rds"
   ],
@@ -2011,7 +2019,7 @@
   ],
   [
    "Scrap",
-   56,
+   70,
    200,
    "units"
   ],
@@ -4363,15 +4371,79 @@
     "rosie",
     "rosie-apron"
    ]
+  },
+  {
+   "day": 27,
+   "vote": {
+    "question": "Day 27. Food lasts one more day, and the horde is drifting toward our west fence. Where do we send the runs?",
+    "results": {
+     "STORAGE UNITS": 3,
+     "PHARMACY": 1
+    },
+    "winner": "STORAGE UNITS",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DgfaL_xS2rs/"
+   },
+   "outings": [
+    {
+     "target": "U-Store-It units",
+     "key": "storage",
+     "first": true,
+     "kind": "run",
+     "difficulty": "easy",
+     "squad": [
+      "Elder"
+     ],
+     "results": [
+      {
+       "name": "Elder",
+       "ig": "themortimer",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [],
+   "joined": [
+    "Mikhail"
+   ],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Food": -11,
+    "Scrap": 14,
+    "Ammo": -2,
+    "Water": -8,
+    "Fuel": 3,
+    "Barricades": 0
+   },
+   "camp": [
+    "Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen)."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "Officer John & Jeff → Freight yard (10:15): nothing",
+    "Francis & Caleb → Oakhaven Mall (11:50): nothing",
+    "Bob & Victoria → Air Freight terminal (13:30): +1 food",
+    "Larry & Albin Parson → Air Freight terminal (15:05): +1 scrap"
+   ],
+   "notes": [
+    "ski"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Ammo": 2,
-  "Scrap": -1,
-  "Food": -2,
-  "Water": 0,
-  "Fuel": -10,
+  "Food": -11,
+  "Scrap": 14,
+  "Ammo": -2,
+  "Water": -8,
+  "Fuel": 3,
   "Barricades": 0
  },
  "schedule": [],
@@ -4572,15 +4644,15 @@
   100
  ],
  "undead": {
-  "count": 28301,
+  "count": 28298,
   "last": {
-   "day": 26,
-   "killed": 3,
-   "turned": 6,
+   "day": 27,
+   "killed": 5,
+   "turned": 2,
    "arrived": 0
   }
  },
- "last_run": 1796273559,
+ "last_run": 1796384466,
  "horde": {
   "day": 28,
   "week": 4,
@@ -4677,8 +4749,8 @@
   ]
  },
  "weather": {
-  "day": 27,
-  "kind": "fog"
+  "day": 28,
+  "kind": "clear"
  },
  "intel": {
   "horde_day": 28,
@@ -5067,57 +5139,58 @@
    "event": "ok"
   }
  ],
+ "camp_bonus": [
+  {
+   "item": "Food",
+   "amt": 2,
+   "why": "new survivors' packs"
+  },
+  {
+   "item": "Water",
+   "amt": 2,
+   "why": "new survivors' packs"
+  }
+ ],
  "day_runs": {
-  "day": 27,
+  "day": 28,
   "runs": [
    {
-    "time": "10:15",
-    "dest": "freight",
+    "time": "08:40",
+    "dest": "funhouse",
     "crew": [
-     "Officer John",
-     "Jeff"
+     "Mikhail",
+     "Marco"
     ],
-    "line": "Officer John: Found a police cruiser in the ditch by the freight yard. Unit 14. There's a notebook in the glovebox. I think it's for Reyes.",
-    "note": "ski",
-    "find": {},
-    "event": "ok"
-   },
-   {
-    "time": "11:50",
-    "dest": "mall",
-    "crew": [
-     "Francis",
-     "Caleb"
-    ],
-    "find": {},
-    "event": "ok",
-    "line": "Francis: Picked clean. Nothing worth carrying. Heading home."
+    "find": {
+     "Scrap": 2
+    },
+    "event": "scare",
+    "line": "Mikhail: Found 2 armfuls of planks and bolts. Heading home.",
+    "scare": "Marco: Something knocked over a shelf in the back. We didn't wait to see what."
    },
    {
     "time": "13:30",
-    "dest": "airfreight",
+    "dest": "hunter",
     "crew": [
-     "Bob",
-     "Victoria"
+     "Javier",
+     "Vic"
     ],
-    "find": {
-     "Food": 1
-    },
+    "find": {},
     "event": "ok",
-    "line": "Bob: Found 1 cans of soup behind the counter. Heading home."
+    "line": "Javier: Picked clean. Nothing worth carrying. Heading home."
    },
    {
     "time": "15:05",
-    "dest": "airfreight",
+    "dest": "checkpoint",
     "crew": [
-     "Larry",
-     "Albin Parson"
+     "Artemis",
+     "Joseph"
     ],
     "find": {
-     "Scrap": 1
+     "Water": 1
     },
     "event": "ok",
-    "line": "Larry: Found 1 armfuls of planks and bolts. Heading home."
+    "line": "Artemis: Found 1 containers of rainwater worth boiling. Heading home."
    }
   ]
  }
