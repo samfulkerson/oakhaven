@@ -394,6 +394,15 @@
    "signature": "a long wooden club",
    "face": "from behind, shoulders squared to the fence",
    "auto": true
+  },
+  "Mikhail": {
+   "role": "Scout",
+   "skin": "fair skin",
+   "hair": "brown hair, under an olive hood, always up",
+   "outfit": "olive-green field jacket, dark brown pants, an olive hood, always up, work gloves",
+   "signature": "binoculars on a strap",
+   "face": "hood up, from the side or behind",
+   "auto": true
   }
  },
  "places": {
