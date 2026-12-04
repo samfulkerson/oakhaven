@@ -4565,6 +4565,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day28: {
+    title: "Day 28 · Unit 14", dur: 72.3, audioOffset: 1.0, weather: [[0, "fog"], [72.3, "fog"]],
+    hook: { from: 53.2, lines: ["THE HORDE.", "TONIGHT."] },
+    cam: [[0, 350, 492, 150], [1.6, 346, 492, 140], [2.5, 722, 900, 110], [6.26, 722, 878, 96], [17.5, 722, 856, 80], [17.9, 780, 1098, 110], [24.22, 800, 1100, 96], [38.68, 806, 1100, 90], [39.08, 424, 520, 150], [43.46, 424, 556, 110], [48.31, 424, 548, 100], [48.51, 360, 492, 200], [56.86, 340, 492, 230], [56.96, 760, 700, 1000], [72.3, 760, 700, 940]],
+    hour: [[0, 17.9], [2.5, 17.9], [2.6, 9.6], [18.0, 10.3], [39.18, 12.5], [48.51, 12.5], [48.61, 17.6], [57.16, 17.9], [72.3, 18.0]],
+    events: [[0, "away", ["Elder", "Officer John", "Jeff", "Mikhail"]], [2.7, "walk", "Elder", [[722, 1000], [722, 912], [722, 838], [722, 836]]], [17.8, "walk", "Officer John", [[690, 1100], [760, 1100], [812, 1100], [812, 1103]]], [17.8, "walk", "Jeff", [[678, 1102], [760, 1102], [824, 1102], [824, 1105]]], [41.16, "walk", "Mikhail", [[424, 660], [424, 600], [424, 545], [424, 532], [424, 535]]], [48.11, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Francis", "Jack", "Carl", "Javier", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Steve", "Kim", "Larry", "Hudson", "Opeta Teo", "Johnny", "Albin Parson", "Kathryn", "Caleb", "Officer John"]]],
+    captions: [[1.0, 2.55, "title", "OAKHAVEN", "DAY 28"], [2.6, 4.65, "capTop", "STORAGE UNITS 3–1"], [8.27, 13.01, "capTop", "+SHOTGUN · +24 SHELLS"], [13.25, 17.5, "capTop", "+9 FOOD · +16 SCRAP"], [45.46, 48.31, "capTop", "NEW: MIKHAIL · SCOUT"], [48.61, 53.49, "capTop", "1 DAY OF FOOD · 94 ROUNDS"], [53.8, 56.86, "capTop", "HORDE HITS TONIGHT"], [57.06, 66.78, "vote", "LAST VOTE", ["PHARMACY", "MARKET", "FORTIFY"]], [66.83, 72.3, "card", "WHERE NEXT?", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day27: {
     title: "Day 27 · Rosie’s", dur: 86.2, audioOffset: 1.0, weather: [[0, "clear"], [51.51, "fog"], [86.2, "fog"]],
     hook: { from: 41.4, lines: ["ROSIE’S.", "THE NEON.", "BACK ON."] },
