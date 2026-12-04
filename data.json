@@ -478,7 +478,14 @@
    "bio": "Elder keeps the old engines running and the grumbling loud, a wrench in one hand and a sigh in the other.",
    "joined": 8,
    "day_outings": 3,
-   "outings": 3
+   "outings": 3,
+   "gear": [
+    {
+     "kind": "weapon",
+     "name": "Pump shotgun",
+     "icon": "rifle"
+    }
+   ]
   },
   {
    "name": "Shawn",
@@ -1062,7 +1069,7 @@
   {
    "dest": "storage",
    "difficulty": "easy",
-   "loot": "Unit 14: camping gear and a generator repair manual",
+   "loot": "Unit 9: camping gear, a pump shotgun and two boxes of shells",
    "place": "U-Store-It units",
    "done_day": 27,
    "last_squad": [
@@ -2007,7 +2014,7 @@
   ],
   [
    "Ammo",
-   70,
+   94,
    500,
    "rds"
   ],
@@ -4414,7 +4421,7 @@
    "stock": {
     "Food": -11,
     "Scrap": 14,
-    "Ammo": -2,
+    "Ammo": 22,
     "Water": -8,
     "Fuel": 3,
     "Barricades": 0
@@ -4441,7 +4448,7 @@
  "stock_change": {
   "Food": -11,
   "Scrap": 14,
-  "Ammo": -2,
+  "Ammo": 22,
   "Water": -8,
   "Fuel": 3,
   "Barricades": 0
