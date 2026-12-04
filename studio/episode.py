@@ -29,6 +29,12 @@ class Episode:
         seg = {'name': name, 'from': self.sent[first][0], 'to': self.sent[last][1], 'at': at}
         if hook: seg['hook'] = True
         else:
+            prev = [g for g in self.segs if not g.get('hook')]
+            if prev:                                   # never start before the last block has finished: the edit would run them together
+                p = prev[-1]; end = p['at'] + (p['to'] - p['from'])
+                gap = 1.0 if len(prev) == 1 else 0.5   # a full beat after "Oakhaven. Day N." before the story starts
+                assert at >= round(end + gap, 2), (f"segment {name} starts at {at}, but {p['name']} ends at {end:.2f}: "
+                                                    f"start it at {end + gap:.2f} or later (gap {gap} s)")
             for i in range(first, last + 1): self.T[i] = (round(self.sent[i][0] + off, 2), round(self.sent[i][1] + off, 2))
         self.segs.append(seg); return seg
 

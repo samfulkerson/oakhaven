@@ -203,6 +203,8 @@ ep.segment('B', 4, 5, at=5.4)    # starts later than the take would: 2 s of sile
 ```
 Inside a segment the narrator's own pacing is kept. Gaps between segments are silence you design: give big moments room (2–3 s of silent fight, a beat before a reveal). `ep.s(i)` / `ep.e(i)` then give the episode time when sentence `i` starts/ends; use them for every caption and camera key so nothing drifts.
 
+**Don't start a segment before the one before it has finished.** Days 27 and 28 had the story segment at 2.6 while "Oakhaven. Day N." (placed at 1.0) ran until about 3.1, so the edit ran the two lines together with no pause. Place the first story segment at least **1 s after the title line ends**, and every later segment at least 0.5 s after the previous one ends: `A0 = round(1.0 + (e_title - s_title) + 1.0, 2)`, or simply `A0 = round(ep.e(2) + 1.0, 2)` once the title segment is placed. `episode.py` now refuses a segment that starts too early and tells you the earliest time that works.
+
 The episode's `dur` = end of the last sentence + about 3 s.
 
 ### 7b. The episode format (`EPISODES.dayN` in index.html)
