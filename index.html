@@ -4405,7 +4405,7 @@ function whereOf(d) {
   const e = byName[d.name];
   if ((d.joined || 1) > DATA.day) return `Arrives on Day ${d.joined}`;
   if (onMission(d)) return `Inside the ${MISSION_NOW.name.toLowerCase()} with the squad · ${missionLeft()} more night${missionLeft() === 1 ? '' : 's'}`;
-  if (d.status === 'away') return `Out alone: ${d.away_note || 'scouting'}${d.away_until ? `. Back Day ${d.away_until}` : ''}`;
+  if (d.status === 'away') return `${d.away_with ? 'Away' : 'Out alone'}: ${d.away_note || 'scouting'}${d.away_until ? `. Back Day ${d.away_until}` : ''}`;
   const base = !e ? 'At the laundromat' : e.mode === 'run' ? `Out on the ${runOf(e) ? runOf(e).d.name : ''} run` : e.mode === 'watch' ? 'On watch in the lookout tower' : e.inside ? 'Barricaded inside for the night' : 'In the laundromat yard';
   return base + (d.status === 'injured' ? ` · injured${d.injury ? ` (${d.injury})` : ''}, resting${d.injured_until ? ` until Day ${d.injured_until}` : ''}` : '');
 }
@@ -5338,7 +5338,7 @@ window.oakEpisode = {
       const crew = (nextCrew || []).map(m => m.d.name);
       const hurt = DATA.survivors.filter(s => s.status === 'injured' && (s.joined || 1) <= DATA.day);
       const hurtTxt = [...hurt.map(s => `${esc(s.name)} is laid up${s.injury ? ` with ${esc(s.injury)}` : ''}${s.injured_until ? ` until Day ${s.injured_until}` : ''}.`),
-        ...DATA.survivors.filter(s => s.status === 'away').map(s => `${esc(s.name)} is out alone, ${esc(s.away_note || 'scouting')}${s.away_until ? `, back Day ${s.away_until}` : ''}.`)].join(' ');
+        ...DATA.survivors.filter(s => s.status === 'away').map(s => `${esc(s.name)} is ${s.away_with ? 'away' : 'out alone'}, ${esc(s.away_note || 'scouting')}${s.away_until ? `, back Day ${s.away_until}` : ''}.`)].join(' ');
       who.textContent = crew.length ? crew.join(', ') : (hurt.length ? hurt.map(s => s.name).join(', ') : (lead ? lead.name : 'Sam'));
       if (dk > .5) { st.className = 'state night'; st.textContent = 'Barricaded'; what.innerHTML = `Inside the laundromat for the night. The dead are at the fence.${hurtTxt ? ' ' + hurtTxt : ''}`; }
       else if (!crew.length) { st.className = 'state night'; st.textContent = 'Resting'; what.innerHTML = hurtTxt ? `Nobody is fit to go out. ${hurtTxt}` : 'Resting at the laundromat.'; }

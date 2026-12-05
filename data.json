@@ -325,7 +325,24 @@
      "icon": "vest"
     }
    ],
-   "outings": 5
+   "outings": 5,
+   "status": "away",
+   "away_until": 35,
+   "away_with": [
+    "Hudson",
+    "Javier",
+    "Steve",
+    "Albin Parson"
+   ],
+   "away_note": "leading the trip north to Millbrook",
+   "away_back": "Back from Millbrook.",
+   "away_talk": [
+    "Still rolling. The snow's deeper the farther north we get.",
+    "Checking in. Asa says keep the fence up.",
+    "Hudson had the hood up again. We're fine. Mostly.",
+    "We ate tonight. Don't ask what.",
+    "Quiet out here. Too quiet. Over."
+   ]
   },
   {
    "name": "Gabe",
@@ -453,6 +470,23 @@
      "name": "Riot shotgun",
      "icon": "rifle"
     }
+   ],
+   "status": "away",
+   "away_until": 35,
+   "away_with": [
+    "Asa",
+    "Hudson",
+    "Steve",
+    "Albin Parson"
+   ],
+   "away_note": "on the road to Millbrook with Asa's crew",
+   "away_back": "Back from Millbrook.",
+   "away_talk": [
+    "Still rolling. The snow's deeper the farther north we get.",
+    "Checking in. Asa says keep the fence up.",
+    "Hudson had the hood up again. We're fine. Mostly.",
+    "We ate tonight. Don't ask what.",
+    "Quiet out here. Too quiet. Over."
    ]
   },
   {
@@ -701,7 +735,24 @@
      "icon": "club"
     }
    ],
-   "outings": 2
+   "outings": 2,
+   "status": "away",
+   "away_until": 35,
+   "away_with": [
+    "Asa",
+    "Hudson",
+    "Javier",
+    "Albin Parson"
+   ],
+   "away_note": "on the road to Millbrook with Asa's crew",
+   "away_back": "Back from Millbrook.",
+   "away_talk": [
+    "Still rolling. The snow's deeper the farther north we get.",
+    "Checking in. Asa says keep the fence up.",
+    "Hudson had the hood up again. We're fine. Mostly.",
+    "We ate tonight. Don't ask what.",
+    "Quiet out here. Too quiet. Over."
+   ]
   },
   {
    "name": "Kim",
@@ -735,7 +786,24 @@
    "bio": "Hudson is an electrician who keeps the lights on, even when the dead come knocking.",
    "joined": 12,
    "day_outings": 2,
-   "outings": 3
+   "outings": 3,
+   "status": "away",
+   "away_until": 35,
+   "away_with": [
+    "Asa",
+    "Javier",
+    "Steve",
+    "Albin Parson"
+   ],
+   "away_note": "on the road to Millbrook with Asa's crew",
+   "away_back": "Back from Millbrook.",
+   "away_talk": [
+    "Still rolling. The snow's deeper the farther north we get.",
+    "Checking in. Asa says keep the fence up.",
+    "Hudson had the hood up again. We're fine. Mostly.",
+    "We ate tonight. Don't ask what.",
+    "Quiet out here. Too quiet. Over."
+   ]
   },
   {
    "name": "Opeta Teo",
@@ -769,7 +837,24 @@
    "bio": "Albin Parson wanted to be a General Surgeon, which makes him a medic with big ambitions and very strict rules about who gets through the door.",
    "joined": 14,
    "day_outings": 4,
-   "outings": 2
+   "outings": 2,
+   "status": "away",
+   "away_until": 35,
+   "away_with": [
+    "Asa",
+    "Hudson",
+    "Javier",
+    "Steve"
+   ],
+   "away_note": "on the road to Millbrook with Asa's crew",
+   "away_back": "Back from Millbrook.",
+   "away_talk": [
+    "Still rolling. The snow's deeper the farther north we get.",
+    "Checking in. Asa says keep the fence up.",
+    "Hudson had the hood up again. We're fine. Mostly.",
+    "We ate tonight. Don't ask what.",
+    "Quiet out here. Too quiet. Over."
+   ]
   },
   {
    "name": "Kathryn",

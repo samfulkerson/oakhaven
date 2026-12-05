@@ -512,7 +512,7 @@ def come_home(data, new_day):
     for s in data["survivors"]:
         if s.get("status") == "away" and s.get("away_until", 0) <= new_day:
             back.append(f"{s['name']} made it back. {s.get('away_back', '')}".strip())
-            for k in ("status", "away_until", "away_note", "away_back", "away_talk"):
+            for k in ("status", "away_until", "away_note", "away_back", "away_talk", "away_with"):
                 s.pop(k, None)
     return back
 
@@ -1193,8 +1193,8 @@ def keep_stockpile(data, outings, rng, new_day):
         if new_day >= inc.get("from_day", 0):
             add(inc["item"], inc["amt"], inc["why"])
 
-    # everyone eats and drinks
-    n = len(present)
+    # everyone eats and drinks (except those away from camp: a crew on the road feeds itself)
+    n = len([s for s in present if s.get("status") != "away"])
     short = stock_get(data, "Food") < n or stock_get(data, "Water") < n
     add("Food", -n, "eaten"); add("Water", -n, "drunk")
     data["hungry_days"] = data.get("hungry_days", 0) + 1 if short else 0
@@ -1252,7 +1252,7 @@ def keep_stockpile(data, outings, rng, new_day):
 
 
 def days_left(data, name):
-    n = max(1, len([s for s in data["survivors"] if s.get("status") != "dead" and s.get("joined", 1) <= data["day"]]))
+    n = max(1, len([s for s in data["survivors"] if s.get("status") not in ("dead", "away") and s.get("joined", 1) <= data["day"]]))
     return stock_get(data, name) // n
 
 
