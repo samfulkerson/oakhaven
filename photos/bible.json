@@ -403,6 +403,15 @@
    "signature": "binoculars on a strap",
    "face": "hood up, from the side or behind",
    "auto": true
+  },
+  "Connor": {
+   "role": "Scavenger",
+   "skin": "brown skin",
+   "hair": "sandy blonde hair",
+   "outfit": "charcoal-gray jacket, black jeans, work gloves",
+   "signature": "a worn brown backpack",
+   "face": "from behind, the backpack filling the frame",
+   "auto": true
   }
  },
  "places": {
