@@ -2,6 +2,26 @@
   "note": "The Oakhaven scrapbook: every camera roll from every mission. Newest first. Each photo lives in scrapbook/<id>-<n>.jpg (1080x1350) with a 432x540 copy in scrapbook/thumbs/. 'who' lists the survivors in a photo; a photo without 'who' counts everyone in the roll's crew.",
   "rolls": [
     {
+      "id": "day28-horde",
+      "day": 28,
+      "place": "Horde night at the laundromat",
+      "by": "Gabe",
+      "crew": ["Kim", "Victoria", "Asa", "Francis", "Elder", "Tanny"],
+      "intro": "You voted FORTIFY, 6–2. Nobody needed a medic on the wire this time, so Gabe kept his bag by the door and the camera in his pocket.",
+      "outro": "Snow by morning. 441 of them down in the street. The fence held. Nobody lost.",
+      "photos": [
+        {"time": "07:52", "who": ["Kim"], "note": "Fog. Tex at the gate all morning, watching the street. Kim kept a hand on him."},
+        {"time": "11:40", "who": ["Victoria"], "note": "Victoria's stew, the biggest pot we have. Everybody ate before the work started."},
+        {"time": "13:15", "who": ["Francis"], "note": "The builders bolting scrap and car doors to the fence, right across from the police station. Tex supervised."},
+        {"time": "16:58", "who": [], "note": "One long table out of old doors and sawhorses. Last hot meal before dark. Nobody said much."},
+        {"time": "17:12", "who": ["Asa", "Francis"], "note": "The last panel. Asa held the car door, Francis twisted the wire. Done at sundown."},
+        {"time": "19:48", "who": ["Tanny"], "note": "Lights off. Everyone on the fence. Out in the dark, you could see their eyes before anything else."},
+        {"time": "20:44", "who": ["Elder"], "note": "The floodlights came on and Elder fired that shotgun for the first time."},
+        {"time": "23:52", "who": ["Asa", "Francis"], "note": "A door tore loose. Asa got there first. Francis came running with a new panel."},
+        {"time": "08:15", "who": ["Asa"], "note": "Day 29. Snow. The fence held. Nobody lost."}
+      ]
+    },
+    {
       "id": "day22-arcade",
       "day": 22,
       "place": "The Starlight Arcade",
