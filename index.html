@@ -2865,9 +2865,9 @@ const ZONES_FOR = { soldier: [[1330, 60, 240, 340], [1200, 292, 90, 26]], patien
 const zUnlocked = t => (DATA.zombie_types || ['walker']).includes(t);
 const OX = 2, OY = 1, GW = 11, GH = 13;
 
-// what a survivor carries shows on their sprite: { kind: 'weapon', name: 'Machete', icon: 'blade' | 'club' | 'axe' | 'spear' | 'hook' | 'rifle' | 'pistol' } or { kind: 'armor', ... }
+// what a survivor carries shows on their sprite: { kind: 'weapon', name: 'Machete', icon: 'blade' | 'club' | 'axe' | 'greataxe' | 'spear' | 'hook' | 'rifle' | 'pistol' } or { kind: 'armor', ... }
 function gearLook(d) {
-  const g = d.gear || [], w = g.find(x => x.kind === 'weapon');
+  const g = d.gear || [], w = g.find(x => x.kind === 'weapon' && x.icon === 'greataxe') || g.find(x => x.kind === 'weapon');   // a greataxe outranks whatever else they carry
   return { ...(w ? { weapon: w.icon || 'club' } : {}), ...(g.some(x => x.kind === 'armor' && x.icon !== 'shins') ? { armor: 1 } : {}),
            ...(g.some(x => x.kind === 'armor' && x.icon === 'shins') ? { shins: 1 } : {}) };
 }
@@ -2905,7 +2905,10 @@ function sprite(look, pose) {
   if (look.weapon === 'pistol') { set(8, 6, '#262626'); set(8, 7, '#3a3a3a'); }   // a revolver on the hip
   if (look.weapon === 'hook') { for (let r = 1; r <= 9; r++) set(7, r, '#c49a5a'); set(7, -1, '#ffffff'); set(7, 0, '#e8ecf0'); set(8, -1, '#b8c0c8'); set(8, 0, '#d8dee4'); set(8, 1, '#ffffff'); }   // a boat hook from Pier 9: a long pole, a steel spike and a curled hook
   if (look.weapon === 'club') { for (let r = 4; r <= 8; r++) set(7, r, '#7a5a34'); set(7, 2, '#5a3e22'); set(7, 3, '#5a3e22'); set(8, 2, '#5a3e22'); set(8, 3, '#9aa0a4'); }
-  if (look.axe || look.weapon === 'axe') { for (let r = 2; r <= 8; r++) set(7, r, '#6b4a2a'); set(8, 2, '#c4c8cc'); set(8, 3, '#c4c8cc'); set(8, 4, '#9aa0a4'); set(9, 3, '#e2e5e8'); set(6, 2, '#9aa0a4'); }
+  if (look.weapon === 'greataxe') {   // Dottie's greataxe from the Millbrook museum: a long dark haft, a bronze collar, an old iron bearded blade
+    for (let r = 0; r <= 10; r++) set(7, r, r % 2 ? '#4a3220' : '#5e4128');
+    set(7, -1, '#3a3e42'); set(7, 1, '#c09a40'); set(8, 0, '#5c6064'); set(8, 1, '#5c6064'); set(8, 2, '#5c6064'); set(8, -1, '#e4e8ec'); set(8, 3, '#e4e8ec');
+  } else if (look.axe || look.weapon === 'axe') { for (let r = 2; r <= 8; r++) set(7, r, '#6b4a2a'); set(8, 2, '#c4c8cc'); set(8, 3, '#c4c8cc'); set(8, 4, '#9aa0a4'); set(9, 3, '#e2e5e8'); set(6, 2, '#9aa0a4'); }
   if (role === 'Gunsmith') { for (let r = 5; r <= 8; r++) set(7, r, '#6b4a2a'); set(6, 4, '#8a8e92'); set(7, 4, '#9aa0a4'); set(8, 4, '#8a8e92'); for (let c = 2; c <= 4; c++) { set(c, 6, '#4a3424'); set(c, 7, '#4a3424'); } }   // a hammer and a leather apron
   if (role === 'Mechanic') { set(7, 6, '#9aa0a4'); set(7, 7, '#9aa0a4'); set(8, 6, '#9aa0a4'); for (let c = 1; c <= 5; c++) set(c, 0, '#3f5a7a'); set(6, 1, '#3f5a7a'); }
   if (role === 'Medic') { set(3, 5, '#b03a2e'); set(3, 6, '#b03a2e'); set(2, 6, '#b03a2e'); set(4, 6, '#b03a2e'); }
