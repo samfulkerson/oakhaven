@@ -1,32 +1,18 @@
-# Oakhaven: Day 27 recap
+# Oakhaven: Day 28 recap
 
-**Vote:** STORAGE UNITS 3, PHARMACY 1. Winner: STORAGE UNITS.
-**Run: U-Store-It units** (easy), squad: Elder
+**Vote:** FORTIFY 6, PHARMACY 2. Winner: FORTIFY.
+**Mission: Fortify the laundromat** (easy), squad: Asa — mission done
 - Everyone came back in one piece.
-- Loot: Unit 9: camping gear, a pump shotgun and two boxes of shells. Elder carries the shotgun now.
-**Small runs today:** Officer John & Jeff → Freight yard (10:15): nothing · Francis & Caleb → Oakhaven Mall (11:50): nothing · Bob & Victoria → Air Freight terminal (13:30): +1 food · Larry & Albin Parson → Air Freight terminal (15:05): +1 scrap
-**Found a note:** Officer John found a pocket notebook in the glovebox of Unit 14, a police cruiser nose-down in the ditch at Freight yard, written by Officer Danny Kowalski, Unit 14. Full text on the Found Notes page. For the Reel, end on a line or two of it:
-> 2119. Mill St. Two males, matching blue coats, walking in traffic. Cuffed one. The other got me on the left forearm before Rey pulled him off.
-> 2131. Rey asked. Told him it's a scratch from the cuffs.
-> 
-> It's not a scratch. I've read the bulletins they won't put on the air. I know what it is.
-> 
-> If I tell him, he stays. He'll sit with me in the back of this car until it's done, and then he won't make it home either.
-> 
-> So it's a scratch.
-> 
-> 0340. Hands won't stop shaking. Told Rey I'm cold. He gave me his jacket.
-> 0510. Told him I'd walk the last block and meet him at the car.
-> 
-> Rey, if you're reading this: you'd have stayed. That's why I didn't tell you. Go home.
-> 
-> —Ski
-**Undead in Oakhaven:** 28,298 (−5 killed, +2 newly turned)
-**Stockpile:** Food 51 (+1 small runs, +9 U-Store-It units, +4 foraging the block, +3 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +2 Mateen's roof garden, +3 Greenhouse salvage, -43 eaten, +2 Rosie’s freezer generator) · Scrap 70 (+1 small runs, +16 U-Store-It units, -3 fence repairs) · Ammo 94 (+24 U-Store-It units: two boxes of shells, -2 U-Store-It units run) · Water 109 (+10 pipe taps and filters, +11 rain catchers, +4 The windmill pump, +10 Tap the water tower, -43 drunk) · Fuel 48 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
-**Supplies left:** food for 1 day, water for 2 days, 94 rounds, fence at 100%
-**Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.
-**Camp:** Rain catchers: 43 of us, barrels on every roof and gutter: +11 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).
-**Horde:** arrives TONIGHT (Day 28). Fence 100%, 94 rounds.
-**New survivors (1):** Mikhail the Scout (@locchail) (each brought a pack: +2 food, +2 water)
-**Followers:** 115  |  **Tomorrow is Day 28**
-**Tomorrow's vote:** Day 28. Food lasts one more day, and the horde hits tonight. Do we risk a run for supplies, or hold the line at home? 💊 PHARMACY (Easy, been before. Medicine could help, but nothing's guaranteed.) / 🛒 MARKET (Easy, been before. We need food badly, but it's still a gamble.) / 🧱 FORTIFY (Mission: double the fence before tonight's horde. Means no supply run.)
+**Horde night (week 4): the fence HELD.** 493 of them against a defense of 594 — the twins at the front (the floodlight drew more in, but it gave the shooters +58 defense) (Tanny and Kathryn and Marco's scouting: +40 defense, the camp knew which side to hold) (the engineers' noise makers and tripwire traps, built from the arcade's wiring and speakers: +25 defense). Defenders: Sam, Jaylozy, Tanny, Seth, Gary Finklestein, Adam, Asa, Gabe, Mateen, Jeremy, Victoria, Francis, Jack, Carl, Javier, Quinn, Elder, Shawn, Ryan, Officer Reyes, Toast, Artemis, Weston, Ben, Frost, Joseph, Jeff, Spenz, Marco, Bob, Amnic0re, John, Vic, Steve, Kim, Larry, Hudson, Opeta Teo, Johnny, Albin Parson, Kathryn, Caleb, Officer John, Mikhail.
+**Small runs today:** Mikhail & Marco → Fun House (08:40): +2 scrap (a close call) · Javier & Vic → Hunter’s cabin (13:30): nothing · Artemis & Joseph → Army checkpoint (15:05): +1 water
+**Undead in Oakhaven:** 28,357 (−441 killed, +7 newly turned, +493 arrived with the horde)
+**Stockpile:** Food 32 (+2 new survivors' packs, +4 foraging the block, +4 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +2 Mateen's roof garden, +3 Greenhouse salvage, -44 eaten, +2 Rosie’s freezer generator) · Water 98 (+2 new survivors' packs, +1 small runs, +10 pipe taps and filters, +6 rain catchers, +4 The windmill pump, +10 Tap the water tower, -44 drunk) · Scrap 57 (+2 small runs, -12 Fortify the laundromat, -3 fence repairs) · Ammo 72 (-2 Fortify the laundromat run) · Fuel 51 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, +8 Gas station standby) · Barricades 85 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
+**Supplies left:** food for 0 days, water for 2 days, 72 rounds, fence at 85%
+**Camp:** The first snow came the morning after the horde. It fell all day, soft and quiet, over the fence, the yard, the street, and everything the horde left in it. The leaves are gone. Winter is here.
+**Camp:** The fence is doubled with car doors and scrap. It won't stop thousands. It might slow them down.
+**Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.
+**Camp:** Rain catchers: 44 of us, barrels on every roof and gutter: +6 water. Most of it froze, but the barrels still caught some. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).
+**Horde:** reaches the fence in 6 days (Day 35).
+**New survivors (1):** Connor the Scavenger (@cjm.092) (each brought a pack: +2 food, +2 water)
+**Followers:** 116  |  **Tomorrow is Day 29**
+**Tomorrow's vote:** Day 29. Snow is falling and the horde is six days out. Food is at zero, and water lasts two days. Where do we go? 💊 PHARMACY (Easy, and we've been before. Medicine might still be on the shelves.) / 🌲 RANGER (Medium risk, been there before. Ammo is tight at 72 rounds.) / ⚓ PIER (Medium risk, been before. Food's at zero. The warehouse is a gamble.)
