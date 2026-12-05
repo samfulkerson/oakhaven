@@ -854,7 +854,11 @@
     "Hudson had the hood up again. We're fine. Mostly.",
     "We ate tonight. Don't ask what.",
     "Quiet out here. Too quiet. Over."
-   ]
+   ],
+   "away_hurt": {
+    "injury": "claw marks down his forearm, stitched by Steve",
+    "until": 37
+   }
   },
   {
    "name": "Kathryn",
@@ -1478,12 +1482,17 @@
   {
    "poi": "fort",
    "difficulty": "deadly",
-   "goal": "Get through the gate of Fort Corran. Smoke has been rising from inside.",
+   "goal": "Get inside Fort Corran through the rear vehicle gate the evacuation buses used, from the map in Dottie's binder. Smoke has been rising from inside.",
    "crew": "12 fighters + 1 mechanic",
    "reward": "Military supplies and a helicopter",
    "name": "Fort Corran",
    "area": "Eastside",
-   "from_day": 35
+   "from_day": 35,
+   "risk": [
+    0.2,
+    0.05
+   ],
+   "binder": "Dottie's binder: the bus route and the rear vehicle gate. Hard instead of deadly. And look for Gene."
   },
   {
    "poi": "radio",
@@ -5179,6 +5188,15 @@
     "Jeff"
    ],
    "found_at": "freight"
+  },
+  {
+   "id": "gene",
+   "dest": "fort",
+   "planned": true,
+   "what": "a folded letter tucked into the frame of a cot in the Fort Corran gym, never sent",
+   "by": "Gene, of Millbrook",
+   "paper": "plain",
+   "text": "Dot,\nThey've got us on cots in the gym. Four hundred of us, maybe more. The driver says this is the last bus, so I'm sending this back with him.\nYou were right not to come. They've stopped letting us outside. Nobody will tell us why.\nFeed the cat. Keep the museum lights on. If the buses stop, I'll walk home.\nForty-one years, and I'd do every one again.\nGene"
   }
  ],
  "notes_from": 22,
@@ -5425,5 +5443,115 @@
     "line": "Shawn: Found 2 car doors for the fence. Heading home."
    }
   ]
- }
+ },
+ "story_queue": [
+  {
+   "day": 30,
+   "text": "**Millbrook crew (radio):** They made the county road by dark and slept in the truck with the engine off to save gas. Hudson had the hood up twice. Nobody complained about the cold out loud.",
+   "away_talk": [
+    "Silo's in sight. Doors are still chained.",
+    "Snow's up to the hubcaps. Slow going.",
+    "Javier saw deer tracks. Hunting tonight.",
+    "Checking in. Asa says keep the fence up."
+   ]
+  },
+  {
+   "day": 31,
+   "text": "**Millbrook crew (radio):** The grain silo north of town was half full and nobody had touched it. Too much to carry north, so they chained it back up and marked it for the way home. Javier got a deer at dusk. They ate.",
+   "away_talk": [
+    "Pawn shop tomorrow. Asa won't stop talking about hatchets.",
+    "We ate tonight. Venison. Don't tell Victoria.",
+    "Road's white all the way north. Still rolling."
+   ]
+  },
+  {
+   "day": 32,
+   "text": "**Millbrook crew (radio):** The pawn shop on the county road was picked over, but the back room was still locked: four hatchets and a case of rifle rounds. On the way out, a pack of the dead came out of the snow. One got Albin Parson's forearm through his sleeve. Claw marks, not a bite. Steve stitched him up in the truck bed. Albin says he's fine. Steve says he's keeping that arm still.",
+   "away_talk": [
+    "Albin's fine. Steve's making him rest it anyway.",
+    "Millbrook's on the signs now. Twenty miles.",
+    "Hatchets in the bed. Asa's grinning. First time all week."
+   ]
+  },
+  {
+   "day": 33,
+   "text": "**Millbrook crew (radio):** Millbrook isn't dead. The lights are on. A little hydro dam on the river still turns, and a dozen people are holed up around the old museum. The woman who runs it came out to meet the truck with a shotgun and a thermos of coffee. Her name is Dottie. We are not the only ones left.",
+   "away_talk": [
+    "There are people here. Real people. Lights on, coffee on.",
+    "Dottie says hello. She says we look terrible.",
+    "Staying the night in the museum. Warm for once."
+   ]
+  },
+  {
+   "day": 34,
+   "text": "**Millbrook crew (radio):** Dottie took Asa up to the second floor and opened the glass case. The greataxe is his. Then she brought out a binder. In the first week, the National Guard ran buses out of Fort Corran to collect people from the towns around here. Dottie wouldn't get on. Her husband, Gene, got on the last bus. It never came back, and neither did he. The lieutenant left the binder behind: the bus route, and a map of the Fort with the rear vehicle gate the buses used. She gave it to Asa and asked one thing. If you ever get inside, look for Gene. Before they left, she offered more: once the roads clear, Millbrook will trade with us.",
+   "away_talk": [
+    "Storm coming in. We might be sleeping in the truck.",
+    "Asa won't put the greataxe down. Not even to eat.",
+    "Heading home. Loading the silo grain on the way."
+   ]
+  },
+  {
+   "day": 35,
+   "text": "**The Millbrook crew is home.** They rode out the storm in the truck and came up Mill Street at dawn with the bed loaded: grain from the silo, the pawn shop's hatchets and ammo, medicine from Millbrook's clinic, a greataxe, and a binder. Albin Parson's arm is stitched; he's resting until Day 37.",
+   "item": "Food",
+   "amt": 120,
+   "why": "silo grain from the Millbrook trip",
+   "gear": {
+    "kind": "weapon",
+    "name": "Dottie's greataxe",
+    "icon": "axe"
+   },
+   "who": "Asa",
+   "highlight": {
+    "who": "Asa",
+    "kind": "good",
+    "title": "The greataxe",
+    "text": "Sixty miles north through the snow to Millbrook, where Dottie had kept a thousand-year-old greataxe in a glass case for him. He came home with it, a truck bed full of grain, and Dottie's binder for Fort Corran."
+   },
+   "income": [
+    {
+     "item": "Food",
+     "amt": 4,
+     "why": "Millbrook trade",
+     "from_day": 36
+    },
+    {
+     "item": "Food",
+     "amt": 2,
+     "why": "Victoria's bread from the Millbrook grain",
+     "from_day": 36
+    }
+   ]
+  },
+  {
+   "day": 35,
+   "text": "",
+   "item": "Ammo",
+   "amt": 30,
+   "why": "a case of rounds from the pawn shop"
+  },
+  {
+   "day": 35,
+   "text": "",
+   "item": "Medicine",
+   "amt": 6,
+   "why": "Millbrook's clinic"
+  },
+  {
+   "day": 35,
+   "text": "The pawn shop hatchets went to the guards who held the fence while they were gone: Shawn, Officer Reyes, Toast and Officer John.",
+   "gear": {
+    "kind": "weapon",
+    "name": "Pawn shop hatchet",
+    "icon": "axe"
+   },
+   "gear_to": [
+    "Shawn",
+    "Officer Reyes",
+    "Toast",
+    "Officer John"
+   ]
+  }
+ ]
 }

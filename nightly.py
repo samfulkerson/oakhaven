@@ -512,8 +512,11 @@ def come_home(data, new_day):
     for s in data["survivors"]:
         if s.get("status") == "away" and s.get("away_until", 0) <= new_day:
             back.append(f"{s['name']} made it back. {s.get('away_back', '')}".strip())
+            hurt = s.pop("away_hurt", None)       # {"injury": "...", "until": N}: hurt on the road, still healing when they get home
             for k in ("status", "away_until", "away_note", "away_back", "away_talk", "away_with"):
                 s.pop(k, None)
+            if hurt:
+                s.update(status="injured", injury=hurt.get("injury", "hurt on the road"), injured_until=hurt.get("until", new_day + 2), injured_on=new_day)
     return back
 
 
@@ -1090,9 +1093,20 @@ def keep_stockpile(data, outings, rng, new_day):
         if b.get("gear") and who:                # a story beat can hand someone a keepsake: {"kind", "name", "icon"}
             if not any(g.get("name") == b["gear"].get("name") for g in who.get("gear", [])):
                 who.setdefault("gear", []).append(b["gear"])
+        for name in b.get("gear_to") or []:      # ...or the same gear to several people: {"gear": {...}, "gear_to": ["Toast", "Shawn"]}
+            g = next((s for s in present if s["name"] == name and s.get("status") != "dead"), None)
+            if g and b.get("gear") and not any(x.get("name") == b["gear"].get("name") for x in g.get("gear", [])):
+                g.setdefault("gear", []).append(dict(b["gear"]))
+        if b.get("away_talk"):                   # what a crew on the road says on the radio from now on (the live map plays it)
+            for s in present:
+                if s.get("status") == "away" and s.get("away_with"):
+                    s["away_talk"] = b["away_talk"]
+        if b.get("income"):                      # a lasting source the story opened up (Millbrook trade): appended to data.json "income"
+            data.setdefault("income", []).extend(b["income"])
         if b.get("highlight"):                   # ...and a line on their profile
             data.setdefault("highlights", []).append({"day": new_day - 1, **b["highlight"]})
-        notes.append(b["text"])
+        if b.get("text"):
+            notes.append(b["text"])
     left = [b for b in queue if b.get("day", 0) > new_day]
     if left:
         data["story_queue"] = left
