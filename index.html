@@ -4568,6 +4568,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day30: {
+    title: "Day 30 · Pier 9", dur: 86.9, audioOffset: 1.0, weather: "clear",
+    hook: { from: 20.7, lines: ["FORTY RATIONS.", "IT COST", "US SOME BLOOD."] },
+    cam: [[0, 430, 500, 190], [3.56, 430, 500, 180], [3.76, 818, 396, 130], [15.25, 824, 404, 110], [18.25, 748, 430, 96], [26.24, 744, 430, 90], [26.74, 600, 220, 420], [44.98, 600, 160, 460], [45.38, 432, 500, 150], [49.11, 442, 507, 70], [57.05, 442, 507, 64], [57.25, 424, 560, 120], [65.05, 424, 548, 104], [65.25, 424, 492, 170], [70.96, 420, 492, 200], [71.06, 760, 700, 1000], [86.9, 760, 700, 940]],
+    hour: [[0, 16.2], [3.76, 16.2], [3.86, 15.4], [25.94, 16.1], [26.74, 16.1], [26.84, 21.6], [45.38, 21.8], [45.48, 32.6], [86.9, 33.8]],
+    events: [[0, "away", ["Officer Reyes", "Jeff", "Francis", "Percival", "Krys"]], [15.35, "walk", "Officer Reyes", [[822, 381], [822, 432], [736, 432], [736, 435]]], [15.35, "walk", "Francis", [[826, 381], [826, 432], [744, 432], [744, 435]]], [15.35, "walk", "Jeff", [[830, 381], [830, 434], [752, 434], [752, 437]]], [54.15, "walk", "Percival", [[422, 680], [422, 600], [422, 545], [422, 530], [422, 533]]], [54.75, "walk", "Krys", [[428, 690], [428, 600], [428, 545], [428, 532], [428, 535]]], [64.85, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Gabe", "Mateen", "Jeremy", "Victoria", "Jack", "Carl", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Kim", "Larry", "Opeta Teo", "Johnny", "Kathryn", "Caleb", "Officer John", "Mikhail", "Connor", "Percival", "Krys"]]],
+    captions: [[1.0, 3.81, "title", "OAKHAVEN", "DAY 30"], [3.86, 6.33, "capTop", "THE VOTE: PIER 4–2"], [12.19, 15.4, "capTop", "+40 FOOD · +6 SCRAP"], [18.88, 26.24, "capTop", "FRANCIS: OUT 1 DAY"], [26.84, 41.78, "capTop", "MILLBROOK CREW · NIGHT 1"], [47.0, 54.32, "capTop", "125 OF YOU: A WORKBENCH"], [59.57, 61.62, "capTop", "NEW: PERCIVAL · MEDIC"], [61.53, 65.05, "capTop", "KRYS · SHARPSHOOTER"], [65.35, 68.33, "capTop", "1 DAY OF FOOD · 66 ROUNDS"], [68.4, 70.96, "capTop", "HORDE IN 5 DAYS"], [71.16, 81.42, "vote", "WHERE NEXT?", ["RANGER", "MARKET", "TERMINAL"]], [81.47, 86.9, "card", "WHERE NEXT?", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day29: {
     title: "Day 29 · Not Tonight", dur: 123.6, audioOffset: 1.0, weather: [[0, "clear"], [90.36, "clear"], [90.46, "snow"], [123.6, "snow"]],
     hook: { from: 30.9, lines: ["493 OF THEM.", "WE HEARD", "THEM FIRST."] },
