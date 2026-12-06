@@ -994,6 +994,20 @@
    "bio": "Connor digs through the ruins for supplies and asks nicely before he joins the fight.",
    "joined": 29,
    "day_outings": 1
+  },
+  {
+   "name": "Percival",
+   "ig": "percivalfly92",
+   "role": "Medic",
+   "bio": "A medic who cooks. Patches you up, then makes sure you eat something hot before you go back out.",
+   "joined": 30
+  },
+  {
+   "name": "Krys",
+   "ig": "gliesepyros",
+   "role": "Sharpshooter",
+   "bio": "Always keeps a cool head.",
+   "joined": 30
   }
  ],
  "runs": [
@@ -5618,6 +5632,19 @@
   ]
  },
  "name_overrides": {
-  "percival_fly": "Percival"
- }
+  "percival_fly": "Percival",
+  "percivalfly92": "Percival"
+ },
+ "camp_bonus": [
+  {
+   "item": "Food",
+   "amt": 4,
+   "why": "new survivors' packs"
+  },
+  {
+   "item": "Water",
+   "amt": 4,
+   "why": "new survivors' packs"
+  }
+ ]
 }
