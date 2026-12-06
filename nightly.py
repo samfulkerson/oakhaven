@@ -971,7 +971,7 @@ def add_survivors(data, parsed):
         seen.add(ig.lower())
         if len(added) >= MAX_NEW_PER_DAY:
             wait.append(p); continue
-        base = str(p["name"]).strip()[:18]
+        base = str((data.get("name_overrides") or {}).get(ig.lower()) or p["name"]).strip()[:18]   # Sam's fixes: {"percival_fly": "Percival"}
         name, n = base, 2
         while name.lower() in taken:
             name, n = f"{base} {n}", n + 1

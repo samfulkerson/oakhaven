@@ -5616,5 +5616,8 @@
     "line": "Toast: Picked clean. Nothing worth carrying. Heading home."
    }
   ]
+ },
+ "name_overrides": {
+  "percival_fly": "Percival"
  }
 }
