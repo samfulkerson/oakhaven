@@ -637,7 +637,8 @@ const rngOf = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^
 const hash2 = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const rand = Math.random;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });   // off-screen: kept in main memory so the lighting pass can read it without a slow GPU round trip (phones)
+  x.imageSmoothingEnabled = false; return [c, x]; };
 const P = (x, X, Y, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
 const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 
@@ -3918,6 +3919,7 @@ function draw() {
   const scale = view.width / vw();
   if (FX.on) { const q = performance.now(); renderFX(VX, VY, VW, VH, inView, dark, h, scale); if (PERF) PERF.fx += performance.now() - q; }
   else {
+    glcShow(false);
     drawEmissive(f, dark, inView, 'early');
     if (dark > .01) {
       const lights = collectLights(inView);
@@ -4271,6 +4273,7 @@ function layer(name, w, h) {
   return L2[name];
 }
 const FX_CAP = matchMedia('(pointer:coarse)').matches ? 330000 : Infinity;   // pixels the phone's lighting pass may draw
+const SIL = new WeakMap();
 function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   const { gl, glc, U, T } = FX.gl;
   // phones: the lighting pass runs at a capped resolution and is stretched to fit (it was drawing every screen pixel, which made phones crawl)
@@ -4306,13 +4309,17 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
     }
     // ...but a shadow never swallows a figure: everyone standing in one is lifted back to daylight, cut to their own outline,
     // so a survivor in a building's shadow (or in the long evening shadow of the one ahead) doesn't sink into the road
-    const SC = FX.sil || (FX.sil = Object.assign(document.createElement('canvas'), { width: GW * 2, height: GH * 2 })), sx = SC.getContext('2d'), lit = rgb(sky);
+    const SC = FX.sil || (FX.sil = Object.assign(document.createElement('canvas'), { width: GW * 2, height: GH * 2 })), sx = SC.getContext('2d', { willReadFrequently: true }), lit = rgb(sky);
     for (const a of [...people, ...zombies]) {
       if (a.hidden || a.dying || !inView(a.x, a.y, 20)) continue;
       const sc = a.brute ? BRUTE_SC : 1, w = Math.round(GW * sc), hh = Math.round(GH * sc);
-      sx.globalCompositeOperation = 'source-over'; sx.clearRect(0, 0, SC.width, SC.height); sx.drawImage(sprite(a.look, poseOf(a)), 0, 0, w, hh);
-      sx.globalCompositeOperation = 'source-in'; sx.fillStyle = lit; sx.fillRect(0, 0, w, hh);
-      lx.save(); lx.translate(Math.round(a.x), Math.round(a.y)); if (a.flip) lx.scale(-1, 1); lx.drawImage(SC, 0, 0, w, hh, -Math.floor(w / 2), -hh + 1, w, hh); lx.restore();
+      const img = sprite(a.look, poseOf(a)); let sil = SIL.get(img);              // each outline is cut once per daylight colour, then reused
+      if (!sil || sil.lit !== lit) {
+        if (!sil) { sil = { lit: '', c: Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }) }; sil.x = sil.c.getContext('2d', { willReadFrequently: true }); SIL.set(img, sil); }
+        const q = sil.x; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, img.width, img.height); q.drawImage(img, 0, 0);
+        q.globalCompositeOperation = 'source-in'; q.fillStyle = lit; q.fillRect(0, 0, img.width, img.height); sil.lit = lit;
+      }
+      lx.save(); lx.translate(Math.round(a.x), Math.round(a.y)); if (a.flip) lx.scale(-1, 1); lx.drawImage(sil.c, 0, 0, img.width, img.height, -Math.floor(w / 2), -hh + 1, w, hh); lx.restore();
     }
   }
   const lights = collectLights(inView);
@@ -4333,12 +4340,14 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
     gx.fillStyle = g; gx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
   }
   gx.setTransform(1, 0, 0, 1, 0, 0); gx.imageSmoothingEnabled = true; gx.drawImage(E.c, 0, 0, VW, VH, 0, 0, GWd, GHt); gx.globalCompositeOperation = 'source-over';
+  const tU = performance.now();
   // upload and draw
   [A.c, Lm.c, E.c, G.c, M.c].forEach((c, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
   gl.viewport(0, 0, glc.width, glc.height);
   gl.uniform2f(U.uRes, glc.width, glc.height); gl.uniform2f(U.uTex, VW, VH); gl.uniform2f(U.uOff, camX - VX, camY - VY); gl.uniform2f(U.uVis, vw(), vh()); gl.uniform2f(U.uOrigin, VX, VY);
   gl.uniform1f(U.uTime, performance.now() / 1000 % 1000); gl.uniform1f(U.uDay, day); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uScan, FX.scan && scale >= 3 ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (PERF) { PERF.up = (PERF.up || 0) + performance.now() - tU; }
   if (++FX.checks <= 3 && FX.checks % 1 === 0) {          // first frames: if this phone's graphics chip draws the lighting black, fall back to plain drawing
     const px = new Uint8Array(4 * 25), w = glc.width, hgt = glc.height; let out = 0, src = 0;
     gl.readPixels(Math.floor(w / 2) - 2, Math.floor(hgt / 2) - 2, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -4347,7 +4356,17 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
     for (let i = 0; i < 100; i += 4) src += ad[i] + ad[i + 1] + ad[i + 2];
     if (out < 25 && src > 25 * 3 * 40 && dark < .3) { FX.on = false; FX.broken = true; $('fxBtn').setAttribute('aria-pressed', 'false'); $('fxBtn').disabled = true; $('scanBtn').disabled = true; return; }
   }
-  vctx.imageSmoothingEnabled = false; vctx.drawImage(glc, 0, 0, view.width, view.height);
+  if (EPI.on) { glcShow(false); vctx.imageSmoothingEnabled = false; vctx.drawImage(glc, 0, 0, view.width, view.height); }   // Reels record the map canvas itself
+  else { glcShow(true); vctx.clearRect(0, 0, view.width, view.height); }   // live: the lighting canvas sits right under the map canvas instead of being copied
+}                                                                          // into it every frame (that copy pulled the whole picture back off the GPU: most of a phone's frame)
+function glcShow(on) {
+  const c = FX.gl && FX.gl.glc; if (!c) return;
+  if (on) {
+    if (!c.parentNode) { c.style.cssText = 'position:absolute;z-index:0;pointer-events:none;image-rendering:pixelated'; view.style.position = 'relative'; view.style.zIndex = '1'; view.parentNode.insertBefore(c, view); }
+    const b = [view.offsetLeft, view.offsetTop, view.offsetWidth, view.offsetHeight].join();
+    if (c.dataset.box !== b) { c.dataset.box = b; const [l, t, w, h] = b.split(','); Object.assign(c.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' }); }
+    if (c.style.display === 'none') c.style.display = '';
+  } else if (c.parentNode && c.style.display !== 'none') c.style.display = 'none';
 }
 
 // ------------------------------------------------------------------ dragging and tapping the map
@@ -4740,7 +4759,7 @@ const PERF = /[?&]perf\b/.test(location.search) ? { n: 0, dt: 0, u: 0, d: 0, fx:
 function perfTick(dt, u, d) {
   const P = PERF; if (!P.el) { P.el = document.createElement('div'); P.el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:999;background:#000c;color:#7f7;font:11px monospace;padding:4px 6px;pointer-events:none;white-space:pre'; document.body.appendChild(P.el); }
   P.n++; P.dt += dt; P.u += u; P.d += d;
-  if (P.n >= 30) { P.el.textContent = `fps ${(1000 / (P.dt / P.n)).toFixed(0)}  frame ${(P.dt / P.n).toFixed(1)}ms\nupdate ${(P.u / P.n).toFixed(1)}  draw ${(P.d / P.n).toFixed(1)}  fx ${(P.fx / P.n).toFixed(1)}\n${view.width}x${view.height} dpr ${devicePixelRatio} fx ${FX.on ? 'on' : 'off'} z ${zombies.length}`; P.n = P.dt = P.u = P.d = P.fx = 0; }
+  if (P.n >= 30) { P.el.textContent = `fps ${(1000 / (P.dt / P.n)).toFixed(0)}  frame ${(P.dt / P.n).toFixed(1)}ms\nupdate ${(P.u / P.n).toFixed(1)}  draw ${(P.d / P.n).toFixed(1)}  fx ${(P.fx / P.n).toFixed(1)} (gpu ${((P.up || 0) / P.n).toFixed(1)})\n${view.width}x${view.height} dpr ${devicePixelRatio} fx ${FX.on ? 'on' : 'off'} z ${zombies.length}`; P.n = P.dt = P.u = P.d = P.fx = P.up = 0; }
 }
 requestAnimationFrame(loop);
 
