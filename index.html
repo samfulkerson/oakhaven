@@ -140,6 +140,7 @@ canvas#world.dragging{cursor:grabbing}
 .playui .hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(170,20,20,.55));opacity:0;transition:opacity .25s}
 .playui .down{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;color:#ddd;font-family:var(--f-head);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .screen.playing .ctrls{display:none}
+@media (max-width:600px){.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}}
 @media (pointer:fine){.playui .stick,.playui .atk{display:none}}
 @media (pointer:coarse){.playui .hint{display:none}}
 .ctrls{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
@@ -4259,9 +4260,12 @@ function layer(name, w, h) {
   if (!L2[name] || L2[name].c.width !== w || L2[name].c.height !== h) { const [c, x] = mk(w, h); L2[name] = { c, x }; }
   return L2[name];
 }
+const FX_CAP = matchMedia('(pointer:coarse)').matches ? 330000 : Infinity;   // pixels the phone's lighting pass may draw
 function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   const { gl, glc, U, T } = FX.gl;
-  if (glc.width !== view.width || glc.height !== view.height) { glc.width = view.width; glc.height = view.height; }
+  // phones: the lighting pass runs at a capped resolution and is stretched to fit (it was drawing every screen pixel, which made phones crawl)
+  const capK = FX_CAP < Infinity ? Math.min(1, Math.sqrt(FX_CAP / (view.width * view.height))) : 1, gw = Math.max(1, Math.round(view.width * capK)), gh = Math.max(1, Math.round(view.height * capK));
+  if (glc.width !== gw || glc.height !== gh) { glc.width = gw; glc.height = gh; }
   const sky0 = skyAt(h), lum = sky0[0] * .3 + sky0[1] * .59 + sky0[2] * .11;
   const night = clamp((.75 - lum) / .6, 0, 1), day = clamp((lum - .45) / .5, 0, 1);
   const moonK = 1 + (moonLight() - .3) * .45 * night, sky = sky0.map(v => v * moonK + FLASH * 1.1);   // bright blue nights under a full moon, near-black ones under a new moon
@@ -4325,7 +4329,7 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   gl.uniform2f(U.uRes, glc.width, glc.height); gl.uniform2f(U.uTex, VW, VH); gl.uniform2f(U.uOff, camX - VX, camY - VY); gl.uniform2f(U.uVis, vw(), vh()); gl.uniform2f(U.uOrigin, VX, VY);
   gl.uniform1f(U.uTime, performance.now() / 1000 % 1000); gl.uniform1f(U.uDay, day); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uScan, FX.scan && scale >= 3 ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  vctx.drawImage(glc, 0, 0);
+  vctx.imageSmoothingEnabled = false; vctx.drawImage(glc, 0, 0, view.width, view.height);
 }
 
 // ------------------------------------------------------------------ dragging and tapping the map
@@ -4704,8 +4708,13 @@ function loop(t) {
   requestAnimationFrame(loop);
   if (EPI.manual) return;
   if (reduce && t - last < 66 && !EPI.on) return;
-  last = t; if (EPI.on) epPre(); update(); draw(); if (EPI.on) epPost();
+  const dt = t - last; last = t; if (EPI.on) epPre(); update(); draw(); if (EPI.on) epPost();
+  if (FX_CAP < Infinity && FX.on && !EPI.on && dt > 0 && dt < 1000) {      // a phone that still can't keep up: switch the lighting effects off
+    SLOW.n++; SLOW.sum += dt;
+    if (SLOW.n >= 90) { if (SLOW.sum / SLOW.n > 45) { FX.on = false; $('fxBtn').setAttribute('aria-pressed', 'false'); $('scanBtn').disabled = true; } SLOW.n = 0; SLOW.sum = 0; }
+  }
 }
+const SLOW = { n: 0, sum: 0 };
 requestAnimationFrame(loop);
 
 // ------------------------------------------------------------------ episode studio: scripted Reels played by the game itself (open the site with #studio)
