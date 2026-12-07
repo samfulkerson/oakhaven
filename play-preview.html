@@ -4607,6 +4607,8 @@ function startPlay(e) {
   if (!playable(e) || PLAY.on) return;
   PLAY.saved = { mode: e.mode, inside: e.inside, hidden: e.hidden };
   if (e.inside || e.hidden) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }
+  else if (e.mode === 'watch') { e.x = LOOK_UP[0][0]; e.y = LOOK_UP[0][1]; }   // up the lookout tower: climb down to the foot of the ladder first
+  if (playBlocked(e.x, e.y, e.x, e.y)) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }   // anywhere else you couldn't walk out of
   Object.assign(e, { mode: 'player', inside: false, hidden: false, wait: 0, yk: null, fade: 1 });
   Object.assign(PLAY, { on: true, e, hp: PLAY.max, ax: 0, ay: 0, atkCool: 0, down: 0, heal: 0 });
   PLAY.keys.clear(); selected = e; follow = true; setZoom(Math.max(zi, 5), e.x, e.y);
