@@ -126,6 +126,22 @@ canvas#world.dragging{cursor:grabbing}
 .hud{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
 .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;padding:5px 10px;border-radius:var(--r);background:rgba(10,13,15,.78);border:1px solid rgba(255,255,255,.08);color:var(--fg);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-variant-numeric:tabular-nums}
 .chip b{font-weight:500;color:var(--bad)}
+.playbtn{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r);padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.playui{position:absolute;inset:0;pointer-events:none;z-index:6}
+.playui .phud{position:absolute;left:50%;top:46px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto}
+.playui .hp{width:120px;height:10px;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
+.playui .hp i{display:block;height:100%;width:100%;background:#7fbf6a;transition:width .15s}
+.playui .who{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);text-shadow:0 1px 2px #000}
+.playui .pstop{white-space:nowrap;font-family:var(--f-head);font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:rgba(10,13,15,.85);color:var(--fg);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:6px 10px;cursor:pointer}
+.playui .stick{position:absolute;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);pointer-events:auto;touch-action:none}
+.playui .stick b{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.35)}
+.playui .atk{position:absolute;right:22px;bottom:30px;width:84px;height:84px;border-radius:50%;background:rgba(214,90,60,.55);border:2px solid rgba(255,255,255,.3);color:#fff;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:.06em;pointer-events:auto;touch-action:none;cursor:pointer}
+.playui .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-family:var(--f-mono);font-size:11px;color:rgba(255,255,255,.7);text-shadow:0 1px 2px #000;white-space:nowrap}
+.playui .hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(170,20,20,.55));opacity:0;transition:opacity .25s}
+.playui .down{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;color:#ddd;font-family:var(--f-head);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.screen.playing .ctrls{display:none}
+@media (pointer:fine){.playui .stick,.playui .atk{display:none}}
+@media (pointer:coarse){.playui .hint{display:none}}
 .ctrls{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
 .ctrls div{display:flex;pointer-events:auto;background:rgba(10,13,15,.82);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:3px;gap:2px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .ctrls button{font-family:var(--f-head);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;background:transparent;color:var(--muted);border:0;border-radius:3px;padding:6px 10px;cursor:pointer;min-width:30px}
@@ -365,6 +381,15 @@ footer a{color:var(--muted)}
         <div style="padding:10px">
           <div class="screen">
             <canvas id="world" aria-label="Pixel-art map of a ruined city: a forest with a ranger station to the west, an airport with a crashed plane to the north, a container port and cargo ship on the bay to the east, and Sam's fenced laundromat in the middle of the street grid."></canvas>
+            <button type="button" class="playbtn" id="playBtn" hidden>▶ Play as <span></span></button>
+            <div class="playui" id="playUI" hidden>
+              <div class="hurt" id="pHurt"></div>
+              <div class="phud"><span class="who" id="pWho"></span><div class="hp" aria-label="Health"><i id="pHp"></i></div><button type="button" class="pstop" id="pStop">✕ Stop</button></div>
+              <div class="stick" id="pStick" aria-label="Move"><b></b></div>
+              <button type="button" class="atk" id="pAtk">HIT</button>
+              <div class="hint">WASD / arrows to move · Space to swing · Esc to stop</div>
+              <div class="down" id="pDown">Knocked down</div>
+            </div>
             <div class="hud">
               <span class="chip" id="clock">Day 1 · 18:00</span>
               <span class="chip">Nearby <b id="horde">0</b></span>
@@ -2993,6 +3018,7 @@ function flyTo(key) { const p = POIS[key]; follow = false; setZoom(Math.max(zi, 
 // ------------------------------------------------------------------ survivors: they live in the laundromat yard by day and sleep inside at night
 const byName = {};
 const people = [];
+const PLAY = { on: false, e: null, hp: 10, max: 10, ax: 0, ay: 0, keys: new Set(), atkCool: 0, down: 0, full: false, heal: 0, saved: null };   // play-as mode (below)
 const hasFeature = id => (DATA.features || []).some(f => f.id === id);
 const YARD_BLOCKS = [[399, 454, 449, 491],                                             // the laundromat
   ...((DATA.power || []).filter(g => g.id === 'laundromat' && g.status !== 'rumor').map(g => [g.at[0] - 7, g.at[1] - 8, g.at[0] + 7, g.at[1] + 3])),   // its generator
@@ -3517,6 +3543,8 @@ function update() {
       if (yardMove(e, e.tx, e.ty, e.spd)) { e.wait = 80 + rand() * 260 | 0; [e.tx, e.ty] = yardSpot(); }
     } else if (e.mode === 'npc') {
       npcStep(e); continue;
+    } else if (e.mode === 'player') {
+      continue;                                       // a visitor is steering this one (playStep below)
     } else if (e.mode === 'defend') {
       continue;                                       // a studio defender holds their spot at the fence
     } else if (e.mode === 'run') {
@@ -3529,7 +3557,9 @@ function update() {
     }
   }
   stepLookout();
+  playStep();
   const outside = runnersOutside();
+  const chasers = PLAY.on && !PLAY.e.hidden && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? [...outside, PLAY.e] : outside;   // the dead come for whoever you're playing, too
   for (const m of outside) {
     if (--m.cool > 0) continue;
     const z = zombies.find(z => !z.dying && z !== EPI_BRUTE && z.hp !== Infinity && Math.abs(z.x - m.x) < 11 && Math.hypot(z.x - m.x, z.y - m.y) < 11);   // a scripted brute is fought by the script's own blows
@@ -3562,7 +3592,7 @@ function update() {
     }
     const px = z.x, py = z.y;
     let target = null, td = 50;
-    if (z !== EPI_BRUTE) for (const m of outside) { const dd = Math.hypot(m.x - z.x, m.y - z.y); if (dd < td) { td = dd; target = m; } }
+    if (z !== EPI_BRUTE) for (const m of chasers) { const dd = Math.hypot(m.x - z.x, m.y - z.y); if (dd < td) { td = dd; target = m; } }
     const nearHome = !z.free && Math.abs(z.x - HOME_CENTER[0]) + Math.abs(z.y - HOME_CENTER[1]) < 340;
     if (target) { moveToward(z, target.x, target.y, z.spd * 1.6); z.state = 'chase'; }
     else if (dark > .45 && nearHome) {
@@ -4554,6 +4584,115 @@ fit();
 setZoom(view.getBoundingClientRect().width < 640 ? 5 : 4, HOME_CENTER[0], HOME_CENTER[1]);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = 0;
+
+// ------------------------------------------------------------------ play as a survivor (local only: nothing is saved, nobody else sees it)
+// Pick someone in camp, press Play: the camera locks on, a joystick (phones) or WASD / arrows (keyboard) walks them anywhere on foot.
+// Buildings, the fence (except the gate), water and the map edge block the way. The dead notice you and come; Space / HIT swings
+// whatever they carry. Swarmed, you're knocked down and wake up in the yard. Stop hands them back to the game.
+function playable(e) {
+  return !!(e && e.kind === 's' && e.d && !e.d.npc && e.d.status !== 'dead' && e.d.status !== 'away' && e.mode !== 'away' && e.mode !== 'run' && !(typeof EPI !== 'undefined' && EPI.on));
+}
+function playBlocked(x, y, px, py) {
+  if (x < 3 || y < 3 || x > W - 3 || y > H - 3 || isWater(x, y)) return true;
+  const was = inFence(px, py), now = inFence(x, y);
+  if (was !== now && !(x >= GATE.x0 && x <= GATE.x1 && Math.abs(y - FENCE.y1) < 6)) return true;   // over the chain-link only at the gate
+  const F = FENCE, band = x > F.x0 - 3 && x < F.x1 + 3 && y > F.y0 - 2 && y < F.y1 + 3 && !(x > F.x0 + 3 && x < F.x1 - 3 && y > F.y0 + 6 && y < F.y1 - 2);
+  if (band && !(x >= GATE.x0 + 1 && x <= GATE.x1 - 1 && y > F.y1 - 8)) return true;   // keep off the wire itself
+  for (const r of SOLIDS) if (!(r[0] === FENCE.x0 && r[1] === FENCE.y0) && inRect(x, y, r, 1)) return true;
+  if (now) for (const [x0, y0, x1, y1] of YARD_BLOCKS) if (x > x0 && x < x1 && y > y0 && y < y1) return true;
+  return false;
+}
+function startPlay(e) {
+  if (!playable(e) || PLAY.on) return;
+  PLAY.saved = { mode: e.mode, inside: e.inside, hidden: e.hidden };
+  if (e.inside || e.hidden) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }
+  else if (e.mode === 'watch') { e.x = LOOK_UP[0][0]; e.y = LOOK_UP[0][1]; }   // up the lookout tower: climb down to the foot of the ladder first
+  if (playBlocked(e.x, e.y, e.x, e.y)) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }   // anywhere else you couldn't walk out of
+  Object.assign(e, { mode: 'player', inside: false, hidden: false, wait: 0, yk: null, fade: 1 });
+  Object.assign(PLAY, { on: true, e, hp: PLAY.max, ax: 0, ay: 0, atkCool: 0, down: 0, heal: 0 });
+  PLAY.keys.clear(); selected = e; follow = true; setZoom(Math.max(zi, 5), e.x, e.y);
+  $('pWho').textContent = e.d.name; $('playUI').hidden = false; $('playBtn').hidden = true; screenEl.classList.add('playing');
+  if (matchMedia('(pointer:coarse)').matches && !screenEl.classList.contains('full')) { setFull(true); PLAY.full = true; }
+  const zoomIn = () => { if (PLAY.on && PLAY.e === e) { setZoom(PLAY.full ? ZOOMS.length - 1 : Math.max(zi, 5), e.x, e.y); centerOn(e.x, e.y - 6); } }; setTimeout(zoomIn, 60); setTimeout(zoomIn, 400);   // again once full screen has resized the view
+  $('world').scrollIntoView({ block: 'center', behavior: 'smooth' }); playHud();
+}
+function stopPlay() {
+  if (!PLAY.on) return;
+  const e = PLAY.e; PLAY.on = false; PLAY.e = null;
+  if (e.mode === 'player') {                       // hand them back: in the yard they just carry on; out in town they head home (off screen)
+    e.mode = PLAY.saved && PLAY.saved.mode !== 'player' && PLAY.saved.mode !== 'run' ? PLAY.saved.mode : 'wander';
+    if (e.mode === 'wander') { e.wait = 60; [e.tx, e.ty] = yardSpot(); if (!inFence(e.x, e.y)) { e.inside = true; e.hidden = true; e.x = HOME.door[0]; e.y = HOME.door[1] + 1; } }
+  }
+  $('playUI').hidden = true; screenEl.classList.remove('playing'); $('pDown').style.opacity = 0; $('pHurt').style.opacity = 0;
+  if (PLAY.full) { setFull(false); PLAY.full = false; }
+}
+function playHud() { $('pHp').style.width = Math.max(0, PLAY.hp / PLAY.max * 100) + '%'; $('pHp').style.background = PLAY.hp > 6 ? '#7fbf6a' : PLAY.hp > 3 ? '#e0b44a' : '#d65a3c'; }
+function playSwing() {
+  if (!PLAY.on || PLAY.down || PLAY.atkCool > 0) return;
+  const e = PLAY.e; PLAY.atkCool = 22;
+  let t = null, td = 15;
+  for (const z of zombies) if (!z.dying && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (d < 6 || (z.x < e.x) === !!e.flip)) { td = d; t = z; } }
+  if (t) melee(e, t, .85);
+  else { const w = weaponPix(e.look); if (w && w.px.length) e.swingT = SWING; else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); }
+}
+function playStep() {
+  if (!PLAY.on) return;
+  const e = PLAY.e;
+  if (e.mode !== 'player' || (typeof EPI !== 'undefined' && EPI.on)) { stopPlay(); return; }   // a run took them, or a Reel started
+  selected = e; follow = true;
+  if (PLAY.atkCool > 0) PLAY.atkCool--;
+  if (PLAY.down) {                                  // knocked down: black out, wake up in the yard
+    if (++PLAY.down === 70) { e.x = HOME.door[0]; e.y = HOME.door[1] + 6; PLAY.hp = PLAY.max; playHud(); }
+    if (PLAY.down > 110) { PLAY.down = 0; $('pDown').style.opacity = 0; }
+    return;
+  }
+  let vx = PLAY.ax, vy = PLAY.ay; const K = PLAY.keys;
+  if (K.has('a') || K.has('arrowleft')) vx -= 1; if (K.has('d') || K.has('arrowright')) vx += 1;
+  if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1;
+  const m = Math.hypot(vx, vy);
+  if (m > .15) {
+    const spd = .82 * Math.min(1, m) / m, px = e.x, py = e.y;
+    const nx = e.x + vx * spd, ny = e.y + vy * spd;
+    if (!playBlocked(nx, e.y, px, py)) e.x = nx;     // one axis at a time, so you slide along walls instead of sticking
+    if (!playBlocked(e.x, ny, e.x, py)) e.y = ny;
+    if (Math.abs(vx) > .1) e.flip = vx < 0;
+    const moved = Math.hypot(e.x - px, e.y - py); if (moved > .05) { e.moving = true; e.step += moved; }
+  }
+  if (K.has(' ')) playSwing();
+  // the dead bite whoever they reach (not the twins: they never hurt anyone)
+  let hit = false;
+  for (const z of zombies) {
+    if (z.dying || z.twin != null || Math.hypot(z.x - e.x, z.y - e.y) > 6) continue;
+    if ((z.bite = (z.bite || 0) - 1) <= 0) { z.bite = 50; if (rand() < .7) { PLAY.hp -= z.brute ? 2 : 1; hit = true; } }
+  }
+  if (hit) { playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
+  if (PLAY.hp <= 0) { PLAY.down = 1; $('pDown').style.opacity = .92; return; }
+  if (inFence(e.x, e.y) && PLAY.hp < PLAY.max && ++PLAY.heal % 90 === 0) { PLAY.hp++; playHud(); }   // safe in the yard: you mend
+}
+// the Play button shows whenever someone playable is picked
+setInterval(() => { const b = $('playBtn'), ok = !PLAY.on && follow && playable(selected); b.hidden = !ok; if (ok) b.querySelector('span').textContent = selected.d.name; }, 300);
+$('playBtn').addEventListener('click', ev => { ev.stopPropagation(); startPlay(selected); });
+$('pStop').addEventListener('click', ev => { ev.stopPropagation(); stopPlay(); });
+const PLAY_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ']);
+window.addEventListener('keydown', ev => {
+  if (!PLAY.on || ev.target.closest('input,textarea,select')) return;
+  const k = ev.key.toLowerCase();
+  if (k === 'escape') { stopPlay(); return; }
+  if (PLAY_KEYS.has(k)) { ev.preventDefault(); PLAY.keys.add(k); }
+});
+window.addEventListener('keyup', ev => PLAY.keys.delete(ev.key.toLowerCase()));
+window.addEventListener('blur', () => PLAY.keys.clear());
+{ // the thumb stick
+  const st = $('pStick'), knob = st.querySelector('b'); let id = null;
+  const set = ev => { const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
+    let dx = (ev.clientX - cx) / R, dy = (ev.clientY - cy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    PLAY.ax = dx; PLAY.ay = dy; knob.style.transform = `translate(${dx * R * .6}px, ${dy * R * .6}px)`; };
+  st.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); id = ev.pointerId; st.setPointerCapture(id); set(ev); });
+  st.addEventListener('pointermove', ev => { if (ev.pointerId === id) set(ev); });
+  const end = ev => { if (ev.pointerId !== id) return; id = null; PLAY.ax = PLAY.ay = 0; knob.style.transform = ''; };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  $('pAtk').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); playSwing(); });
+}
 function loop(t) {
   requestAnimationFrame(loop);
   if (EPI.manual) return;
