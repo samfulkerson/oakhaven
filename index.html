@@ -3968,7 +3968,7 @@ function draw() {
 const FX = { on: false, scan: false, gl: null, checks: 0 };
 (function initFX() {
   const glc = document.createElement('canvas');
-  const gl = glc.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false, alpha: false });
+  const gl = glc.getContext('webgl', { preserveDrawingBuffer: false, antialias: false, premultipliedAlpha: false, alpha: false });
   if (!gl) return;
   const VS_SRC = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
   const FS_SRC = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -4283,10 +4283,13 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   const night = clamp((.75 - lum) / .6, 0, 1), day = clamp((lum - .45) / .5, 0, 1);
   const moonK = 1 + (moonLight() - .3) * .45 * night, sky = sky0.map(v => v * moonK + FLASH * 1.1);   // bright blue nights under a full moon, near-black ones under a new moon
   // albedo and water mask for the visible window
+  if (PERF) PERF.t0 = performance.now();
   const A = layer('alb', VW, VH); A.x.clearRect(0, 0, VW, VH); A.x.drawImage(F, 0, 0, VW, VH, 0, 0, VW, VH);
   const M = layer('mask', VW, VH); M.x.clearRect(0, 0, VW, VH); M.x.drawImage(MASK, VX, VY, VW, VH, 0, 0, VW, VH);
+  if (PERF) PERF.st.a += performance.now() - PERF.t0, PERF.t0 = performance.now();
   // emissive
   const E = layer('emit', VW, VH); E.x.setTransform(1, 0, 0, 1, 0, 0); E.x.clearRect(0, 0, VW, VH); E.x.setTransform(1, 0, 0, 1, -VX, -VY); drawEmissive(E.x, dark, inView, 'all'); E.x.setTransform(1, 0, 0, 1, 0, 0);
+  if (PERF) PERF.st.e += performance.now() - PERF.t0, PERF.t0 = performance.now();
   // light map: sky colour, sun shadows, then coloured light pools (128 = normal brightness, 255 = twice as bright)
   const Lm = layer('light', VW, VH), lx = Lm.x, k = 127.5;
   const rgb = (a, m = 1) => `rgb(${a.map(v => Math.round(clamp(v * m, 0, 2) * k)).join(',')})`;
@@ -4322,6 +4325,7 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
       lx.save(); lx.translate(Math.round(a.x), Math.round(a.y)); if (a.flip) lx.scale(-1, 1); lx.drawImage(sil.c, 0, 0, img.width, img.height, -Math.floor(w / 2), -hh + 1, w, hh); lx.restore();
     }
   }
+  if (PERF) PERF.st.s += performance.now() - PERF.t0, PERF.t0 = performance.now();
   const lights = collectLights(inView);
   lx.globalCompositeOperation = 'lighter';
   for (let [x, y, r, a, col, burns] of lights) {
@@ -4330,6 +4334,7 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
     lx.fillStyle = g; lx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   lx.globalCompositeOperation = 'source-over'; lx.setTransform(1, 0, 0, 1, 0, 0);
+  if (PERF) PERF.st.l += performance.now() - PERF.t0, PERF.t0 = performance.now();
   // glow (bloom source) at quarter resolution, sampled smoothly in the shader
   const GWd = Math.ceil(VW / 4), GHt = Math.ceil(VH / 4), G = layer('glow', GWd, GHt), gx = G.x;
   gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, GWd, GHt); gx.fillStyle = '#000'; gx.fillRect(0, 0, GWd, GHt);
@@ -4340,6 +4345,7 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
     gx.fillStyle = g; gx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
   }
   gx.setTransform(1, 0, 0, 1, 0, 0); gx.imageSmoothingEnabled = true; gx.drawImage(E.c, 0, 0, VW, VH, 0, 0, GWd, GHt); gx.globalCompositeOperation = 'source-over';
+  if (PERF) PERF.st.g += performance.now() - PERF.t0, PERF.t0 = performance.now();
   const tU = performance.now();
   // upload and draw
   [A.c, Lm.c, E.c, G.c, M.c].forEach((c, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
@@ -4755,11 +4761,11 @@ function loop(t) {
 }
 const SLOW = { n: 0, sum: 0 };
 // ?perf in the address shows frame timings in the corner (for checking phones)
-const PERF = /[?&]perf\b/.test(location.search) ? { n: 0, dt: 0, u: 0, d: 0, fx: 0, el: null } : null;
+const PERF = /[?&]perf\b/.test(location.search) ? { n: 0, dt: 0, u: 0, d: 0, fx: 0, el: null, t0: 0, st: { a: 0, e: 0, s: 0, l: 0, g: 0 } } : null;
 function perfTick(dt, u, d) {
   const P = PERF; if (!P.el) { P.el = document.createElement('div'); P.el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:999;background:#000c;color:#7f7;font:11px monospace;padding:4px 6px;pointer-events:none;white-space:pre'; document.body.appendChild(P.el); }
   P.n++; P.dt += dt; P.u += u; P.d += d;
-  if (P.n >= 30) { P.el.textContent = `fps ${(1000 / (P.dt / P.n)).toFixed(0)}  frame ${(P.dt / P.n).toFixed(1)}ms\nupdate ${(P.u / P.n).toFixed(1)}  draw ${(P.d / P.n).toFixed(1)}  fx ${(P.fx / P.n).toFixed(1)} (gpu ${((P.up || 0) / P.n).toFixed(1)})\n${view.width}x${view.height} dpr ${devicePixelRatio} fx ${FX.on ? 'on' : 'off'} z ${zombies.length}`; P.n = P.dt = P.u = P.d = P.fx = P.up = 0; }
+  if (P.n >= 30) { P.el.textContent = `fps ${(1000 / (P.dt / P.n)).toFixed(0)}  frame ${(P.dt / P.n).toFixed(1)}ms\nupdate ${(P.u / P.n).toFixed(1)}  draw ${(P.d / P.n).toFixed(1)}  fx ${(P.fx / P.n).toFixed(1)} (gpu ${((P.up || 0) / P.n).toFixed(1)})\n${view.width}x${view.height} dpr ${devicePixelRatio} fx ${FX.on ? 'on' : 'off'} z ${zombies.length}\nalb ${(P.st.a / P.n).toFixed(1)} emit ${(P.st.e / P.n).toFixed(1)} sun ${(P.st.s / P.n).toFixed(1)} lamps ${(P.st.l / P.n).toFixed(1)} glow ${(P.st.g / P.n).toFixed(1)}  v3`; for (const k in P.st) P.st[k] = 0; P.n = P.dt = P.u = P.d = P.fx = P.up = 0; }
 }
 requestAnimationFrame(loop);
 
