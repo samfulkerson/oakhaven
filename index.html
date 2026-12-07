@@ -4713,7 +4713,7 @@ window.addEventListener('blur', () => PLAY.keys.clear());
 function loop(t) {
   requestAnimationFrame(loop);
   if (EPI.manual) return;
-  if (reduce && t - last < 66 && !EPI.on) return;
+  // (Reduce Motion used to cap this at 15 fps, which made the whole map and play mode stutter on phones with that setting on)
   const dt = t - last; last = t; if (EPI.on) epPre();
   const p0 = performance.now(); update(); const p1 = performance.now(); draw(); const p2 = performance.now(); if (EPI.on) epPost();
   if (PERF) perfTick(dt, p1 - p0, p2 - p1);
