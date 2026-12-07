@@ -3846,6 +3846,10 @@ function draw() {
   if (follow && selected && !dragging) { if (!selected.hidden) centerOn(selected.x, selected.y - 6); else if (selected.inside) centerOn(HOME_CENTER[0], HOME_CENTER[1]); else if (runOf(selected)) centerOn(runOf(selected).d.door[0], runOf(selected).d.door[1] - 10); }
   const VX = Math.floor(camX), VY = Math.floor(camY), VW = Math.min(W - VX, Math.ceil(vw()) + 2), VH = Math.min(H - VY, Math.ceil(vh()) + 2);
   const inView = (x, y, m = 20) => x > VX - m && x < VX + VW + m && y > VY - m && y < VY + VH + m;
+  // the frame and light canvases only cover what's on screen (they used to be the whole 1600x1200 world, which phones had to copy every frame);
+  // everything still draws in world coordinates through the offset
+  if (F.width !== VW || F.height !== VH) { F.width = L.width = VW; F.height = L.height = VH; }
+  f.setTransform(1, 0, 0, 1, -VX, -VY); l.setTransform(1, 0, 0, 1, -VX, -VY); f.globalAlpha = 1; f.globalCompositeOperation = 'source-over';
   f.drawImage(BG, VX, VY, VW, VH, VX, VY, VW, VH);
   drawWeatherGround(inView, VX, VY, VW, VH);
   drawInterior(inView, dark);
@@ -3924,7 +3928,7 @@ function draw() {
         const g = l.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.6, `rgba(0,0,0,${a * .5})`); g.addColorStop(1, 'rgba(0,0,0,0)');
         l.fillStyle = g; l.fillRect(x - r, y - r, r * 2, r * 2);
       }
-      f.drawImage(L, VX, VY, VW, VH, VX, VY, VW, VH);
+      f.drawImage(L, 0, 0, VW, VH, VX, VY, VW, VH);
       f.globalCompositeOperation = 'lighter';
       for (const [x, y, r, , col] of lights) {
         const g = f.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${.32 * dark})`); g.addColorStop(1, `rgba(${col},0)`);
@@ -3935,7 +3939,7 @@ function draw() {
     drawEmissive(f, dark, inView, 'late');
     vctx.imageSmoothingEnabled = scale < 1;
     vctx.fillStyle = '#0b0a08'; vctx.fillRect(0, 0, view.width, view.height);
-    vctx.drawImage(F, camX, camY, vw(), vh(), 0, 0, view.width, view.height);
+    vctx.drawImage(F, camX - VX, camY - VY, vw(), vh(), 0, 0, view.width, view.height);
   }
   drawWeatherSky(scale, h);
   // district names on the zoomed-out map
@@ -4272,7 +4276,7 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   const night = clamp((.75 - lum) / .6, 0, 1), day = clamp((lum - .45) / .5, 0, 1);
   const moonK = 1 + (moonLight() - .3) * .45 * night, sky = sky0.map(v => v * moonK + FLASH * 1.1);   // bright blue nights under a full moon, near-black ones under a new moon
   // albedo and water mask for the visible window
-  const A = layer('alb', VW, VH); A.x.clearRect(0, 0, VW, VH); A.x.drawImage(F, VX, VY, VW, VH, 0, 0, VW, VH);
+  const A = layer('alb', VW, VH); A.x.clearRect(0, 0, VW, VH); A.x.drawImage(F, 0, 0, VW, VH, 0, 0, VW, VH);
   const M = layer('mask', VW, VH); M.x.clearRect(0, 0, VW, VH); M.x.drawImage(MASK, VX, VY, VW, VH, 0, 0, VW, VH);
   // emissive
   const E = layer('emit', VW, VH); E.x.setTransform(1, 0, 0, 1, 0, 0); E.x.clearRect(0, 0, VW, VH); E.x.setTransform(1, 0, 0, 1, -VX, -VY); drawEmissive(E.x, dark, inView, 'all'); E.x.setTransform(1, 0, 0, 1, 0, 0);
