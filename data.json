@@ -1082,7 +1082,7 @@
   {
    "dest": "ranger",
    "difficulty": "medium",
-   "loot": "The rangers' gun locker: rifles, a shotgun, a revolver, blades and boxes of ammo",
+   "loot": "A locked gun cabinet in the back office: three boxes of rifle rounds, plus food and a first-aid kit",
    "place": "Ranger station",
    "haul": {
     "why": "the ranger station's gun locker",
@@ -2124,7 +2124,7 @@
   ],
   [
    "Ammo",
-   67,
+   90,
    500,
    "rds"
   ],
@@ -4813,7 +4813,7 @@
    "stock": {
     "Food": -6,
     "Water": -4,
-    "Ammo": 1,
+    "Ammo": 24,
     "Medicine": 3,
     "Fuel": 3,
     "Barricades": 7,
@@ -4843,7 +4843,7 @@
  "stock_change": {
   "Food": -6,
   "Water": -4,
-  "Ammo": 1,
+  "Ammo": 24,
   "Medicine": 3,
   "Fuel": 3,
   "Barricades": 7,
