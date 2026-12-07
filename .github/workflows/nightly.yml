@@ -78,5 +78,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
+      - run: sleep 10                    # GitHub sometimes can't see a just-uploaded artifact for a few seconds ("No artifacts named github-pages")
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy_retry                 # ...so if the first try fails, wait and try once more
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
