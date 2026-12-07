@@ -1057,6 +1057,17 @@ def hand_out(data, gear, squad, present):
     return given
 
 
+SCAV_API = os.environ.get("SCAV_API", "https://oakhaven-scav.sam-fulkerson.workers.dev")
+def scavenged(day):
+    """What followers carried home on foot that day (play mode on the site), from the scavenging server: ({item: amt}, [runs])."""
+    try:
+        import requests
+        j = requests.get(f"{SCAV_API}/totals", params={"day": day}, timeout=20).json()
+        return {k: int(v) for k, v in (j.get("totals") or {}).items() if int(v) > 0}, j.get("runs") or []
+    except Exception as e:                          # never let it stop the night
+        log(f"!! scavenging tally unavailable: {e}")
+        return {}, []
+
 def keep_stockpile(data, outings, rng, new_day):
     """Runs bring things home, everyone eats, generators burn fuel, the fence wears. Returns (ledger, notes)."""
     ledger, notes = {}, []
@@ -1203,6 +1214,15 @@ def keep_stockpile(data, outings, rng, new_day):
             notes.append(f"Rain catchers: {len(present)} of us, barrels on every roof and gutter: +{got} water. {how} "
                          f"Shoutout to the engineers who set them up and keep them running: {who}.".replace("  ", " "))
 
+    # followers playing as their survivor on the site scavenged around town; the scavenging server kept the day's tally (capped)
+    got, runs = scavenged(new_day - 1)
+    if got:
+        for item, amt in got.items():
+            add(item, amt, "followers' scavenging runs")
+        who = Counter(r.get("who") for r in runs if r.get("who"))
+        top = ", ".join(n for n, _ in who.most_common(3))
+        notes.append(f"Scavenging: {len(runs)} run{'s' if len(runs) != 1 else ''} out on foot by followers playing as their survivors brought in "
+                     + ", ".join(f"+{a} {i.lower()}" for i, a in got.items()) + (f". Busiest out there: {top}." if top else "."))
     for inc in data.get("income", []):          # the windmill, the milk cows, Mateen's roof garden once it grows...
         if new_day >= inc.get("from_day", 0):
             add(inc["item"], inc["amt"], inc["why"])
