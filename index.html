@@ -4592,8 +4592,12 @@ let last = 0;
 function playable(e) {
   return !!(e && e.kind === 's' && e.d && !e.d.npc && e.d.status !== 'dead' && e.d.status !== 'away' && e.mode !== 'away' && e.mode !== 'run' && !(typeof EPI !== 'undefined' && EPI.on));
 }
+// the laundromat is the one building you can walk into: its room (roof off when zoomed in) and the front door
+const inHouse = (x, y) => x > INSIDE_HOME.x + 2 && x < INSIDE_HOME.x + INSIDE_HOME.w - 2 && y > INSIDE_HOME.y + 7 && y < INSIDE_HOME.y + INSIDE_HOME.h;
+const inDoorway = (x, y) => Math.abs(x - HOME.door[0]) <= 3 && y >= INSIDE_HOME.y + INSIDE_HOME.h - 3 && y <= HOME.door[1] + 4;
 function playBlocked(x, y, px, py) {
   if (x < 3 || y < 3 || x > W - 3 || y > H - 3 || isWater(x, y)) return true;
+  if (inHouse(x, y) || inDoorway(x, y)) return false;
   const was = inFence(px, py), now = inFence(x, y);
   if (was !== now && !(x >= GATE.x0 && x <= GATE.x1 && Math.abs(y - FENCE.y1) < 6)) return true;   // over the chain-link only at the gate
   const F = FENCE, band = x > F.x0 - 3 && x < F.x1 + 3 && y > F.y0 - 2 && y < F.y1 + 3 && !(x > F.x0 + 3 && x < F.x1 - 3 && y > F.y0 + 6 && y < F.y1 - 2);
@@ -4605,7 +4609,7 @@ function playBlocked(x, y, px, py) {
 function startPlay(e) {
   if (!playable(e) || PLAY.on) return;
   PLAY.saved = { mode: e.mode, inside: e.inside, hidden: e.hidden };
-  if (e.inside || e.hidden) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }
+  if (e.inside || e.hidden) { const ok = e.ix && inHouse(e.ix, e.iy); e.x = ok ? e.ix : HOME.door[0]; e.y = ok ? e.iy : INSIDE_HOME.y + 16; }   // indoors: start in the room and walk out the door
   else if (e.mode === 'watch') { e.x = LOOK_UP[0][0]; e.y = LOOK_UP[0][1]; }   // up the lookout tower: climb down to the foot of the ladder first
   if (playBlocked(e.x, e.y, e.x, e.y)) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }   // anywhere else you couldn't walk out of
   Object.assign(e, { mode: 'player', inside: false, hidden: false, wait: 0, yk: null, fade: 1 });
@@ -4621,7 +4625,8 @@ function stopPlay() {
   const e = PLAY.e; PLAY.on = false; PLAY.e = null;
   if (e.mode === 'player') {                       // hand them back: in the yard they just carry on; out in town they head home (off screen)
     e.mode = PLAY.saved && PLAY.saved.mode !== 'player' && PLAY.saved.mode !== 'run' ? PLAY.saved.mode : 'wander';
-    if (e.mode === 'wander') { e.wait = 60; [e.tx, e.ty] = yardSpot(); if (!inFence(e.x, e.y)) { e.inside = true; e.hidden = true; e.x = HOME.door[0]; e.y = HOME.door[1] + 1; } }
+    if (e.mode === 'wander') { e.wait = 60; [e.tx, e.ty] = yardSpot(); if (inHouse(e.x, e.y) || inDoorway(e.x, e.y)) { e.inside = true; e.hidden = true; e.ix = e.x; e.iy = Math.min(e.y, INSIDE_HOME.y + 20); e.x = HOME.door[0]; e.y = HOME.door[1] + 1; }
+    else if (!inFence(e.x, e.y)) { e.inside = true; e.hidden = true; e.x = HOME.door[0]; e.y = HOME.door[1] + 1; } }
   }
   $('playUI').hidden = true; screenEl.classList.remove('playing'); $('pDown').style.opacity = 0; $('pHurt').style.opacity = 0;
   if (PLAY.full) { setFull(false); PLAY.full = false; }
@@ -4640,6 +4645,7 @@ function playStep() {
   const e = PLAY.e;
   if (e.mode !== 'player' || (typeof EPI !== 'undefined' && EPI.on)) { stopPlay(); return; }   // a run took them, or a Reel started
   selected = e; follow = true;
+  if (inHouse(e.x, e.y) && zi < ZOOMS.length - 1) setZoom(ZOOMS.length - 1, e.x, e.y);   // close enough that the roof comes off
   if (PLAY.atkCool > 0) PLAY.atkCool--;
   if (PLAY.down) {                                  // knocked down: black out, wake up in the yard
     if (++PLAY.down === 70) { e.x = HOME.door[0]; e.y = HOME.door[1] + 6; PLAY.hp = PLAY.max; playHud(); }
@@ -4651,7 +4657,7 @@ function playStep() {
   if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1;
   const m = Math.hypot(vx, vy);
   if (m > .15) {
-    const spd = .82 * Math.min(1, m) / m, px = e.x, py = e.y;
+    const spd = .6 * Math.min(1, m) / m, px = e.x, py = e.y;
     const nx = e.x + vx * spd, ny = e.y + vy * spd;
     if (!playBlocked(nx, e.y, px, py)) e.x = nx;     // one axis at a time, so you slide along walls instead of sticking
     if (!playBlocked(e.x, ny, e.x, py)) e.y = ny;
