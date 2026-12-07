@@ -143,6 +143,7 @@ canvas#world.dragging{cursor:grabbing}
 @media (max-width:600px){.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}}
 @media (pointer:fine){.playui .stick,.playui .atk{display:none}}
 @media (pointer:coarse){.playui .hint{display:none}}
+.screen .hud,.screen .ctrls,.screen .studiobar{z-index:2}   /* above the map canvas, which sits over the lighting canvas */
 .ctrls{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
 .ctrls div{display:flex;pointer-events:auto;background:rgba(10,13,15,.82);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:3px;gap:2px;-webkit-}
 .ctrls button{font-family:var(--f-head);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;background:transparent;color:var(--muted);border:0;border-radius:3px;padding:6px 10px;cursor:pointer;min-width:30px}
