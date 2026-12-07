@@ -412,6 +412,24 @@
    "signature": "a worn brown backpack",
    "face": "from behind, the backpack filling the frame",
    "auto": true
+  },
+  "Percival": {
+   "role": "Medic",
+   "skin": "medium-brown skin",
+   "hair": "sandy blonde hair",
+   "outfit": "off-white medic jacket with a red cross on the chest, dark brown pants, work gloves",
+   "signature": "a red first-aid bag",
+   "face": "a surgical mask, or head down over a patient",
+   "auto": true
+  },
+  "Krys": {
+   "role": "Sharpshooter",
+   "skin": "brown skin",
+   "hair": "black hair",
+   "outfit": "brown work jacket, khaki-brown pants, work gloves",
+   "signature": "a scoped rifle slung on the back",
+   "face": "from behind or over the shoulder",
+   "auto": true
   }
  },
  "places": {
