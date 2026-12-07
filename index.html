@@ -4568,6 +4568,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day31: {
+    title: "Day 31 · Kowalski", dur: 81.5, audioOffset: 1.0, weather: "clear",
+    hook: { from: 23.0, lines: ["CONNOR FOUND IT", "HANGING", "ON A FENCE."] },
+    cam: [[0, 284, 596, 110], [3.75, 284, 596, 110], [3.95, 104, 420, 110], [9.36, 120, 428, 100], [22.22, 140, 430, 96], [22.72, 272, 596, 110], [28.33, 284, 602, 100], [39.91, 290, 604, 96], [40.51, 424, 496, 130], [50.22, 424, 494, 116], [50.82, 600, 220, 420], [62.28, 600, 150, 460], [62.48, 424, 492, 170], [67.89, 420, 492, 200], [67.99, 760, 700, 1000], [81.5, 760, 700, 940]],
+    hour: [[0, 12.4], [3.95, 12.4], [4.05, 14.6], [21.92, 15.0], [22.72, 15.0], [22.82, 12.0], [39.61, 12.3], [40.51, 12.3], [40.61, 21.4], [50.92, 21.9], [62.48, 22.0], [62.58, 32.6], [81.5, 33.4]],
+    events: [[0, "away", ["Percival", "Krys", "John", "Connor", "Mikhail"]], [4.35, "walk", "Percival", [[96, 419], [96, 432], [146, 432], [146, 435]]], [4.35, "walk", "Krys", [[100, 419], [100, 432], [154, 432], [154, 435]]], [4.55, "walk", "John", [[98, 419], [98, 434], [162, 434], [162, 437]]], [22.92, "walk", "Connor", [[262, 601], [262, 607], [300, 607], [300, 610]]], [23.12, "walk", "Mikhail", [[266, 601], [266, 609], [308, 609], [308, 612]]], [62.08, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Gabe", "Mateen", "Jeremy", "Victoria", "Francis", "Jack", "Carl", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Kim", "Larry", "Opeta Teo", "Johnny", "Kathryn", "Caleb", "Officer John", "Mikhail", "Connor", "Percival", "Krys"]]],
+    captions: [[1.0, 4.0, "title", "OAKHAVEN", "DAY 31"], [4.05, 7.32, "capTop", "THE VOTE: RANGER 4–2–1"], [7.36, 11.27, "capTop", "PERCIVAL · KRYS · JOHN"], [14.75, 16.92, "capTop", "+30 ROUNDS"], [16.87, 22.22, "capTop", "+7 FOOD · +3 MEDICINE"], [50.92, 58.98, "capTop", "MILLBROOK CREW · DAY 2"], [62.58, 65.33, "capTop", "1 DAY OF FOOD · 90 ROUNDS"], [65.42, 67.89, "capTop", "HORDE IN 4 DAYS"], [68.09, 75.88, "vote", "WHERE NEXT?", ["MAPLE", "PHARMACY", "MARKET"]], [75.93, 81.5, "card", "WHERE NEXT?", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day30: {
     title: "Day 30 · Pier 9", dur: 86.9, audioOffset: 1.0, weather: "clear",
     hook: { from: 20.7, lines: ["FORTY RATIONS.", "IT COST", "US SOME BLOOD."] },
