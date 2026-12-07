@@ -4300,7 +4300,15 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   const M = layer('mask', VW, VH); M.x.clearRect(0, 0, VW, VH); M.x.drawImage(MASK, VX, VY, VW, VH, 0, 0, VW, VH);
   if (PERF) PERF.st.a += performance.now() - PERF.t0, PERF.t0 = performance.now();
   // emissive
-  const E = layer('emit', VW, VH); E.x.setTransform(1, 0, 0, 1, 0, 0); E.x.clearRect(0, 0, VW, VH); E.x.setTransform(1, 0, 0, 1, -VX, -VY); drawEmissive(E.x, dark, inView, 'all'); E.x.setTransform(1, 0, 0, 1, 0, 0);
+  const E = layer('emit', VW, VH); E.x.setTransform(1, 0, 0, 1, 0, 0); E.x.clearRect(0, 0, VW, VH); E.x.setTransform(1, 0, 0, 1, -VX, -VY); drawEmissive(E.x, dark, inView, 'all');
+  // anyone standing in front of a lit window or sign blocks its glow: cut their outline out of the glow layer, so they're drawn in front of the light, not behind it
+  E.x.globalCompositeOperation = 'destination-out';
+  for (const a of [...people, ...zombies]) {
+    if (a.hidden || a.dying || !inView(a.x, a.y, 20)) continue;
+    const sc = a.brute ? BRUTE_SC : 1, img = sprite(a.look, poseOf(a)), w = Math.round(GW * sc), hh = Math.round(GH * sc);
+    E.x.save(); E.x.translate(Math.round(a.x), Math.round(a.y)); if (a.flip) E.x.scale(-1, 1); E.x.drawImage(img, 0, 0, img.width, img.height, -Math.floor(w / 2), -hh + 1, w, hh); E.x.restore();
+  }
+  E.x.globalCompositeOperation = 'source-over'; E.x.setTransform(1, 0, 0, 1, 0, 0);
   if (PERF) PERF.st.e += performance.now() - PERF.t0, PERF.t0 = performance.now();
   // light map: sky colour, sun shadows, then coloured light pools (128 = normal brightness, 255 = twice as bright)
   const Lm = layer('light', VW, VH), lx = Lm.x, k = 127.5;
