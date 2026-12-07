@@ -4573,7 +4573,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 
 // ------------------------------------------------------------------ FX toggles
 if (!FX.gl) { $('fxBtn').disabled = true; $('fxBtn').setAttribute('aria-pressed', 'false'); $('scanBtn').disabled = true; }
-$('fxBtn').addEventListener('click', () => { if (!FX.gl) return; FX.on = !FX.on; $('fxBtn').setAttribute('aria-pressed', String(FX.on)); $('scanBtn').disabled = !FX.on; });
+$('fxBtn').addEventListener('click', () => { if (!FX.gl) return; FX.on = !FX.on; FX.user = true; $('fxBtn').setAttribute('aria-pressed', String(FX.on)); $('scanBtn').disabled = !FX.on; });
 $('scanBtn').addEventListener('click', () => { FX.scan = !FX.scan; $('scanBtn').setAttribute('aria-pressed', String(FX.scan)); });
 
 // ------------------------------------------------------------------ boot
@@ -4729,7 +4729,7 @@ function loop(t) {
   const dt = t - last; last = t; if (EPI.on) epPre();
   const p0 = performance.now(); update(); const p1 = performance.now(); draw(); const p2 = performance.now(); if (EPI.on) epPost();
   if (PERF) perfTick(dt, p1 - p0, p2 - p1);
-  if (FX_CAP < Infinity && FX.on && !EPI.on && dt > 0 && dt < 1000) {      // a phone that still can't keep up: switch the lighting effects off
+  if (FX_CAP < Infinity && FX.on && !FX.user && !EPI.on && dt > 0 && dt < 1000 && t > 6000) {   // not while the page is still loading, and never once you've picked FX yourself      // a phone that still can't keep up: switch the lighting effects off
     SLOW.n++; SLOW.sum += dt;
     if (SLOW.n >= 90) { if (SLOW.sum / SLOW.n > 45) { FX.on = false; $('fxBtn').setAttribute('aria-pressed', 'false'); $('scanBtn').disabled = true; } SLOW.n = 0; SLOW.sum = 0; }
   }
