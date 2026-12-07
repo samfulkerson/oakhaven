@@ -4765,7 +4765,7 @@ const PERF = /[?&]perf\b/.test(location.search) ? { n: 0, dt: 0, u: 0, d: 0, fx:
 function perfTick(dt, u, d) {
   const P = PERF; if (!P.el) { P.el = document.createElement('div'); P.el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:999;background:#000c;color:#7f7;font:11px monospace;padding:4px 6px;pointer-events:none;white-space:pre'; document.body.appendChild(P.el); }
   P.n++; P.dt += dt; P.u += u; P.d += d;
-  if (P.n >= 30) { P.el.textContent = `fps ${(1000 / (P.dt / P.n)).toFixed(0)}  frame ${(P.dt / P.n).toFixed(1)}ms\nupdate ${(P.u / P.n).toFixed(1)}  draw ${(P.d / P.n).toFixed(1)}  fx ${(P.fx / P.n).toFixed(1)} (gpu ${((P.up || 0) / P.n).toFixed(1)})\n${view.width}x${view.height} dpr ${devicePixelRatio} fx ${FX.on ? 'on' : 'off'} z ${zombies.length}\nalb ${(P.st.a / P.n).toFixed(1)} emit ${(P.st.e / P.n).toFixed(1)} sun ${(P.st.s / P.n).toFixed(1)} lamps ${(P.st.l / P.n).toFixed(1)} glow ${(P.st.g / P.n).toFixed(1)}  v3`; for (const k in P.st) P.st[k] = 0; P.n = P.dt = P.u = P.d = P.fx = P.up = 0; }
+  if (P.n >= 30) { P.el.textContent = `fps ${(1000 / (P.dt / P.n)).toFixed(0)}  frame ${(P.dt / P.n).toFixed(1)}ms\nupdate ${(P.u / P.n).toFixed(1)}  draw ${(P.d / P.n).toFixed(1)}  fx ${(P.fx / P.n).toFixed(1)} (gpu ${((P.up || 0) / P.n).toFixed(1)})\n${view.width}x${view.height} dpr ${devicePixelRatio} fx ${FX.on ? 'on' : 'off'} z ${zombies.length}\nalb ${(P.st.a / P.n).toFixed(1)} emit ${(P.st.e / P.n).toFixed(1)} sun ${(P.st.s / P.n).toFixed(1)} lamps ${(P.st.l / P.n).toFixed(1)} glow ${(P.st.g / P.n).toFixed(1)}  v4`; for (const k in P.st) P.st[k] = 0; P.n = P.dt = P.u = P.d = P.fx = P.up = 0; }
 }
 requestAnimationFrame(loop);
 
