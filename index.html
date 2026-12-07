@@ -4333,7 +4333,7 @@ view.addEventListener('pointerdown', ev => { downAt = [ev.clientX, ev.clientY, c
 view.addEventListener('pointermove', ev => {
   if (!downAt) return;
   const dx = ev.clientX - downAt[0], dy = ev.clientY - downAt[1];
-  if (!dragging && Math.hypot(dx, dy) > 5) { dragging = true; follow = false; view.classList.add('dragging'); try { view.setPointerCapture(ev.pointerId); } catch (e) {} }
+  if (!dragging && Math.hypot(dx, dy) > 5) { dragging = true; follow = false; PLAY.pick = null; view.classList.add('dragging'); try { view.setPointerCapture(ev.pointerId); } catch (e) {} }
   if (dragging) { const r = view.getBoundingClientRect(); camX = downAt[2] - dx / r.width * vw(); camY = downAt[3] - dy / r.height * vh(); clampCam(); }
 });
 function endDrag(ev) {
@@ -4513,8 +4513,8 @@ function showFallen(name) {
 }
 function select(name, jump = true) {
   const e = byName[name]; if (!e) { showFallen(name); return; }
-  selected = e; const d = e.d;
-  if (jump && !e.hidden) { follow = true; setZoom(Math.max(zi, 4), e.inside ? HOME_CENTER[0] : e.x, e.inside ? HOME_CENTER[1] : e.y); }
+  selected = e; PLAY.pick = e; const d = e.d;
+  if (jump && (!e.hidden || e.inside)) { follow = true; setZoom(Math.max(zi, 4), e.inside ? HOME_CENTER[0] : e.x, e.inside ? HOME_CENTER[1] : e.y); }
   pickedName = d.name; $('card').hidden = true;
   renderRoster($('q').value);
 }
@@ -4598,6 +4598,7 @@ const inDoorway = (x, y) => Math.abs(x - HOME.door[0]) <= 3 && y >= INSIDE_HOME.
 function playBlocked(x, y, px, py) {
   if (x < 3 || y < 3 || x > W - 3 || y > H - 3 || isWater(x, y)) return true;
   if (inHouse(x, y) || inDoorway(x, y)) return false;
+  for (const k of ['fort', 'fortwall']) if (POIS[k] && inRect(x, y, POIS[k].box, 2)) return true;   // Fort Corran stays shut
   const was = inFence(px, py), now = inFence(x, y);
   if (was !== now && !(x >= GATE.x0 && x <= GATE.x1 && Math.abs(y - FENCE.y1) < 6)) return true;   // over the chain-link only at the gate
   const F = FENCE, band = x > F.x0 - 3 && x < F.x1 + 3 && y > F.y0 - 2 && y < F.y1 + 3 && !(x > F.x0 + 3 && x < F.x1 - 3 && y > F.y0 + 6 && y < F.y1 - 2);
@@ -4676,7 +4677,7 @@ function playStep() {
   if (inFence(e.x, e.y) && PLAY.hp < PLAY.max && ++PLAY.heal % 90 === 0) { PLAY.hp++; playHud(); }   // safe in the yard: you mend
 }
 // the Play button shows whenever someone playable is picked
-setInterval(() => { const b = $('playBtn'), ok = !PLAY.on && follow && playable(selected); b.hidden = !ok; if (ok) b.querySelector('span').textContent = selected.d.name; }, 300);
+setInterval(() => { const b = $('playBtn'), ok = !PLAY.on && !!selected && PLAY.pick === selected && playable(selected); b.hidden = !ok; if (ok) b.querySelector('span').textContent = selected.d.name; }, 300);
 $('playBtn').addEventListener('click', ev => { ev.stopPropagation(); startPlay(selected); });
 $('pStop').addEventListener('click', ev => { ev.stopPropagation(); stopPlay(); });
 const PLAY_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ']);
