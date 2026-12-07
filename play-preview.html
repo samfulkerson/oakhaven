@@ -149,7 +149,8 @@ canvas#world.dragging{cursor:grabbing}
 @media (max-width:600px){.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .pinfo{top:calc(128px + env(safe-area-inset-top, 0px))}}
 @media (pointer:fine){.playui .stick,.playui .atk,.playui .srch{display:none}}
 @media (pointer:coarse){.playui .hint{display:none}}
-.screen .hud,.screen .ctrls,.screen .studiobar{z-index:2}   /* above the map canvas, which sits over the lighting canvas */
+.screen .hud,.screen .ctrls,.screen .studiobar{z-index:2}
+.scavlive{white-space:nowrap}   /* above the map canvas, which sits over the lighting canvas */
 .ctrls{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
 .ctrls div{display:flex;pointer-events:auto;background:rgba(10,13,15,.82);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:3px;gap:2px;-webkit-}
 .ctrls button{font-family:var(--f-head);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;background:transparent;color:var(--muted);border:0;border-radius:3px;padding:6px 10px;cursor:pointer;min-width:30px}
@@ -4829,6 +4830,7 @@ async function scavHome() {                        // back in the yard: drop off
       const got = Object.entries(r.credited || {}).map(([i, a]) => [i, a]), lost = run.finds.reduce((n, [, a]) => n + a, 0) - got.reduce((n, [, a]) => n + a, 0);
       scavToast(got.length ? `Dropped off for the camp: ${scavList(got)}${lost > 0 ? ". The camp's already full up on the rest today." : '.'}` : "The camp's already full up on that today, so it doesn't count.", 4200);
       SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, full: r.full, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
+      scavLive(r.camp);
     } else if (r.why === 'runs') scavToast("That run didn't count: no counted runs left today.");
     else scavToast(r.error === 'too quick' ? 'That was too quick a trip to count.' : "Couldn't drop it off: " + (r.error || 'server problem'));
   } catch (err) { scavToast("Couldn't reach the camp's tally. That haul didn't count."); }
@@ -4911,6 +4913,22 @@ function drawScav(inView) {
     P(f, Math.round(fl.x - w / 2) - 1, Math.round(fl.y) - 1, 'rgba(0,0,0,.6)', w + 2, 7); text(f, fl.s, Math.round(fl.x - w / 2), Math.round(fl.y), fl.col); f.globalAlpha = 1;
   }
 }
+// what followers have scavenged today (counted, under the camp cap): shown beside the stockpile until the nightly adds it for real
+function scavLive(camp) {
+  for (const m of document.querySelectorAll('#meters .meter')) {
+    const name = (m.querySelector('.lbl') || {}).textContent, n = camp && +camp[name] || 0;
+    let el = m.querySelector('.scavlive');
+    if (!n) { if (el) el.remove(); continue; }
+    if (!el) { let sub = m.querySelector('.sub'); if (!sub) { sub = document.createElement('span'); sub.className = 'sub'; m.appendChild(sub); } el = document.createElement('span'); el.className = 'up scavlive'; sub.appendChild(el); }
+    el.textContent = (el.parentNode.childNodes.length > 1 || el.parentNode.textContent.trim() !== el.textContent.trim() ? ' · ' : '') + `+${n} scavenged today`;
+    el.title = "Brought in today by followers playing as their survivors. It's added to the stockpile at the nightly.";
+  }
+}
+async function scavLivePoll() {
+  if (document.hidden) return;
+  try { const r = await scavCall('/status'); if (r && r.day === DATA.day) scavLive(r.camp); } catch (err) {}
+}
+scavLivePoll(); setInterval(scavLivePoll, 90000);
 $('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); scavTrySearch(); });
 function loop(t) {
   requestAnimationFrame(loop);
