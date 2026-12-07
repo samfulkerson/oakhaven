@@ -3963,17 +3963,21 @@ function draw() {
 // The scene is split into layers: albedo (the pixel art), a light map (sky colour, sun shadows, coloured light pools),
 // an emissive layer (fire, neon, eyes) and a small blurred glow layer for bloom. The shader multiplies albedo by light,
 // steps the light into dithered bands so it stays 8-bit, then adds bloom, water shimmer, cloud shadows, haze and grading.
-const FX = { on: false, scan: false, gl: null };
+const FX = { on: false, scan: false, gl: null, checks: 0 };
 (function initFX() {
   const glc = document.createElement('canvas');
   const gl = glc.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false, alpha: false });
   if (!gl) return;
   const VS_SRC = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
-  const FS_SRC = `precision mediump float;
+  const FS_SRC = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform sampler2D uAlb,uLight,uEmit,uGlow,uMask;
 uniform vec2 uRes,uTex,uOff,uVis,uOrigin;
 uniform float uTime,uDay,uNight,uScan;
-float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float hash(vec2 p){p=fract(mod(p,289.0)*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
 float b2(vec2 a){return a.x<0.5?(a.y<0.5?0.0:3.0):(a.y<0.5?2.0:1.0);}
 float bayer(vec2 p){vec2 q=mod(p,4.0);return (b2(mod(q,2.0))*4.0+b2(floor(q/2.0)))/16.0;}
@@ -4335,6 +4339,14 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   gl.uniform2f(U.uRes, glc.width, glc.height); gl.uniform2f(U.uTex, VW, VH); gl.uniform2f(U.uOff, camX - VX, camY - VY); gl.uniform2f(U.uVis, vw(), vh()); gl.uniform2f(U.uOrigin, VX, VY);
   gl.uniform1f(U.uTime, performance.now() / 1000 % 1000); gl.uniform1f(U.uDay, day); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uScan, FX.scan && scale >= 3 ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (++FX.checks <= 3 && FX.checks % 1 === 0) {          // first frames: if this phone's graphics chip draws the lighting black, fall back to plain drawing
+    const px = new Uint8Array(4 * 25), w = glc.width, hgt = glc.height; let out = 0, src = 0;
+    gl.readPixels(Math.floor(w / 2) - 2, Math.floor(hgt / 2) - 2, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (let i = 0; i < 100; i += 4) out += px[i] + px[i + 1] + px[i + 2];
+    const ad = A.x.getImageData(Math.floor(VW / 2) - 2, Math.floor(VH / 2) - 2, 5, 5).data;
+    for (let i = 0; i < 100; i += 4) src += ad[i] + ad[i + 1] + ad[i + 2];
+    if (out < 25 && src > 25 * 3 * 40 && dark < .3) { FX.on = false; FX.broken = true; $('fxBtn').setAttribute('aria-pressed', 'false'); $('fxBtn').disabled = true; $('scanBtn').disabled = true; return; }
+  }
   vctx.imageSmoothingEnabled = false; vctx.drawImage(glc, 0, 0, view.width, view.height);
 }
 
