@@ -23,6 +23,16 @@ const LOOT = {
   shelf: [['none', 0, 0, 15], ['Food', 1, 3, 40], ['Water', 1, 2, 30], ['Medicine', 1, 1, 10], ['Scrap', 1, 1, 5]],
   med:   [['none', 0, 0, 25], ['Medicine', 1, 1, 35], ['Water', 1, 1, 25], ['Food', 1, 1, 15]],
 };
+// rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
+const RARE_P = 0.025, RARE_PER_DAY = 2;
+const GEAR = [
+  [{ kind: 'weapon', name: 'Crowbar', icon: 'club' }, 30], [{ kind: 'weapon', name: 'Machete', icon: 'blade' }, 20],
+  [{ kind: 'weapon', name: 'Fire axe', icon: 'axe' }, 15], [{ kind: 'weapon', name: 'Boat hook', icon: 'hook' }, 10],
+  [{ kind: 'armor', name: 'Kevlar vest', icon: 'vest' }, 10], [{ kind: 'weapon', name: 'Revolver', icon: 'pistol' }, 10],
+  [{ kind: 'weapon', name: 'Hunting rifle', icon: 'rifle' }, 5],
+];
+// the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
+const NOTE_P = 0.35, NOTES_PER_DAY = 1;
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -65,10 +75,14 @@ export default {
         if (run.s.includes(spot)) return json({ error: 'already searched' }, 400);
         if (run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
-        run.s.push(spot); run.last = Date.now();
+        run.s.push(spot); run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
         const [item, lo, hi] = roll(LOOT[kind]), amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
         if (amt) run.f.push([item, amt]);
-        return json({ item: amt ? item : null, amt, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        let gear = null, note = null;
+        if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
+        const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
+        if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
+        return json({ item: amt ? item : null, amt, gear, note, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
       if (path === '/finish') {
         if (Date.now() - run.t0 < MIN_RUN_MS) return json({ error: 'too quick' }, 400);
@@ -81,9 +95,13 @@ export default {
           if (got) { t.camp[item] = (t.camp[item] || 0) + got; credited[item] = (credited[item] || 0) + got; }
         }
         t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
-        t.log.push({ who: run.w, got: credited, at: Date.now() }); if (t.log.length > 300) t.log.shift();
+        const gear = (run.g || []).filter(() => (t.gear || 0) < RARE_PER_DAY + 1);
+        if (gear.length) t.gear = (t.gear || 0) + gear.length;
+        const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
+        if (note) (t.notes = t.notes || []).push(note);
+        t.log.push({ who: run.w, got: credited, at: Date.now(), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
-        return json({ counted: true, credited, camp: t.camp, cap, full: campFull(t.camp, cap), runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
+        return json({ counted: true, credited, gear, note, camp: t.camp, cap, full: campFull(t.camp, cap), runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
@@ -111,7 +129,9 @@ async function gameData(env) {
   const r = await fetch(SITE + '/data.json', { cf: { cacheTtl: 60 } });
   const d = await r.json();
   const names = new Set((d.survivors || []).filter(s => s.status !== 'dead' && s.status !== 'away' && (s.joined || 1) <= d.day).map(s => s.name));
-  GAME = { day: d.day, names, board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
+  const notes = {}, noteWhat = {};
+  for (const n of d.notes || []) if (n.scav && !n.found_day && n.dest) { notes[n.dest] = n.id; noteWhat[n.dest] = n.what; }
+  GAME = { day: d.day, names, notes, noteWhat, board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
 }
 // ---- signed run tokens (HMAC-SHA256); the key is generated once and kept in KV
