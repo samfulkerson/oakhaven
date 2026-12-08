@@ -4850,7 +4850,8 @@ function scavNear(e) {
 function scavTrySearch() {
   if (!PLAY.on || PLAY.down || SCAV.srch || !SCAV.run) return;
   const p = scavNear(PLAY.e); if (!p) return;
-  if (SCAV.run.searched.size >= 4) { scavToast('Your arms are full. Take it back to the yard.'); return; }
+  if (SCAV.run.finds.length >= 3) { scavToast('Your arms are full. Take it back to the yard.'); return; }
+  if (SCAV.run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
   SCAV.srch = { p, phase: 'in', t0: performance.now(), res: null }; PLAY.reach = 95;
 }
 async function scavRoll(p) {                     // what this building turns up (asked while you're inside)
@@ -4862,14 +4863,14 @@ async function scavRoll(p) {                     // what this building turns up 
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
     } catch (err) {}
-  } else if (rand() < .55) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
+  } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt };
 }
 function scavShow(p, res) {
   const run = SCAV.run; if (!run) return;
   if (res.item && res.amt) run.finds.push([res.item, res.amt]);
   SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
-  if (run.searched.size >= 4) scavToast('Your arms are full. Take it back to the yard.');
+  if (run.finds.length >= 3) scavToast('Your arms are full. Take it back to the yard.');   // empty-handed searches don't fill your arms
   scavHud();
 }
 function scavStep(e, moving) {
