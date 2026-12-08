@@ -140,7 +140,7 @@ canvas#world.dragging{cursor:grabbing}
 .playui .hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(170,20,20,.55));opacity:0;transition:opacity .25s}
 .playui .down{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;color:#ddd;font-family:var(--f-head);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .screen.playing .ctrls{display:none}
-.playui .pinfo{position:absolute;left:50%;top:calc(var(--ptop,46px) + 30px);transform:translateX(-50%);display:flex;gap:6px;pointer-events:none;white-space:nowrap}
+.playui .pinfo{position:absolute;left:50%;top:calc(var(--ptop,46px) + 30px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:94%;pointer-events:none;white-space:nowrap}
 .playui .pinfo span{font-family:var(--f-mono);font-size:11px;color:var(--fg);background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:3px 7px}
 .playui .pinfo span:empty{display:none}
 .playui .srch{position:absolute;right:34px;bottom:128px;width:64px;height:64px;border-radius:50%;background:rgba(224,180,74,.7);border:2px solid rgba(255,255,255,.35);color:#1a1408;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
@@ -149,7 +149,15 @@ canvas#world.dragging{cursor:grabbing}
 @media (pointer:fine){.playui .stick,.playui .atk,.playui .srch{display:none}}
 @media (pointer:coarse){.playui .hint{display:none}}
 .screen .hud,.screen .ctrls,.screen .studiobar{z-index:2}
-.scavlive{white-space:nowrap}   /* above the map canvas, which sits over the lighting canvas */
+.scavlive{white-space:nowrap}
+.scavboard{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.scavboard h3{margin:0 0 8px;font-family:var(--f-head);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.scavboard ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.scavboard li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:baseline;font-size:14px;color:var(--fg)}
+.scavboard li i{font-style:normal;font-family:var(--f-head);font-weight:700;color:var(--accent)}
+.scavboard li span{font-family:var(--f-mono);font-size:12.5px;color:#9fd39a;white-space:nowrap}
+.scavboard li small{color:var(--muted);font-size:12px}
+.scavboard p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}   /* above the map canvas, which sits over the lighting canvas */
 .ctrls{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
 .ctrls div{display:flex;pointer-events:auto;background:rgba(10,13,15,.82);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:3px;gap:2px;-webkit-}
 .ctrls button{font-family:var(--f-head);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;background:transparent;color:var(--muted);border:0;border-radius:3px;padding:6px 10px;cursor:pointer;min-width:30px}
@@ -394,7 +402,7 @@ footer a{color:var(--muted)}
               <div class="hurt" id="pHurt"></div>
               <div class="phud"><span class="who" id="pWho"></span><div class="hp" aria-label="Health"><i id="pHp"></i></div><button type="button" class="pstop" id="pStop">✕ Stop</button></div>
               <div class="stick" id="pStick" aria-label="Move"><b></b></div>
-              <div class="pinfo"><span id="pRuns"></span><span id="pCarry"></span></div>
+              <div class="pinfo"><span id="pPerk"></span><span id="pRuns"></span><span id="pCarry"></span></div>
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
               <div class="ptoast" id="pToast"></div>
               <button type="button" class="atk" id="pAtk">HIT</button>
@@ -472,7 +480,7 @@ footer a{color:var(--muted)}
 
       <section class="card-f quiet">
         <div class="ph"><h2>Stockpile</h2><small id="stockNote"></small></div>
-        <div class="pb"><div class="meters" id="meters"></div></div>
+        <div class="pb"><div class="meters" id="meters"></div><div class="scavboard" id="scavBoard" hidden></div></div>
       </section>
     </aside>
   </div>
@@ -3030,7 +3038,7 @@ function flyTo(key) { const p = POIS[key]; follow = false; setZoom(Math.max(zi, 
 // ------------------------------------------------------------------ survivors: they live in the laundromat yard by day and sleep inside at night
 const byName = {};
 const people = [];
-const PLAY = { reach: 50, noise: null, on: false, e: null, hp: 10, max: 10, ax: 0, ay: 0, keys: new Set(), atkCool: 0, down: 0, full: false, heal: 0, saved: null };   // play-as mode (below)
+const PLAY = { tick: 0, dz: 0, T: { spd: 1, cd: 22, atkReach: 15, hit: .85, biteP: .7, yardHeal: 90, fieldHeal: 0, search: 4000, reach: 50, chase: 1.6, horde: false }, reach: 50, noise: null, on: false, e: null, hp: 10, max: 10, ax: 0, ay: 0, keys: new Set(), atkCool: 0, down: 0, full: false, heal: 0, saved: null };   // play-as mode (below)
 const hasFeature = id => (DATA.features || []).some(f => f.id === id);
 const YARD_BLOCKS = [[399, 454, 449, 491],                                             // the laundromat
   ...((DATA.power || []).filter(g => g.id === 'laundromat' && g.status !== 'rumor').map(g => [g.at[0] - 7, g.at[1] - 8, g.at[0] + 7, g.at[1] + 3])),   // its generator
@@ -3607,7 +3615,7 @@ function update() {
     let target = null, td = 1e9;
     if (z !== EPI_BRUTE) for (const m of chasers) { const dd = Math.hypot(m.x - z.x, m.y - z.y); if (dd < (m === PLAY.e || m === PLAY.noise ? PLAY.reach : 50) && dd < td) { td = dd; target = m; } }   // searching is noisy: they hear you from further off
     const nearHome = !z.free && Math.abs(z.x - HOME_CENTER[0]) + Math.abs(z.y - HOME_CENTER[1]) < 340;
-    if (target) { moveToward(z, target.x, target.y, z.spd * 1.6); z.state = 'chase'; }
+    if (target) { moveToward(z, target.x, target.y, z.spd * (target === PLAY.e || target === PLAY.noise ? PLAY.T.chase : 1.6)); z.state = 'chase'; }
     else if (dark > .45 && nearHome) {
       if (inRect(z.x, z.y, HOME_ZONE)) {
         if (z.state !== 'siege' || z.sx === undefined) {
@@ -4682,7 +4690,7 @@ function startPlay(e) {
   if (playBlocked(e.x, e.y, e.x, e.y)) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }   // anywhere else you couldn't walk out of
   Object.assign(e, { mode: 'player', inside: false, hidden: false, wait: 0, yk: null, fade: 1 });
   Object.assign(PLAY, { on: true, e, hp: PLAY.max, ax: 0, ay: 0, atkCool: 0, down: 0, heal: 0 });
-  PLAY.keys.clear(); scavReset(); scavStatus(); selected = e; follow = true; setZoom(Math.max(zi, 5), e.x, e.y);
+  PLAY.keys.clear(); PLAY.started = false; PLAY.mood = undefined; PLAY.dz = 0; PLAY.bigOut = false; playTune(); PLAY.started = true; PLAY.hp = PLAY.max; playHud(); scavReset(); scavStatus(); selected = e; follow = true; setZoom(Math.max(zi, 5), e.x, e.y);
   $('pWho').textContent = e.d.name; $('playUI').hidden = false; $('playBtn').hidden = true; screenEl.classList.add('playing');
   if (matchMedia('(pointer:coarse)').matches && !screenEl.classList.contains('full')) { setFull(true); PLAY.full = true; }
   const zoomIn = () => { if (PLAY.on && PLAY.e === e) { setZoom(PLAY.full ? ZOOMS.length - 1 : Math.max(zi, 5), e.x, e.y); centerOn(e.x, e.y - 6); } }; setTimeout(zoomIn, 60); setTimeout(zoomIn, 400);   // again once full screen has resized the view
@@ -4702,10 +4710,10 @@ function stopPlay() {
 function playHud() { $('pHp').style.width = Math.max(0, PLAY.hp / PLAY.max * 100) + '%'; $('pHp').style.background = PLAY.hp > 6 ? '#7fbf6a' : PLAY.hp > 3 ? '#e0b44a' : '#d65a3c'; }
 function playSwing() {
   if (!PLAY.on || PLAY.down || PLAY.atkCool > 0) return;
-  const e = PLAY.e; PLAY.atkCool = 22;
-  let t = null, td = 15;
+  const e = PLAY.e; PLAY.atkCool = PLAY.T.cd;
+  let t = null, td = PLAY.T.atkReach;
   for (const z of zombies) if (!z.dying && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (d < 6 || (z.x < e.x) === !!e.flip)) { td = d; t = z; } }
-  if (t) melee(e, t, .85);
+  if (t) melee(e, t, PLAY.T.hit);
   else { const w = weaponPix(e.look); if (w && w.px.length) e.swingT = SWING; else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); }
 }
 function playStep() {
@@ -4713,6 +4721,7 @@ function playStep() {
   const e = PLAY.e;
   if (e.mode !== 'player' || (typeof EPI !== 'undefined' && EPI.on)) { stopPlay(); return; }   // a run took them, or a Reel started
   selected = e; follow = true;
+  if (++PLAY.tick % 30 === 0) playTune();
   if (inHouse(e.x, e.y) && zi < ZOOMS.length - 1) setZoom(ZOOMS.length - 1, e.x, e.y);   // close enough that the roof comes off
   if (PLAY.atkCool > 0) PLAY.atkCool--;
   if (PLAY.down) {                                  // knocked down: black out, wake up in the yard
@@ -4725,7 +4734,7 @@ function playStep() {
   if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1;
   const m = Math.hypot(vx, vy);
   if (m > .15 && !SCAV.srch) {
-    const spd = .6 * Math.min(1, m) / m, px = e.x, py = e.y;
+    const spd = .6 * PLAY.T.spd * Math.min(1, m) / m, px = e.x, py = e.y;
     const nx = e.x + vx * spd, ny = e.y + vy * spd;
     if (!playBlocked(nx, e.y, px, py)) e.x = nx;     // one axis at a time, so you slide along walls instead of sticking
     if (!playBlocked(e.x, ny, e.x, py)) e.y = ny;
@@ -4738,12 +4747,13 @@ function playStep() {
   let hit = false;
   for (const z of zombies) {
     if (e.hidden || z.dying || z.twin != null || Math.hypot(z.x - e.x, z.y - e.y) > 6) continue;
-    if ((z.bite = (z.bite || 0) - 1) <= 0) { z.bite = 50; if (rand() < .7) { PLAY.hp -= z.brute ? 2 : 1; hit = true; } }
+    if ((z.bite = (z.bite || 0) - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } }
   }
   if (hit) { playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
   if (PLAY.hp <= 0) { PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; }
   scavStep(e, m > .15);
-  if (inFence(e.x, e.y) && PLAY.hp < PLAY.max && ++PLAY.heal % 90 === 0) { PLAY.hp++; playHud(); }   // safe in the yard: you mend
+  if (PLAY.hp < PLAY.max && ((inFence(e.x, e.y) && ++PLAY.heal % PLAY.T.yardHeal === 0) || (PLAY.T.fieldHeal && !inFence(e.x, e.y) && ++PLAY.heal % PLAY.T.fieldHeal === 0))) { PLAY.hp++; playHud(); }   // safe in the yard you mend (medics patch themselves up anywhere)
+  playDanger(e);
 }
 // the Play button shows whenever someone playable is picked
 setInterval(() => { const b = $('playBtn'), ok = !PLAY.on && !!selected && PLAY.pick === selected && playable(selected); b.hidden = !ok; if (ok) b.querySelector('span').textContent = selected.d.name; }, 300);
@@ -4771,6 +4781,55 @@ window.addEventListener('blur', () => PLAY.keys.clear());
   $('pAtk').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); playSwing(); });
 }
 
+// ------------------------------------------------------------------ play mode: what your role is good for, and how the dark changes things
+const PERKS = {
+  Scout:            { label: 'Quick on your feet', spd: 1.3 },
+  Decoy:            { label: 'Fast, and they love you', spd: 1.2, reachMul: 1.25 },
+  Guard:            { label: 'Tough: more health', max: 15 },
+  Sharpshooter:     { label: 'Long reach, quick swings', atkReach: 22, cd: 15 },
+  Gunsmith:         { label: 'Never misses', hit: 1 },
+  Mechanic:         { label: 'Never misses', hit: 1 },
+  Scavenger:        { label: 'Knows where to look: faster searches', search: 2600 },
+  Engineer:         { label: 'Patches up fast at camp', max: 12, yardHeal: 40 },
+  Builder:          { label: 'Patches up fast at camp', max: 12, yardHeal: 40 },
+  Medic:            { label: 'Patches yourself up out there', fieldHeal: 300 },
+  EMT:              { label: 'Patches yourself up out there', fieldHeal: 300 },
+  'Radio Operator': { label: 'Hears them first: noticed later', reachMul: .7 },
+  Farmer:           { label: 'Steady: bitten less often', biteP: .5 },
+  Chef:             { label: 'Steady: bitten less often', biteP: .5 },
+};
+const isNight = () => { const h = hourNow(); return h >= 20 || h < 5.5; };
+const hordeNight = () => !!(DATA.horde && DATA.horde.day === DATA.day) && (hourNow() >= 18 || hourNow() < 5.5);
+function playTune() {                               // the role's perk, then the night and the horde on top
+  const role = PLAY.e && PLAY.e.d.role, k = PERKS[role] || {}, night = isNight(), horde = hordeNight();
+  const T = PLAY.T;
+  T.spd = k.spd || 1; T.cd = k.cd || 22; T.atkReach = k.atkReach || 15; T.hit = k.hit || .85;
+  T.yardHeal = k.yardHeal || 90; T.fieldHeal = k.fieldHeal || 0; T.search = k.search || 4000;
+  T.biteP = Math.min(.95, (k.biteP || .7) + (night ? .15 : 0));
+  T.reach = Math.round((night ? 70 : 50) * (k.reachMul || 1) * (horde ? 1.3 : 1));
+  T.chase = night ? 1.9 : 1.6; T.horde = horde;
+  if (!SCAV.srch) PLAY.reach = T.reach;
+  const want = k.max || 10; if (PLAY.max !== want) { PLAY.max = want; PLAY.hp = Math.min(PLAY.hp, want); if (!PLAY.started) PLAY.hp = want; playHud(); }
+  const mode = horde ? 'horde' : night ? 'night' : 'day';
+  if (mode !== PLAY.mood) {
+    if (PLAY.mood !== undefined || mode !== 'day') scavToast(mode === 'horde' ? 'Horde night. They come from every direction out there. Stay near the fence.' : mode === 'night' ? "It's dark. They notice you sooner, move faster, and bite harder." : 'Daylight. The streets are quieter.', 4200);
+    PLAY.mood = mode;
+  }
+  $('pPerk').textContent = role ? `${role}: ${k.label || 'no special edge'}` : '';
+}
+function playDanger(e) {                            // after dark the dead keep coming; on horde night, a lot of them, and now and then a big one
+  if (!isNight() || inFence(e.x, e.y) || e.hidden) return;
+  const horde = PLAY.T.horde, every = horde ? 240 : 720;
+  if (++PLAY.dz % every) return;
+  const n = horde ? 3 : 1, pool = zombies.filter(z => !z.dying && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity && Math.hypot(z.x - e.x, z.y - e.y) > 260);
+  for (let i = 0; i < n && pool.length; i++) {
+    const z = pool.splice(rand() * pool.length | 0, 1)[0], a = rand() * Math.PI * 2, r = 95 + rand() * 25;
+    const x = e.x + Math.cos(a) * r, y = e.y + Math.sin(a) * r;
+    if (x < 4 || y < 4 || x > W - 4 || y > H - 4 || isWater(x, y) || inFence(x, y)) continue;
+    z.x = x; z.y = y; z.state = 'roam';
+    if (!PLAY.bigOut && rand() < (horde ? .25 : .08)) { z.brute = true; z.hp = 3; PLAY.bigOut = true; scavToast('Something big is coming.', 2600); }
+  }
+}
 // ------------------------------------------------------------------ scavenging (play mode): search spots around town, carry it home
 // The doors of places the camp has already searched in the daily videos glint when you're playing. Stand at one and SEARCH (E):
 // you go inside for a few seconds, and the noise carries, so the dead gather at the door while you're in there. Walk what you found back into the yard and it goes to the camp.
@@ -4792,7 +4851,7 @@ async function scavCall(path, body) {
   const r = await fetch(SCAV_API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   return r.json();
 }
-function scavReset() { if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = 50; PLAY.wasIn = undefined; scavHud(); }
+function scavReset() { if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
 async function scavStatus() {
   const who = PLAY.e && PLAY.e.d.name; if (!who) return;
   try { SCAV.status = await scavCall('/status?s=' + encodeURIComponent(who)); } catch (err) { SCAV.status = null; }
@@ -4831,14 +4890,14 @@ async function scavHome() {                        // back in the yard: drop off
       const got = Object.entries(r.credited || {}).map(([i, a]) => [i, a]), lost = run.finds.reduce((n, [, a]) => n + a, 0) - got.reduce((n, [, a]) => n + a, 0);
       scavToast(got.length ? `Dropped off for the camp: ${scavList(got)}${lost > 0 ? ". The camp's already full up on the rest today." : '.'}` : "The camp's already full up on that today, so it doesn't count.", 4200);
       SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, full: r.full, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
-      scavLive(r.camp);
+      scavLive(r.camp); scavLivePoll();
     } else if (r.why === 'runs') scavToast("That run didn't count: no counted runs left today.");
     else scavToast(r.error === 'too quick' ? 'That was too quick a trip to count.' : "Couldn't drop it off: " + (r.error || 'server problem'));
   } catch (err) { scavToast("Couldn't reach the camp's tally. That haul didn't count."); }
   scavHud();
 }
 function scavDropped() {
-  SCAV.srch = null; PLAY.reach = 50; PLAY.noise = null;
+  SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.noise = null;
   if (SCAV.run && SCAV.run.finds.length) scavToast('You dropped everything you were carrying.');
   SCAV.run = null; scavHud();
 }
@@ -4853,7 +4912,7 @@ function scavTrySearch() {
   const p = scavNear(PLAY.e); if (!p) return;
   if (SCAV.run.finds.length >= 3) { scavToast('Your arms are full. Take it back to the yard.'); return; }
   if (SCAV.run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
-  SCAV.srch = { p, phase: 'in', t0: performance.now(), res: null }; PLAY.reach = 95;
+  SCAV.srch = { p, phase: 'in', t0: performance.now(), res: null }; PLAY.reach = Math.round(PLAY.T.reach * 1.9);
 }
 async function scavRoll(p) {                     // what this building turns up (asked while you're inside)
   const run = SCAV.run; run.searched.add(p.id);
@@ -4888,10 +4947,10 @@ function scavStep(e, moving) {
         scavRoll(S.p).then(r => { S.res = r; });
       }
     } else if (S.phase === 'search') {
-      if (performance.now() - S.t0 > 4000 && S.res) { e.hidden = false; e.x = dx; e.y = dy + 1; S.phase = 'out'; }
+      if (performance.now() - S.t0 > PLAY.T.search && S.res) { e.hidden = false; e.x = dx; e.y = dy + 1; S.phase = 'out'; }
     } else if (moveToward(e, S.p.x, S.p.y + 2, .55)) {   // back out the door, into whatever heard you
       SCAV.srch = null; scavShow(S.p, S.res);
-      setTimeout(() => { if (!SCAV.srch) { PLAY.reach = 50; PLAY.noise = null; } }, 2500);
+      setTimeout(() => { if (!SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
     }
   }
   const near = scavNear(e), show = !!near && !SCAV.srch;
@@ -4905,7 +4964,7 @@ function drawScav(inView) {
     f.globalAlpha = a; P(f, p.x - 1, p.y - 1, '#f0d070', 3, 3); P(f, p.x, p.y - 3, '#fff6c8', 1, 7); P(f, p.x - 3, p.y, '#fff6c8', 7, 1); f.globalAlpha = 1;
   }
   if (SCAV.srch && SCAV.srch.phase === 'search') {   // the search bar over the door while you're inside
-    const [dx, dy] = SCAV.srch.p.door, k = Math.min(1, (performance.now() - SCAV.srch.t0) / 4000);
+    const [dx, dy] = SCAV.srch.p.door, k = Math.min(1, (performance.now() - SCAV.srch.t0) / PLAY.T.search);
     P(f, dx - 9, dy - 6, '#0b0a08', 18, 3); P(f, dx - 8, dy - 5, '#e0b44a', Math.round(16 * k), 1);
   }
   for (let i = SCAV.floats.length - 1; i >= 0; i--) {
@@ -4929,6 +4988,15 @@ function scavLive(camp) {
 async function scavLivePoll() {
   if (document.hidden) return;
   try { const r = await scavCall('/status'); if (r && r.day === DATA.day) scavLive(r.camp); } catch (err) {}
+  try { const t = await scavCall('/totals?day=' + DATA.day); if (t && t.day === DATA.day) scavBoard(t.runs || []); } catch (err) {}
+}
+// today's top scavengers (counted runs only), under the stockpile
+function scavBoard(runs) {
+  const by = {};
+  for (const r of runs) { if (!r.who) continue; const b = by[r.who] || (by[r.who] = { runs: 0, n: 0 }); b.runs++; for (const v of Object.values(r.got || {})) b.n += +v || 0; }
+  const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs).slice(0, 5), el = $('scavBoard');
+  el.hidden = !top.length; if (!top.length) return;
+  el.innerHTML = `<h3>Top scavengers today</h3><ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>+${b.n}</span></li>`).join('')}</ol><p>Play as your survivor on the map to get on the board. It resets each morning.</p>`;
 }
 scavLivePoll(); setInterval(scavLivePoll, 90000);
 $('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); scavTrySearch(); });
