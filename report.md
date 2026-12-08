@@ -1,21 +1,28 @@
-# Oakhaven: Day 30 recap
+# Oakhaven: Day 31 recap
 
-**Vote:** TERMINAL 2, RANGER 4, MARKET 1. Winner: RANGER.
-**Run: Ranger station** (medium), squad: Percival, Krys, John
+**Vote:** MARKET 5. Winner: MARKET.
+**Run: Fresh Market** (easy), squad: Ben
 - Everyone came back in one piece.
-**Small runs today:** Spenz & Opeta Teo → Hollow Creek Farm (08:40): +1 food · Opeta Teo came back with a sprained ankle and sat out tonight. · Connor & Mikhail → Hardware store (11:50): nothing · Kathryn & Ryan → Air Freight terminal (13:30): +1 food · Toast & Johnny → Oakhaven Mall (15:05): nothing
-**Tied to a found note (Officer Danny Kowalski, Unit 14):** Connor's crew, at the Hardware store. Shown under the note on the Found Notes page. Photo for the Reel: scrapbook/echoes/ski-belt.jpg (stamp it DAY 30 12:05 with photos/camera.py). For the Reel, a quiet beat:
-> A police duty belt was hanging from a fence post outside the hardware store, buckled, like somebody hung it up at the end of a shift. Holster empty. Clipped to it: a badge, KOWALSKI, Oakhaven PD, and a pair of handcuffs, open. The cuffs from Mill Street.
+**Small runs today:** Krys & Mikhail → Hunter’s cabin (08:40): +1 water · Gary Finklestein & Jeremy → Hangar 2 (11:50): nothing · Officer Reyes & Percival & Connor → Freight yard (13:30): nothing · Jaylozy & Officer John → Gun & Pawn (15:05): +3 rounds
+**Tied to a found note (Officer Danny Kowalski, Unit 14):** Officer Reyes's crew, at the Freight yard. Shown under the note on the Found Notes page. For the Reel, a quiet beat:
+> Unit 14 was still in the ditch by the freight yard, but the driver's door was open now. A walker was standing in it in what was left of a police uniform, the radio handset in his hand, the cord stretched as far as it goes. Like he was waiting on dispatch.
 > 
-> Connor carried it home and handed it to Reyes. He turned the badge over in his hand for a long time. He didn't say anything. It's on the nail over his cot now.
-**Back on their feet:** Francis, Opeta Teo
-**Undead in Oakhaven:** 28,337 (−18 killed, +6 newly turned)
-**Stockpile:** Food 53 (+4 new survivors' packs, +2 small runs, +7 Ranger station, +4 foraging the block, +4 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +2 Mateen's roof garden, +3 Greenhouse salvage, -42 eaten, +2 Rosie’s freezer generator) · Water 90 (+4 new survivors' packs, +8 pipe taps and filters, +12 rain catchers, +4 The windmill pump, +10 Tap the water tower, -42 drunk) · Ammo 90 (-6 Ranger station run, +30 Ranger station: a locked gun cabinet) · Medicine 40 (+3 Ranger station) · Fuel 57 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +5 Weston rebuilt a section, +4 Amnic0re rebuilt a section) · Scrap 53 (-3 fence repairs, -3 fence repairs)
-**Supplies left:** food for 1 day, water for 2 days, 90 rounds, fence at 100%
-**Camp:** **Millbrook crew (radio):** The grain silo north of town was half full and nobody had touched it. Too much to carry north, so they chained it back up and marked it for the way home. Javier got a deer at dusk. They ate.
-**Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 4 of them (pipe taps and filters): +8 water; Victoria stretched every meal: +5 food.
+> Reyes saw him first. He asked everybody to step back. Nobody argued.
+> 
+> He did it himself, and he did it quick. Then he sat down in the ditch next to him for a while. Then he reached into the car, took the handset and keyed it.
+> 
+> "Dispatch, Unit 14. Show my partner ten-seven. End of shift."
+> 
+> Nobody answered. He hung the handset back on the dash and walked home with his hand on Ski's badge.
+**Undead in Oakhaven:** 28,335 (−6 killed, +4 newly turned)
+**Stockpile:** Water 107 (+1 small runs, +14 Fresh Market, +8 pipe taps and filters, +12 rain catchers, +10 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, -42 drunk) · Ammo 101 (+3 small runs, -2 Fresh Market run, +10 followers' scavenging runs) · Food 78 (+28 Fresh Market, +5 foraging the block, +4 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +15 followers' scavenging runs, +2 Mateen's roof garden, +3 Greenhouse salvage, -42 eaten, +2 Rosie’s freezer generator) · Scrap 55 (+5 followers' scavenging runs, -3 fence repairs) · Fuel 60 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
+**Supplies left:** food for 1 day, water for 2 days, 101 rounds, fence at 100%
+**Camp:** **Millbrook crew (radio):** The pawn shop on the county road was picked over, but the back room was still locked: four hatchets and a case of rifle rounds. On the way out, a pack of the dead came out of the snow. One got Albin Parson's forearm through his sleeve. Claw marks, not a bite. Steve stitched him up in the truck bed. Albin says he's fine. Steve says he's keeping that arm still.
+**Camp:** Reyes found his partner yesterday, at Unit 14 by the freight yard. He put Ski to rest himself, then signed him off on the radio. He wears Ski's badge now, pinned under his own.
+**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 4 of them (pipe taps and filters): +8 water; Victoria stretched every meal: +5 food.
 **Camp:** Rain catchers: 47 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud) and Johnny (@just_johnny_nguyen).
-**Horde:** reaches the fence in 4 days (Day 35).
-**New survivors (0):** none
-**Followers:** 127  |  **Tomorrow is Day 31**
-**Tomorrow's vote:** Day 31. Food lasts one more day, water two, and the horde reaches the fence in four. Where do we send the runs? 🏘 MAPLE (Known ground from an earlier run. Quick in and out, but nothing is promised.) / 💊 PHARMACY (Medicine sits at 40. We've been here before, and the shelves may be thin.) / 🛒 MARKET (Food is down to one day. Known ground, but a gamble for what's left.)
+**Camp:** Scavenging: 16 runs out on foot by followers playing as their survivors brought in +15 food, +10 water, +5 scrap, +10 ammo. Busiest out there: Sam, Victoria, Ben.
+**Horde:** reaches the fence in 3 days (Day 35).
+**New survivors (1):** Felipe the Engineer (@felipe.m.mundel) (each brought a pack: +2 food, +2 water)
+**Followers:** 129  |  **Tomorrow is Day 32**
+**Tomorrow's vote:** Day 32. Food lasts one more day, water for two. The horde reaches the fence in three. Where do we send the runs? 🛩 HANGAR (Gary's crew found nothing here yesterday. Worth a second look?) / 🚂 FREIGHT (Nothing found here yesterday. Unit 14 still sits in the ditch.) / 🔨 HARDWARE (Easy run, and we've been before. Safer, but what's left is unknown.)
