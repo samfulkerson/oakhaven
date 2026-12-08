@@ -13,16 +13,15 @@
 // ---- the knobs: change these numbers to rebalance (then Save and deploy in the Cloudflare dashboard)
 const RUNS_PER_SURVIVOR = 3;
 const CAMP_CAP = { Food: 15, Water: 10, Ammo: 20, Medicine: 3, Scrap: 10 };
-const SEARCHES_PER_RUN = 4;           // spots one trip can search before your arms are full
+const SEARCHES_PER_RUN = 8;           // buildings one trip can search (the game also sends you home once you're carrying 3 finds)
 const SEARCH_GAP_MS = 2500;           // a search takes a couple of seconds; faster than this isn't a person playing
 const MIN_RUN_MS = 20000;             // out the gate, somewhere, and back
 const RUN_TTL_MS = 45 * 60 * 1000;    // an abandoned run expires
 // what a search turns up, by kind of spot: [item, min, max, weight]; 'none' = nothing there
 const LOOT = {
-  car:   [['none', 0, 0, 40], ['Ammo', 2, 5, 15], ['Scrap', 1, 2, 20], ['Water', 1, 2, 15], ['Food', 1, 1, 10]],
-  crate: [['none', 0, 0, 35], ['Food', 1, 2, 25], ['Water', 1, 2, 15], ['Scrap', 1, 2, 15], ['Ammo', 2, 4, 10]],
-  shelf: [['none', 0, 0, 35], ['Food', 1, 3, 30], ['Water', 1, 2, 20], ['Medicine', 1, 1, 10], ['Scrap', 1, 1, 5]],
-  med:   [['none', 0, 0, 45], ['Medicine', 1, 1, 30], ['Water', 1, 1, 15], ['Food', 1, 1, 10]],
+  crate: [['none', 0, 0, 20], ['Food', 1, 2, 25], ['Water', 1, 2, 20], ['Scrap', 1, 2, 20], ['Ammo', 2, 4, 15]],
+  shelf: [['none', 0, 0, 15], ['Food', 1, 3, 40], ['Water', 1, 2, 30], ['Medicine', 1, 1, 10], ['Scrap', 1, 1, 5]],
+  med:   [['none', 0, 0, 25], ['Medicine', 1, 1, 35], ['Water', 1, 1, 25], ['Food', 1, 1, 15]],
 };
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
