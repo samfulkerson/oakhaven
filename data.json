@@ -5455,6 +5455,86 @@
    "by": "Gene, of Millbrook",
    "paper": "plain",
    "text": "Dot,\nThey've got us on cots in the gym. Four hundred of us, maybe more. The driver says this is the last bus, so I'm sending this back with him.\nYou were right not to come. They've stopped letting us outside. Nobody will tell us why.\nFeed the cat. Keep the museum lights on. If the buses stop, I'll walk home.\nForty-one years, and I'd do every one again.\nGene"
+  },
+  {
+   "id": "scav_hardware",
+   "dest": "hardware",
+   "what": "a note on a paint-mixing receipt",
+   "by": "Marty, Hardware & Supply",
+   "text": "Sold out of plywood Tuesday. Nails Wednesday. Thursday a man asked for a chain and a padlock and wouldn't say what for. I gave them to him for free.\n\nThe back door key is under the bag of rock salt. If you need something, it's yours. Just lock up behind you.\n\nOld habits.",
+   "scav": true
+  },
+  {
+   "id": "scav_gunshop",
+   "dest": "gunshop",
+   "what": "an index card stuck in the lock of the gun case",
+   "by": "Darnell, behind the counter",
+   "text": "Everybody wanted the black rifles. Nobody wanted the bolt actions, the old hunting guns. The ones you have to be patient with.\n\nI kept one back for myself and never came in for it.\n\nAsk yourself if you're the patient kind.",
+   "scav": true
+  },
+  {
+   "id": "scav_surplus",
+   "dest": "surplus",
+   "what": "a packing slip pinned to a duffel bag",
+   "by": "Lou, Army & Navy Surplus",
+   "text": "Forty years selling canteens and ponchos to campers and weekend warriors. Never sold a thing anybody actually needed.\n\nLast week I sold out of everything.\n\nIf there's anything left on these shelves, it was always meant for you. No charge. Sign the guest book on the way out.",
+   "scav": true
+  },
+  {
+   "id": "scav_greenhouse",
+   "dest": "greenhouse",
+   "what": "writing on the back of a seed packet",
+   "by": "June, the grower",
+   "text": "Tomatoes in bay three need water every other day. The peppers can go a week. If the power goes, open the roof vents by hand. The crank is on the north wall.\n\nWhoever you are, don't let them all die.\n\nSome of these plants are older than my marriage.",
+   "scav": true
+  },
+  {
+   "id": "scav_port",
+   "dest": "port",
+   "what": "a note in the margin of a shipping manifest",
+   "by": "the night crane operator",
+   "text": "Container 4471 was supposed to go to Rotterdam. Shoes. Forty thousand pairs of shoes.\n\nI keep thinking about that. All those people who were going to walk somewhere new in them.\n\nI left the crane cab unlocked. The view from up there is still the best in town.",
+   "scav": true
+  },
+  {
+   "id": "scav_airfreight",
+   "dest": "airfreight",
+   "what": "a waybill taped to an empty pallet",
+   "by": "Nadia, dispatch",
+   "text": "The last plane out was a cargo jet with nothing on it. They took off empty. Fuel and two pilots and nothing else.\n\nI've been thinking about everything we could have put on that plane.\n\nI'm going to stay and count what's left. Somebody should know.",
+   "scav": true
+  },
+  {
+   "id": "scav_arcade",
+   "dest": "arcade",
+   "what": "a note under the glass at the prize counter",
+   "by": "Teddy, at the prize counter",
+   "text": "The ticket machine has been broken since August. I've been handing out the big bear to anyone who asks nicely.\n\nThere are still six on the top shelf.\n\nIf you're grown and you're reading this, take one anyway. You've earned it.",
+   "scav": true
+  },
+  {
+   "id": "scav_fair",
+   "dest": "fair",
+   "what": "a flyer stapled to the ticket booth",
+   "by": "the fair board, and R.",
+   "text": "OPENING NIGHT CANCELLED. Refunds at the ticket booth, Saturday, 10 to 2.\n\n(Handwritten underneath:) I sat in the booth all Saturday with the cash box. Nobody came. I left the lights on the Ferris wheel. Somebody should get to see them. R.",
+   "scav": true
+  },
+  {
+   "id": "scav_funhouse",
+   "dest": "funhouse",
+   "what": "a note inside the mirror maze",
+   "by": "Clyde, who ran the funhouse",
+   "text": "After closing I used to stand in the middle of the mirrors and count how many of me there were. Two hundred and fourteen, on a good night.\n\nTonight I counted one.\n\nI'm going to go find the others.",
+   "scav": true
+  },
+  {
+   "id": "scav_showbarn",
+   "dest": "showbarn",
+   "what": "a note nailed to a stall door",
+   "by": "Earl, the barn manager",
+   "text": "Let the animals out the back gate Thursday night. Couldn't feed them, couldn't stand to leave them penned.\n\nThe goats went straight for the fairground like they had somewhere to be.\n\nSomebody tell me that was the right thing.",
+   "scav": true
   }
  ],
  "notes_from": 22,

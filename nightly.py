@@ -782,12 +782,12 @@ def find_note(data, day, rng, places):
     notes = data.get("notes") or []
     if not notes or not places or near_planned(data, day):
         return None
-    last = max([n.get("found_day", 0) for n in notes] + [data.get("notes_from", 0)])
+    last = max([n.get("found_day", 0) for n in notes if not n.get("scav")] + [data.get("notes_from", 0)])   # scavengers' notes keep their own pace
     gap = day - last
     if gap < NOTE_GAP or (gap < NOTE_SURE and rng.random() > NOTE_CHANCE):
         return None
     for dest, finder, others in rng.sample(places, len(places)):
-        n = next((n for n in notes if not n.get("found_day") and not n.get("planned") and n.get("dest") == dest and day >= n.get("from_day", 0)), None)
+        n = next((n for n in notes if not n.get("found_day") and not n.get("planned") and not n.get("scav") and n.get("dest") == dest and day >= n.get("from_day", 0)), None)
         if n:
             n.update(found_day=day, found_by=finder, found_with=[o for o in others if o != finder])
             return n
@@ -1063,6 +1063,7 @@ def hand_out(data, gear, squad, present):
     return given
 
 
+POI_NAMES = {"pharmacy": "Pharmacy", "diner": "Rosie’s Diner", "gas": "Gas station", "market": "Fresh Market", "hardware": "Hardware store", "gunshop": "Gun & Pawn", "port": "Pier 9 warehouse", "ranger": "Ranger station", "hangar": "Hangar 2", "hospital": "Mercy Hospital", "police": "Police station", "terminal": "Airport terminal", "ship": "Cargo ship Mara", "firestation": "Fire Station 3", "storage": "U-Store-It units", "maple": "Maple Court", "farm": "Hollow Creek Farm", "mall": "Oakhaven Mall", "freight": "Freight yard", "harbor": "Harbor Master", "cold": "Cold Storage", "watertower": "Water tower", "hunter": "Hunter’s cabin", "greenhouse": "Hollow Creek greenhouse", "airfreight": "Air Freight terminal", "fair": "Fairground", "prison": "Blackrock Penitentiary", "fort": "Fort Corran", "fortwall": "Fort Corran south wall", "checkpoint": "Army checkpoint", "surplus": "Army surplus store", "funhouse": "Fun House", "arcade": "Starlight Arcade", "showbarn": "4-H show barn", "radio": "KOAK radio tower"}   # the map's place names (index.html POIS)
 SCAV_API = os.environ.get("SCAV_API", "https://oakhaven-scav.sam-fulkerson.workers.dev")
 def scavenged(day):
     """What followers carried home on foot that day (play mode on the site), from the scavenging server: ({item: amt}, [runs])."""
@@ -1229,6 +1230,26 @@ def keep_stockpile(data, outings, rng, new_day):
         top = ", ".join(n for n, _ in who.most_common(3))
         notes.append(f"Scavenging: {len(runs)} run{'s' if len(runs) != 1 else ''} out on foot by followers playing as their survivors brought in "
                      + ", ".join(f"+{a} {i.lower()}" for i, a in got.items()) + (f". Busiest out there: {top}." if top else "."))
+    if runs:
+        haul = Counter()
+        for r in runs: haul[r.get("who")] += sum(int(v) for v in (r.get("got") or {}).values())
+        best, n_best = haul.most_common(1)[0] if haul else (None, 0)
+        if best and n_best > 0:
+            notes.append(f"Top scavenger today: {best}, +{n_best} brought home. Name them in the Reel.")
+    for r in runs:                                   # rare finds: the gear goes on the finder's card
+        who = next((x for x in data.get("survivors", []) if x.get("name") == r.get("who")), None)
+        for g in r.get("gear") or []:
+            if who is None or not isinstance(g, dict): continue
+            if not any(x.get("name") == g.get("name") for x in who.get("gear", [])):
+                who.setdefault("gear", []).append({k: g[k] for k in ("kind", "name", "icon") if k in g})
+            where = (POI_NAMES.get(g.get("at")) or "town") if isinstance(g.get("at"), str) else "town"
+            notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. It's on their card now.")
+        nid = r.get("note")                          # a scavenger found one of the townspeople's notes
+        if nid:
+            n = next((n for n in data.get("notes") or [] if n.get("id") == nid and not n.get("found_day")), None)
+            if n:
+                n.update(found_day=new_day - 1, found_by=r.get("who"), found_with=[], found_at=n.get("dest"))   # the day they actually found it, so it shows on the page tomorrow
+                notes.append(f"Found note: {r.get('who')} found {n.get('what')} at {POI_NAMES.get(n.get('dest'), n.get('dest'))} while scavenging, from {n.get('by')}. It's on the Found Notes page.")
     for inc in data.get("income", []):          # the windmill, the milk cows, Mateen's roof garden once it grows...
         if new_day >= inc.get("from_day", 0):
             add(inc["item"], inc["amt"], inc["why"])

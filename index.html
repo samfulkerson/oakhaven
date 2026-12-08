@@ -157,7 +157,11 @@ canvas#world.dragging{cursor:grabbing}
 .scavboard li i{font-style:normal;font-family:var(--f-head);font-weight:700;color:var(--accent)}
 .scavboard li span{font-family:var(--f-mono);font-size:12.5px;color:#9fd39a;white-space:nowrap}
 .scavboard li small{color:var(--muted);font-size:12px}
-.scavboard p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}   /* above the map canvas, which sits over the lighting canvas */
+.scavboard p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.scavboard p.rare{color:#ffb26b}
+.scavboard .sbtabs{float:right;display:inline-flex;gap:4px}
+.scavboard .sbtabs button{font:inherit;font-size:10.5px;letter-spacing:.08em;background:none;border:1px solid var(--line);color:var(--muted);border-radius:3px;padding:2px 7px;cursor:pointer}
+.scavboard .sbtabs button[aria-pressed="true"]{color:var(--fg);border-color:var(--accent)}   /* above the map canvas, which sits over the lighting canvas */
 .ctrls{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
 .ctrls div{display:flex;pointer-events:auto;background:rgba(10,13,15,.82);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:3px;gap:2px;-webkit-}
 .ctrls button{font-family:var(--f-head);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;background:transparent;color:var(--muted);border:0;border-radius:3px;padding:6px 10px;cursor:pointer;min-width:30px}
@@ -4862,7 +4866,8 @@ const scavList = finds => { const sum = {}; for (const [i, a] of finds) sum[i] =
 function scavHud() {
   const st = SCAV.status, run = SCAV.run;
   $('pRuns').textContent = !st ? '' : st.full ? 'Camp is full up today' : `Runs left today: ${st.runsLeft}/${st.runsPerDay}`;
-  $('pCarry').textContent = run && run.finds.length ? 'Carrying ' + scavList(run.finds) : '';
+  const extra = run ? [run.gear && run.gear.name.toLowerCase(), run.note && 'a note'].filter(Boolean) : [];
+  $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') : '';
 }
 async function scavLeave() {                       // out the gate: a new run starts (counted, if there's a run and room left today)
   if (SCAV.run) return;
@@ -4880,7 +4885,7 @@ async function scavLeave() {                       // out the gate: a new run st
 async function scavHome() {                        // back in the yard: drop off whatever you carried
   const run = SCAV.run; if (!run) return;
   SCAV.run = null; scavHud();
-  if (!run.finds.length) return;                   // empty-handed: that didn't use up a run
+  if (!run.finds.length && !run.gear && !run.note) return;   // empty-handed: that didn't use up a run
   if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
@@ -4888,7 +4893,8 @@ async function scavHome() {                        // back in the yard: drop off
     const r = await scavCall('/finish', { token: run.token });
     if (r.counted) {
       const got = Object.entries(r.credited || {}).map(([i, a]) => [i, a]), lost = run.finds.reduce((n, [, a]) => n + a, 0) - got.reduce((n, [, a]) => n + a, 0);
-      scavToast(got.length ? `Dropped off for the camp: ${scavList(got)}${lost > 0 ? ". The camp's already full up on the rest today." : '.'}` : "The camp's already full up on that today, so it doesn't count.", 4200);
+      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} keeps the ${r.gear[0].name.toLowerCase()}` : '', r.note ? 'the note goes up on Found Notes tomorrow' : ''].filter(Boolean).join(', and ');
+      scavToast((got.length ? `Dropped off for the camp: ${scavList(got)}${lost > 0 ? ". The camp's already full up on the rest today." : '.'}` : run.finds.length ? "The camp's already full up on that today, so it doesn't count." : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : ''), 5200);
       SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, full: r.full, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
       scavLive(r.camp); scavLivePoll();
     } else if (r.why === 'runs') scavToast("That run didn't count: no counted runs left today.");
@@ -4898,7 +4904,7 @@ async function scavHome() {                        // back in the yard: drop off
 }
 function scavDropped() {
   SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.noise = null;
-  if (SCAV.run && SCAV.run.finds.length) scavToast('You dropped everything you were carrying.');
+  if (SCAV.run && (SCAV.run.finds.length || SCAV.run.gear || SCAV.run.note)) scavToast('You dropped everything you were carrying' + (SCAV.run.gear || SCAV.run.note ? ', rare find and all.' : '.'));
   SCAV.run = null; scavHud();
 }
 function scavNear(e) {
@@ -4922,6 +4928,7 @@ async function scavRoll(p) {                     // what this building turns up 
       const r = await scavCall('/search', { token: run.token, spot: p.id, kind: p.kind });
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
+      return { item, amt, gear: r.gear || null, note: r.note || null };
     } catch (err) {}
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt };
@@ -4930,6 +4937,16 @@ function scavShow(p, res) {
   const run = SCAV.run; if (!run) return;
   if (res.item && res.amt) run.finds.push([res.item, res.amt]);
   SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
+  if (res.gear) {                                  // a rare find: real gear for this survivor, once it's home
+    run.gear = res.gear;
+    SCAV.floats.push({ x: p.x, y: p.y - 26, s: `RARE: ${res.gear.name.toUpperCase()}`, col: '#ff9a3c', life: 170 });
+    scavToast(`Rare find: a ${res.gear.name.toLowerCase()}! Get it home and it goes on ${PLAY.e.d.name}'s card for good.`, 4800);
+  }
+  if (res.note) {                                  // one of the townspeople's notes
+    run.note = res.note;
+    SCAV.floats.push({ x: p.x, y: p.y - (res.gear ? 36 : 26), s: 'FOUND A NOTE', col: '#cfe3ff', life: 170 });
+    scavToast(`You found ${res.note.what}. Get it home and it goes up on the Found Notes page tomorrow, with your name on it.`, 5200);
+  }
   if (run.finds.length >= 3) scavToast('Your arms are full. Take it back to the yard.');   // empty-handed searches don't fill your arms
   scavHud();
 }
@@ -4988,15 +5005,22 @@ function scavLive(camp) {
 async function scavLivePoll() {
   if (document.hidden) return;
   try { const r = await scavCall('/status'); if (r && r.day === DATA.day) scavLive(r.camp); } catch (err) {}
-  try { const t = await scavCall('/totals?day=' + DATA.day); if (t && t.day === DATA.day) scavBoard(t.runs || []); } catch (err) {}
+  try {
+    const days = [...Array(7)].map((_, i) => DATA.day - i).filter(d => d >= 31);
+    const all = await Promise.all(days.map(d => scavCall('/totals?day=' + d).catch(() => null)));
+    SCAV.board = { today: (all[0] && all[0].day === DATA.day && all[0].runs) || [], week: all.flatMap(t => (t && t.runs) || []) };
+    scavBoard();
+  } catch (err) {}
 }
 // today's top scavengers (counted runs only), under the stockpile
-function scavBoard(runs) {
-  const by = {};
-  for (const r of runs) { if (!r.who) continue; const b = by[r.who] || (by[r.who] = { runs: 0, n: 0 }); b.runs++; for (const v of Object.values(r.got || {})) b.n += +v || 0; }
+function scavBoard() {
+  const B = SCAV.board || { today: [], week: [] }, tab = SCAV.boardTab || 'today', runs = B[tab], by = {};
+  for (const r of runs) { if (!r.who) continue; const b = by[r.who] || (by[r.who] = { runs: 0, n: 0 }); b.runs++; if (r.note) b.notes = 1; for (const v of Object.values(r.got || {})) b.n += +v || 0; }
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs).slice(0, 5), el = $('scavBoard');
-  el.hidden = !top.length; if (!top.length) return;
-  el.innerHTML = `<h3>Top scavengers today</h3><ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>+${b.n}</span></li>`).join('')}</ol><p>Play as your survivor on the map to get on the board. It resets each morning.</p>`;
+  el.hidden = !B.today.length && !B.week.length; if (el.hidden) return;
+  const finds = runs.filter(r => (r.gear || []).length).map(r => `${esc(r.who)}: ${esc(r.gear[0].name.toLowerCase())}`);
+  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">This week</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : '<p>Nobody has been out yet today.</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p>`;
+  el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
 scavLivePoll(); setInterval(scavLivePoll, 90000);
 $('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); scavTrySearch(); });
