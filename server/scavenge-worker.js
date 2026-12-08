@@ -41,11 +41,11 @@ export default {
       if (req.method === 'GET' && path === '/totals') {          // for the nightly script
         const day = +url.searchParams.get('day') || game.day;
         const t = await tally(env, day);
-        return json({ day, totals: t.camp, cap: CAMP_CAP, runs: t.log });
+        return json({ day, totals: t.camp, cap: capOf(game), runs: t.log });
       }
       if (req.method === 'GET' && path === '/status') {
         const who = url.searchParams.get('s') || '', t = await tally(env, game.day);
-        return json({ day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: CAMP_CAP, full: campFull(t.camp) });
+        return json({ day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), full: campFull(t.camp, capOf(game)) });
       }
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
@@ -54,7 +54,7 @@ export default {
         if (!game.names.has(who)) return json({ error: 'unknown survivor' }, 400);
         const t = await tally(env, game.day);
         if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0 });
-        if (campFull(t.camp)) return json({ counted: false, why: 'full' });
+        if (campFull(t.camp, capOf(game))) return json({ counted: false, why: 'full' });
         const run = { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], id: crypto.randomUUID().slice(0, 8) };
         return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0) });
       }
@@ -75,15 +75,15 @@ export default {
         const day = game.day, t = await tally(env, day);
         if (t.done.includes(run.id)) return json({ error: 'already counted' }, 400);
         if ((t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', credited: {} });
-        const credited = {};
+        const credited = {}, cap = capOf(game);
         for (const [item, amt] of run.f) {                    // whatever still fits under the camp's daily cap
-          const room = (CAMP_CAP[item] || 0) - (t.camp[item] || 0), got = Math.max(0, Math.min(room, amt));
+          const room = (cap[item] || 0) - (t.camp[item] || 0), got = Math.max(0, Math.min(room, amt));
           if (got) { t.camp[item] = (t.camp[item] || 0) + got; credited[item] = (credited[item] || 0) + got; }
         }
         t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
         t.log.push({ who: run.w, got: credited, at: Date.now() }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
-        return json({ counted: true, credited, camp: t.camp, cap: CAMP_CAP, full: campFull(t.camp), runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
+        return json({ counted: true, credited, camp: t.camp, cap, full: campFull(t.camp, cap), runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
@@ -92,7 +92,9 @@ export default {
   },
 };
 
-const campFull = camp => Object.keys(CAMP_CAP).every(k => (camp[k] || 0) >= CAMP_CAP[k]);
+const campFull = (camp, cap) => Object.keys(cap).every(k => (camp[k] || 0) >= cap[k]);
+// the scavengers' board (150-follower milestone) lets the camp take in half as much again each day
+const capOf = game => game.board ? Object.fromEntries(Object.entries(CAMP_CAP).map(([k, v]) => [k, Math.round(v * 1.5)])) : CAMP_CAP;
 function roll(table) {
   let r = Math.random() * table.reduce((s, x) => s + x[3], 0);
   for (const row of table) if ((r -= row[3]) < 0) return row;
@@ -109,7 +111,7 @@ async function gameData(env) {
   const r = await fetch(SITE + '/data.json', { cf: { cacheTtl: 60 } });
   const d = await r.json();
   const names = new Set((d.survivors || []).filter(s => s.status !== 'dead' && s.status !== 'away' && (s.joined || 1) <= d.day).map(s => s.name));
-  GAME = { day: d.day, names, at: Date.now() };
+  GAME = { day: d.day, names, board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
 }
 // ---- signed run tokens (HMAC-SHA256); the key is generated once and kept in KV
