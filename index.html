@@ -4881,9 +4881,11 @@ async function scavStatus() {
 }
 function scavToast(msg, ms = 3200) { const t = $('pToast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(SCAV.toastT); SCAV.toastT = setTimeout(() => { t.style.opacity = 0; }, ms); }
 const scavList = finds => { const sum = {}; for (const [i, a] of finds) sum[i] = (sum[i] || 0) + a; return Object.entries(sum).map(([i, a]) => `+${a} ${i.toLowerCase()}`).join(' · '); };
+const SHARE_AT = { Afternoon: 'noon', Evening: '5pm', 'Late night': '10pm' };   // when each part of the camp's daily haul opens (Central)
+const shareNext = st => st && st.next ? ` More opens at ${SHARE_AT[st.next] || 'later'} Central.` : '';
 function scavHud() {
   const st = SCAV.status, run = SCAV.run;
-  $('pRuns').textContent = !st ? '' : st.full ? 'Camp is full up today' : `Runs left today: ${st.runsLeft}/${st.runsPerDay}`;
+  $('pRuns').textContent = !st ? '' : st.full && !st.first ? (st.next ? `Camp's share is in · more at ${SHARE_AT[st.next]}` : 'Camp is full up today') : `Runs left today: ${st.runsLeft}/${st.runsPerDay}` + (st.full ? ' · first run still counts' : '');
   const extra = run ? [run.gear && run.gear.name.toLowerCase(), run.note && 'a note'].filter(Boolean) : [];
   $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') : '';
 }
@@ -4893,11 +4895,13 @@ async function scavLeave() {                       // out the gate: a new run st
   try {
     const r = await scavCall('/start', { survivor: PLAY.e.d.name });
     if (SCAV.run !== run) return;
+    run.first = !!r.first; run.full = !!r.full; run.next = r.next || null;
     if (r.counted) { run.counted = true; run.token = r.token; }
     else run.why = r.why || 'off';
   } catch (err) { run.why = 'offline'; }
   if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. You can still explore, but finds won't go to the camp.`, 4500);
-  else if (run.why === 'full') scavToast(`The camp has hauled in all it can today. You can still explore, but finds won't count.`, 4500);
+  else if (run.why === 'full') scavToast((run.next ? `The camp has hauled in all it can for now.${shareNext(run)}` : 'The camp has hauled in all it can today.') + " You can still explore, but finds won't count until then.", 5200);
+  else if (run.counted && run.first && run.full) scavToast(`The camp's share is full right now, but your first run of the day still counts: bring home up to ${3} things.`, 5200);
   else if (run.counted) scavToast('Out on a run. Glinting spots can be searched (E / SEARCH). Bring it back to the yard.', 3800);
 }
 async function scavHome() {                        // back in the yard: drop off whatever you carried
@@ -4912,8 +4916,8 @@ async function scavHome() {                        // back in the yard: drop off
     if (r.counted) {
       const got = Object.entries(r.credited || {}).map(([i, a]) => [i, a]), lost = run.finds.reduce((n, [, a]) => n + a, 0) - got.reduce((n, [, a]) => n + a, 0);
       const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} keeps the ${r.gear[0].name.toLowerCase()}` : '', r.note ? 'the note goes up on Found Notes tomorrow' : ''].filter(Boolean).join(', and ');
-      scavToast((got.length ? `Dropped off for the camp: ${scavList(got)}${lost > 0 ? ". The camp's already full up on the rest today." : '.'}` : run.finds.length ? "The camp's already full up on that today, so it doesn't count." : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : ''), 5200);
-      SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, full: r.full, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
+      scavToast((got.length ? `Dropped off for the camp: ${scavList(got)}${r.bonus ? ' (your first run today, so it counts)' : ''}${lost > 0 ? `. The camp's full up on the rest for now.${shareNext(r)}` : '.'}` : run.finds.length ? `The camp's full up on that for now, so it doesn't count.${shareNext(r)}` : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : ''), 5200);
+      SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, full: r.full, first: false, share: r.share, next: r.next, open: r.open, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
       scavLive(r.camp); scavLivePoll();
     } else if (r.why === 'runs') scavToast("That run didn't count: no counted runs left today.");
     else scavToast(r.error === 'too quick' ? 'That was too quick a trip to count.' : "Couldn't drop it off: " + (r.error || 'server problem'));
@@ -5037,7 +5041,7 @@ function scavBoard() {
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs).slice(0, 5), el = $('scavBoard');
   el.hidden = !B.today.length && !B.week.length; if (el.hidden) return;
   const finds = runs.filter(r => (r.gear || []).length).map(r => `${esc(r.who)}: ${esc(r.gear[0].name.toLowerCase())}`);
-  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">This week</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : '<p>Nobody has been out yet today.</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p>`;
+  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">This week</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : '<p>Nobody has been out yet today.</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
   el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
 scavLivePoll(); setInterval(scavLivePoll, 90000);
