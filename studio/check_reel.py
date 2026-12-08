@@ -103,7 +103,8 @@ def check_episode(js, script_path):
     doors = [(424, 492)]
     html = open('index.html').read()
     doors += [(int(a), int(b)) for a, b in re.findall(r"door:\s*\[(\d+),\s*(\d+)\]", html)]
-    for ev in ep.get('events', []):
+    last_at = {}                                   # where each person's previous walk ended: picking up from there isn't a pop-in
+    for ev in sorted(ep.get('events', []), key=lambda x: x[0]):
         t, kind = ev[0], ev[1]
         who = ev[2] if len(ev) > 2 else None
         for n in ([who] if isinstance(who, str) else who or []):
@@ -118,9 +119,12 @@ def check_episode(js, script_path):
             if c:
                 cx, cy, w = c; h = w * 16 / 9
                 inside = abs(x - cx) < w / 2 - 4 and abs(y - cy) < h / 2 - 4
+                prev = last_at.get(ev[2])
+                if prev and abs(prev[0] - x) <= 3 and abs(prev[1] - y) <= 3: inside = False
                 at_door = any(abs(x - dx) <= 8 and abs(y - dy) <= 10 for dx, dy in doors)
                 if inside and not at_door:
                     fail(f'walk at {t}: {ev[2]} appears at {x},{y} inside the shot (camera {cx:.0f},{cy:.0f} w{w:.0f}). Start off screen or at a door, so they walk in')
+        if kind == 'walk' and len(ev) > 3 and ev[3]: last_at[ev[2]] = ev[3][-1]
         if kind == 'defend' and not any(e[1] == 'horde' for e in ep.get('events', [])):
             warn(f'defend (a pin) at {t} on a day with no horde: pinned people with flashlights wash out windows at night; a short walk that stops is safer')
     for k in ep.get('hour', []):
