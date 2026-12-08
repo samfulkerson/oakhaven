@@ -2194,7 +2194,9 @@
   ],
   [
    150,
-   "Restart the substation and turn the streetlights back on"
+   "The scavengers' board: every find pinned up in the yard",
+   "board",
+   "The camp can take in 50% more scavenging every day"
   ],
   [
    175,
@@ -2204,9 +2206,9 @@
   ],
   [
    200,
-   "The first harvest supper: one long table, and everyone eats together",
-   "kitchen",
-   "A real kitchen wastes nothing: +3 food every night"
+   "Hudson gets the truck running",
+   "truck",
+   "In and out fast: hard and deadly runs are 20% safer"
   ],
   [
    250,

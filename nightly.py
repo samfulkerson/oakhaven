@@ -349,6 +349,8 @@ def resolve_outing(data, kind, item, rng, busy=(), at_least=1):
         inj *= 0.85
     if has_feat(data, "workshop"):                            # milestone: every blade sharpened, every pack mended
         die *= 0.8
+    if has_feat(data, "truck") and diff in ("hard", "deadly"):   # milestone: Hudson's truck gets them in and out fast
+        die *= 0.8; inj *= 0.8
     results = []
     for s in squad:
         s["outings"] = s.get("outings", 0) + 1
@@ -869,6 +871,10 @@ def milestone_unlocks(data, new_day):
             feats.append({"id": "workshop", "name": "Workbench", "day": new_day})
         elif fx == "training":         # the veterans drill the newcomers: rookies get hurt less
             feats.append({"id": "training", "name": "Morning drills", "day": new_day})
+        elif fx == "board":            # every find pinned up in the yard: the scavenging server lets in 50% more a day
+            feats.append({"id": "board", "name": "Scavengers' board", "day": new_day})
+        elif fx == "truck":            # Hudson's truck: in and out fast on the far, dangerous runs
+            feats.append({"id": "truck", "name": "The truck", "day": new_day})
         elif fx == "kitchen":          # one long table, nothing wasted
             feats.append({"id": "kitchen", "name": "Camp kitchen", "day": new_day})
             data.setdefault("income", []).append({"item": "Food", "amt": 3, "why": "the camp kitchen"})
