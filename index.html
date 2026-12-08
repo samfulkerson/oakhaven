@@ -3203,9 +3203,24 @@ function spawnTwins() {
   if (darkness(hourNow()) > .45) { const [x, y] = TWIN_ROUTE[TWIN_ROUTE.length - 1]; TWINS[0].x = x; TWINS[0].y = y; TWINS[0].state = 'front'; TWINS[1].x = x - 7; TWINS[1].y = y + 5; }
 }
 const epiOn = () => { try { return EPI.on; } catch (e) { return false; } };   // EPI is defined further down the page
+// play mode: nothing hurts the twins, and anyone who wanders too close gets chased off. Watch them from a distance.
+const TWIN_NOTICE = 28, TWIN_GIVEUP = 60, TWIN_LUNGE = .42, TWIN_BITE = 4;
+function twinHunt(z) {
+  const e = PLAY.on && !PLAY.down && !PLAY.e.hidden ? PLAY.e : null;
+  const d = e ? Math.hypot(e.x - z.x, e.y - z.y) : 1e9;
+  if (z.hunt ? d > TWIN_GIVEUP : d > TWIN_NOTICE) {
+    if (z.hunt) { z.hunt = false; const r = TWIN_ROUTE.map((p, i) => [Math.hypot(p[0] - z.x, p[1] - z.y), i]).sort((a, b) => a[0] - b[0])[0][1];
+      z.state = darkness(hourNow()) > .45 ? 'toFence' : 'back'; z.rp = r; }                   // lost you: back to where they were
+    return false;
+  }
+  if (!z.hunt) { z.hunt = true; if (!PLAY.twinWarned) { PLAY.twinWarned = true; scavToast("The twins have noticed you. Nothing you carry can hurt them. Back away.", 4200); } }
+  moveToward(z, e.x, e.y, TWIN_LUNGE); z.flip = e.x < z.x; z.moving = true;
+  return true;
+}
 function twinStep(z, dark) {
   const lead = TWINS[0];
   if (z.twin === 1) {                                  // a step behind his brother, always
+    if (lead.hunt && !epiOn()) { const e = PLAY.e; moveToward(z, e.x - 5, e.y + 3, TWIN_LUNGE); z.flip = e.x < z.x; return; }
     const tx = lead.x - 7, ty = lead.y + 5;
     if (Math.hypot(tx - z.x, ty - z.y) > 1.5) moveToward(z, tx, ty, Math.max(z.spd, lead.spd) * 1.2); else z.flip = lead.flip;
     return;
@@ -3215,6 +3230,7 @@ function twinStep(z, dark) {
     else if (z.face) z.flip = z.face === 'w';
     return;
   }
+  if (twinHunt(z)) return;
   if (dark > .45) {
     if (z.state !== 'toFence' && z.state !== 'front') { z.state = 'toFence'; z.rp = 0; }
     if (z.state === 'toFence') { const p = TWIN_ROUTE[z.rp]; if (moveToward(z, p[0], p[1], z.spd) && ++z.rp >= TWIN_ROUTE.length) z.state = 'front'; }
@@ -4747,10 +4763,12 @@ function playStep() {
   }
   if (K.has(' ')) playSwing();
   if (K.has('e')) scavTrySearch();
-  // the dead bite whoever they reach (not the twins: they never hurt anyone)
+  if (PLAY.twinBite > 0) PLAY.twinBite--;
+  // the dead bite whoever they reach; the twins hit far harder than anything else out there
   let hit = false;
   for (const z of zombies) {
-    if (e.hidden || z.dying || z.twin != null || Math.hypot(z.x - e.x, z.y - e.y) > 6) continue;
+    if (e.hidden || z.dying || Math.hypot(z.x - e.x, z.y - e.y) > (z.twin != null ? 7 : 6)) continue;
+    if (z.twin != null) { if (!(PLAY.twinBite > 0)) { PLAY.twinBite = 60; if (rand() < .9) { PLAY.hp -= TWIN_BITE; hit = true; } } continue; }   // one bite a second between the two of them
     if ((z.bite = (z.bite || 0) - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } }
   }
   if (hit) { playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
