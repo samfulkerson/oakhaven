@@ -430,6 +430,15 @@
    "signature": "a scoped rifle slung on the back",
    "face": "from behind or over the shoulder",
    "auto": true
+  },
+  "Felipe": {
+   "role": "Engineer",
+   "skin": "dark brown skin",
+   "hair": "gray hair, under safety goggles pushed up on the forehead",
+   "outfit": "brick-red jacket, khaki-brown pants, safety goggles pushed up on the forehead, work gloves",
+   "signature": "a canvas tool roll",
+   "face": "goggles down, or from behind",
+   "auto": true
   }
  },
  "places": {
