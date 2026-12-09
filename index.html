@@ -5278,16 +5278,19 @@ function scavBoard() {
   const B = SCAV.board || { today: [], week: [] }, tab = SCAV.boardTab || 'today', runs = B[tab], by = {};
   for (const r of runs) { if (!r.who) continue; const b = by[r.who] || (by[r.who] = { runs: 0, n: 0 }); b.runs++; if (r.note) b.notes = 1; for (const v of Object.values(r.got || {})) b.n += +v || 0; }
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs).slice(0, 5), el = $('scavBoard');
-  el.hidden = !B.today.length && !B.week.length; if (el.hidden) return;
+  el.hidden = false;
   const finds = runs.filter(r => (r.gear || []).length).map(r => `${esc(r.who)}: ${esc(r.gear[0].name.toLowerCase())}`);
   el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">${SCAV.week ? `Days ${SCAV.week[0]}–${SCAV.week[1]}` : 'This week'}</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : '<p>Nobody has been out yet today.</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
   const best = {};                                   // the week's fishing records: the biggest of each kind
   for (const r of B.week) for (const [sp, lb] of r.fish || []) if (!best[sp] || lb > best[sp].lb) best[sp] = { lb, who: r.who };
   const order = ['striper', 'sea bass', 'mackerel', 'catfish', 'largemouth bass', 'bluegill'].filter(sp => best[sp]);
-  if (order.length) el.insertAdjacentHTML('beforeend', `<h3 class="fishh">Biggest catches · Days ${SCAV.week[0]}–${SCAV.week[1]}</h3><ol class="fishrec">${order.map(sp => `<li><b>${esc(sp)}</b><span>${esc(best[sp].who)} · ${best[sp].lb} lb</span></li>`).join('')}</ol><p>The biggest of each kind at the end of the week gets named in the Reel.</p>`);
+  const wk = SCAV.week || [Math.floor((DATA.day - 1) / 7) * 7 + 1, Math.floor((DATA.day - 1) / 7) * 7 + 7];
+  el.insertAdjacentHTML('beforeend', `<h3 class="fishh">Biggest catches · Days ${wk[0]}–${wk[1]}</h3>` + (order.length
+    ? `<ol class="fishrec">${order.map(sp => `<li><b>${esc(sp)}</b><span>${esc(best[sp].who)} · ${best[sp].lb} lb</span></li>`).join('')}</ol><p>The biggest of each kind at the end of the week gets named in the Reel.</p>`
+    : `<p>Nothing weighed in yet this week. Land a fish off a pier, a dock or the pond, carry it home, and it goes up here. The biggest of each kind gets named in the Reel.</p>`));
   el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
-scavLivePoll(); setInterval(scavLivePoll, 90000);
+scavBoard(); scavLivePoll(); setInterval(scavLivePoll, 90000);
 $('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (PLAY.on && fishNear(PLAY.e) && !scavNear(PLAY.e)) fishStart(); else scavTrySearch(); });
 function loop(t) {
   requestAnimationFrame(loop);
