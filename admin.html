@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Oakhaven · Links</title>
+<style>
+:root{--bg:#0c0f11;--panel:#141a1e;--line:#253037;--line-2:#34424b;--fg:#e7e9e4;--muted:#8a979d;--accent:#f2a93b;--ink:#1b1206;--ok:#7fbf6a;--r:6px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px max(14px,env(safe-area-inset-left)) 60px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:20px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+h1 span{color:var(--accent)}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+p{color:var(--muted);margin:4px 0 12px}
+a{color:var(--accent)}
+.list{display:grid;gap:6px}
+.s{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px}
+.s .who{flex:1;min-width:0}
+.s b{display:block}
+.s small{color:var(--muted)}
+.s .new{color:var(--accent);font-weight:600}
+button{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:var(--r);border:1px solid var(--accent);background:var(--accent);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;color:var(--accent)}
+button.done{background:var(--ok);border-color:var(--ok)}
+.menu{position:relative}
+.empty{color:var(--muted);font-style:italic}
+.err{color:#ff8a6b}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222c32;border:1px solid var(--line-2);padding:10px 16px;border-radius:var(--r);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+input{font:inherit;font-size:16px;width:100%;padding:8px 10px;background:#10151a;color:var(--fg);border:1px solid var(--line-2);border-radius:var(--r);margin:0 0 12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>OAK<span>HAVEN</span> · Links</h1>
+  <p><a href="./">Back to the camp</a> · Keep this page's link to yourself: it can hand out everyone's links.</p>
+  <div id="out"><p>Loading…</p></div>
+</main>
+<div id="toast"></div>
+<script>
+const API = new URLSearchParams(location.search).get('scavapi') || 'https://oakhaven-scav.sam-fulkerson.workers.dev';
+let ADMIN = null; try { ADMIN = localStorage.getItem('oak-admin'); } catch (e) {}
+(() => { const u = new URL(location.href), a = u.searchParams.get('a'); if (!a) return; ADMIN = a; try { localStorage.setItem('oak-admin', a); } catch (e) {}
+  u.searchParams.delete('a'); history.replaceState(null, '', u.pathname + u.search); })();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+const toast = m => { const t = $('toast'); t.textContent = m; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2600); };
+async function call(path, body) {
+  try { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ admin: ADMIN, ...body }) }); return await r.json(); }
+  catch (e) { return { error: "Couldn't reach the camp server." }; }
+}
+const dm = (name, link) => `Hey! Here's your own link to play as ${name} in Oakhaven 🧟\n\n${link}\n\nOpen it on your phone and you're signed in as ${name}. Your scavenging runs count for the camp, and nobody else can make them as you. Don't share it: anyone with the link can play as you.`;
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok;
+}
+let DATA = null, Q = '';
+async function load() {
+  if (!ADMIN) { $('out').innerHTML = '<p>Open this page with your private admin link.</p>'; return; }
+  const r = await call('/admin/list', {});
+  if (r.error) { $('out').innerHTML = `<p class="err">${r.error === 'not allowed' ? "That admin link isn't right. Ask Claude for yours again." : esc(r.error)}</p>`; return; }
+  DATA = r; draw();
+}
+function row(s) {
+  const tag = s.joined >= DATA.day - 1 && !s.sent ? ' <span class="new">· new</span>' : '';
+  return `<div class="s"><div class="who"><b>${esc(s.name)}${tag}</b><small>${s.ig ? '@' + esc(s.ig) : 'no Instagram on file'}${s.away ? ' · away' : ''}</small></div>
+    <button data-n="${esc(s.name)}" data-a="copy" class="${s.sent ? 'ghost' : ''}">${s.sent ? 'Copy again' : 'Copy DM'}</button>
+    ${s.sent ? `<button class="ghost" data-n="${esc(s.name)}" data-a="new" title="Make a new link; the old one stops working">New link</button>` : ''}</div>`;
+}
+function draw() {
+  const q = Q.trim().toLowerCase().replace(/^@/, ''), match = s => !q || s.name.toLowerCase().includes(q) || s.ig.toLowerCase().includes(q);
+  const need = DATA.survivors.filter(s => !s.sent && match(s)).sort((a, b) => b.joined - a.joined || a.name.localeCompare(b.name));
+  const sent = DATA.survivors.filter(s => s.sent && match(s)).sort((a, b) => a.name.localeCompare(b.name));
+  $('out').innerHTML = `<input id="q" type="search" placeholder="Find a survivor or @handle" value="${esc(Q)}" autocomplete="off" autocapitalize="none">
+    <h2>Needs a link (${need.length})</h2>
+    <p>Tap <b>Copy DM</b>, then paste it into their Instagram DMs. Copying it is what turns their link on.</p>
+    <div class="list">${need.map(row).join('') || '<p class="empty">Everyone has their link.</p>'}</div>
+    <h2>Link sent (${sent.length})</h2>
+    <p>Lost their DM? <b>Copy again</b> gives the same link. Link got shared around? <b>New link</b> kills the old one.</p>
+    <div class="list">${sent.map(row).join('') || '<p class="empty">None yet.</p>'}</div>`;
+  const q2 = $('q'); q2.oninput = () => { Q = q2.value; const pos = q2.selectionStart; draw(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('button[data-a]').forEach(b => b.onclick = async () => {
+    const name = b.dataset.n;
+    if (b.dataset.a === 'new' && !confirm(`Make a new link for ${name}? Their old link stops working, so you'll need to DM them the new one.`)) return;
+    b.disabled = true;
+    const r = await call(b.dataset.a === 'new' ? '/admin/revoke' : '/admin/issue', { name });
+    if (!r.link) { b.disabled = false; return toast(r.error || 'Something went wrong.'); }
+    const ok = await copy(dm(name, r.link));
+    const s = DATA.survivors.find(s => s.name === name); s.sent = true; s.link = r.link; draw();
+    toast(ok ? `Copied ${name}'s message. Paste it in their DMs.` : `Couldn't copy automatically. Link: ${r.link}`);
+  });
+}
+load();
+</script>
+</body>
+</html>
