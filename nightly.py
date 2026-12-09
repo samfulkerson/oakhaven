@@ -1256,6 +1256,8 @@ def keep_stockpile(data, outings, rng, new_day):
         who = next((x for x in data.get("survivors", []) if x.get("name") == r.get("who")), None)
         for g in r.get("gear") or []:
             if who is None or not isinstance(g, dict): continue
+            if g.get("kind") == "pack":              # a bigger pack replaces the old one
+                who["gear"] = [x for x in who.get("gear", []) if x.get("kind") != "pack"]
             if not any(x.get("name") == g.get("name") for x in who.get("gear", [])):
                 who.setdefault("gear", []).append({k: g[k] for k in ("kind", "name", "icon") if k in g})
             where = (POI_NAMES.get(g.get("at")) or "town") if isinstance(g.get("at"), str) else "town"
