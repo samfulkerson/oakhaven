@@ -5077,6 +5077,12 @@
    "id": "workshop",
    "name": "Workbench",
    "day": 30
+  },
+  {
+   "id": "fishing",
+   "name": "Fishing poles",
+   "day": 33,
+   "note": "Victoria's fishing poles from the Seaview bait shack: anyone out on a run can fish off the piers and at the woods pond"
   }
  ],
  "income": [
@@ -5212,6 +5218,13 @@
    "kind": "good",
    "title": "End of shift",
    "text": "Reyes found his partner, Officer Danny Kowalski, at Unit 14 by the freight yard. He put him to rest himself and signed him off on the radio: ten-seven, end of shift. He wears Ski's badge under his own now."
+  },
+  {
+   "day": 33,
+   "who": "Victoria",
+   "kind": "good",
+   "title": "The fishing poles",
+   "text": "Food for two days, and Victoria runs the kitchen. She walked down to the bait shack at the foot of Seaview pier and came back with an armful of fishing poles and a tackle box. Anyone out on a run can fish off the piers and at the woods pond now. Splashing carries, though."
   }
  ],
  "zombie_types": [
