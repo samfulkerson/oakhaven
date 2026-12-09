@@ -11,7 +11,7 @@
 // and kept in KV: nobody ever has to copy or paste it.
 //
 // Personal links: Sam DMs each survivor their own link (surviveoakhaven.com/?k=...). Once a survivor's link has been handed
-// out, only that link makes counted runs as them. Sam gets the links from /admin.html with his own private admin key
+// out, only that link makes counted runs as them; a survivor with no link yet is explore-only. Sam gets the links from /admin.html with his own private admin key
 // (KV "admin-key"). "New link" bumps the survivor's version (KV "lv:<name>"), which kills the old link.
 
 // ---- the knobs: change these numbers to rebalance (then Save and deploy in the Cloudflare dashboard)
@@ -75,8 +75,9 @@ export default {
       if (path === '/start') {
         const who = String(body.survivor || '');
         if (!game.names.has(who)) return json({ error: 'unknown survivor' }, 400);
-        const lv = await env.SCAV.get('lv:' + who);       // this survivor has had their link: only it counts
-        if (lv != null) { const l = await verify(key, body.key); if (!l || l.k !== 'l' || l.n !== who || l.v !== +lv) return json({ counted: false, why: 'owned' }); }
+        const lv = await env.SCAV.get('lv:' + who);       // only a survivor's own link makes runs that count; anyone can still explore
+        if (lv == null) return json({ counted: false, why: 'nolink' });
+        { const l = await verify(key, body.key); if (!l || l.k !== 'l' || l.n !== who || l.v !== +lv) return json({ counted: false, why: 'owned' }); }
         const t = await tally(env, game.day);
         if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0 });
         const sh = shareOf(game, t), first = !(t.per[who] || 0);
