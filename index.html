@@ -5000,7 +5000,8 @@ async function scavLeave() {                       // out the gate: a new run st
     if (r.counted) { run.counted = true; run.token = r.token; }
     else run.why = r.why || 'off';
   } catch (err) { run.why = 'offline'; }
-  if (run.why === 'owned') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `${PLAY.e.d.name} has their own link from Sam, so only they can bring finds home. You can still explore.`, 5200);
+  if (run.why === 'nolink') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `Just exploring: only ${PLAY.e.d.name}'s own link from Sam brings finds home. Yours? DM @surviveoakhaven.`, 5200);
+  else if (run.why === 'owned') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `${PLAY.e.d.name} has their own link from Sam, so only they can bring finds home. You can still explore.`, 5200);
   else if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. You can still explore, but finds won't go to the camp.`, 4500);
   else if (run.why === 'full') scavToast((run.next ? `The camp has hauled in all it can for now.${shareNext(run)}` : 'The camp has hauled in all it can today.') + " You can still explore, but finds won't count until then.", 5200);
   else if (run.counted && run.first && run.full) scavToast(`The camp's share is full right now, but your first run of the day still counts: bring home up to ${3} things.`, 5200);
