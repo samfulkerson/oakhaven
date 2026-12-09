@@ -13,7 +13,7 @@ import json, os, re, subprocess, sys, tempfile, wave
 from pocketsphinx import Decoder
 
 PRON = {
-    "albin's": "AE L B IH N Z", "ski's": "S K IY Z",
+    "dm": "D IY EH M", "albin's": "AE L B IH N Z", "ski's": "S K IY Z",
     "krys": "K R IH S",
     "glovebox": "G L AH V B AA K S", "reyes's": "R EY AH S IH Z",
     "breaker's": "B R EY K ER Z", "frost's": "F R AO S T S", "funhouse": "F AH N HH AW S", "tripwire": "T R IH P W AY ER", "checkpoint's": "CH EH K P OY N T S", "weston's": "W EH S T AH N Z", "mateen's": "M AH T IY N Z", "mres": "EH M AA R IY Z", "crawlers": "K R AO L ER Z", "greataxe": "G R EY T AE K S", "longship": "L AO NG SH IH P", "oakhaven": "OW K HH EY V AH N", "oakhaven's": "OW K HH EY V AH N Z", "tedesky": "T AH D EH S K IY", "tedeschi": "T AH D EH S K IY", "mmm": "M", "emt": "IY EH M T IY", "opeta": "OW P EH T AH", "mateen": "M AH T IY N", "francis": "F R AE N S IH S", "javier": "HH AA V Y EH R", "quinn": "K W IH N",
