@@ -2,6 +2,24 @@
   "note": "The Oakhaven scrapbook: every camera roll from every mission. Newest first. Each photo lives in scrapbook/<id>-<n>.jpg (1080x1350) with a 432x540 copy in scrapbook/thumbs/. 'who' lists the survivors in a photo; a photo without 'who' counts everyone in the roll's crew.",
   "rolls": [
     {
+      "id": "day32-freight",
+      "day": 32,
+      "place": "The freight yard, and Seaview pier",
+      "by": "Gabe",
+      "crew": ["Vic", "Amnic0re", "Victoria", "Sam"],
+      "intro": "You voted FREIGHT. Gabe went as the medic and kept the camera in his pocket. Nobody needed patching, so he took pictures. The next morning he walked Victoria down to the bait shack.",
+      "outro": "37 rations of tuna off the rails, a stringer of stripers off the pier, and now everyone can fish.",
+      "photos": [
+        {"time": "10:12", "who": ["Vic", "Amnic0re"], "note": "Day 32. Walking in between the boxcars. Old snow on the ballast."},
+        {"time": "10:41", "who": ["Vic", "Amnic0re"], "note": "One boxcar had split down the side. Amnic0re pried the door the rest of the way."},
+        {"time": "11:26", "who": ["Gabe"], "note": "A whole crate of tuna. 37 rations by the time we counted it at home."},
+        {"time": "12:47", "who": ["Vic", "Amnic0re"], "note": "Walking it home down the tracks. 6 rounds spent getting it there."},
+        {"time": "09:34", "who": ["Victoria"], "note": "Day 33. Victoria came out of the bait shack at the foot of Seaview pier with every pole they had."},
+        {"time": "15:18", "who": ["Victoria", "Sam"], "note": "First fish. Victoria on the rod, Sam on the net."},
+        {"time": "17:06", "who": ["Victoria", "Sam"], "note": "A full stringer, and company coming down the pier. Splashing carries."}
+      ]
+    },
+    {
       "id": "day28-horde",
       "day": 28,
       "place": "Horde night at the laundromat",
