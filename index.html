@@ -4894,12 +4894,16 @@ async function scavCall(path, body) {
 }
 // ---- personal links: Sam DMs each survivor their own link (?k=...). Opening it signs this device in as them, for good.
 const ACCT = { key: null, me: null, fresh: false, dead: false };
+const SITE_URL = /^https?:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.host) ? location.origin : 'https://surviveoakhaven.com';
 try { ACCT.key = localStorage.getItem('oak-key'); } catch (err) {}
-(() => { const u = new URL(location.href), k = u.searchParams.get('k');
-  if (!k) return;
-  ACCT.key = k; ACCT.fresh = true; try { localStorage.setItem('oak-key', k); } catch (err) {}
-  u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);   // keep the key out of the address bar
+// The key stays in the address bar on purpose: Instagram's in-app browser keeps its own storage, so "Open in external
+// browser" has to carry the key with it, or Safari/Chrome open the plain page.
+const acctUrl = k => { const u = new URL(location.href); u.searchParams.set('k', k); return u.pathname + u.search + u.hash; };
+(() => { const k = new URL(location.href).searchParams.get('k');
+  if (k) { if (k !== ACCT.key) ACCT.fresh = true; ACCT.key = k; try { localStorage.setItem('oak-key', k); } catch (err) {} }
+  else if (ACCT.key) history.replaceState(null, '', acctUrl(ACCT.key));
 })();
+const acctLink = () => SITE_URL + '/?k=' + ACCT.key;
 function acctTop() {
   const b = $('acctTop'); if (!b) return;
   b.querySelector('span').textContent = ACCT.me || 'My survivor';
@@ -4909,7 +4913,8 @@ async function acctRefresh() {
   if (!ACCT.key) return acctTop();
   let r = null; try { r = await scavCall('/link', { key: ACCT.key }); } catch (err) {}
   if (r && r.survivor && r.ok) ACCT.me = r.survivor;
-  else if (r) { ACCT.dead = !!r.survivor; ACCT.key = null; ACCT.me = null; try { localStorage.removeItem('oak-key'); } catch (err) {} }
+  else if (r) { ACCT.dead = !!r.survivor; ACCT.key = null; ACCT.me = null; try { localStorage.removeItem('oak-key'); } catch (err) {}
+    const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   acctTop();
   if (ACCT.fresh || ACCT.dead) acctOpen();
 }
@@ -4919,12 +4924,18 @@ function acctRender() {
   if (me) {
     el.innerHTML = `<h3 id="acctTitle">${ACCT.fresh ? `Welcome, ${esc(me)}` : `You're ${esc(me)}`}</h3>
       <p>${ACCT.fresh ? `This device is now signed in as <b>${esc(me)}</b>.` : `This device plays as <b>${esc(me)}</b>.`} Your scavenging runs count for the camp, and nobody else can make them as you.</p>
-      <p class="small">On your phone? Add this page to your Home Screen so it stays signed in. On a new device, just open your link from Sam again.</p>
-      <div class="row"><button class="btn" type="button" id="aPlay">Play as ${esc(me)}</button><button class="btn ghost" type="button" id="aOut">Not me</button></div>`;
+      <p class="small">Opened this inside Instagram? Tap <b>Copy my link</b> and paste it into Safari or Chrome, or use Instagram's "Open in browser". Then add the page to your Home Screen so it stays signed in.</p>
+      <div class="row"><button class="btn" type="button" id="aPlay">Play as ${esc(me)}</button><button class="btn ghost" type="button" id="aCopy">Copy my link</button></div>
+      <p class="small"><a href="#" id="aOut">Not you? Sign this device out</a></p>`;
+    $('aCopy').onclick = async () => { const b = $('aCopy'), link = acctLink(); let ok = false;
+      try { await navigator.clipboard.writeText(link); ok = true; } catch (err) {}
+      if (!ok) { const t = document.createElement('textarea'); t.value = link; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, link.length); try { ok = document.execCommand('copy'); } catch (err) {} t.remove(); }
+      b.textContent = ok ? 'Copied!' : 'Copy failed'; if (!ok) prompt('Copy your link:', link); setTimeout(() => { b.textContent = 'Copy my link'; }, 2200); };
     $('aPlay').onclick = () => { $('acctBox').close(); const e = people.find(p => p.d && p.d.name === me);
       if (e && playable(e)) startPlay(e); else { $('tq').value = me; $('tfind').requestSubmit(); } };
-    $('aOut').onclick = () => { if (!confirm(`Forget ${me} on this device? You'll need your link from Sam to sign back in.`)) return;
-      ACCT.key = null; ACCT.me = null; try { localStorage.removeItem('oak-key'); } catch (err) {} acctTop(); acctRender(); };
+    $('aOut').onclick = ev => { ev.preventDefault(); if (!confirm(`Forget ${me} on this device? You'll need your link from Sam to sign back in.`)) return;
+      ACCT.key = null; ACCT.me = null; try { localStorage.removeItem('oak-key'); } catch (err) {}
+      const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); acctTop(); acctRender(); };
   } else {
     el.innerHTML = `<h3 id="acctTitle">${ACCT.dead ? 'That link was replaced' : 'Your own survivor'}</h3>
       <p>${ACCT.dead ? 'Sam made a new link for that survivor, so the old one stopped working. DM <b>@surviveoakhaven</b> for your new one.'
