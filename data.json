@@ -21,14 +21,14 @@
     "🌾"
    ],
    [
-    "SHIP",
+    "CHECKPOINT",
     0,
-    "Deadly. Board the Mara and find what is moving in the hold.",
-    "ship",
-    "🚢"
+    "Hard, and we've been here before. Rifle rounds under the cots, the day before the horde.",
+    "checkpoint",
+    "🪖"
    ]
   ],
-  "how": "Comment HANGAR, FARM or SHIP (or its emoji) on the Day 33 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment HANGAR, FARM or CHECKPOINT (or its emoji) on the Day 33 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -1499,7 +1499,8 @@
    "crew": "6 fighters + 1 engineer",
    "reward": "A working ship",
    "name": "Cargo ship Mara",
-   "area": "Port"
+   "area": "Port",
+   "from_day": 999
   },
   {
    "poi": "prison",
