@@ -36,6 +36,13 @@ const LOOT = {
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
 const RARE_P = 0.025, RARE_PER_DAY = 2;
 const FISH_CASTS = 15, STRINGER = 5;              // casts per run, and fish a stringer holds
+// every fish gets a weight: most are ordinary, now and then a trophy. [species, lightest, heaviest] by how much food it is
+const FISH_SPECIES = { fish_bay: [null, ['mackerel', .5, 2.6], ['sea bass', 1, 6.5], ['striper', 5, 42]],
+                       fish_pond: [null, ['bluegill', .2, 1.4], ['largemouth bass', 1, 9.5], ['catfish', 2, 31]] };
+function fishWeight([, lo, hi]) {
+  const r = Math.random(), k = Math.random() < .03 ? Math.pow(r, .4) : Math.pow(r, 2.2);      // a trophy about one cast in thirty
+  return Math.round((lo + (hi - lo) * k) * 10) / 10;
+}
 const GEAR = [
   [{ kind: 'weapon', name: 'Crowbar', icon: 'club' }, 30], [{ kind: 'weapon', name: 'Machete', icon: 'blade' }, 20],
   [{ kind: 'weapon', name: 'Fire axe', icon: 'axe' }, 15], [{ kind: 'weapon', name: 'Boat hook', icon: 'hook' }, 10],
@@ -97,12 +104,24 @@ export default {
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
         run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
         const [item, lo, hi] = roll(LOOT[kind]), amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
-        if (amt) { run.f.push([item, amt]); if (fish) run.fk = (run.fk || 0) + 1; }
+        let catchOf = null;
+        if (amt && fish) {                                      // a fish is only yours once it's landed: it waits on the line until /land
+          const sp = item === 'Food' ? (FISH_SPECIES[kind] || [])[amt] : null;
+          catchOf = sp ? { species: sp[0], lb: fishWeight(sp) } : null;
+          run.pf = [item, amt, catchOf ? catchOf.species : null, catchOf ? catchOf.lb : null];
+        } else if (amt) run.f.push([item, amt]);
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
         const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
-        return json({ item: amt ? item : null, amt, gear, note, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        return json({ item: amt ? item : null, amt, gear, note, fish: catchOf, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+      }
+      if (path === '/land') {                                    // the fish on the line made it onto the stringer
+        if (!run.pf) return json({ token: body.token });
+        const [item, amt, species, lb] = run.pf; run.pf = null;
+        run.f.push([item, amt]); run.fk = (run.fk || 0) + 1;
+        if (species) (run.fw = run.fw || []).push([species, lb]);
+        return json({ landed: true, token: await sign(key, run) });
       }
       if (path === '/finish') {
         if (Date.now() - run.t0 < MIN_RUN_MS) return json({ error: 'too quick' }, 400);
@@ -128,7 +147,7 @@ export default {
         if (gear.length) t.gear = (t.gear || 0) + gear.length;
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
-        t.log.push({ who: run.w, got: credited, at: Date.now(), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}) }); if (t.log.length > 300) t.log.shift();
+        t.log.push({ who: run.w, got: credited, at: Date.now(), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
         return json({ counted: true, credited, bonus, gear, note, camp: t.camp, cap, open, share: sh.name, next: sh.next, full: campFull(t.camp, open), runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
