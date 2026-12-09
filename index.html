@@ -2810,6 +2810,9 @@ function buildBG() {
   { const ly = shoreY(1010) + 2; P(x, 1006, ly + 2, '#8a6a44', 1, 7); P(x, 1013, ly + 2, '#8a6a44', 1, 7); P(x, 1005, ly - 4, '#d8d6cc', 10, 6); P(x, 1004, ly - 6, '#b8302a', 12, 2); P(x, 1007, ly - 3, '#1c2a34', 6, 2); }
   { const uy = shoreY(870) + 4; for (let a = -4; a <= 4; a++) P(x, 866 + a, uy + Math.abs(a) / 2 | 0, (a + 4) % 2 ? '#e8e4da' : '#2a6aa8'); P(x, 866, uy, '#5a5a5a', 6, 1); }
   DRY.push([850, 100, 64, 28], [976, 46, 40, 32], [898, 414, 72, 232], [966, 370, 14, 14]);
+  PIER_DECK.push([852, 61, 44, 9], [850, 119, 60, 6]);   // the two docks below the airfield: walk out and fish off the ends
+  FISH_SPOTS.push({ id: 'fish:dockn', name: 'the airfield dock', water: 'bay', stand: [893, 66], bob: [928, 64], flip: false },
+                  { id: 'fish:marina', name: 'the marina dock', water: 'bay', stand: [906, 122], bob: [938, 125], flip: false });
   SHORE = SHORE.filter(p => !DRY.some(r => inRect(p % W, (p / W) | 0, r)));
   SHORE2 = SHORE2.filter(p => !DRY.some(r => inRect(p % W, (p / W) | 0, r)));
 
@@ -4755,7 +4758,7 @@ function startPlay(e) {
   $('world').scrollIntoView({ block: 'center', behavior: 'smooth' }); playHud();
 }
 function stopPlay() {
-  if (FISH.on) fishEnd('');
+  if (FISH.on || FISH.idle) fishEnd('', 0, true);
   if (!PLAY.on) return;
   const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset();
   if (e.mode === 'player') {                       // hand them back: in the yard they just carry on; out in town they head home (off screen)
@@ -4803,6 +4806,7 @@ function playStep() {
   if (K.has(' ') && !FISH.on) playSwing();
   if (K.has('e')) { if (fishNear(e) && !scavNear(e)) fishStart(); else scavTrySearch(); }
   if (FISH.on) { fishStep(e, m > .15, K.has(' ') || PLAY.reelHeld); }
+  else if (FISH.idle) { if (m > .15 || !fishNear(e)) fishLeave(); else { CAM_W = 76; centerOn((e.x + FISH.s.bob[0]) / 2, (e.y + FISH.s.bob[1]) / 2 - 3); PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.round(PLAY.T.reach * Math.min(3.4, 1.4 + (performance.now() - FISH.since) / 12000)); } }
   if (PLAY.twinBite > 0) PLAY.twinBite--;
   // the dead bite whoever they reach; the twins hit far harder than anything else out there
   let hit = false;
@@ -4871,7 +4875,7 @@ function playTune() {                               // the role's perk, then the
   T.biteP = Math.min(.95, (k.biteP || .7) + (night ? .15 : 0));
   T.reach = Math.round((night ? 70 : 50) * (k.reachMul || 1) * (horde ? 1.3 : 1));
   T.chase = night ? 1.9 : 1.6; T.horde = horde;
-  if (!SCAV.srch && !FISH.on) PLAY.reach = T.reach;
+  if (!SCAV.srch && !FISH.on && !FISH.idle) PLAY.reach = T.reach;
   const want = k.max || 10; if (PLAY.max !== want) { PLAY.max = want; PLAY.hp = Math.min(PLAY.hp, want); if (!PLAY.started) PLAY.hp = want; playHud(); }
   const mode = horde ? 'horde' : night ? 'night' : 'day';
   if (mode !== PLAY.mood) {
@@ -4969,7 +4973,7 @@ function acctRender() {
 }
 $('acctTop').addEventListener('click', acctOpen);
 acctRefresh();
-function scavReset() { if (FISH.on) fishEnd(''); if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
+function scavReset() { if (FISH.on || FISH.idle) fishEnd('', 0, true); if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
 async function scavStatus() {
   const who = PLAY.e && PLAY.e.d.name; if (!who) return;
   try { SCAV.status = await scavCall('/status?s=' + encodeURIComponent(who)); } catch (err) { SCAV.status = null; }
@@ -4982,7 +4986,8 @@ const shareNext = st => st && st.next ? ` More opens at ${SHARE_AT[st.next] || '
 function scavHud() {
   const st = SCAV.status, run = SCAV.run;
   $('pRuns').textContent = !st ? '' : st.full && !st.first ? (st.next ? `Camp's share is in · more at ${SHARE_AT[st.next]}` : 'Camp is full up today') : `Runs left today: ${st.runsLeft}/${st.runsPerDay}` + (st.full ? ' · first run still counts' : '');
-  const extra = run ? [run.gear && run.gear.name.toLowerCase(), run.note && 'a note'].filter(Boolean) : [];
+  const strg = run && run.stringer && run.stringer.length ? `${run.stringer.length} fish (+${run.stringer.reduce((a, f) => a + f[1], 0)} food)` : '';
+  const extra = run ? [strg, run.gear && run.gear.name.toLowerCase(), run.note && 'a note'].filter(Boolean) : [];
   $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') : '';
 }
 async function scavLeave() {                       // out the gate: a new run starts (counted, if there's a run and room left today)
@@ -5004,7 +5009,7 @@ async function scavLeave() {                       // out the gate: a new run st
 async function scavHome() {                        // back in the yard: drop off whatever you carried
   const run = SCAV.run; if (!run) return;
   SCAV.run = null; scavHud();
-  if (!run.finds.length && !run.gear && !run.note) return;   // empty-handed: that didn't use up a run
+  if (!run.finds.length && !run.gear && !run.note && !(run.stringer || []).length) return;   // empty-handed: that didn't use up a run
   if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
@@ -5022,9 +5027,9 @@ async function scavHome() {                        // back in the yard: drop off
   scavHud();
 }
 function scavDropped() {
-  if (FISH.on) fishEnd('');
+  if (FISH.on || FISH.idle) fishEnd('', 0, true);
   SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.noise = null;
-  if (SCAV.run && (SCAV.run.finds.length || SCAV.run.gear || SCAV.run.note)) scavToast('You dropped everything you were carrying' + (SCAV.run.gear || SCAV.run.note ? ', rare find and all.' : '.'));
+  if (SCAV.run && (SCAV.run.finds.length || SCAV.run.gear || SCAV.run.note || (SCAV.run.stringer || []).length)) scavToast('You dropped everything you were carrying' + (SCAV.run.gear || SCAV.run.note ? ', rare find and all.' : (SCAV.run.stringer || []).length ? ', fish and all.' : '.'));
   SCAV.run = null; scavHud();
 }
 function scavNear(e) {
@@ -5090,39 +5095,49 @@ function scavStep(e, moving) {
       setTimeout(() => { if (!SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
     }
   }
-  const near = scavNear(e), fn = !near && !FISH.on && fishNear(e), show = (!!near || !!fn) && !SCAV.srch && !FISH.on, lbl = fn ? 'FISH' : 'SEARCH';
+  const near = scavNear(e), fn = !near && !FISH.on && fishNear(e), show = (!!near || !!fn) && !SCAV.srch && !FISH.on, lbl = fn ? (FISH.idle ? 'CAST' : 'FISH') : 'SEARCH';
   if (show !== SCAV.btn || lbl !== SCAV.lbl) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; $('pSearch').textContent = lbl; }
 }
 // ---- fishing: walk out on a pier or up to the pond, cast, wait out the nibbles, HOOK on the bite, then reel without snapping
 // the line. Standing still and splashing carries: the dead drift toward the noise, more the longer the fight goes on.
-// Each spot can be fished once per run, a catch is one of your three armfuls, and the scavenging server decides what's on the line.
+// Cast as often as you like: fish go on a stringer (5 fish), separate from your three armfuls, and the server decides what's on the line.
 const FISH_NAMES = { bay: ['an old boot', 'a mackerel', 'a sea bass', 'a striper'], pond: ['a tangle of weeds', 'a bluegill', 'a largemouth bass', 'a catfish'] };
 const FISH_LOCAL = { fish_bay: [[null, 0, 15], ['Food', 1, 40], ['Food', 2, 30], ['Food', 3, 12], ['Ammo', 3, 3]], fish_pond: [[null, 0, 8], ['Food', 1, 45], ['Food', 2, 33], ['Food', 3, 14]] };
+const STRINGER = 5;
 function fishNear(e) {
   if (!e || !SCAV.run || inFence(e.x, e.y)) return null;
-  return FISH_SPOTS.find(s => !SCAV.run.searched.has(s.id) && Math.hypot(s.stand[0] - e.x, s.stand[1] - e.y) < 12) || null;
+  return FISH_SPOTS.find(s => Math.hypot(s.stand[0] - e.x, s.stand[1] - e.y) < 12) || null;
 }
 function fishStart() {
   const e = PLAY.e, s = fishNear(e), run = SCAV.run; if (!s || FISH.on || SCAV.srch || !run) return;
-  if (run.finds.length >= 3) { scavToast('Your arms are full. Take it back to the yard.'); return; }
-  if (run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
-  run.searched.add(s.id);                                   // one cast per spot per run, whatever happens on the line
-  Object.assign(FISH, { on: true, s, phase: 'walk', t0: performance.now(), wait: 2200 + rand() * 3800, tension: .3, prog: 0, slack: 0, surge: 0, nibble: 0, res: null, str: .7, bpos: null });
-  $('pAtk').textContent = 'HOOK'; PLAY.fishZi = zi;
-  if (!PLAY.fishWarned) { PLAY.fishWarned = true; scavToast('Splashing carries. Keep an eye on the shore while you fish.', 3600); }
+  run.stringer = run.stringer || [];
+  if (run.stringer.length >= STRINGER) { scavToast('Your stringer is full. Take the fish back to the yard.'); return; }
+  if ((run.casts || 0) >= 15) { scavToast("Out of bait for this trip. Head back to the yard."); return; }
+  run.casts = (run.casts || 0) + 1;
+  const again = FISH.idle && FISH.s === s;                    // still standing at the same spot: keep the zoom and the noise
+  if (!again) { PLAY.fishZi = zi; FISH.since = performance.now(); }
+  FISH.idle = false;
+  Object.assign(FISH, { on: true, s, phase: again ? 'cast' : 'walk', t0: performance.now(), wait: 2200 + rand() * 3800, tension: .3, prog: 0, slack: 0, surge: 0, nibble: 0, res: null, str: .7, bpos: null, cast: run.casts });
+  $('pAtk').textContent = 'HOOK';
+  if (!PLAY.fishWarned) { PLAY.fishWarned = true; scavToast(`Fish go on your stringer (${STRINGER} fit). Splashing carries, so keep an eye on the shore.`, 4200); }
 }
-function fishEnd(msg, ms) {
-  FISH.on = false; FISH.phase = null; CAM_W = 0; $('pFish').hidden = true; $('pAtk').textContent = 'HIT'; PLAY.reelHeld = false;
-  if (PLAY.fishZi != null) setZoom(PLAY.fishZi, PLAY.e.x, PLAY.e.y);
-  setTimeout(() => { if (!FISH.on && !SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);   // the noise hangs in the air a moment
-  if (msg) scavToast(msg, ms || 3400);
+function fishEnd(msg, ms, leave) {
+  const stay = !leave && FISH.s && PLAY.on && PLAY.e && !PLAY.down;    // between casts you stay put, zoomed in, and the noise keeps building
+  FISH.on = false; FISH.phase = null; FISH.idle = stay; $('pFish').hidden = true; $('pAtk').textContent = 'HIT'; PLAY.reelHeld = false;
+  if (!stay) fishLeave();
+  if (msg) scavToast(msg + (stay && SCAV.run && (SCAV.run.stringer || []).length < STRINGER ? ' Tap CAST to go again.' : ''), ms || 3400);
   scavHud();
+}
+function fishLeave() {                                       // walking off the pier: zoom back out, and the noise fades
+  FISH.idle = false; CAM_W = 0;
+  if (PLAY.fishZi != null && PLAY.e) setZoom(PLAY.fishZi, PLAY.e.x, PLAY.e.y);
+  setTimeout(() => { if (!FISH.on && !FISH.idle && !SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
 }
 async function fishRoll(s) {                                 // what's on the line: asked the moment it's hooked
   const run = SCAV.run, kind = 'fish_' + s.water;
   if (run && run.counted) {
     try {
-      const r = await scavCall('/search', { token: run.token, spot: s.id, kind });
+      const r = await scavCall('/search', { token: run.token, spot: s.id + '#' + FISH.cast, kind });
       if (r.token) run.token = r.token;
       if (!r.error) return { item: r.item, amt: r.amt || 0, gear: r.gear || null, note: r.note || null };
     } catch (err) {}
@@ -5141,7 +5156,7 @@ function fishTap() {
 }
 function fishStep(e, moving, held) {
   const F = FISH, s = F.s, now = performance.now(), dt = now - F.t0;
-  if (moving && F.phase !== 'walk') return fishEnd(F.phase === 'reel' ? 'You let it go.' : '');
+  if (moving && F.phase !== 'walk') return fishEnd(F.phase === 'reel' ? 'You let it go.' : '', 0, true);
   if (F.phase === 'walk') { if (moveToward(e, s.stand[0], s.stand[1], .5)) { e.flip = s.flip; F.phase = 'cast'; F.t0 = now; F.since = now; } return; }
   CAM_W = 76; centerOn((e.x + s.bob[0]) / 2, (e.y + s.bob[1]) / 2 - 3);
   e.fh = Math.atan2(s.bob[1] - e.y, s.bob[0] - e.x);         // at night the flashlight points at the bobber
@@ -5169,8 +5184,13 @@ function fishStep(e, moving, held) {
     if (F.slack > 90) return fishEnd('The line went slack and it threw the hook.');
     if (F.prog >= 1 && F.res) {
       const r = F.res, names = FISH_NAMES[s.water], what = r.item === 'Food' ? names[Math.min(3, r.amt)] : r.item === 'Ammo' ? 'a rusted tackle box with some shells in it' : names[0];
-      scavShow({ x: e.x, y: e.y - 2 }, r);
-      return fishEnd(r.item ? `You landed ${what}!` : `You reeled in ${what}.`, 3800);
+      const run = SCAV.run;
+      if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt]);
+      else if (run && r.item && r.amt) run.finds.push([r.item, r.amt]);          // the tackle box's shells go in your arms
+      SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 150 });
+      if (r.gear && run) { run.gear = r.gear; scavToast(`Rare find on the line: a ${r.gear.name.toLowerCase()}!`, 4200); }
+      const n = run ? run.stringer.length : 0;
+      return fishEnd((r.item ? `You landed ${what}!` : `You reeled in ${what}.`) + (n >= STRINGER ? ' Your stringer is full: take them home.' : r.item === 'Food' ? ` ${n} of ${STRINGER} on the stringer.` : ''), 3800);
     }
   }
 }
