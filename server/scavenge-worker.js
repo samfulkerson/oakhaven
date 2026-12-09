@@ -9,6 +9,10 @@
 // A run in progress lives in a signed token the browser holds (nothing is written until the haul is dropped off), so the
 // free KV write allowance only gets one write per finished run. The signing key is made by the worker itself on first use
 // and kept in KV: nobody ever has to copy or paste it.
+//
+// Personal links: Sam DMs each survivor their own link (surviveoakhaven.com/?k=...). Once a survivor's link has been handed
+// out, only that link makes counted runs as them. Sam gets the links from /admin.html with his own private admin key
+// (KV "admin-key"). "New link" bumps the survivor's version (KV "lv:<name>"), which kills the old link.
 
 // ---- the knobs: change these numbers to rebalance (then Save and deploy in the Cloudflare dashboard)
 const RUNS_PER_SURVIVOR = 3;
@@ -63,9 +67,12 @@ export default {
       }
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
+      if (path === '/link' || path.startsWith('/admin/')) return json(...await links(path, body, env, key, game));
       if (path === '/start') {
         const who = String(body.survivor || '');
         if (!game.names.has(who)) return json({ error: 'unknown survivor' }, 400);
+        const lv = await env.SCAV.get('lv:' + who);       // this survivor has had their link: only it counts
+        if (lv != null) { const l = await verify(key, body.key); if (!l || l.k !== 'l' || l.n !== who || l.v !== +lv) return json({ counted: false, why: 'owned' }); }
         const t = await tally(env, game.day);
         if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0 });
         const sh = shareOf(game, t), first = !(t.per[who] || 0);
@@ -153,8 +160,39 @@ async function gameData(env) {
   const names = new Set((d.survivors || []).filter(s => s.status !== 'dead' && s.status !== 'away' && (s.joined || 1) <= d.day).map(s => s.name));
   const notes = {}, noteWhat = {};
   for (const n of d.notes || []) if (n.scav && !n.found_day && n.dest) { notes[n.dest] = n.id; noteWhat[n.dest] = n.what; }
-  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
+  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat,
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
+}
+// ---- personal links
+const linkFor = async (key, name, v) => SITE + '/?k=' + await sign(key, { k: 'l', n: name, v });
+function sameStr(a, b) { a = String(a || ''); b = String(b || ''); if (!a || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+async function links(path, body, env, key, game) {
+  if (path === '/link') {                                  // which survivor is this link for (and is it still the current one)?
+    const l = await verify(key, body.key);
+    if (!l || l.k !== 'l') return [{ ok: false }];
+    const lv = await env.SCAV.get('lv:' + l.n);
+    return [{ ok: lv == null || +lv === l.v, survivor: l.n }];
+  }
+  if (!sameStr(body.admin, await env.SCAV.get('admin-key'))) return [{ error: 'not allowed' }, 403];
+  if (path === '/admin/list') {
+    const out = [];
+    for (const r of game.roster) { const lv = await env.SCAV.get('lv:' + r.name); out.push({ ...r, sent: lv != null, link: lv != null ? await linkFor(key, r.name, +lv) : null }); }
+    return [{ day: game.day, survivors: out }];
+  }
+  const name = String(body.name || ''), r = game.roster.find(r => r.name === name);
+  if (!r) return [{ error: 'No survivor by that name.' }, 404];
+  const lv = await env.SCAV.get('lv:' + name);
+  if (path === '/admin/issue') {                           // copying a survivor's link for the first time locks them to it
+    if (lv == null) await env.SCAV.put('lv:' + name, '0');
+    return [{ link: await linkFor(key, name, lv == null ? 0 : +lv) }];
+  }
+  if (path === '/admin/revoke') {                          // a new link; the old one stops working
+    const v = (lv == null ? 0 : +lv) + 1; await env.SCAV.put('lv:' + name, String(v));
+    return [{ link: await linkFor(key, name, v) }];
+  }
+  if (path === '/admin/unlock') { await env.SCAV.delete('lv:' + name); return [{ ok: true }]; }   // back to open: anyone can play them
+  return [{ error: 'not found' }, 404];
 }
 // ---- signed run tokens (HMAC-SHA256); the key is generated once and kept in KV
 let KEY = null;
