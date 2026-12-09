@@ -4855,6 +4855,7 @@ window.addEventListener('keydown', ev => {
   if (k === 'escape') { stopPlay(); return; }
   if (PLAY_KEYS.has(k)) { ev.preventDefault(); PLAY.keys.add(k); }
   if (k === 'e') scavTrySearch();                  // a quick tap counts too
+  if (k === ' ' && FISH.on && !ev.repeat) fishTap();   // Space sets the hook on a bite (and is too early before one)
 });
 window.addEventListener('keyup', ev => PLAY.keys.delete(ev.key.toLowerCase()));
 window.addEventListener('blur', () => PLAY.keys.clear());
@@ -5164,7 +5165,7 @@ function fishEnd(msg, ms, leave) {
   const stay = !leave && FISH.s && PLAY.on && PLAY.e && !PLAY.down;    // between casts you stay put, zoomed in, and the noise keeps building
   FISH.on = false; FISH.phase = null; FISH.idle = stay; $('pFish').hidden = true; $('pAtk').textContent = 'HIT'; PLAY.reelHeld = false;
   if (!stay) fishLeave();
-  if (msg) scavToast(msg + (stay && SCAV.run && (SCAV.run.stringer || []).length < STRINGER ? ' Tap CAST to go again.' : ''), ms || 3400);
+  if (msg) scavToast(msg + (stay && SCAV.run && (SCAV.run.stringer || []).length < STRINGER ? (matchMedia('(pointer:coarse)').matches ? ' Tap CAST to go again.' : ' Press E to go again.') : ''), ms || 3400);
   scavHud();
 }
 function fishLeave() {                                       // walking off the pier: zoom back out, and the noise fades
@@ -5189,7 +5190,7 @@ function fishTap() {
   const F = FISH;
   if (F.phase === 'bite') {
     F.phase = 'reel'; F.t0 = performance.now(); $('pAtk').textContent = 'REEL'; $('pFish').hidden = false;
-    scavToast('Hooked! Hold REEL, but ease off before the line snaps.', 2600);
+    scavToast(`Hooked! Hold ${matchMedia('(pointer:coarse)').matches ? 'REEL' : 'SPACE'}, but ease off before the line snaps.`, 2600);
     fishRoll(F.s).then(r => { F.res = r; F.str = r.item === 'Food' ? [.5, .5, .8, 1.15][r.amt] || 1 : r.item ? .7 : .3; });
   } else if (F.phase === 'wait') fishEnd('Too early. You yanked it right out of the water.', 2400);
 }
