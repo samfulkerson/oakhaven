@@ -152,10 +152,15 @@ canvas#world.dragging{cursor:grabbing}
 .playui .fishbar .fw{text-align:center;margin-top:2px;color:#f0d070;letter-spacing:.08em}
 .playui .fishbar.hot .fn{background:#ff5a3c}
 .playui .srch{position:absolute;right:34px;bottom:128px;width:64px;height:64px;border-radius:50%;background:rgba(224,180,74,.7);border:2px solid rgba(255,255,255,.35);color:#1a1408;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
-.playui .ptoast{position:absolute;left:50%;top:38%;transform:translateX(-50%);max-width:86%;text-align:center;font-family:var(--f-head);font-weight:600;font-size:13px;line-height:1.35;color:#fff;background:rgba(10,13,15,.88);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}
-@media (max-width:600px){.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .pinfo{top:calc(128px + env(safe-area-inset-top, 0px))}}
+.playui .ptoast{position:absolute;left:50%;top:calc(var(--ptop,46px) + 88px);transform:translateX(-50%);max-width:86%;text-align:center;font-family:var(--f-head);font-weight:600;font-size:13px;line-height:1.35;color:#fff;background:rgba(10,13,15,.88);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}
+@media (max-width:600px){.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .pinfo{top:calc(128px + env(safe-area-inset-top, 0px))}.screen.playing .playui .ptoast{top:calc(188px + env(safe-area-inset-top, 0px))}}
 @media (pointer:fine){.playui .stick,.playui .atk,.playui .srch{display:none}}
 @media (pointer:coarse){.playui .hint{display:none}}
+.playui .fishkeys{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;font-family:var(--f-mono);font-size:11.5px;color:#e6ebed;background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:7px 12px;white-space:nowrap;pointer-events:none}
+.playui .fishkeys kbd{font-family:var(--f-mono);font-size:10.5px;font-weight:700;color:#10151a;background:#e6ebed;border-radius:3px;padding:1px 6px;margin-right:5px;box-shadow:0 2px 0 #8a9499}
+.playui .fishkeys b{color:#f0d070;font-weight:700}
+.playui.fishing .hint{display:none}
+@media (pointer:coarse){.playui .fishkeys{display:none}}
 .screen .hud,.screen .ctrls,.screen .studiobar{z-index:2}
 .scavlive{white-space:nowrap}
 .scavboard{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -440,6 +445,7 @@ footer a{color:var(--muted)}
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
               <div class="ptoast" id="pToast"></div>
               <button type="button" class="atk" id="pAtk">HIT</button>
+              <div class="fishkeys" id="pFishKeys" hidden></div>
               <div class="hint">WASD / arrows to move · Space to swing (or reel) · E to search or fish · Esc to stop</div>
               <div class="down" id="pDown">Knocked down</div>
               <div class="fishbar" id="pFish" hidden><div class="fl">LINE</div><div class="ft"><i class="fz"></i><i class="fn"></i></div><div class="fl">REELED</div><div class="fp"><i></i></div><div class="fw" id="pFishTxt"></div></div>
@@ -4810,7 +4816,8 @@ function playStep() {
   if (K.has(' ') && !FISH.on) playSwing();
   if (K.has('e')) { if (fishNear(e) && !scavNear(e)) fishStart(); else scavTrySearch(); }
   if (FISH.on) { fishStep(e, m > .15, K.has(' ') || PLAY.reelHeld); }
-  else if (FISH.idle) { if (m > .15 || !fishNear(e)) fishLeave(); else { CAM_W = 76; centerOn((e.x + FISH.s.bob[0]) / 2, (e.y + FISH.s.bob[1]) / 2 - 3); PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.round(PLAY.T.reach * Math.min(3.4, 1.4 + (performance.now() - FISH.since) / 12000)); } }
+  else if (FISH.idle) { if (m > .15 || !fishNear(e)) fishLeave(); else { CAM_W = fishZoom(); centerOn((e.x + FISH.s.bob[0]) / 2, (e.y + FISH.s.bob[1]) / 2 - 3); PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.round(PLAY.T.reach * Math.min(3.4, 1.4 + (performance.now() - FISH.since) / 12000)); } }
+  fishKeys();
   if (PLAY.twinBite > 0) PLAY.twinBite--;
   // the dead bite whoever they reach; the twins hit far harder than anything else out there
   let hit = false;
@@ -5004,7 +5011,7 @@ async function scavLeave() {                       // out the gate: a new run st
     if (r.counted) { run.counted = true; run.token = r.token; }
     else run.why = r.why || 'off';
   } catch (err) { run.why = 'offline'; }
-  if (run.why === 'nolink') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `Just exploring: only ${PLAY.e.d.name}'s own link from Sam brings finds home. Yours? DM @surviveoakhaven.`, 5200);
+  if (run.why === 'nolink') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `Just exploring: only ${PLAY.e.d.name}'s own survivor link brings finds home. Need yours? DM @surviveoakhaven.`, 5200);
   else if (run.why === 'owned') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `${PLAY.e.d.name} has their own link from Sam, so only they can bring finds home. You can still explore.`, 5200);
   else if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. You can still explore, but finds won't go to the camp.`, 4500);
   else if (run.why === 'full') scavToast((run.next ? `The camp has hauled in all it can for now.${shareNext(run)}` : 'The camp has hauled in all it can today.') + " You can still explore, but finds won't count until then.", 5200);
@@ -5112,6 +5119,18 @@ const FISH_SP = { bay: [null, ['mackerel', .5, 2.6], ['sea bass', 1, 6.5], ['str
 const fishLocalLb = ([, lo, hi]) => { const r = rand(), k = rand() < .03 ? Math.pow(r, .4) : Math.pow(r, 2.2); return Math.round((lo + (hi - lo) * k) * 10) / 10; };
 const FISH_LOCAL = { fish_bay: [[null, 0, 15], ['Food', 1, 40], ['Food', 2, 30], ['Food', 3, 12], ['Ammo', 3, 3]], fish_pond: [[null, 0, 8], ['Food', 1, 45], ['Food', 2, 33], ['Food', 3, 14]] };
 const STRINGER = 5;
+const fishZoom = () => matchMedia('(pointer:coarse)').matches ? 76 : 128;   // phones zoom in close; desktop stays wider
+function fishKeys() {                                       // desktop: what the keys do right now while you fish
+  const ph = FISH.on ? FISH.phase : FISH.idle ? 'idle' : null, k = t => `<kbd>${t}</kbd>`;
+  const html = !ph || ph === 'walk' ? '' :
+    ph === 'cast' || ph === 'wait' ? `<span>${k('SPACE')}hook when the bobber goes under</span><span>Too early and it spooks</span><span>${k('WASD')}walk away</span>` :
+    ph === 'bite' ? `<span><b>BITE!</b></span><span>${k('SPACE')}<b>hook it now</b></span>` :
+    ph === 'reel' ? `<span>${k('HOLD SPACE')}reel in</span><span>let go when the line turns red</span><span>don't let it go slack</span>` :
+    `<span>${k('E')}cast again</span><span>${k('WASD')}walk away</span><span>stringer ${(SCAV.run && SCAV.run.stringer || []).length}/${STRINGER}</span>`;
+  if (html === FISH.keysHtml) return;
+  FISH.keysHtml = html; const el = $('pFishKeys'); el.innerHTML = html; el.hidden = !html;
+  $('playUI').classList.toggle('fishing', !!html);
+}
 function fishNear(e) {
   if (!e || !SCAV.run || inFence(e.x, e.y)) return null;
   return FISH_SPOTS.find(s => Math.hypot(s.stand[0] - e.x, s.stand[1] - e.y) < 12) || null;
@@ -5137,7 +5156,7 @@ function fishEnd(msg, ms, leave) {
   scavHud();
 }
 function fishLeave() {                                       // walking off the pier: zoom back out, and the noise fades
-  FISH.idle = false; CAM_W = 0;
+  FISH.idle = false; CAM_W = 0; fishKeys();
   if (PLAY.fishZi != null && PLAY.e) setZoom(PLAY.fishZi, PLAY.e.x, PLAY.e.y);
   setTimeout(() => { if (!FISH.on && !FISH.idle && !SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
 }
@@ -5166,7 +5185,7 @@ function fishStep(e, moving, held) {
   const F = FISH, s = F.s, now = performance.now(), dt = now - F.t0;
   if (moving && F.phase !== 'walk') return fishEnd(F.phase === 'reel' ? 'You let it go.' : '', 0, true);
   if (F.phase === 'walk') { if (moveToward(e, s.stand[0], s.stand[1], .5)) { e.flip = s.flip; F.phase = 'cast'; F.t0 = now; F.since = now; } return; }
-  CAM_W = 76; centerOn((e.x + s.bob[0]) / 2, (e.y + s.bob[1]) / 2 - 3);
+  CAM_W = fishZoom(); centerOn((e.x + s.bob[0]) / 2, (e.y + s.bob[1]) / 2 - 3);
   e.fh = Math.atan2(s.bob[1] - e.y, s.bob[0] - e.x);         // at night the flashlight points at the bobber
   // the zombie twist: the splashing carries, and it carries further the longer you're out there
   PLAY.noise = { x: e.x, y: e.y };
