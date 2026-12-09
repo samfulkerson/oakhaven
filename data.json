@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 32,
- "followers": 129,
+ "day": 33,
+ "followers": 130,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 32. Food lasts one more day, water for two. The horde reaches the fence in three. Where do we send the runs?",
+  "q": "Day 33. Food and water last two days, and the horde reaches the fence on Day 35. Where do we send the crew?",
   "opts": [
    [
     "HANGAR",
     0,
-    "Gary's crew found nothing here yesterday. Worth a second look?",
+    "Medium, and we've been here before. Known ground, fewer surprises.",
     "hangar",
     "🛩"
    ],
    [
-    "FREIGHT",
+    "FARM",
     0,
-    "Nothing found here yesterday. Unit 14 still sits in the ditch.",
-    "freight",
-    "🚂"
+    "Easy run, low risk, already visited. A quiet day, if we're lucky.",
+    "farm",
+    "🌾"
    ],
    [
-    "HARDWARE",
+    "SHIP",
     0,
-    "Easy run, and we've been before. Safer, but what's left is unknown.",
-    "hardware",
-    "🔨"
+    "Deadly. Board the Mara and find what is moving in the hold.",
+    "ship",
+    ""
    ]
   ],
-  "how": "Comment HANGAR, FREIGHT or HARDWARE (or its emoji) on the Day 32 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment HANGAR, FARM or SHIP (or its emoji) on the Day 33 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -263,7 +263,7 @@
    "role": "Radio Operator",
    "bio": "Seth manages e-commerce by day and knows his way around IT, so he's ready to keep the radios humming.",
    "joined": 2,
-   "day_outings": 3,
+   "day_outings": 4,
    "gear": [
     {
      "kind": "weapon",
@@ -337,9 +337,9 @@
    "away_note": "leading the trip north to Millbrook",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "Albin's fine. Steve's making him rest it anyway.",
-    "Millbrook's on the signs now. Twenty miles.",
-    "Hatchets in the bed. Asa's grinning. First time all week."
+    "There are people here. Real people. Lights on, coffee on.",
+    "Dottie says hello. She says we look terrible.",
+    "Staying the night in the museum. Warm for once."
    ]
   },
   {
@@ -349,7 +349,7 @@
    "bio": "Gabe is a doctor who plans to keep the whole camp patched up, since the apocalypse is just a bad case of Monday.",
    "joined": 4,
    "day_outings": 3,
-   "outings": 2,
+   "outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -365,7 +365,14 @@
    "bio": "Mateen swapped spreadsheets for seed packets and intends to keep the entire camp fed and green.",
    "joined": 4,
    "outings": 2,
-   "day_outings": 4
+   "day_outings": 4,
+   "gear": [
+    {
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
+    }
+   ]
   },
   {
    "name": "Jeremy",
@@ -480,9 +487,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "Albin's fine. Steve's making him rest it anyway.",
-    "Millbrook's on the signs now. Twenty miles.",
-    "Hatchets in the bed. Asa's grinning. First time all week."
+    "There are people here. Real people. Lights on, coffee on.",
+    "Dottie says hello. She says we look terrible.",
+    "Staying the night in the museum. Warm for once."
    ]
   },
   {
@@ -697,7 +704,7 @@
    "bio": "Amnic0re is a server repair tech who spent his spare time doomsday prepping, and now finally gets to use it.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 2
+   "outings": 3
   },
   {
    "name": "John",
@@ -715,7 +722,7 @@
    "bio": "Vic is a blacksmith with a taste for big rewards, aiming for the Hangar and maybe the Farm on the way back.",
    "joined": 11,
    "day_outings": 4,
-   "outings": 2,
+   "outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -750,9 +757,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "Albin's fine. Steve's making him rest it anyway.",
-    "Millbrook's on the signs now. Twenty miles.",
-    "Hatchets in the bed. Asa's grinning. First time all week."
+    "There are people here. Real people. Lights on, coffee on.",
+    "Dottie says hello. She says we look terrible.",
+    "Staying the night in the museum. Warm for once."
    ]
   },
   {
@@ -799,9 +806,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "Albin's fine. Steve's making him rest it anyway.",
-    "Millbrook's on the signs now. Twenty miles.",
-    "Hatchets in the bed. Asa's grinning. First time all week."
+    "There are people here. Real people. Lights on, coffee on.",
+    "Dottie says hello. She says we look terrible.",
+    "Staying the night in the museum. Warm for once."
    ]
   },
   {
@@ -848,9 +855,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "Albin's fine. Steve's making him rest it anyway.",
-    "Millbrook's on the signs now. Twenty miles.",
-    "Hatchets in the bed. Asa's grinning. First time all week."
+    "There are people here. Real people. Lights on, coffee on.",
+    "Dottie says hello. She says we look terrible.",
+    "Staying the night in the museum. Warm for once."
    ],
    "away_hurt": {
     "injury": "claw marks down his forearm, stitched by Steve",
@@ -983,7 +990,7 @@
    "role": "Scout",
    "bio": "Mikhail was a detective before the apocalypse, so he'll spot trouble long before it spots him.",
    "joined": 28,
-   "day_outings": 4
+   "day_outings": 5
   },
   {
    "name": "Connor",
@@ -991,7 +998,7 @@
    "role": "Scavenger",
    "bio": "Connor digs through the ruins for supplies and asks nicely before he joins the fight.",
    "joined": 29,
-   "day_outings": 3
+   "day_outings": 4
   },
   {
    "name": "Percival",
@@ -1000,7 +1007,7 @@
    "bio": "A medic who cooks. Patches you up, then makes sure you eat something hot before you go back out.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 1
+   "day_outings": 2
   },
   {
    "name": "Krys",
@@ -1009,14 +1016,15 @@
    "bio": "Always keeps a cool head.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 1
+   "day_outings": 2
   },
   {
    "name": "Felipe",
    "ig": "felipe.m.mundel",
    "role": "Engineer",
    "bio": "Felipe is a civil servant who thinks the zombie apocalypse sounds like a fun idea.",
-   "joined": 32
+   "joined": 32,
+   "day_outings": 1
   }
  ],
  "runs": [
@@ -1213,11 +1221,11 @@
    "difficulty": "medium",
    "loot": "A crate of canned tuna from a split boxcar",
    "place": "Freight yard",
-   "done_day": 9,
+   "done_day": 32,
    "last_squad": [
-    "Sam",
-    "Victoria",
-    "Elder"
+    "Gabe",
+    "Vic",
+    "Amnic0re"
    ]
   },
   {
@@ -2122,37 +2130,37 @@
  "stock": [
   [
    "Food",
-   78,
+   115,
    200,
    "rations"
   ],
   [
    "Water",
-   107,
+   117,
    200,
    "rations"
   ],
   [
    "Fuel",
-   60,
+   63,
    200,
    "L"
   ],
   [
    "Ammo",
-   101,
+   110,
    500,
    "rds"
   ],
   [
    "Medicine",
-   40,
+   46,
    50,
    "doses"
   ],
   [
    "Scrap",
-   55,
+   65,
    200,
    "units"
   ],
@@ -4921,14 +4929,93 @@
    "notes": [
     "ski-end"
    ]
+  },
+  {
+   "day": 32,
+   "vote": {
+    "question": "Day 32. Food lasts one more day, water for two. The horde reaches the fence in three. Where do we send the runs?",
+    "results": {
+     "FREIGHT": 2
+    },
+    "winner": "FREIGHT",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DgtZYOIS37-/"
+   },
+   "outings": [
+    {
+     "target": "Freight yard",
+     "key": "freight",
+     "first": false,
+     "kind": "run",
+     "difficulty": "medium",
+     "squad": [
+      "Gabe",
+      "Vic",
+      "Amnic0re"
+     ],
+     "results": [
+      {
+       "name": "Gabe",
+       "ig": "camp_counselor_dlc",
+       "outcome": "ok"
+      },
+      {
+       "name": "Vic",
+       "ig": "victorioussecrt",
+       "outcome": "ok"
+      },
+      {
+       "name": "Amnic0re",
+       "ig": "andrew_nelson99",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Food": 37,
+    "Water": 10,
+    "Ammo": 9,
+    "Scrap": 10,
+    "Medicine": 6,
+    "Fuel": 3,
+    "Barricades": 0
+   },
+   "camp": [
+    "**Millbrook crew (radio):** Millbrook isn't dead. The lights are on. A little hydro dam on the river still turns, and a dozen people are holed up around the old museum. The woman who runs it came out to meet the truck with a shotgun and a thermos of coffee. Her name is Dottie. We are not the only ones left.",
+    "Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 48 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "Scavenging: 28 runs out on foot by followers playing as their survivors brought in +16 food, +13 scrap, +6 medicine, +13 water, +15 ammo. Busiest out there: Ben, Felipe, Weston.",
+    "Top scavenger today: Felipe, +15 brought home. Name them in the Reel.",
+    "Found note: Larry found a note nailed to a stall door at 4-H show barn while scavenging, from Earl, the barn manager. It's on the Found Notes page.",
+    "Rare find: Mateen found a fire axe scavenging at Hardware store. It's on their card now."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "Felipe & Percival → Fire Station 3 (08:40): +1 food",
+    "Connor & Krys → Fire Station 3 (10:15): nothing",
+    "Mikhail & Seth → Oakhaven Mall (15:05): +2 water"
+   ],
+   "notes": [
+    "scav_showbarn"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Water": 17,
-  "Ammo": 11,
-  "Food": 25,
-  "Scrap": 2,
+  "Food": 37,
+  "Water": 10,
+  "Ammo": 9,
+  "Scrap": 10,
+  "Medicine": 6,
   "Fuel": 3,
   "Barricades": 0
  },
@@ -5143,15 +5230,15 @@
   125
  ],
  "undead": {
-  "count": 28335,
+  "count": 28328,
   "last": {
-   "day": 31,
-   "killed": 6,
+   "day": 32,
+   "killed": 11,
    "turned": 4,
    "arrived": 0
   }
  },
- "last_run": 1796728179,
+ "last_run": 1796814002,
  "horde": {
   "day": 35,
   "week": 5,
@@ -5253,8 +5340,8 @@
   ]
  },
  "weather": {
-  "day": 32,
-  "kind": "fog"
+  "day": 33,
+  "kind": "clear"
  },
  "intel": {
   "horde_day": 28,
@@ -5534,7 +5621,11 @@
    "what": "a note nailed to a stall door",
    "by": "Earl, the barn manager",
    "text": "Let the animals out the back gate Thursday night. Couldn't feed them, couldn't stand to leave them penned.\n\nThe goats went straight for the fairground like they had somewhere to be.\n\nSomebody tell me that was the right thing.",
-   "scav": true
+   "scav": true,
+   "found_day": 32,
+   "found_by": "Larry",
+   "found_with": [],
+   "found_at": "showbarn"
   }
  ],
  "notes_from": 22,
@@ -5696,15 +5787,6 @@
  "season": "winter",
  "story_queue": [
   {
-   "day": 33,
-   "text": "**Millbrook crew (radio):** Millbrook isn't dead. The lights are on. A little hydro dam on the river still turns, and a dozen people are holed up around the old museum. The woman who runs it came out to meet the truck with a shotgun and a thermos of coffee. Her name is Dottie. We are not the only ones left.",
-   "away_talk": [
-    "There are people here. Real people. Lights on, coffee on.",
-    "Dottie says hello. She says we look terrible.",
-    "Staying the night in the museum. Warm for once."
-   ]
-  },
-  {
    "day": 34,
    "text": "**Millbrook crew (radio):** Dottie took Asa up to the second floor and opened the glass case. The greataxe is his. Then she brought out a binder. In the first week, the National Guard ran buses out of Fort Corran to collect people from the towns around here. Dottie wouldn't get on. Her husband, Gene, got on the last bus. It never came back, and neither did he. The lieutenant left the binder behind: the bus route, and a map of the Fort with the rear vehicle gate the buses used. She gave it to Asa and asked one thing. If you ever get inside, look for Gene. Before they left, she offered more: once the roads clear, Millbrook will trade with us.",
    "away_talk": [
@@ -5780,57 +5862,45 @@
   "percival_fly": "Percival",
   "percivalfly92": "Percival"
  },
- "camp_bonus": [
-  {
-   "item": "Food",
-   "amt": 2,
-   "why": "new survivors' packs"
-  },
-  {
-   "item": "Water",
-   "amt": 2,
-   "why": "new survivors' packs"
-  }
- ],
  "day_runs": {
-  "day": 32,
+  "day": 33,
   "runs": [
    {
     "time": "08:40",
-    "dest": "firestation",
+    "dest": "storage",
     "crew": [
      "Felipe",
-     "Percival"
-    ],
-    "find": {
-     "Food": 1
-    },
-    "event": "ok",
-    "line": "Felipe: Found 1 jars of peanut butter in a back room. Heading home."
-   },
-   {
-    "time": "10:15",
-    "dest": "firestation",
-    "crew": [
-     "Connor",
-     "Krys"
+     "Connor"
     ],
     "find": {},
     "event": "ok",
-    "line": "Connor: Picked clean. Nothing worth carrying. Heading home."
+    "line": "Felipe: Picked clean. Nothing worth carrying. Heading home."
+   },
+   {
+    "time": "11:50",
+    "dest": "firestation",
+    "crew": [
+     "Krys",
+     "Percival"
+    ],
+    "find": {
+     "Scrap": 1
+    },
+    "event": "ok",
+    "line": "Krys: Found 1 car doors for the fence. Heading home."
    },
    {
     "time": "15:05",
-    "dest": "mall",
+    "dest": "hunter",
     "crew": [
      "Mikhail",
-     "Seth"
+     "Frost"
     ],
     "find": {
-     "Water": 2
+     "Scrap": 3
     },
     "event": "ok",
-    "line": "Mikhail: Found 2 jugs of water under a sink. Heading home."
+    "line": "Mikhail: Found 3 armfuls of planks and bolts. Heading home."
    }
   ]
  }
