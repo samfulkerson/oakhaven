@@ -20,7 +20,7 @@ const RUNS_PER_SURVIVOR = 3;
 const SHARES = [[6, .25, 'Morning'], [12, .5, 'Afternoon'], [17, .75, 'Evening'], [22, 1, 'Late night']];
 const FIRST_RUN_ITEMS = 3;                      // everyone's first run of the day banks up to this many items, even when the share is full
 const CAMP_CAP = { Food: 15, Water: 10, Ammo: 20, Medicine: 3, Scrap: 10 };
-const SEARCHES_PER_RUN = 8;           // buildings one trip can search (the game also sends you home once you're carrying 3 finds)
+const SEARCHES_PER_RUN = 8;           // buildings one trip can search (the game also sends you home once your arms, or your pack, are full: 3 finds, up to 6 with a rucksack)
 const SEARCH_GAP_MS = 2500;           // a search takes a couple of seconds; faster than this isn't a person playing
 const MIN_RUN_MS = 20000;             // out the gate, somewhere, and back
 const RUN_TTL_MS = 45 * 60 * 1000;    // an abandoned run expires
@@ -35,6 +35,12 @@ const LOOT = {
 };
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
 const RARE_P = 0.025, RARE_PER_DAY = 2;
+// backpacks: their own, more common kind of find (a few a day across the camp). A bigger pack carries more finds per trip;
+// you only ever find one bigger than the one you've got, so nobody walks home with a pack they can't use
+const PACKS = [[{ kind: 'pack', name: 'Daypack', icon: 'pack', carry: 4 }, 60], [{ kind: 'pack', name: 'Hiking pack', icon: 'pack', carry: 5 }, 30],
+               [{ kind: 'pack', name: 'Military rucksack', icon: 'pack', carry: 6 }, 10]];
+const PACK_P = 0.04, PACK_PER_DAY = 4;
+const PACK_CARRY = Object.fromEntries(PACKS.map(([g]) => [g.name, g.carry]));
 const FISH_CASTS = 15, STRINGER = 5;              // casts per run, and fish a stringer holds
 // every fish gets a weight: most are ordinary, now and then a trophy. [species, lightest, heaviest] by how much food it is
 const FISH_SPECIES = { fish_bay: [null, ['mackerel', .5, 2.6], ['sea bass', 1, 6.5], ['striper', 5, 42]],
@@ -112,6 +118,10 @@ export default {
         } else if (amt) run.f.push([item, amt]);
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
+        else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P) {
+          const have = game.packs[run.w] || 3, bigger = PACKS.filter(([g]) => g.carry > have);
+          if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
+        }
         const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
         return json({ item: amt ? item : null, amt, gear, note, fish: catchOf, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
@@ -143,8 +153,8 @@ export default {
         }
         t.t0 = t.t0 || Date.now();
         t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
-        const gear = (run.g || []).filter(() => (t.gear || 0) < RARE_PER_DAY + 1);
-        if (gear.length) t.gear = (t.gear || 0) + gear.length;
+        const gear = (run.g || []).filter(g => g.kind === 'pack' ? (t.packs || 0) < PACK_PER_DAY + 1 : (t.gear || 0) < RARE_PER_DAY + 1);
+        for (const g of gear) if (g.kind === 'pack') t.packs = (t.packs || 0) + 1; else t.gear = (t.gear || 0) + 1;
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
         t.log.push({ who: run.w, got: credited, at: Date.now(), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}) }); if (t.log.length > 300) t.log.shift();
@@ -187,7 +197,9 @@ async function gameData(env) {
   const names = new Set((d.survivors || []).filter(s => s.status !== 'dead' && s.status !== 'away' && (s.joined || 1) <= d.day).map(s => s.name));
   const notes = {}, noteWhat = {};
   for (const n of d.notes || []) if (n.scav && !n.found_day && n.dest) { notes[n.dest] = n.id; noteWhat[n.dest] = n.what; }
-  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat,
+  const packs = {};                                         // the biggest pack each survivor already carries (3 = arms only)
+  for (const s of d.survivors || []) for (const g of s.gear || []) if (g.kind === 'pack') packs[s.name] = Math.max(packs[s.name] || 3, PACK_CARRY[g.name] || 4);
+  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
 }
