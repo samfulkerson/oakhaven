@@ -1236,6 +1236,22 @@ def keep_stockpile(data, outings, rng, new_day):
         best, n_best = haul.most_common(1)[0] if haul else (None, 0)
         if best and n_best > 0:
             notes.append(f"Top scavenger today: {best}, +{n_best} brought home. Name them in the Reel.")
+    caught = [(f[1], f[0], r.get("who")) for r in runs for f in (r.get("fish") or [])]
+    if caught:                                       # fishing: how many came home, and the biggest one
+        lb, sp, who = max(caught)
+        notes.append(f"Fishing: {len(caught)} fish landed and carried home. Biggest today: {who}'s {lb} lb {sp}.")
+    done_day = new_day - 1
+    if done_day % 7 == 0:                            # the fishing week ends: biggest of each kind, for the Reel
+        ws, best = done_day - 6, {}
+        for d in range(ws, done_day + 1):
+            for r in (runs if d == done_day else scavenged(d)[1]):
+                for sp, lb in (r.get("fish") or []):
+                    if sp not in best or lb > best[sp][0]: best[sp] = (lb, r.get("who"), d)
+        if best:
+            order = ["striper", "sea bass", "mackerel", "catfish", "largemouth bass", "bluegill"]
+            recs = "; ".join(f"{sp}: {best[sp][1]}, {best[sp][0]} lb" for sp in order if sp in best)
+            notes.append(f"Fishing records for the week (Days {ws}-{done_day}): {recs}. Name the winners in the Reel.")
+            data.setdefault("fish_records", []).append({"week": [ws, done_day], "best": {sp: {"who": w, "lb": lb, "day": d} for sp, (lb, w, d) in best.items()}})
     for r in runs:                                   # rare finds: the gear goes on the finder's card
         who = next((x for x in data.get("survivors", []) if x.get("name") == r.get("who")), None)
         for g in r.get("gear") or []:

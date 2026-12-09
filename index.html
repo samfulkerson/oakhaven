@@ -167,6 +167,10 @@ canvas#world.dragging{cursor:grabbing}
 .scavboard li small{color:var(--muted);font-size:12px}
 .scavboard p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
 .scavboard p.rare{color:#ffb26b}
+.scavboard h3.fishh{margin-top:14px}
+.scavboard ol.fishrec li{display:flex;justify-content:space-between;gap:10px}
+.scavboard ol.fishrec li b{text-transform:capitalize;font-weight:600}
+.scavboard ol.fishrec li span{color:#8fd0ff;white-space:nowrap}
 #acctBox{box-sizing:border-box;max-width:min(420px,calc(100vw - 24px));width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--r);padding:20px 20px 18px}
 #acctBox::backdrop{background:rgba(0,0,0,.65)}
 #acctBox h3{font-family:var(--f-head);font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin:0 26px 6px 0;color:var(--accent)}
@@ -5012,6 +5016,7 @@ async function scavHome() {                        // back in the yard: drop off
   SCAV.run = null; scavHud();
   if (!run.finds.length && !run.gear && !run.note && !(run.stringer || []).length) return;   // empty-handed: that didn't use up a run
   if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
+  if (run.landing) await run.landing;                // the last fish has to be on the stringer before the trip is counted
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
   try {
@@ -5103,6 +5108,8 @@ function scavStep(e, moving) {
 // the line. Standing still and splashing carries: the dead drift toward the noise, more the longer the fight goes on.
 // Cast as often as you like: fish go on a stringer (5 fish), separate from your three armfuls, and the server decides what's on the line.
 const FISH_NAMES = { bay: ['an old boot', 'a mackerel', 'a sea bass', 'a striper'], pond: ['a tangle of weeds', 'a bluegill', 'a largemouth bass', 'a catfish'] };
+const FISH_SP = { bay: [null, ['mackerel', .5, 2.6], ['sea bass', 1, 6.5], ['striper', 5, 42]], pond: [null, ['bluegill', .2, 1.4], ['largemouth bass', 1, 9.5], ['catfish', 2, 31]] };
+const fishLocalLb = ([, lo, hi]) => { const r = rand(), k = rand() < .03 ? Math.pow(r, .4) : Math.pow(r, 2.2); return Math.round((lo + (hi - lo) * k) * 10) / 10; };
 const FISH_LOCAL = { fish_bay: [[null, 0, 15], ['Food', 1, 40], ['Food', 2, 30], ['Food', 3, 12], ['Ammo', 3, 3]], fish_pond: [[null, 0, 8], ['Food', 1, 45], ['Food', 2, 33], ['Food', 3, 14]] };
 const STRINGER = 5;
 function fishNear(e) {
@@ -5140,11 +5147,11 @@ async function fishRoll(s) {                                 // what's on the li
     try {
       const r = await scavCall('/search', { token: run.token, spot: s.id + '#' + FISH.cast, kind });
       if (r.token) run.token = r.token;
-      if (!r.error) return { item: r.item, amt: r.amt || 0, gear: r.gear || null, note: r.note || null };
+      if (!r.error) return { item: r.item, amt: r.amt || 0, gear: r.gear || null, note: r.note || null, fish: r.fish || null, server: true };
     } catch (err) {}
   }
   const tbl = FISH_LOCAL[kind]; let x = rand() * tbl.reduce((a, k) => a + k[2], 0);
-  for (const [item, amt, w] of tbl) if ((x -= w) < 0) return { item, amt };
+  for (const [item, amt, w] of tbl) if ((x -= w) < 0) { const sp = item === 'Food' ? FISH_SP[s.water][amt] : null; return { item, amt, fish: sp ? { species: sp[0], lb: fishLocalLb(sp) } : null }; }
   return { item: null, amt: 0 };
 }
 function fishTap() {
@@ -5184,11 +5191,13 @@ function fishStep(e, moving, held) {
     if (F.tension >= 1) return fishEnd('Snap. The line broke and it’s gone.');
     if (F.slack > 90) return fishEnd('The line went slack and it threw the hook.');
     if (F.prog >= 1 && F.res) {
-      const r = F.res, names = FISH_NAMES[s.water], what = r.item === 'Food' ? names[Math.min(3, r.amt)] : r.item === 'Ammo' ? 'a rusted tackle box with some shells in it' : names[0];
+      const r = F.res, names = FISH_NAMES[s.water], what = r.fish ? `a ${r.fish.lb} lb ${r.fish.species}` : r.item === 'Food' ? names[Math.min(3, r.amt)] : r.item === 'Ammo' ? 'a rusted tackle box with some shells in it' : names[0];
       const run = SCAV.run;
+      if (run && r.server && r.item) run.landing = (run.landing || Promise.resolve()).then(() => scavCall('/land', { token: run.token }).then(x => { if (x && x.token) run.token = x.token; }).catch(() => {}));
       if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt]);
       else if (run && r.item && r.amt) run.finds.push([r.item, r.amt]);          // the tackle box's shells go in your arms
-      SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 150 });
+      SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.fish ? `${r.fish.lb} LB · +${r.amt} FOOD` : r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
+      if (r.fish && run) (run.catches = run.catches || []).push(r.fish);
       if (r.gear && run) { run.gear = r.gear; scavToast(`Rare find on the line: a ${r.gear.name.toLowerCase()}!`, 4200); }
       const n = run ? run.stringer.length : 0;
       return fishEnd((r.item ? `You landed ${what}!` : `You reeled in ${what}.`) + (n >= STRINGER ? ' Your stringer is full: take them home.' : r.item === 'Food' ? ` ${n} of ${STRINGER} on the stringer.` : ''), 3800);
@@ -5257,7 +5266,8 @@ async function scavLivePoll() {
   if (document.hidden) return;
   try { const r = await scavCall('/status'); if (r && r.day === DATA.day) scavLive(r.camp); } catch (err) {}
   try {
-    const days = [...Array(7)].map((_, i) => DATA.day - i).filter(d => d >= 31);
+    const ws = Math.floor((DATA.day - 1) / 7) * 7 + 1, days = [...Array(DATA.day - ws + 1)].map((_, i) => DATA.day - i).filter(d => d >= 31);
+    SCAV.week = [ws, ws + 6];
     const all = await Promise.all(days.map(d => scavCall('/totals?day=' + d).catch(() => null)));
     SCAV.board = { today: (all[0] && all[0].day === DATA.day && all[0].runs) || [], week: all.flatMap(t => (t && t.runs) || []) };
     scavBoard();
@@ -5270,7 +5280,11 @@ function scavBoard() {
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs).slice(0, 5), el = $('scavBoard');
   el.hidden = !B.today.length && !B.week.length; if (el.hidden) return;
   const finds = runs.filter(r => (r.gear || []).length).map(r => `${esc(r.who)}: ${esc(r.gear[0].name.toLowerCase())}`);
-  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">This week</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : '<p>Nobody has been out yet today.</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
+  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">${SCAV.week ? `Days ${SCAV.week[0]}–${SCAV.week[1]}` : 'This week'}</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : '<p>Nobody has been out yet today.</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
+  const best = {};                                   // the week's fishing records: the biggest of each kind
+  for (const r of B.week) for (const [sp, lb] of r.fish || []) if (!best[sp] || lb > best[sp].lb) best[sp] = { lb, who: r.who };
+  const order = ['striper', 'sea bass', 'mackerel', 'catfish', 'largemouth bass', 'bluegill'].filter(sp => best[sp]);
+  if (order.length) el.insertAdjacentHTML('beforeend', `<h3 class="fishh">Biggest catches · Days ${SCAV.week[0]}–${SCAV.week[1]}</h3><ol class="fishrec">${order.map(sp => `<li><b>${esc(sp)}</b><span>${esc(best[sp].who)} · ${best[sp].lb} lb</span></li>`).join('')}</ol><p>The biggest of each kind at the end of the week gets named in the Reel.</p>`);
   el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
 scavLivePoll(); setInterval(scavLivePoll, 90000);
