@@ -35,6 +35,7 @@ const LOOT = {
 };
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
 const RARE_P = 0.025, RARE_PER_DAY = 2;
+const FISH_CASTS = 15, STRINGER = 5;              // casts per run, and fish a stringer holds
 const GEAR = [
   [{ kind: 'weapon', name: 'Crowbar', icon: 'club' }, 30], [{ kind: 'weapon', name: 'Machete', icon: 'blade' }, 20],
   [{ kind: 'weapon', name: 'Fire axe', icon: 'axe' }, 15], [{ kind: 'weapon', name: 'Boat hook', icon: 'hook' }, 10],
@@ -87,12 +88,15 @@ export default {
       if (!run || Date.now() - run.t0 > RUN_TTL_MS) return json({ error: 'run expired' }, 400);
       if (path === '/search') {
         const spot = String(body.spot || '').slice(0, 40), kind = LOOT[body.kind] ? body.kind : 'crate';
-        if (run.s.includes(spot)) return json({ error: 'already searched' }, 400);
-        if (run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
+        const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
+        if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
+        if (!fish && run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
+        if (fish && ((run.fc || 0) >= FISH_CASTS || (run.fk || 0) >= STRINGER)) return json({ full: true, token: body.token });
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
-        run.s.push(spot); run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
+        if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
+        run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
         const [item, lo, hi] = roll(LOOT[kind]), amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
-        if (amt) run.f.push([item, amt]);
+        if (amt) { run.f.push([item, amt]); if (fish) run.fk = (run.fk || 0) + 1; }
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
         const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
