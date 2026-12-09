@@ -3223,7 +3223,7 @@ function spawnTwins() {
 }
 const epiOn = () => { try { return EPI.on; } catch (e) { return false; } };   // EPI is defined further down the page
 // play mode: nothing hurts the twins, and anyone who wanders too close gets chased off. Watch them from a distance.
-const TWIN_NOTICE = 28, TWIN_GIVEUP = 60, TWIN_LUNGE = .42, TWIN_BITE = 4;
+const TWIN_NOTICE = 28, TWIN_GIVEUP = 60, TWIN_LUNGE = .34, TWIN_BITE = 4;
 function twinHunt(z) {
   const e = PLAY.on && !PLAY.down && !PLAY.e.hidden ? PLAY.e : null;
   const d = e ? Math.hypot(e.x - z.x, e.y - z.y) : 1e9;
