@@ -3880,7 +3880,8 @@ function collectLights(inView) {
   // gunfire lights up everything around the shooter for an instant, and throws a little light where it lands
   for (const s of shots) { out.push([s.x1, s.y1, 10 + s.life * 4, .85, '255,220,140', true]); out.push([s.x2, s.y2, 9, .6, '255,200,120', true]); }
   // anyone out on a run carries a flashlight: a cone that points where they're walking and sways a little with each step
-  for (const e of people) if (!e.hidden && e.mode === 'run') {
+  // (a follower playing their survivor too, once they're out past the fence)
+  for (const e of people) if (!e.hidden && (e.mode === 'run' || (e.mode === 'player' && !inFence(e.x, e.y)))) {
     const mx = e.x - (e.fpx ?? e.x), my = e.y - (e.fpy ?? e.y); e.fpx = e.x; e.fpy = e.y;
     if (Math.hypot(mx, my) > .02) { const t = Math.atan2(my, mx), d = t - (e.fh ?? t); e.fh = (e.fh ?? t) + Math.atan2(Math.sin(d), Math.cos(d)) * .15; }
     const an = (e.fh ?? (e.flip ? Math.PI : 0)) + Math.sin(frame * .05 + e.x * .3) * .12;
