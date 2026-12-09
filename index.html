@@ -143,6 +143,14 @@ canvas#world.dragging{cursor:grabbing}
 .playui .pinfo{position:absolute;left:50%;top:calc(var(--ptop,46px) + 30px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:94%;pointer-events:none;white-space:nowrap}
 .playui .pinfo span{font-family:var(--f-mono);font-size:11px;color:var(--fg);background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:3px 7px}
 .playui .pinfo span:empty{display:none}
+.playui .fishbar{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(260px,70%);background:rgba(10,12,14,.78);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 10px 9px;font:600 10px/1 var(--f-mono,monospace);letter-spacing:.12em;color:#cfd6d8;pointer-events:none}
+.playui .fishbar .fl{margin:2px 0 4px}
+.playui .fishbar .ft,.playui .fishbar .fp{position:relative;height:10px;background:#1a2024;border-radius:5px;overflow:hidden;margin-bottom:6px}
+.playui .fishbar .fz{position:absolute;left:25%;width:60%;top:0;bottom:0;background:rgba(110,190,110,.35)}
+.playui .fishbar .fn{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#f2f2ea;border-radius:2px;left:0}
+.playui .fishbar .fp i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e0b44a}
+.playui .fishbar .fw{text-align:center;margin-top:2px;color:#f0d070;letter-spacing:.08em}
+.playui .fishbar.hot .fn{background:#ff5a3c}
 .playui .srch{position:absolute;right:34px;bottom:128px;width:64px;height:64px;border-radius:50%;background:rgba(224,180,74,.7);border:2px solid rgba(255,255,255,.35);color:#1a1408;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
 .playui .ptoast{position:absolute;left:50%;top:38%;transform:translateX(-50%);max-width:86%;text-align:center;font-family:var(--f-head);font-weight:600;font-size:13px;line-height:1.35;color:#fff;background:rgba(10,13,15,.88);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}
 @media (max-width:600px){.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .pinfo{top:calc(128px + env(safe-area-inset-top, 0px))}}
@@ -428,8 +436,9 @@ footer a{color:var(--muted)}
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
               <div class="ptoast" id="pToast"></div>
               <button type="button" class="atk" id="pAtk">HIT</button>
-              <div class="hint">WASD / arrows to move · Space to swing · E to search · Esc to stop</div>
+              <div class="hint">WASD / arrows to move · Space to swing (or reel) · E to search or fish · Esc to stop</div>
               <div class="down" id="pDown">Knocked down</div>
+              <div class="fishbar" id="pFish" hidden><div class="fl">LINE</div><div class="ft"><i class="fz"></i><i class="fn"></i></div><div class="fl">REELED</div><div class="fp"><i></i></div><div class="fw" id="pFishTxt"></div></div>
             </div>
             <div class="hud">
               <span class="chip" id="clock">Day 1 · 18:00</span>
@@ -733,6 +742,7 @@ const BX0 = 820, BX1 = 1244, BY1 = 912, BW = BX1 - BX0;
 const SD = new Uint8Array(BW * BY1).fill(255);
 let SHORE = [], SHORE2 = [];
 const DRY = [];   // piers, jetties, boats: no water shimmer under them
+const FISH_SPOTS = [], PIER_DECK = [];   // where you can stand and fish, and the pier planks you can walk out on
 (() => {
   const q = new Int32Array(BW * BY1); let qh = 0, qt = 0;
   const wet = i => WATER[((i / BW) | 0) * W + BX0 + (i % BW)];
@@ -2236,6 +2246,7 @@ function buildBG() {
   for (let i = 0; i < 5; i++) tankcar(1330 + i * 34, 1128, '#2a2a2e');
   for (let i = 0; i < 26; i++) P(x, 1506 + i, 1134 + Math.round(i * .45), '#141416', 1, 6); P(x, 1506, 1135, '#5a5a62', 26, 1); P(x, 1512, 1146, '#2a1a10', 18, 3);
   const PC = [1452, 1170, 36, 17];
+  FISH_SPOTS.push({ id: 'fish:pond', name: 'the woods pond', water: 'pond', stand: [PC[0] - 6, PC[1] - PC[3] - 4], bob: [PC[0] + 8, PC[1] + 4], flip: false });
   const inPond = (X, Y, g = 0) => ((X - PC[0]) / (PC[2] + g)) ** 2 + ((Y - PC[1]) / (PC[3] + g)) ** 2 + Math.sin(X / 5 + Y / 7) * .05 < 1;
   for (let y = 1146; y < 1196; y++) for (let X = 1406; X < 1500; X++) {
     if (inPond(X, y)) { P(x, X, y, inPond(X, y, -5) ? (hash2(X, y, 198) > .5 ? '#1e3a44' : '#22404a') : '#2a5058'); WATER[y * W + X] = 1; }
@@ -2735,6 +2746,8 @@ function buildBG() {
     for (let a = 0; a < 12; a++) { const an = a / 12 * 6.28; P(x, X - 5 + Math.round(Math.cos(an) * 2), y0 + 24 + Math.round(Math.sin(an) * 2), a % 3 ? '#e8e4da' : '#c03a2e'); }
     P(x, X + 6, y0 + 30, '#6a4a2e', 9, 4); P(x, X + 7, y0 + 31, '#3a2a1a', 7, 2); P(x, X + 5, y0 + 31, '#8a8e90', 1, 1);
     DRY.push([X - 14, y0 - 9, 29, len + 12]);
+    PIER_DECK.push([X - 3, y0, 7, len + 3], [X - 11, y0 - 7, 23, 7]);
+    FISH_SPOTS.push({ id: 'fish:pier' + X, name: X === 930 ? 'Seaview pier' : 'the east pier', water: 'bay', stand: [X + 2, y0 - 2], bob: [X + 7, y0 - 40], flip: false });
     if (shack) { const sx2 = X + 7, sy2 = y1 + 1; P(x, sx2, sy2 + 8, 'rgba(0,0,0,.4)', 18, 2); P(x, sx2, sy2, '#5a6a7a', 17, 5); P(x, sx2, sy2 + 5, '#8a6a4a', 17, 4); P(x, sx2 + 1, sy2 + 1, '#e8e4da', 15, 5); text(x, 'BAIT', sx2 + 1, sy2 + 1, '#b8302a'); P(x, sx2 + 7, sy2 + 6, '#1a120c', 3, 3); solid([sx2, sy2, 17, 9]); }
     return y0;
   };
@@ -2747,6 +2760,8 @@ function buildBG() {
     planks(x0 - 7, Y - 11, 7, 23, false); P(x, x0 - 7, Y - 12, '#4a3420', 1, 25);
     rod(x0 - 7, Y - 8, -1); rod(x0 - 7, Y + 9, -1); P(x, x0 + 8, Y - 2, '#6a4a2e', 6, 2);
     DRY.push([x0 - 9, Y - 14, len + 12, 29]);
+    PIER_DECK.push([x0, Y - 3, len + 3, 7], [x0 - 7, Y - 11, 7, 23]);
+    FISH_SPOTS.push({ id: 'fish:pierw' + Y, name: 'the beach pier', water: 'bay', stand: [x0 - 3, Y + 1], bob: [x0 - 40, Y - 4], flip: true });
   };
   pierW(700, 50);
   // ---- the east shore, between the water and the fairground road: a strip of little beach places and trees
@@ -3062,6 +3077,7 @@ function flyTo(key) { const p = POIS[key]; follow = false; setZoom(Math.max(zi, 
 const byName = {};
 const people = [];
 const PLAY = { tick: 0, dz: 0, T: { spd: 1, cd: 22, atkReach: 15, hit: .85, biteP: .7, yardHeal: 90, fieldHeal: 0, search: 4000, reach: 50, chase: 1.6, horde: false }, reach: 50, noise: null, on: false, e: null, hp: 10, max: 10, ax: 0, ay: 0, keys: new Set(), atkCool: 0, down: 0, full: false, heal: 0, saved: null };   // play-as mode (below)
+const FISH = { on: false };   // fishing state (see fishStart)
 const hasFeature = id => (DATA.features || []).some(f => f.id === id);
 const YARD_BLOCKS = [[399, 454, 449, 491],                                             // the laundromat
   ...((DATA.power || []).filter(g => g.id === 'laundromat' && g.status !== 'rumor').map(g => [g.at[0] - 7, g.at[1] - 8, g.at[0] + 7, g.at[1] + 3])),   // its generator
@@ -3886,6 +3902,7 @@ function collectLights(inView) {
     if (Math.hypot(mx, my) > .02) { const t = Math.atan2(my, mx), d = t - (e.fh ?? t); e.fh = (e.fh ?? t) + Math.atan2(Math.sin(d), Math.cos(d)) * .15; }
     const an = (e.fh ?? (e.flip ? Math.PI : 0)) + Math.sin(frame * .05 + e.x * .3) * .12;
     out.push([e.x, e.y - 5, 8, .6, '235,235,215', false]);
+    if (FISH.on && e === PLAY.e && FISH.bpos) out.push([FISH.bpos[0], FISH.bpos[1], 4, .5, '255,120,100', false]);   // the bobber catches the light
     for (let i = 1; i <= 4; i++) out.push([e.x + Math.cos(an) * i * 11, e.y - 5 + Math.sin(an) * i * 11, 6 + i * 4, .95 - i * .15, '235,235,215', false]);
   }
   for (const [wx, wy] of clearedWins()) out.push([wx, wy, 9 + rand() * 1.5, .5, '255,190,110', false]);
@@ -3966,12 +3983,13 @@ function draw() {
       else drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1);
     } else {
       const spin = (a.spinUntil > frame && !a.moving) || (a.look.role === 'Decoy' && !a.moving && runWait < 1e8 && (frame + (a.x | 0) * 7) % 540 < 40);   // now and then the decoy throws a quick spin, just to stay loose
-      if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, a.fade == null ? 1 : a.fade); swingers.push(a); }
+      if (FISH.on && PLAY.on && a === PLAY.e) drawSprite(sprite(bareLook(a.look), 'stand'), a.x, a.y, a.flip, 1, 1);
+      else if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, a.fade == null ? 1 : a.fade); swingers.push(a); }
       else drawSprite(sprite(a.look, poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, a.fade == null ? 1 : a.fade);
     }
   }
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
-  if (PLAY.on) drawScav(inView);   // the weapon on top, so a blow is never hidden behind the one it lands on
+  if (PLAY.on) { drawScav(inView); drawFish(inView); }   // the weapon on top, so a blow is never hidden behind the one it lands on
   drawCrows(inView);
   for (const p of parts) if (inView(p.x, p.y)) { f.globalAlpha = Math.min(1, p.life / 40) * .7; P(f, Math.round(p.x), Math.round(p.y), p.col); }
   f.globalAlpha = 1;
@@ -4711,7 +4729,7 @@ function playable(e) {
 const inHouse = (x, y) => x > INSIDE_HOME.x + 2 && x < INSIDE_HOME.x + INSIDE_HOME.w - 2 && y > INSIDE_HOME.y + 7 && y < INSIDE_HOME.y + INSIDE_HOME.h;
 const inDoorway = (x, y) => Math.abs(x - HOME.door[0]) <= 3 && y >= INSIDE_HOME.y + INSIDE_HOME.h - 3 && y <= HOME.door[1] + 4;
 function playBlocked(x, y, px, py) {
-  if (x < 3 || y < 3 || x > W - 3 || y > H - 3 || isWater(x, y)) return true;
+  if (x < 3 || y < 3 || x > W - 3 || y > H - 3 || (isWater(x, y) && !PIER_DECK.some(r => inRect(x, y, r)))) return true;
   if (inHouse(x, y) || inDoorway(x, y)) return false;
   for (const k of ['fort', 'fortwall']) if (POIS[k] && inRect(x, y, POIS[k].box, 2)) return true;   // Fort Corran stays shut
   const was = inFence(px, py), now = inFence(x, y);
@@ -4737,6 +4755,7 @@ function startPlay(e) {
   $('world').scrollIntoView({ block: 'center', behavior: 'smooth' }); playHud();
 }
 function stopPlay() {
+  if (FISH.on) fishEnd('');
   if (!PLAY.on) return;
   const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset();
   if (e.mode === 'player') {                       // hand them back: in the yard they just carry on; out in town they head home (off screen)
@@ -4773,7 +4792,7 @@ function playStep() {
   if (K.has('a') || K.has('arrowleft')) vx -= 1; if (K.has('d') || K.has('arrowright')) vx += 1;
   if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1;
   const m = Math.hypot(vx, vy);
-  if (m > .15 && !SCAV.srch) {
+  if (m > .15 && !SCAV.srch && !FISH.on) {
     const spd = .6 * PLAY.T.spd * Math.min(1, m) / m, px = e.x, py = e.y;
     const nx = e.x + vx * spd, ny = e.y + vy * spd;
     if (!playBlocked(nx, e.y, px, py)) e.x = nx;     // one axis at a time, so you slide along walls instead of sticking
@@ -4781,8 +4800,9 @@ function playStep() {
     if (Math.abs(vx) > .1) e.flip = vx < 0;
     const moved = Math.hypot(e.x - px, e.y - py); if (moved > .05) { e.moving = true; e.step += moved; }
   }
-  if (K.has(' ')) playSwing();
-  if (K.has('e')) scavTrySearch();
+  if (K.has(' ') && !FISH.on) playSwing();
+  if (K.has('e')) { if (fishNear(e) && !scavNear(e)) fishStart(); else scavTrySearch(); }
+  if (FISH.on) { fishStep(e, m > .15, K.has(' ') || PLAY.reelHeld); }
   if (PLAY.twinBite > 0) PLAY.twinBite--;
   // the dead bite whoever they reach; the twins hit far harder than anything else out there
   let hit = false;
@@ -4820,7 +4840,8 @@ window.addEventListener('blur', () => PLAY.keys.clear());
   st.addEventListener('pointermove', ev => { if (ev.pointerId === id) set(ev); });
   const end = ev => { if (ev.pointerId !== id) return; id = null; PLAY.ax = PLAY.ay = 0; knob.style.transform = ''; };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
-  $('pAtk').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); playSwing(); });
+  $('pAtk').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); PLAY.reelHeld = true; if (FISH.on) fishTap(); else playSwing(); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('pAtk').addEventListener(t, () => { PLAY.reelHeld = false; });
 }
 
 // ------------------------------------------------------------------ play mode: what your role is good for, and how the dark changes things
@@ -4850,7 +4871,7 @@ function playTune() {                               // the role's perk, then the
   T.biteP = Math.min(.95, (k.biteP || .7) + (night ? .15 : 0));
   T.reach = Math.round((night ? 70 : 50) * (k.reachMul || 1) * (horde ? 1.3 : 1));
   T.chase = night ? 1.9 : 1.6; T.horde = horde;
-  if (!SCAV.srch) PLAY.reach = T.reach;
+  if (!SCAV.srch && !FISH.on) PLAY.reach = T.reach;
   const want = k.max || 10; if (PLAY.max !== want) { PLAY.max = want; PLAY.hp = Math.min(PLAY.hp, want); if (!PLAY.started) PLAY.hp = want; playHud(); }
   const mode = horde ? 'horde' : night ? 'night' : 'day';
   if (mode !== PLAY.mood) {
@@ -4948,7 +4969,7 @@ function acctRender() {
 }
 $('acctTop').addEventListener('click', acctOpen);
 acctRefresh();
-function scavReset() { if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
+function scavReset() { if (FISH.on) fishEnd(''); if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
 async function scavStatus() {
   const who = PLAY.e && PLAY.e.d.name; if (!who) return;
   try { SCAV.status = await scavCall('/status?s=' + encodeURIComponent(who)); } catch (err) { SCAV.status = null; }
@@ -5001,6 +5022,7 @@ async function scavHome() {                        // back in the yard: drop off
   scavHud();
 }
 function scavDropped() {
+  if (FISH.on) fishEnd('');
   SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.noise = null;
   if (SCAV.run && (SCAV.run.finds.length || SCAV.run.gear || SCAV.run.note)) scavToast('You dropped everything you were carrying' + (SCAV.run.gear || SCAV.run.note ? ', rare find and all.' : '.'));
   SCAV.run = null; scavHud();
@@ -5068,8 +5090,118 @@ function scavStep(e, moving) {
       setTimeout(() => { if (!SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
     }
   }
-  const near = scavNear(e), show = !!near && !SCAV.srch;
-  if (show !== SCAV.btn) { SCAV.btn = show; $('pSearch').hidden = !show; }
+  const near = scavNear(e), fn = !near && !FISH.on && fishNear(e), show = (!!near || !!fn) && !SCAV.srch && !FISH.on, lbl = fn ? 'FISH' : 'SEARCH';
+  if (show !== SCAV.btn || lbl !== SCAV.lbl) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; $('pSearch').textContent = lbl; }
+}
+// ---- fishing: walk out on a pier or up to the pond, cast, wait out the nibbles, HOOK on the bite, then reel without snapping
+// the line. Standing still and splashing carries: the dead drift toward the noise, more the longer the fight goes on.
+// Each spot can be fished once per run, a catch is one of your three armfuls, and the scavenging server decides what's on the line.
+const FISH_NAMES = { bay: ['an old boot', 'a mackerel', 'a sea bass', 'a striper'], pond: ['a tangle of weeds', 'a bluegill', 'a largemouth bass', 'a catfish'] };
+const FISH_LOCAL = { fish_bay: [[null, 0, 15], ['Food', 1, 40], ['Food', 2, 30], ['Food', 3, 12], ['Ammo', 3, 3]], fish_pond: [[null, 0, 8], ['Food', 1, 45], ['Food', 2, 33], ['Food', 3, 14]] };
+function fishNear(e) {
+  if (!e || !SCAV.run || inFence(e.x, e.y)) return null;
+  return FISH_SPOTS.find(s => !SCAV.run.searched.has(s.id) && Math.hypot(s.stand[0] - e.x, s.stand[1] - e.y) < 12) || null;
+}
+function fishStart() {
+  const e = PLAY.e, s = fishNear(e), run = SCAV.run; if (!s || FISH.on || SCAV.srch || !run) return;
+  if (run.finds.length >= 3) { scavToast('Your arms are full. Take it back to the yard.'); return; }
+  if (run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
+  run.searched.add(s.id);                                   // one cast per spot per run, whatever happens on the line
+  Object.assign(FISH, { on: true, s, phase: 'walk', t0: performance.now(), wait: 2200 + rand() * 3800, tension: .3, prog: 0, slack: 0, surge: 0, nibble: 0, res: null, str: .7, bpos: null });
+  $('pAtk').textContent = 'HOOK'; PLAY.fishZi = zi;
+  if (!PLAY.fishWarned) { PLAY.fishWarned = true; scavToast('Splashing carries. Keep an eye on the shore while you fish.', 3600); }
+}
+function fishEnd(msg, ms) {
+  FISH.on = false; FISH.phase = null; CAM_W = 0; $('pFish').hidden = true; $('pAtk').textContent = 'HIT'; PLAY.reelHeld = false;
+  if (PLAY.fishZi != null) setZoom(PLAY.fishZi, PLAY.e.x, PLAY.e.y);
+  setTimeout(() => { if (!FISH.on && !SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);   // the noise hangs in the air a moment
+  if (msg) scavToast(msg, ms || 3400);
+  scavHud();
+}
+async function fishRoll(s) {                                 // what's on the line: asked the moment it's hooked
+  const run = SCAV.run, kind = 'fish_' + s.water;
+  if (run && run.counted) {
+    try {
+      const r = await scavCall('/search', { token: run.token, spot: s.id, kind });
+      if (r.token) run.token = r.token;
+      if (!r.error) return { item: r.item, amt: r.amt || 0, gear: r.gear || null, note: r.note || null };
+    } catch (err) {}
+  }
+  const tbl = FISH_LOCAL[kind]; let x = rand() * tbl.reduce((a, k) => a + k[2], 0);
+  for (const [item, amt, w] of tbl) if ((x -= w) < 0) return { item, amt };
+  return { item: null, amt: 0 };
+}
+function fishTap() {
+  const F = FISH;
+  if (F.phase === 'bite') {
+    F.phase = 'reel'; F.t0 = performance.now(); $('pAtk').textContent = 'REEL'; $('pFish').hidden = false;
+    scavToast('Hooked! Hold REEL, but ease off before the line snaps.', 2600);
+    fishRoll(F.s).then(r => { F.res = r; F.str = r.item === 'Food' ? [.5, .5, .8, 1.15][r.amt] || 1 : r.item ? .7 : .3; });
+  } else if (F.phase === 'wait') fishEnd('Too early. You yanked it right out of the water.', 2400);
+}
+function fishStep(e, moving, held) {
+  const F = FISH, s = F.s, now = performance.now(), dt = now - F.t0;
+  if (moving && F.phase !== 'walk') return fishEnd(F.phase === 'reel' ? 'You let it go.' : '');
+  if (F.phase === 'walk') { if (moveToward(e, s.stand[0], s.stand[1], .5)) { e.flip = s.flip; F.phase = 'cast'; F.t0 = now; F.since = now; } return; }
+  CAM_W = 76; centerOn((e.x + s.bob[0]) / 2, (e.y + s.bob[1]) / 2 - 3);
+  e.fh = Math.atan2(s.bob[1] - e.y, s.bob[0] - e.x);         // at night the flashlight points at the bobber
+  // the zombie twist: the splashing carries, and it carries further the longer you're out there
+  PLAY.noise = { x: e.x, y: e.y };
+  PLAY.reach = Math.round(PLAY.T.reach * Math.min(3.4, (F.phase === 'reel' ? 2 : 1.4) + (now - F.since) / 12000));
+  if (F.phase === 'cast') { if (dt > 650) { F.phase = 'wait'; F.t0 = now; } return; }
+  if (F.phase === 'wait') {
+    if (!F.nibble && rand() < .006) F.nibble = 18;                      // a nibble: the bobber twitches, nothing more
+    if (F.nibble) F.nibble--;
+    if (dt > F.wait) { F.phase = 'bite'; F.t0 = now; SCAV.floats.push({ x: s.bob[0], y: s.bob[1] - 8, s: '!', col: '#ffffff', life: 40 }); }
+    return;
+  }
+  if (F.phase === 'bite') { if (dt > 900) fishEnd('It stole the bait.'); return; }
+  if (F.phase === 'reel') {
+    const str = F.str;
+    if (F.surge <= 0 && rand() < .02 * str) F.surge = 25 + rand() * 40 * str;     // the fish runs: the line pulls hard for a moment
+    const pull = F.surge > 0 ? .012 * str : .002; if (F.surge > 0) F.surge--;
+    F.tension = Math.max(0, Math.min(1.05, F.tension + (held ? .014 : -.02) + pull));
+    if (held && F.tension < .86) F.prog += .0065 / (.6 + str * .5);
+    F.slack = F.tension < .12 ? F.slack + 1 : 0;
+    const bar = $('pFish'); bar.querySelector('.fn').style.left = Math.min(100, F.tension * 100) + '%'; bar.querySelector('.fp i').style.width = Math.min(100, F.prog * 100) + '%';
+    bar.classList.toggle('hot', F.tension > .85); $('pFishTxt').textContent = F.surge > 0 ? 'IT’S RUNNING!' : held ? 'REELING' : 'LINE SLACK';
+    if (F.tension >= 1) return fishEnd('Snap. The line broke and it’s gone.');
+    if (F.slack > 90) return fishEnd('The line went slack and it threw the hook.');
+    if (F.prog >= 1 && F.res) {
+      const r = F.res, names = FISH_NAMES[s.water], what = r.item === 'Food' ? names[Math.min(3, r.amt)] : r.item === 'Ammo' ? 'a rusted tackle box with some shells in it' : names[0];
+      scavShow({ x: e.x, y: e.y - 2 }, r);
+      return fishEnd(r.item ? `You landed ${what}!` : `You reeled in ${what}.`, 3800);
+    }
+  }
+}
+function drawFish(inView) {
+  const F = FISH; if (!F.on || !F.s || F.phase === 'walk') return;
+  const e = PLAY.e, t = performance.now() / 1000, s = F.s, dir = s.flip ? -1 : 1;
+  // the rod: from his hands up and out over the water, bending when something's on the line
+  const hx = Math.round(e.x) + dir * 2, hy = Math.round(e.y) - 6, bend = F.phase === 'reel' ? 2 + F.tension * 3 + (F.surge > 0 ? Math.sin(t * 40) : 0) : 0;
+  const vx = s.bob[0] - hx, vy = s.bob[1] - hy, vl = Math.hypot(vx, vy) || 1;
+  const tip = [Math.round(hx + vx / vl * 8 + dir * 2), Math.round(hy + vy / vl * 8 - 6 + bend * .6)];   // out toward the water, and up
+  for (let i = 0; i <= 12; i++) { const k = i / 12; P(f, Math.round(hx + (tip[0] - hx) * k), Math.round(hy + (tip[1] - hy) * k + bend * k * k * .8), i < 3 ? '#3a2414' : i < 9 ? '#b8935a' : '#e2c890'); }
+  P(f, hx, hy, '#d0d4d8'); P(f, hx - dir, hy + 1, '#7a7e82');   // the reel
+  // the bobber: arcs out on the cast, floats and bobs, twitches at a nibble, goes under on a bite, skates toward you on the reel
+  let bx = s.bob[0], by = s.bob[1], under = false;
+  if (F.phase === 'cast') { const k = Math.min(1, (performance.now() - F.t0) / 650); bx = tip[0] + (s.bob[0] - tip[0]) * k; by = tip[1] + (s.bob[1] - tip[1]) * k - Math.sin(k * Math.PI) * 10; }
+  else if (F.phase === 'reel') { const k = F.prog * .85; bx = s.bob[0] + (tip[0] - s.bob[0]) * k + Math.sin(t * 13) * (F.surge > 0 ? 1.4 : .5); by = s.bob[1] + (e.y - 3 - s.bob[1]) * k; under = true; }
+  else { by += Math.round(Math.sin(t * 2.2)) * .5 + (F.nibble ? (F.nibble % 6 < 3 ? 1 : 0) : 0); under = F.phase === 'bite' && (t * 6 | 0) % 2 === 0; }
+  bx = Math.round(bx); by = Math.round(by); F.bpos = [bx, by];
+  // the line, sagging a little between the tip and the bobber
+  const n = Math.max(6, Math.hypot(bx - tip[0], by - tip[1]) | 0);
+  f.globalAlpha = .75;
+  for (let i = 1; i < n; i++) { const k = i / n; P(f, Math.round(tip[0] + (bx - tip[0]) * k), Math.round(tip[1] + (by - tip[1]) * k + Math.sin(k * Math.PI) * (F.phase === 'reel' ? .5 : 2.5)), '#e8ecee'); }
+  f.globalAlpha = 1;
+  if (F.phase !== 'cast') {                                    // rings spreading out from the bobber
+    const rp = (t * .7) % 1, rr = 1.5 + rp * 5;
+    f.globalAlpha = (1 - rp) * (F.phase === 'bite' || F.phase === 'reel' ? .7 : .35);
+    for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283; P(f, Math.round(bx + Math.cos(an) * rr), Math.round(by + 1 + Math.sin(an) * rr * .45), '#cfe6f0'); }
+    f.globalAlpha = 1;
+  }
+  if (under) { f.globalAlpha = .9; P(f, bx - 1, by, '#f4f8fa', 3, 1); P(f, bx - 2, by + 1, '#cfe6f0', 1, 1); P(f, bx + 2, by + 1, '#cfe6f0', 1, 1); f.globalAlpha = 1; }   // a splash where it went under
+  else { P(f, bx - 1, by - 1, '#d8302a', 3, 2); P(f, bx, by - 2, '#ff5a4a'); P(f, bx - 1, by + 1, '#f4f4ee', 3, 1); P(f, bx, by - 3, '#2a2a2a'); }   // the red bobber, white underside, a tiny stem
 }
 function drawScav(inView) {
   const t = performance.now() / 1000, run = SCAV.run;
@@ -5121,7 +5253,7 @@ function scavBoard() {
   el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
 scavLivePoll(); setInterval(scavLivePoll, 90000);
-$('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); scavTrySearch(); });
+$('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (PLAY.on && fishNear(PLAY.e) && !scavNear(PLAY.e)) fishStart(); else scavTrySearch(); });
 function loop(t) {
   requestAnimationFrame(loop);
   if (EPI.manual) return;
