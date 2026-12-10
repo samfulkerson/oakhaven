@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 33,
+ "day": 34,
  "followers": 130,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 33. Food and water last two days, and the horde reaches the fence on Day 35. Where do we send the crew?",
+  "q": "Day 34. Jaylozy is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad?",
   "opts": [
+   [
+    "PHARMACY",
+    0,
+    "Medicine's thin with Jaylozy hurt. Easy, but we've been here before.",
+    "pharmacy",
+    "💊"
+   ],
+   [
+    "MAPLE",
+    0,
+    "Easy run and a safe bet, but we've been here before.",
+    "maple",
+    "🏘"
+   ],
    [
     "HANGAR",
     0,
-    "Medium, and we've been here before. Known ground, fewer surprises.",
+    "Medium risk. Harder run than the others, and we've been here before.",
     "hangar",
     "🛩"
-   ],
-   [
-    "FARM",
-    0,
-    "Easy run, low risk, already visited. A quiet day, if we're lucky.",
-    "farm",
-    "🌾"
-   ],
-   [
-    "CHECKPOINT",
-    0,
-    "Hard, and we've been here before. Rifle rounds under the cots, the day before the horde.",
-    "checkpoint",
-    "🪖"
    ]
   ],
-  "how": "Comment HANGAR, FARM or CHECKPOINT (or its emoji) on the Day 33 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment PHARMACY, MAPLE or HANGAR (or its emoji) on the Day 34 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -64,7 +64,7 @@
    "role": "Sharpshooter",
    "bio": "Jaylozy joins as a Sharpshooter, ready to take the shot when the moment comes.",
    "joined": 2,
-   "outings": 2,
+   "outings": 3,
    "day_outings": 4,
    "gear": [
     {
@@ -77,7 +77,11 @@
      "name": "Plate carrier",
      "icon": "vest"
     }
-   ]
+   ],
+   "status": "injured",
+   "injury": "a concussion",
+   "injured_until": 36,
+   "injured_on": 33
   },
   {
    "name": "Tanny",
@@ -276,7 +280,7 @@
     "hair": "#d9b45a",
     "bun": 1
    },
-   "outings": 2
+   "outings": 3
   },
   {
    "name": "Gary Finklestein",
@@ -300,7 +304,7 @@
    "role": "Mechanic",
    "bio": "Adam showed up at the gate with a toolbox and grease under his nails. First thing he asked was where the generator is.",
    "joined": 3,
-   "outings": 2,
+   "outings": 3,
    "day_outings": 4
   },
   {
@@ -337,9 +341,9 @@
    "away_note": "leading the trip north to Millbrook",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "There are people here. Real people. Lights on, coffee on.",
-    "Dottie says hello. She says we look terrible.",
-    "Staying the night in the museum. Warm for once."
+    "Storm coming in. We might be sleeping in the truck.",
+    "Asa won't put the greataxe down. Not even to eat.",
+    "Heading home. Loading the silo grain on the way."
    ]
   },
   {
@@ -487,9 +491,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "There are people here. Real people. Lights on, coffee on.",
-    "Dottie says hello. She says we look terrible.",
-    "Staying the night in the museum. Warm for once."
+    "Storm coming in. We might be sleeping in the truck.",
+    "Asa won't put the greataxe down. Not even to eat.",
+    "Heading home. Loading the silo grain on the way."
    ]
   },
   {
@@ -628,7 +632,7 @@
    "role": "Engineer",
    "bio": "Frost is a plumber who knows exactly where the water pipes run and how to make them useful.",
    "joined": 10,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 3,
    "gear": [
     {
@@ -645,7 +649,7 @@
    "bio": "Joseph is a military medic who stays calm while everyone else panics.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 2
+   "outings": 3
   },
   {
    "name": "Jeff",
@@ -757,9 +761,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "There are people here. Real people. Lights on, coffee on.",
-    "Dottie says hello. She says we look terrible.",
-    "Staying the night in the museum. Warm for once."
+    "Storm coming in. We might be sleeping in the truck.",
+    "Asa won't put the greataxe down. Not even to eat.",
+    "Heading home. Loading the silo grain on the way."
    ]
   },
   {
@@ -784,6 +788,11 @@
      "kind": "armor",
      "name": "Turnout coat",
      "icon": "vest"
+    },
+    {
+     "kind": "weapon",
+     "name": "Boat hook",
+     "icon": "hook"
     }
    ]
   },
@@ -806,9 +815,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "There are people here. Real people. Lights on, coffee on.",
-    "Dottie says hello. She says we look terrible.",
-    "Staying the night in the museum. Warm for once."
+    "Storm coming in. We might be sleeping in the truck.",
+    "Asa won't put the greataxe down. Not even to eat.",
+    "Heading home. Loading the silo grain on the way."
    ]
   },
   {
@@ -855,9 +864,9 @@
    "away_note": "on the road to Millbrook with Asa's crew",
    "away_back": "Back from Millbrook.",
    "away_talk": [
-    "There are people here. Real people. Lights on, coffee on.",
-    "Dottie says hello. She says we look terrible.",
-    "Staying the night in the museum. Warm for once."
+    "Storm coming in. We might be sleeping in the truck.",
+    "Asa won't put the greataxe down. Not even to eat.",
+    "Heading home. Loading the silo grain on the way."
    ],
    "away_hurt": {
     "injury": "claw marks down his forearm, stitched by Steve",
@@ -990,7 +999,7 @@
    "role": "Scout",
    "bio": "Mikhail was a detective before the apocalypse, so he'll spot trouble long before it spots him.",
    "joined": 28,
-   "day_outings": 5
+   "day_outings": 6
   },
   {
    "name": "Connor",
@@ -998,7 +1007,7 @@
    "role": "Scavenger",
    "bio": "Connor digs through the ruins for supplies and asks nicely before he joins the fight.",
    "joined": 29,
-   "day_outings": 4
+   "day_outings": 5
   },
   {
    "name": "Percival",
@@ -1007,7 +1016,7 @@
    "bio": "A medic who cooks. Patches you up, then makes sure you eat something hot before you go back out.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 2
+   "day_outings": 3
   },
   {
    "name": "Krys",
@@ -1016,7 +1025,7 @@
    "bio": "Always keeps a cool head.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 2
+   "day_outings": 3
   },
   {
    "name": "Felipe",
@@ -1024,7 +1033,7 @@
    "role": "Engineer",
    "bio": "Felipe is a civil servant who thinks the zombie apocalypse sounds like a fun idea.",
    "joined": 32,
-   "day_outings": 1
+   "day_outings": 2
   }
  ],
  "runs": [
@@ -1328,12 +1337,12 @@
     0.4,
     0.05
    ],
-   "done_day": 17,
+   "done_day": 33,
    "last_squad": [
-    "Steve",
-    "Caleb",
-    "Francis",
-    "Officer Reyes"
+    "Joseph",
+    "Jaylozy",
+    "Seth",
+    "Adam"
    ]
   },
   {
@@ -2131,37 +2140,37 @@
  "stock": [
   [
    "Food",
-   115,
+   120,
    200,
    "rations"
   ],
   [
    "Water",
-   117,
+   115,
    200,
    "rations"
   ],
   [
    "Fuel",
-   63,
+   66,
    200,
    "L"
   ],
   [
    "Ammo",
-   110,
+   134,
    500,
    "rds"
   ],
   [
    "Medicine",
-   46,
+   50,
    50,
    "doses"
   ],
   [
    "Scrap",
-   65,
+   70,
    200,
    "units"
   ],
@@ -5008,15 +5017,102 @@
    "notes": [
     "scav_showbarn"
    ]
+  },
+  {
+   "day": 33,
+   "vote": {
+    "question": "Day 33. Food and water last two days, and the horde reaches the fence on Day 35. Where do we send the crew?",
+    "results": {
+     "CHECKPOINT": 7,
+     "FARM": 1
+    },
+    "winner": "CHECKPOINT",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DguzUx1S_Po/"
+   },
+   "outings": [
+    {
+     "target": "Army checkpoint",
+     "key": "checkpoint",
+     "first": false,
+     "kind": "run",
+     "difficulty": "hard",
+     "squad": [
+      "Joseph",
+      "Jaylozy",
+      "Seth",
+      "Adam"
+     ],
+     "results": [
+      {
+       "name": "Joseph",
+       "ig": "chamra_universal",
+       "outcome": "ok"
+      },
+      {
+       "name": "Jaylozy",
+       "ig": "jaemos16",
+       "outcome": "injured",
+       "detail": "a concussion, out until Day 36"
+      },
+      {
+       "name": "Seth",
+       "ig": "uriahwilde",
+       "outcome": "ok"
+      },
+      {
+       "name": "Adam",
+       "ig": "adamfulk915",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Scrap": 5,
+    "Ammo": 24,
+    "Food": 5,
+    "Medicine": 4,
+    "Water": -2,
+    "Fuel": 3,
+    "Barricades": 0
+   },
+   "camp": [
+    "**Millbrook crew (radio):** Dottie took Asa up to the second floor and opened the glass case. The greataxe is his. Then she brought out a binder. In the first week, the National Guard ran buses out of Fort Corran to collect people from the towns around here. Dottie wouldn't get on. Her husband, Gene, got on the last bus. It never came back, and neither did he. The lieutenant left the binder behind: the bus route, and a map of the Fort with the rear vehicle gate the buses used. She gave it to Asa and asked one thing. If you ever get inside, look for Gene. Before they left, she offered more: once the roads clear, Millbrook will trade with us.",
+    "Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 48 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "Scavenging: 12 runs out on foot by followers playing as their survivors brought in +5 water, +4 scrap, +16 food, +3 medicine. Busiest out there: Sam, Larry, Gabe.",
+    "Top scavenger today: Larry, +10 brought home. Name them in the Reel.",
+    "Fishing: 1 fish landed and carried home. Biggest today: Sam's 34.9 lb striper.",
+    "Found note: Sam found a note on a paint-mixing receipt at Hardware store while scavenging, from Marty, Hardware & Supply. It's on the Found Notes page.",
+    "Rare find: Larry found a boat hook scavenging at Fire Station 3. It's on their card now."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "Felipe & Connor → U-Store-It units (08:40): nothing",
+    "Krys & Percival → Fire Station 3 (11:50): +1 scrap",
+    "Mikhail & Frost → Hunter’s cabin (15:05): +3 scrap"
+   ],
+   "notes": [
+    "scav_hardware"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": 37,
-  "Water": 10,
-  "Ammo": 9,
-  "Scrap": 10,
-  "Medicine": 6,
+  "Scrap": 5,
+  "Ammo": 24,
+  "Food": 5,
+  "Medicine": 4,
+  "Water": -2,
   "Fuel": 3,
   "Barricades": 0
  },
@@ -5244,15 +5340,15 @@
   125
  ],
  "undead": {
-  "count": 28328,
+  "count": 28320,
   "last": {
-   "day": 32,
-   "killed": 11,
-   "turned": 4,
+   "day": 33,
+   "killed": 17,
+   "turned": 9,
    "arrived": 0
   }
  },
- "last_run": 1796814002,
+ "last_run": 1796899992,
  "horde": {
   "day": 35,
   "week": 5,
@@ -5354,7 +5450,7 @@
   ]
  },
  "weather": {
-  "day": 33,
+  "day": 34,
   "kind": "clear"
  },
  "intel": {
@@ -5437,7 +5533,12 @@
    "dest": "gas",
    "what": "the back of a receipt roll",
    "by": "the night clerk",
-   "text": "2:10 AM. Six army trucks, no headlights, headed up toward the fort.\n3:40 AM. They came back the other way. Fast. One was missing its back gate.\n4:15 AM. Radio says stay indoors.\n4:16 AM. I'm indoors.\n\nNobody stopped for gas. First night in eleven years nobody stopped for gas."
+   "text": "2:10 AM. Six army trucks, no headlights, headed up toward the fort.\n3:40 AM. They came back the other way. Fast. One was missing its back gate.\n4:15 AM. Radio says stay indoors.\n4:16 AM. I'm indoors.\n\nNobody stopped for gas. First night in eleven years nobody stopped for gas.",
+   "found_day": 34,
+   "found_by": "Mikhail",
+   "found_with": [
+    "Officer John"
+   ]
   },
   {
    "id": "calendar",
@@ -5563,7 +5664,11 @@
    "what": "a note on a paint-mixing receipt",
    "by": "Marty, Hardware & Supply",
    "text": "Sold out of plywood Tuesday. Nails Wednesday. Thursday a man asked for a chain and a padlock and wouldn't say what for. I gave them to him for free.\n\nThe back door key is under the bag of rock salt. If you need something, it's yours. Just lock up behind you.\n\nOld habits.",
-   "scav": true
+   "scav": true,
+   "found_day": 33,
+   "found_by": "Sam",
+   "found_with": [],
+   "found_at": "hardware"
   },
   {
    "id": "scav_gunshop",
@@ -5801,15 +5906,6 @@
  "season": "winter",
  "story_queue": [
   {
-   "day": 34,
-   "text": "**Millbrook crew (radio):** Dottie took Asa up to the second floor and opened the glass case. The greataxe is his. Then she brought out a binder. In the first week, the National Guard ran buses out of Fort Corran to collect people from the towns around here. Dottie wouldn't get on. Her husband, Gene, got on the last bus. It never came back, and neither did he. The lieutenant left the binder behind: the bus route, and a map of the Fort with the rear vehicle gate the buses used. She gave it to Asa and asked one thing. If you ever get inside, look for Gene. Before they left, she offered more: once the roads clear, Millbrook will trade with us.",
-   "away_talk": [
-    "Storm coming in. We might be sleeping in the truck.",
-    "Asa won't put the greataxe down. Not even to eat.",
-    "Heading home. Loading the silo grain on the way."
-   ]
-  },
-  {
    "day": 35,
    "text": "**The Millbrook crew is home.** They rode out the storm in the truck and came up Mill Street at dawn with the bed loaded: grain from the silo, the pawn shop's hatchets and ammo, medicine from Millbrook's clinic, a greataxe, and a binder. Albin Parson's arm is stitched; he's resting until Day 37.",
    "item": "Food",
@@ -5877,44 +5973,47 @@
   "percivalfly92": "Percival"
  },
  "day_runs": {
-  "day": 33,
+  "day": 34,
   "runs": [
    {
     "time": "08:40",
-    "dest": "storage",
+    "dest": "hardware",
     "crew": [
      "Felipe",
      "Connor"
     ],
-    "find": {},
+    "find": {
+     "Scrap": 2
+    },
     "event": "ok",
-    "line": "Felipe: Picked clean. Nothing worth carrying. Heading home."
+    "line": "Felipe: Found 2 car doors for the fence. Heading home."
    },
    {
     "time": "11:50",
-    "dest": "firestation",
+    "dest": "checkpoint",
     "crew": [
-     "Krys",
-     "Percival"
+     "Percival",
+     "Krys"
+    ],
+    "find": {
+     "Water": 1
+    },
+    "event": "ok",
+    "line": "Percival: Found 1 jugs of water under a sink. Heading home."
+   },
+   {
+    "time": "15:05",
+    "dest": "gas",
+    "crew": [
+     "Mikhail",
+     "Officer John"
     ],
     "find": {
      "Scrap": 1
     },
     "event": "ok",
-    "line": "Krys: Found 1 car doors for the fence. Heading home."
-   },
-   {
-    "time": "15:05",
-    "dest": "hunter",
-    "crew": [
-     "Mikhail",
-     "Frost"
-    ],
-    "find": {
-     "Scrap": 3
-    },
-    "event": "ok",
-    "line": "Mikhail: Found 3 armfuls of planks and bolts. Heading home."
+    "line": "Officer John: Found something. The back of a receipt roll. You should read this. Heading home.",
+    "note": "receipt"
    }
   ]
  }
