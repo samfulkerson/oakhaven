@@ -4,12 +4,12 @@
  "followers": 130,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 34. Jaylozy is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad?",
+  "q": "Day 34. Adam is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad?",
   "opts": [
    [
     "PHARMACY",
     0,
-    "Medicine's thin with Jaylozy hurt. Easy, but we've been here before.",
+    "Medicine's thin with Adam hurt. Easy, but we've been here before.",
     "pharmacy",
     "💊"
    ],
@@ -77,11 +77,7 @@
      "name": "Plate carrier",
      "icon": "vest"
     }
-   ],
-   "status": "injured",
-   "injury": "a concussion",
-   "injured_until": 36,
-   "injured_on": 33
+   ]
   },
   {
    "name": "Tanny",
@@ -305,7 +301,11 @@
    "bio": "Adam showed up at the gate with a toolbox and grease under his nails. First thing he asked was where the generator is.",
    "joined": 3,
    "outings": 3,
-   "day_outings": 4
+   "day_outings": 4,
+   "status": "injured",
+   "injury": "a concussion",
+   "injured_until": 36,
+   "injured_on": 33
   },
   {
    "name": "Asa",
@@ -327,6 +327,11 @@
      "kind": "armor",
      "name": "Riot vest",
      "icon": "vest"
+    },
+    {
+     "kind": "weapon",
+     "name": "Greataxe",
+     "icon": "greataxe"
     }
    ],
    "outings": 5,
@@ -5053,8 +5058,7 @@
       {
        "name": "Jaylozy",
        "ig": "jaemos16",
-       "outcome": "injured",
-       "detail": "a concussion, out until Day 36"
+       "outcome": "ok"
       },
       {
        "name": "Seth",
@@ -5064,7 +5068,8 @@
       {
        "name": "Adam",
        "ig": "adamfulk915",
-       "outcome": "ok"
+       "outcome": "injured",
+       "detail": "a concussion, out until Day 36"
       }
      ],
      "mission_status": null

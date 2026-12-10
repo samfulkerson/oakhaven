@@ -2,7 +2,7 @@
 
 **Vote:** CHECKPOINT 7, FARM 1. Winner: CHECKPOINT.
 **Run: Army checkpoint** (hard), squad: Joseph, Jaylozy, Seth, Adam
-- Jaylozy (@jaemos16) was hurt: a concussion, out until Day 36
+- Adam (@adamfulk915) was hurt: a concussion, out until Day 36
 **Small runs today:** Felipe & Connor → U-Store-It units (08:40): nothing · Krys & Percival → Fire Station 3 (11:50): +1 scrap · Mikhail & Frost → Hunter’s cabin (15:05): +3 scrap
 **Found a note:** Sam found a note on a paint-mixing receipt at Hardware store, written by Marty, Hardware & Supply. Full text on the Found Notes page. For the Reel, end on a line or two of it:
 > Sold out of plywood Tuesday. Nails Wednesday. Thursday a man asked for a chain and a padlock and wouldn't say what for. I gave them to him for free.
@@ -24,4 +24,4 @@
 **Horde:** reaches the fence in 1 day (Day 35).
 **New survivors (0):** none
 **Followers:** 130  |  **Tomorrow is Day 34**
-**Tomorrow's vote:** Day 34. Jaylozy is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad? 💊 PHARMACY (Medicine's thin with Jaylozy hurt. Easy, but we've been here before.) / 🏘 MAPLE (Easy run and a safe bet, but we've been here before.) / 🛩 HANGAR (Medium risk. Harder run than the others, and we've been here before.)
+**Tomorrow's vote:** Day 34. Adam is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad? 💊 PHARMACY (Medicine's thin with Adam hurt. Easy, but we've been here before.) / 🏘 MAPLE (Easy run and a safe bet, but we've been here before.) / 🛩 HANGAR (Medium risk. Harder run than the others, and we've been here before.)
