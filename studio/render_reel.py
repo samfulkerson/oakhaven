@@ -47,6 +47,25 @@ async def main():
           const sc = document.querySelector('.screen'); sc.classList.add('studio', 'export'); document.getElementById('studioBar').hidden = true;
           window.__vt = performance.now(); performance.now = () => window.__vt;   // the page's clock only moves when we step it
           fit(); return oakEpisode.prepare('{a.episode}'); }})()""")
+        # Buildings keep their walls in the Reels too: nobody may walk over a roof. Every walk path is checked against
+        # the same solid boxes the game uses; only the first and last few steps may touch a wall (walking out of or into a door).
+        walls = await pg.evaluate("""(() => {
+          const bad = [], ev = (EPI.ep.events || []).filter(e => e[1] === 'walk');
+          for (const [t, , who, path] of ev) {
+            const a = path[0], z = path[path.length - 1], near = (x, y, p) => Math.hypot(x - p[0], y - p[1]) < 7;
+            for (let i = 1; i < path.length; i++) {
+              const [x0, y0] = path[i - 1], [x1, y1] = path[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
+              let hit = null;
+              for (let k = 0; k <= n && !hit; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n;
+                const yard = x >= FENCE.x0 - 2 && x <= FENCE.x1 + 2 && y >= FENCE.y0 - 2 && y <= FENCE.y1 + 2;   // inside the camp fence is walkable
+                if (inSolid(x, y) && !yard && !near(x, y, a) && !near(x, y, z)) hit = [Math.round(x), Math.round(y)]; }
+              if (hit) { const poi = Object.values(POIS).find(p => p.box && inRect(hit[0], hit[1], p.box, 0)); bad.push(`walk at ${t}: ${[].concat(who).join(', ')} crosses ${poi ? poi.name : 'a building'} at ${hit}`); break; }
+            }
+          }
+          return bad; })()""")
+        if walls:
+            for w in walls: print('FAIL ', w, flush=True)
+            sys.exit('walk paths go over buildings: route them along the streets (buildings keep their walls in the Reels too)')
         hk = await pg.evaluate("oakEpisode.hook()")
         print('episode', a.episode, 'dur', dur, 'hook', hk, 'errors', errs, flush=True)
         if errs: sys.exit('page errors: fix index.html first')
