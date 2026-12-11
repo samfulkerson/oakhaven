@@ -1,27 +1,40 @@
-# Oakhaven: Day 33 recap
+# Oakhaven: Day 34 recap
 
-**Vote:** CHECKPOINT 7, FARM 1. Winner: CHECKPOINT.
-**Run: Army checkpoint** (hard), squad: Joseph, Jaylozy, Seth, Adam
-- Adam (@adamfulk915) was hurt: a concussion, out until Day 36
-**Small runs today:** Felipe & Connor → U-Store-It units (08:40): nothing · Krys & Percival → Fire Station 3 (11:50): +1 scrap · Mikhail & Frost → Hunter’s cabin (15:05): +3 scrap
-**Found a note:** Sam found a note on a paint-mixing receipt at Hardware store, written by Marty, Hardware & Supply. Full text on the Found Notes page. For the Reel, end on a line or two of it:
-> Sold out of plywood Tuesday. Nails Wednesday. Thursday a man asked for a chain and a padlock and wouldn't say what for. I gave them to him for free.
+**Vote:** MAPLE 4. Winner: MAPLE.
+**Run: Maple Court** (easy), squad: Kathryn
+- Everyone came back in one piece.
+**Small runs today:** Felipe & Connor → Hardware store (08:40): +2 scrap · Percival & Krys → Army checkpoint (11:50): +1 water · Mikhail & Officer John → Gas station (15:05): +1 scrap
+**Found a note:** Mikhail found the back of a receipt roll at Gas station, written by the night clerk. Full text on the Found Notes page. For the Reel, end on a line or two of it:
+> 2:10 AM. Six army trucks, no headlights, headed up toward the fort.
+> 3:40 AM. They came back the other way. Fast. One was missing its back gate.
+> 4:15 AM. Radio says stay indoors.
+> 4:16 AM. I'm indoors.
 > 
-> The back door key is under the bag of rock salt. If you need something, it's yours. Just lock up behind you.
+> Nobody stopped for gas. First night in eleven years nobody stopped for gas.
+**Found a note:** Larry found an index card stuck in the lock of the gun case at Gun & Pawn, written by Darnell, behind the counter. Full text on the Found Notes page. For the Reel, end on a line or two of it:
+> Everybody wanted the black rifles. Nobody wanted the bolt actions, the old hunting guns. The ones you have to be patient with.
 > 
-> Old habits.
-**Undead in Oakhaven:** 28,320 (−17 killed, +9 newly turned)
-**Stockpile:** Scrap 70 (+4 small runs, +4 followers' scavenging runs, -3 fence repairs) · Ammo 134 (-15 Army checkpoint run, +39 Army checkpoint) · Food 120 (+8 Army checkpoint, +5 foraging the block, +4 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +16 followers' scavenging runs, +2 Mateen's roof garden, +3 Greenhouse salvage, -43 eaten, +2 Rosie’s freezer generator) · Medicine 50 (+2 Army checkpoint, +2 followers' scavenging runs) · Water 115 (+10 pipe taps and filters, +12 rain catchers, +5 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, -43 drunk) · Fuel 66 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
-**Supplies left:** food for 2 days, water for 2 days, 134 rounds, fence at 100%
-**Camp:** **Millbrook crew (radio):** Dottie took Asa up to the second floor and opened the glass case. The greataxe is his. Then she brought out a binder. In the first week, the National Guard ran buses out of Fort Corran to collect people from the towns around here. Dottie wouldn't get on. Her husband, Gene, got on the last bus. It never came back, and neither did he. The lieutenant left the binder behind: the bus route, and a map of the Fort with the rear vehicle gate the buses used. She gave it to Asa and asked one thing. If you ever get inside, look for Gene. Before they left, she offered more: once the roads clear, Millbrook will trade with us.
-**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.
+> I kept one back for myself and never came in for it.
+> 
+> Ask yourself if you're the patient kind.
+**Back on their feet:** Adam
+**Back from scouting:** Asa made it back. Back from Millbrook.
+**Back from scouting:** Javier made it back. Back from Millbrook.
+**Back from scouting:** Steve made it back. Back from Millbrook.
+**Back from scouting:** Hudson made it back. Back from Millbrook.
+**Back from scouting:** Albin Parson made it back. Back from Millbrook.
+**Undead in Oakhaven:** 28,321 (−6 killed, +7 newly turned)
+**Stockpile:** Scrap 74 (+3 small runs, +4 followers' scavenging runs, -3 fence repairs) · Water 112 (+1 small runs, +10 pipe taps and filters, +12 rain catchers, +3 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, -43 drunk) · Food 159 (+80 silo grain from the Millbrook trip, -43 eaten, +2 Rosie’s freezer generator) · Ammo 166 (+30 a case of rounds from the pawn shop, -2 Maple Court run, +2 Maple Court, +2 followers' scavenging runs) · Fuel 69 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, +8 Gas station standby) · Medicine 49 (-1 Adam's injury) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
+**Supplies left:** food for 3 days, water for 2 days, 166 rounds, fence at 100%
+**Camp:** **The Millbrook crew is home.** They rode out the storm in the truck and came up Mill Street at dawn with the bed loaded: grain from the silo, the pawn shop's hatchets and ammo, medicine from Millbrook's clinic, a greataxe, and a binder. Albin Parson's arm is stitched; he's resting until Day 37.
+**Camp:** The pawn shop hatchets went to the guards who held the fence while they were gone: Shawn, Officer Reyes, Toast and Officer John.
+**Camp:** Camp jobs: 5 of them (pipe taps and filters): +10 water.
 **Camp:** Rain catchers: 48 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).
-**Camp:** Scavenging: 12 runs out on foot by followers playing as their survivors brought in +5 water, +4 scrap, +16 food, +3 medicine. Busiest out there: Sam, Larry, Gabe.
+**Camp:** Scavenging: 5 runs out on foot by followers playing as their survivors brought in +3 water, +4 scrap, +3 medicine, +4 food, +2 ammo. Busiest out there: Larry, Mateen.
 **Camp:** Top scavenger today: Larry, +10 brought home. Name them in the Reel.
-**Camp:** Fishing: 1 fish landed and carried home. Biggest today: Sam's 34.9 lb striper.
-**Camp:** Found note: Sam found a note on a paint-mixing receipt at Hardware store while scavenging, from Marty, Hardware & Supply. It's on the Found Notes page.
-**Camp:** Rare find: Larry found a boat hook scavenging at Fire Station 3. It's on their card now.
-**Horde:** reaches the fence in 1 day (Day 35).
+**Camp:** Rare find: Larry found a machete scavenging at Gas station. It's on their card now.
+**Camp:** Found note: Larry found an index card stuck in the lock of the gun case at Gun & Pawn while scavenging, from Darnell, behind the counter. It's on the Found Notes page.
+**Horde:** arrives TONIGHT (Day 35). Fence 100%, 166 rounds.
 **New survivors (0):** none
-**Followers:** 130  |  **Tomorrow is Day 34**
-**Tomorrow's vote:** Day 34. Adam is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad? 💊 PHARMACY (Medicine's thin with Adam hurt. Easy, but we've been here before.) / 🏘 MAPLE (Easy run and a safe bet, but we've been here before.) / 🛩 HANGAR (Medium risk. Harder run than the others, and we've been here before.)
+**Followers:** 130  |  **Tomorrow is Day 35**
+**Tomorrow's vote:** Day 35. The horde hits tonight, and the fence holds at 100% with 166 rounds. Where do we spend the daylight? 🔫 GUN SHOP (Ammo before the horde hits. Medium risk; we've been here before.) / 🔨 HARDWARE (Easy run for scrap, the stuff the fence eats. A quick, safe haul.) / 🐄 CATTLE (Medium run into the woods after the herd that broke the fence.)

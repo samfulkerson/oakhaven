@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 34,
+ "day": 35,
  "followers": 130,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 34. Adam is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad?",
+  "q": "Day 35. The horde hits tonight, and the fence holds at 100% with 166 rounds. Where do we spend the daylight?",
   "opts": [
    [
-    "PHARMACY",
+    "GUN SHOP",
     0,
-    "Medicine's thin with Adam hurt. Easy, but we've been here before.",
-    "pharmacy",
-    "💊"
+    "Ammo before the horde hits. Medium risk; we've been here before.",
+    "gunshop",
+    "🔫"
    ],
    [
-    "MAPLE",
+    "HARDWARE",
     0,
-    "Easy run and a safe bet, but we've been here before.",
-    "maple",
-    "🏘"
+    "Easy run for scrap, the stuff the fence eats. A quick, safe haul.",
+    "hardware",
+    "🔨"
    ],
    [
-    "HANGAR",
+    "CATTLE",
     0,
-    "Medium risk. Harder run than the others, and we've been here before.",
-    "hangar",
-    "🛩"
+    "Medium run into the woods after the herd that broke the fence.",
+    "cattle",
+    "🐄"
    ]
   ],
-  "how": "Comment PHARMACY, MAPLE or HANGAR (or its emoji) on the Day 34 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment GUN SHOP, HARDWARE or CATTLE (or its emoji) on the Day 35 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -301,11 +301,7 @@
    "bio": "Adam showed up at the gate with a toolbox and grease under his nails. First thing he asked was where the generator is.",
    "joined": 3,
    "outings": 3,
-   "day_outings": 4,
-   "status": "injured",
-   "injury": "a concussion",
-   "injured_until": 36,
-   "injured_on": 33
+   "day_outings": 4
   },
   {
    "name": "Asa",
@@ -332,24 +328,14 @@
      "kind": "weapon",
      "name": "Greataxe",
      "icon": "greataxe"
+    },
+    {
+     "kind": "weapon",
+     "name": "Dottie's greataxe",
+     "icon": "greataxe"
     }
    ],
-   "outings": 5,
-   "status": "away",
-   "away_until": 35,
-   "away_with": [
-    "Hudson",
-    "Javier",
-    "Steve",
-    "Albin Parson"
-   ],
-   "away_note": "leading the trip north to Millbrook",
-   "away_back": "Back from Millbrook.",
-   "away_talk": [
-    "Storm coming in. We might be sleeping in the truck.",
-    "Asa won't put the greataxe down. Not even to eat.",
-    "Heading home. Loading the silo grain on the way."
-   ]
+   "outings": 5
   },
   {
    "name": "Gabe",
@@ -484,21 +470,6 @@
      "name": "Riot shotgun",
      "icon": "rifle"
     }
-   ],
-   "status": "away",
-   "away_until": 35,
-   "away_with": [
-    "Asa",
-    "Hudson",
-    "Steve",
-    "Albin Parson"
-   ],
-   "away_note": "on the road to Millbrook with Asa's crew",
-   "away_back": "Back from Millbrook.",
-   "away_talk": [
-    "Storm coming in. We might be sleeping in the truck.",
-    "Asa won't put the greataxe down. Not even to eat.",
-    "Heading home. Loading the silo grain on the way."
    ]
   },
   {
@@ -545,6 +516,11 @@
      "kind": "weapon",
      "name": "Service pistol",
      "icon": "pistol"
+    },
+    {
+     "kind": "weapon",
+     "name": "Pawn shop hatchet",
+     "icon": "axe"
     }
    ],
    "outings": 2
@@ -578,6 +554,11 @@
      "kind": "keepsake",
      "name": "Ski's badge",
      "icon": "badge"
+    },
+    {
+     "kind": "weapon",
+     "name": "Pawn shop hatchet",
+     "icon": "axe"
     }
    ]
   },
@@ -588,7 +569,14 @@
    "bio": "Toast shows up with an M240 machine gun and zero plans to be quiet about it.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 2
+   "outings": 2,
+   "gear": [
+    {
+     "kind": "weapon",
+     "name": "Pawn shop hatchet",
+     "icon": "axe"
+    }
+   ]
   },
   {
    "name": "Artemis",
@@ -754,22 +742,7 @@
      "icon": "club"
     }
    ],
-   "outings": 2,
-   "status": "away",
-   "away_until": 35,
-   "away_with": [
-    "Asa",
-    "Hudson",
-    "Javier",
-    "Albin Parson"
-   ],
-   "away_note": "on the road to Millbrook with Asa's crew",
-   "away_back": "Back from Millbrook.",
-   "away_talk": [
-    "Storm coming in. We might be sleeping in the truck.",
-    "Asa won't put the greataxe down. Not even to eat.",
-    "Heading home. Loading the silo grain on the way."
-   ]
+   "outings": 2
   },
   {
    "name": "Kim",
@@ -798,6 +771,11 @@
      "kind": "weapon",
      "name": "Boat hook",
      "icon": "hook"
+    },
+    {
+     "kind": "weapon",
+     "name": "Machete",
+     "icon": "blade"
     }
    ]
   },
@@ -808,22 +786,7 @@
    "bio": "Hudson is an electrician who keeps the lights on, even when the dead come knocking.",
    "joined": 12,
    "day_outings": 2,
-   "outings": 3,
-   "status": "away",
-   "away_until": 35,
-   "away_with": [
-    "Asa",
-    "Javier",
-    "Steve",
-    "Albin Parson"
-   ],
-   "away_note": "on the road to Millbrook with Asa's crew",
-   "away_back": "Back from Millbrook.",
-   "away_talk": [
-    "Storm coming in. We might be sleeping in the truck.",
-    "Asa won't put the greataxe down. Not even to eat.",
-    "Heading home. Loading the silo grain on the way."
-   ]
+   "outings": 3
   },
   {
    "name": "Opeta Teo",
@@ -858,25 +821,10 @@
    "joined": 14,
    "day_outings": 4,
    "outings": 2,
-   "status": "away",
-   "away_until": 35,
-   "away_with": [
-    "Asa",
-    "Hudson",
-    "Javier",
-    "Steve"
-   ],
-   "away_note": "on the road to Millbrook with Asa's crew",
-   "away_back": "Back from Millbrook.",
-   "away_talk": [
-    "Storm coming in. We might be sleeping in the truck.",
-    "Asa won't put the greataxe down. Not even to eat.",
-    "Heading home. Loading the silo grain on the way."
-   ],
-   "away_hurt": {
-    "injury": "claw marks down his forearm, stitched by Steve",
-    "until": 37
-   }
+   "status": "injured",
+   "injury": "claw marks down his forearm, stitched by Steve",
+   "injured_until": 37,
+   "injured_on": 35
   },
   {
    "name": "Kathryn",
@@ -971,7 +919,7 @@
    "bio": "Kathryn spent her days as a fitness instructor, so she can outrun the undead and still has energy to push for the radio tower.",
    "joined": 14,
    "day_outings": 6,
-   "outings": 1
+   "outings": 2
   },
   {
    "name": "Caleb",
@@ -988,13 +936,18 @@
    "role": "Guard",
    "bio": "John was a riot-control cop before the fall. He knows how to move a crowd, even a dead one.",
    "joined": 16,
-   "day_outings": 6,
+   "day_outings": 7,
    "outings": 1,
    "gear": [
     {
      "kind": "armor",
      "name": "Plate carrier",
      "icon": "vest"
+    },
+    {
+     "kind": "weapon",
+     "name": "Pawn shop hatchet",
+     "icon": "axe"
     }
    ]
   },
@@ -1004,7 +957,7 @@
    "role": "Scout",
    "bio": "Mikhail was a detective before the apocalypse, so he'll spot trouble long before it spots him.",
    "joined": 28,
-   "day_outings": 6
+   "day_outings": 7
   },
   {
    "name": "Connor",
@@ -1012,7 +965,7 @@
    "role": "Scavenger",
    "bio": "Connor digs through the ruins for supplies and asks nicely before he joins the fight.",
    "joined": 29,
-   "day_outings": 5
+   "day_outings": 6
   },
   {
    "name": "Percival",
@@ -1021,7 +974,7 @@
    "bio": "A medic who cooks. Patches you up, then makes sure you eat something hot before you go back out.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 3
+   "day_outings": 4
   },
   {
    "name": "Krys",
@@ -1030,7 +983,7 @@
    "bio": "Always keeps a cool head.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 3
+   "day_outings": 4
   },
   {
    "name": "Felipe",
@@ -1038,7 +991,7 @@
    "role": "Engineer",
    "bio": "Felipe is a civil servant who thinks the zombie apocalypse sounds like a fun idea.",
    "joined": 32,
-   "day_outings": 2
+   "day_outings": 3
   }
  ],
  "runs": [
@@ -1203,9 +1156,9 @@
    "difficulty": "easy",
    "loot": "Canned soup and a shotgun with four shells",
    "place": "Maple Court",
-   "done_day": 8,
+   "done_day": 34,
    "last_squad": [
-    "Sam"
+    "Kathryn"
    ]
   },
   {
@@ -2145,37 +2098,37 @@
  "stock": [
   [
    "Food",
-   120,
+   159,
    200,
    "rations"
   ],
   [
    "Water",
-   115,
+   112,
    200,
    "rations"
   ],
   [
    "Fuel",
-   66,
+   69,
    200,
    "L"
   ],
   [
    "Ammo",
-   134,
+   166,
    500,
    "rds"
   ],
   [
    "Medicine",
-   50,
+   49,
    50,
    "doses"
   ],
   [
    "Scrap",
-   70,
+   74,
    200,
    "units"
   ],
@@ -5109,16 +5062,92 @@
    "notes": [
     "scav_hardware"
    ]
+  },
+  {
+   "day": 34,
+   "vote": {
+    "question": "Day 34. Adam is out until Day 36, and the horde hits the fence tomorrow. Where do we send the squad?",
+    "results": {
+     "MAPLE": 4
+    },
+    "winner": "MAPLE",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DgxilebyovR/"
+   },
+   "outings": [
+    {
+     "target": "Maple Court",
+     "key": "maple",
+     "first": false,
+     "kind": "run",
+     "difficulty": "easy",
+     "squad": [
+      "Kathryn"
+     ],
+     "results": [
+      {
+       "name": "Kathryn",
+       "ig": "kat_catto",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [
+    "Adam"
+   ],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Scrap": 4,
+    "Water": -3,
+    "Food": 39,
+    "Ammo": 32,
+    "Fuel": 3,
+    "Medicine": -1,
+    "Barricades": 0
+   },
+   "camp": [
+    "**The Millbrook crew is home.** They rode out the storm in the truck and came up Mill Street at dawn with the bed loaded: grain from the silo, the pawn shop's hatchets and ammo, medicine from Millbrook's clinic, a greataxe, and a binder. Albin Parson's arm is stitched; he's resting until Day 37.",
+    "The pawn shop hatchets went to the guards who held the fence while they were gone: Shawn, Officer Reyes, Toast and Officer John.",
+    "Camp jobs: 5 of them (pipe taps and filters): +10 water.",
+    "Rain catchers: 48 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "Scavenging: 5 runs out on foot by followers playing as their survivors brought in +3 water, +4 scrap, +3 medicine, +4 food, +2 ammo. Busiest out there: Larry, Mateen.",
+    "Top scavenger today: Larry, +10 brought home. Name them in the Reel.",
+    "Rare find: Larry found a machete scavenging at Gas station. It's on their card now.",
+    "Found note: Larry found an index card stuck in the lock of the gun case at Gun & Pawn while scavenging, from Darnell, behind the counter. It's on the Found Notes page."
+   ],
+   "horde": null,
+   "returned": [
+    "Asa made it back. Back from Millbrook.",
+    "Javier made it back. Back from Millbrook.",
+    "Steve made it back. Back from Millbrook.",
+    "Hudson made it back. Back from Millbrook.",
+    "Albin Parson made it back. Back from Millbrook."
+   ],
+   "story": [],
+   "day_runs": [
+    "Felipe & Connor → Hardware store (08:40): +2 scrap",
+    "Percival & Krys → Army checkpoint (11:50): +1 water",
+    "Mikhail & Officer John → Gas station (15:05): +1 scrap"
+   ],
+   "notes": [
+    "receipt",
+    "scav_gunshop"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Scrap": 5,
-  "Ammo": 24,
-  "Food": 5,
-  "Medicine": 4,
-  "Water": -2,
+  "Scrap": 4,
+  "Water": -3,
+  "Food": 39,
+  "Ammo": 32,
   "Fuel": 3,
+  "Medicine": -1,
   "Barricades": 0
  },
  "schedule": [],
@@ -5212,6 +5241,18 @@
    "item": "Food",
    "amt": 3,
    "why": "Greenhouse salvage"
+  },
+  {
+   "item": "Food",
+   "amt": 4,
+   "why": "Millbrook trade",
+   "from_day": 36
+  },
+  {
+   "item": "Food",
+   "amt": 2,
+   "why": "Victoria's bread from the Millbrook grain",
+   "from_day": 36
   }
  ],
  "highlights": [
@@ -5326,6 +5367,13 @@
    "kind": "good",
    "title": "The fishing poles",
    "text": "Food for two days, and Victoria runs the kitchen. She walked down to the bait shack at the foot of Seaview pier and came back with an armful of fishing poles and a tackle box. Anyone out on a run can fish off the piers and at the woods pond now. Splashing carries, though."
+  },
+  {
+   "day": 34,
+   "who": "Asa",
+   "kind": "good",
+   "title": "The greataxe",
+   "text": "Sixty miles north through the snow to Millbrook, where Dottie had kept a thousand-year-old greataxe in a glass case for him. He came home with it, a truck bed full of grain, and Dottie's binder for Fort Corran."
   }
  ],
  "zombie_types": [
@@ -5345,15 +5393,15 @@
   125
  ],
  "undead": {
-  "count": 28320,
+  "count": 28321,
   "last": {
-   "day": 33,
-   "killed": 17,
-   "turned": 9,
+   "day": 34,
+   "killed": 6,
+   "turned": 7,
    "arrived": 0
   }
  },
- "last_run": 1796899992,
+ "last_run": 1796988895,
  "horde": {
   "day": 35,
   "week": 5,
@@ -5455,8 +5503,8 @@
   ]
  },
  "weather": {
-  "day": 34,
-  "kind": "clear"
+  "day": 35,
+  "kind": "wind"
  },
  "intel": {
   "horde_day": 28,
@@ -5681,7 +5729,11 @@
    "what": "an index card stuck in the lock of the gun case",
    "by": "Darnell, behind the counter",
    "text": "Everybody wanted the black rifles. Nobody wanted the bolt actions, the old hunting guns. The ones you have to be patient with.\n\nI kept one back for myself and never came in for it.\n\nAsk yourself if you're the patient kind.",
-   "scav": true
+   "scav": true,
+   "found_day": 34,
+   "found_by": "Larry",
+   "found_with": [],
+   "found_at": "gunshop"
   },
   {
    "id": "scav_surplus",
@@ -5909,116 +5961,52 @@
   }
  ],
  "season": "winter",
- "story_queue": [
-  {
-   "day": 35,
-   "text": "**The Millbrook crew is home.** They rode out the storm in the truck and came up Mill Street at dawn with the bed loaded: grain from the silo, the pawn shop's hatchets and ammo, medicine from Millbrook's clinic, a greataxe, and a binder. Albin Parson's arm is stitched; he's resting until Day 37.",
-   "item": "Food",
-   "amt": 120,
-   "why": "silo grain from the Millbrook trip",
-   "gear": {
-    "kind": "weapon",
-    "name": "Dottie's greataxe",
-    "icon": "greataxe"
-   },
-   "who": "Asa",
-   "highlight": {
-    "who": "Asa",
-    "kind": "good",
-    "title": "The greataxe",
-    "text": "Sixty miles north through the snow to Millbrook, where Dottie had kept a thousand-year-old greataxe in a glass case for him. He came home with it, a truck bed full of grain, and Dottie's binder for Fort Corran."
-   },
-   "income": [
-    {
-     "item": "Food",
-     "amt": 4,
-     "why": "Millbrook trade",
-     "from_day": 36
-    },
-    {
-     "item": "Food",
-     "amt": 2,
-     "why": "Victoria's bread from the Millbrook grain",
-     "from_day": 36
-    }
-   ]
-  },
-  {
-   "day": 35,
-   "text": "",
-   "item": "Ammo",
-   "amt": 30,
-   "why": "a case of rounds from the pawn shop"
-  },
-  {
-   "day": 35,
-   "text": "",
-   "item": "Medicine",
-   "amt": 6,
-   "why": "Millbrook's clinic"
-  },
-  {
-   "day": 35,
-   "text": "The pawn shop hatchets went to the guards who held the fence while they were gone: Shawn, Officer Reyes, Toast and Officer John.",
-   "gear": {
-    "kind": "weapon",
-    "name": "Pawn shop hatchet",
-    "icon": "axe"
-   },
-   "gear_to": [
-    "Shawn",
-    "Officer Reyes",
-    "Toast",
-    "Officer John"
-   ]
-  }
- ],
  "name_overrides": {
   "percival_fly": "Percival",
   "percivalfly92": "Percival"
  },
  "day_runs": {
-  "day": 34,
+  "day": 35,
   "runs": [
    {
-    "time": "08:40",
-    "dest": "hardware",
+    "time": "10:15",
+    "dest": "fair",
     "crew": [
      "Felipe",
-     "Connor"
+     "Percival"
     ],
     "find": {
-     "Scrap": 2
+     "Water": 2
     },
     "event": "ok",
-    "line": "Felipe: Found 2 car doors for the fence. Heading home."
+    "line": "Felipe: Found 2 cases of bottled water in a stockroom. Heading home."
    },
    {
-    "time": "11:50",
-    "dest": "checkpoint",
+    "time": "13:30",
+    "dest": "firestation",
     "crew": [
-     "Percival",
+     "Connor",
      "Krys"
     ],
     "find": {
      "Water": 1
     },
-    "event": "ok",
-    "line": "Percival: Found 1 jugs of water under a sink. Heading home."
+    "event": "scare",
+    "line": "Connor: Found 1 jugs of water under a sink. Heading home.",
+    "scare": "Krys: Something knocked over a shelf in the back. We didn't wait to see what."
    },
    {
     "time": "15:05",
-    "dest": "gas",
+    "dest": "funhouse",
     "crew": [
      "Mikhail",
-     "Officer John"
+     "Steve"
     ],
     "find": {
-     "Scrap": 1
+     "Food": 2
     },
     "event": "ok",
-    "line": "Officer John: Found something. The back of a receipt roll. You should read this. Heading home.",
-    "note": "receipt"
+    "line": "Mikhail: Found 2 boxes of crackers nobody wanted. Heading home."
    }
   ]
  }
