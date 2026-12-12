@@ -107,6 +107,7 @@ def check_episode(js, script_path):
     for ev in sorted(ep.get('events', []), key=lambda x: x[0]):
         t, kind = ev[0], ev[1]
         who = ev[2] if len(ev) > 2 else None
+        if not isinstance(who, (str, list)): who = None          # horde counts, twins paths, etc.
         for n in ([who] if isinstance(who, str) else who or []):
             if isinstance(n, list): n = n[0]
             if isinstance(n, str) and kind not in ('power', 'interior', 'horde', 'clearHorde', 'preview', 'brute', 'twins') and n not in names:
@@ -125,6 +126,9 @@ def check_episode(js, script_path):
                 if inside and not at_door:
                     fail(f'walk at {t}: {ev[2]} appears at {x},{y} inside the shot (camera {cx:.0f},{cy:.0f} w{w:.0f}). Start off screen or at a door, so they walk in')
         if kind == 'walk' and len(ev) > 3 and ev[3]: last_at[ev[2]] = ev[3][-1]
+        if kind == 'defend' and isinstance(ev[2], list):            # standing at a post: a walk from there isn't a pop-in
+            for d in ev[2]:
+                if isinstance(d, list) and len(d) >= 3: last_at[d[0]] = [d[1], d[2]]
         if kind == 'defend' and not any(e[1] == 'horde' for e in ep.get('events', [])):
             warn(f'defend (a pin) at {t} on a day with no horde: pinned people with flashlights wash out windows at night; a short walk that stops is safer')
     for k in ep.get('hour', []):
