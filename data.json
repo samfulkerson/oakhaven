@@ -335,7 +335,11 @@
      "icon": "greataxe"
     }
    ],
-   "outings": 5
+   "outings": 5,
+   "status": "injured",
+   "injury": "grabbed through the broken fence: a wrenched shoulder and bruises, no bite",
+   "injured_until": 37,
+   "injured_on": 35
   },
   {
    "name": "Gabe",
@@ -840,7 +844,7 @@
    "gear": [
     {
      "kind": "pack",
-     "name": "Daypack",
+     "name": "Hiking pack",
      "icon": "pack"
     }
    ]
@@ -2171,7 +2175,7 @@
   ],
   [
    "Barricades",
-   85,
+   70,
    100,
    "%"
   ]
@@ -5654,7 +5658,9 @@
     "Krys",
     "Felipe"
    ],
-   "hurt": [],
+   "hurt": [
+    "Asa"
+   ],
    "dead": [],
    "lit": true,
    "flood": 62,
@@ -5663,9 +5669,10 @@
    "traps": 0,
    "traps_note": "",
    "cut": 0,
-   "fence": 85,
+   "fence": 70,
    "ammo": 156,
-   "led": true
+   "led": true,
+   "breach": "a section of the south fence broke; the dead got into the yard; Francis and the builders shut the gap; Asa was grabbed in the gap and pulled back by Jaylozy (bruised, no bite)"
   }
  },
  "twins": {
