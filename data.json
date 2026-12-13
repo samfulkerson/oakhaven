@@ -1906,7 +1906,7 @@
    "poi": "twins",
    "from_day": 37,
    "days": 1,
-   "done_note": "The squad cornered one of the twins on Mill Street at first light. Asa's greataxe went clean through him, and nothing stayed cut. He didn't fight back. He just looked past Asa, down the street. The twins are still out there.",
+   "done_note": "The squad cornered one of the twins on Mill Street at first light. Asa's greataxe went in at the shoulder, and the cut closed while he was still pulling it free. Then the dead came out of every doorway on the street, all of them for the squad, putting themselves between us and him. We ran. They chased us to the end of Mill Street and stopped there, every one of them, like there was a line. The twins are still out there.",
    "story_only": true
   }
  ],
@@ -6416,6 +6416,37 @@
     "event": "ok",
     "line": "Krys: Found something. The last page of the harbor log. You should read this. Heading home.",
     "note": "light"
+   }
+  ]
+ },
+ "research": {
+  "id": "patientzero",
+  "name": "Patient Zero research",
+  "from_day": 38,
+  "status": "locked",
+  "clue": "The twins heal from anything, and the dead protect them. If we can't kill them, we find out what they are, and what made them.",
+  "goal": "Learn what turned the twins, and how to end it for good. Or how to bring them back.",
+  "ready": "The camp knows enough to choose: end the twins, or try to cure them. Followers decide.",
+  "needs": [
+   {
+    "label": "A medic on it",
+    "role": "Medic"
+   },
+   {
+    "label": "An engineer on it",
+    "role": "Engineer"
+   },
+   {
+    "label": "Lab gear from Mercy Hospital",
+    "dest": "hospital"
+   },
+   {
+    "label": "Answer Fort Corran on the radio",
+    "story": true
+   },
+   {
+    "label": "The Fort's records",
+    "dest": "fort"
    }
   ]
  }

@@ -1065,11 +1065,16 @@ def hand_out(data, gear, squad, present):
 
 POI_NAMES = {"pharmacy": "Pharmacy", "diner": "Rosie’s Diner", "gas": "Gas station", "market": "Fresh Market", "hardware": "Hardware store", "gunshop": "Gun & Pawn", "port": "Pier 9 warehouse", "ranger": "Ranger station", "hangar": "Hangar 2", "hospital": "Mercy Hospital", "police": "Police station", "terminal": "Airport terminal", "ship": "Cargo ship Mara", "firestation": "Fire Station 3", "storage": "U-Store-It units", "maple": "Maple Court", "farm": "Hollow Creek Farm", "mall": "Oakhaven Mall", "freight": "Freight yard", "harbor": "Harbor Master", "cold": "Cold Storage", "watertower": "Water tower", "hunter": "Hunter’s cabin", "greenhouse": "Hollow Creek greenhouse", "airfreight": "Air Freight terminal", "fair": "Fairground", "prison": "Blackrock Penitentiary", "fort": "Fort Corran", "fortwall": "Fort Corran south wall", "checkpoint": "Army checkpoint", "surplus": "Army surplus store", "funhouse": "Fun House", "arcade": "Starlight Arcade", "showbarn": "4-H show barn", "radio": "KOAK radio tower"}   # the map's place names (index.html POIS)
 SCAV_API = os.environ.get("SCAV_API", "https://oakhaven-scav.sam-fulkerson.workers.dev")
-def scavenged(day):
-    """What followers carried home on foot that day (play mode on the site), from the scavenging server: ({item: amt}, [runs])."""
+INFEST = {}                                         # the server's word on infestations tonight (see the worker): cleared by our runs, found by players
+def scavenged(day, sent=None):
+    """What followers carried home on foot that day (play mode on the site), from the scavenging server: ({item: amt}, [runs]).
+    "sent" = the places the camp's runs went tonight; a run into an infestation clears it (the server only takes this once a day)."""
     try:
         import requests
-        j = requests.get(f"{SCAV_API}/totals", params={"day": day}, timeout=20).json()
+        params = {"day": day, **({"runs": ",".join(sent)} if sent and not DRY else {})}
+        j = requests.get(f"{SCAV_API}/totals", params=params, timeout=20).json()
+        if sent is not None:
+            INFEST.clear(); INFEST.update(j.get("infest") or {})
         return {k: int(v) for k, v in (j.get("totals") or {}).items() if int(v) > 0}, j.get("runs") or []
     except Exception as e:                          # never let it stop the night
         log(f"!! scavenging tally unavailable: {e}")
@@ -1222,7 +1227,26 @@ def keep_stockpile(data, outings, rng, new_day):
                          f"Shoutout to the engineers who set them up and keep them running: {who}.".replace("  ", " "))
 
     # followers playing as their survivor on the site scavenged around town; the scavenging server kept the day's tally (capped)
-    got, runs = scavenged(new_day - 1)
+    sent = sorted({o.get("key") for o in outings if o.get("key") and o.get("results") and any(r["outcome"] != "dead" for r in o["results"])})
+    got, runs = scavenged(new_day - 1, sent)
+    for c in INFEST.get("cleared", []):                  # one of tonight's runs walked into an infestation the twins left
+        place = POI_NAMES.get(c["p"], c["p"])
+        add("Food", 6, f"the pile the dead were guarding at {place}"); add("Ammo", 4, f"the pile the dead were guarding at {place}")
+        crew = next((o for o in outings if o.get("key") == c["p"]), None)
+        hurt = None
+        if crew and rng.random() < .4:
+            alive = [r for r in crew["results"] if r["outcome"] == "ok"]
+            if alive:
+                r = rng.choice(alive); s = next((x for x in data["survivors"] if x["name"] == r["name"]), None)
+                if s:
+                    r["outcome"], r["detail"] = "injured", "hurt clearing the infestation, out until Day " + str(new_day + 1)
+                    s.update(status="injured", injury="hurt clearing an infestation", injured_until=new_day + 1, injured_on=new_day - 1); hurt = s["name"]
+        notes.append(f"INFESTATION at {place}: " + ("players had already found it, so the crew knew what was waiting. " if c.get("found") else "nobody knew. The crew walked in on a building packed with the dead the twins had led there. ")
+                     + "They fought through and cleared it out: the pile the dead were sitting on came home (+6 food, +4 ammo)." + (f" {hurt} got hurt doing it." if hurt else ""))
+    for x in INFEST.get("found", []):
+        notes.append(f"INFESTATION found: {x.get('by')} searched {POI_NAMES.get(x['p'], x['p'])} and it was packed with the dead the twins had led there. It's marked on the map now. Clear it with a run there, or it spreads.")
+    if INFEST.get("hidden"):
+        notes.append(f"Somewhere in town, {INFEST['hidden']} infestation{'s' if INFEST['hidden'] != 1 else ''} nobody has found yet. (Don't say where: nobody knows.)")
     if got:
         for item, amt in got.items():
             add(item, amt, "followers' scavenging runs")
@@ -1383,6 +1407,32 @@ def power_progress(data, outings, new_day, ledger=None):
     return news
 
 
+def research_progress(data, outings, new_day):
+    """The camp's research into the twins (data.json "research"): opens on its from_day, then ticks off its needs like a power project.
+    "dest" needs tick when that mission or run comes home, "role" when the camp has someone in that job, and "story" needs only when Sam's story marks them."""
+    r = data.get("research")
+    if not r or new_day < r.get("from_day", 0) or r.get("status") == "ready":
+        return []
+    living = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= new_day]
+    came_back = {o.get("key") for o in outings if o.get("results") and any(x["outcome"] != "dead" for x in o["results"])}
+    news = []
+    if r.get("status") != "open":
+        r["status"], r["opened"] = "open", new_day - 1
+        news.append(f"🔬 New camp project: {r['name']}. {r.get('clue', '')}")
+    for n in r.get("needs", []):
+        if n.get("done") or n.get("story"):
+            continue
+        if (n.get("dest") and n["dest"] in came_back) or (n.get("role") and any(s["role"] == n["role"] for s in living)):
+            n["done"], n["day"] = True, new_day - 1
+            news.append(f"{r['name']}: {n['label']} ✓")
+    done = sum(1 for n in r.get("needs", []) if n.get("done"))
+    r["progress"] = round(done / max(1, len(r.get("needs", []))) * 100)
+    if done == len(r.get("needs", [])):
+        r["status"] = "ready"
+        news.append(f"🔬 {r['name']} is complete. {r.get('ready', '')}")
+    return news
+
+
 def power_wants(data):
     """Run destinations that would tick off an open power need, for the vote to favor."""
     out = []
@@ -1429,6 +1479,7 @@ def vote_options(data, new_day, rng, missions_ok=True):
                 and new_day >= m.get("from_day", 0) and not m.get("story_only")]   # "from_day": keep a mission off the ballot until a set day; "story_only": only when a story beat puts it there
     if missions_ok and missions and picks and rng.random() < .5:
         picks[-1] = ("mission", rng.choice(missions))
+    known = []
     want, pw = {}, power_wants(data)
     for d, g, l in pw:
         if g == pw[0][1]:                    # the power project works one generator at a time, in order: the first unfinished one sets the ballot
@@ -1444,6 +1495,10 @@ def vote_options(data, new_day, rng, missions_ok=True):
     wt = next((m for m in missions if m.get("poi") == "watertower"), None)
     if wt and missions_ok and days_left(data, "Water") < 2 and all(it is not wt for _, it in picks):    # out of water: tapping the tower is always on the ballot
         picks = (picks[:2] if len(picks) >= 3 else picks) + [("mission", wt)]
+    known = [k for k in INFEST.get("known", []) if k not in {c["p"] for c in INFEST.get("cleared", [])}]
+    inf = next((r for r in runs if r["dest"] in known), None)
+    if inf and all(it is not inf for _, it in picks):    # a found infestation is always on the ballot until somebody clears it
+        picks = picks[:1] + [("run", inf)] + picks[2:] if len(picks) > 1 else picks + [("run", inf)]
     while len(picks) < 3 and again:
         r = again.pop(0)
         if all(it is not r for _, it in picks):
@@ -1455,7 +1510,7 @@ def vote_options(data, new_day, rng, missions_ok=True):
         if any(label in o["label"] or o["label"] in label for o in out):
             continue
         out.append({"kind": kind, "key": key, "label": label, "place": place_name(kind, it), "difficulty": it.get("difficulty", "easy"),
-                    "hint": it.get("goal") if kind == "mission" else (f"needed for the {want[key][0]}: {want[key][1]}" if key in want else ("visited before" if it.get("done_day") else "never searched"))})
+                    "hint": it.get("goal") if kind == "mission" else ("INFESTED: packed with the dead the twins led there. Clear it before it spreads." if key in known else f"needed for the {want[key][0]}: {want[key][1]}" if key in want else ("visited before" if it.get("done_day") else "never searched"))})
     return out
 
 
@@ -1572,6 +1627,7 @@ def main():
         parsed = []
     added = add_survivors(data, parsed)
     power_news = power_progress(data, outings, new_day, ledger)
+    power_news += research_progress(data, outings, new_day)
 
     if ig:
         data["followers"] = ig["followers"]
@@ -1653,7 +1709,8 @@ def main():
     if data.get("broadcast", {}).get("day") == new_day:
         lines.append(f"**On the radio ({data['broadcast']['from']}):** {data['broadcast']['text']}")
     for n in power_news:
-        lines.append(f"**Power:** {n}")
+        rn = (data.get("research") or {}).get("name") or "~"
+        lines.append(f"**{'Research' if n.startswith('🔬') or n.startswith(rn) else 'Power'}:** {n}")
     if ledger:
         parts = []
         for name, moves in ledger.items():
