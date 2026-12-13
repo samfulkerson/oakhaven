@@ -1864,6 +1864,23 @@
    ],
    "done_note": "The rack was still there, plastic and all. Four plate carriers, ammo pouches and a crate of field kits came home on Ryan's back and two borrowed shoulders.",
    "days_done": 1
+  },
+  {
+   "name": "Hunt the twins",
+   "difficulty": "deadly",
+   "area": "Mill Street",
+   "at": [
+    760,
+    400
+   ],
+   "goal": "Asa's idea: corner one of the twins on Mill Street at first light and put him down for good. Six fighters. Nobody knows what happens if it doesn't work.",
+   "crew": "Asa and five fighters",
+   "reward": "If it works, the twins are gone.",
+   "poi": "twins",
+   "from_day": 37,
+   "days": 1,
+   "done_note": "The squad cornered one of the twins on Mill Street at first light. Asa's greataxe went clean through him, and nothing stayed cut. He didn't fight back. He just looked past Asa, down the street. The twins are still out there.",
+   "story_only": true
   }
  ],
  "power": [
@@ -5343,7 +5360,18 @@
   "Fuel": 3,
   "Barricades": 0
  },
- "schedule": [],
+ "schedule": [
+  {
+   "on_day": 37,
+   "do": "ballot",
+   "keys": [
+    "twins",
+    "hardware",
+    "market"
+   ],
+   "note": "Asa wants to hunt down one of the twins and end it. It's on the ballot, marked deadly."
+  }
+ ],
  "broadcast": {
   "day": 10,
   "from": "Officer Reyes's police radio",

@@ -1396,7 +1396,7 @@ def power_wants(data):
 # the word people comment for each place (must be easy to type and not contain another option's word)
 LABELS = {"watertower": "WATER TOWER", "gunshop": "GUN SHOP", "port": "PIER", "firestation": "FIRE STATION", "cold": "COLD STORAGE", "airfreight": "AIR FREIGHT",
           "showbarn": "SHOW BARN", "hunter": "CABIN", "harbor": "HARBOR", "storage": "STORAGE UNITS", "surplus": "SURPLUS"}
-EMOJI = {"pharmacy": "💊", "diner": "🍳", "gas": "⛽", "market": "🛒", "hardware": "🔨", "gunshop": "🔫", "port": "⚓", "ranger": "🌲",
+EMOJI = {"twins": "🪓", "pharmacy": "💊", "diner": "🍳", "gas": "⛽", "market": "🛒", "hardware": "🔨", "gunshop": "🔫", "port": "⚓", "ranger": "🌲",
          "hangar": "🛩", "firestation": "🚒", "maple": "🏘", "storage": "📦", "mall": "🛍", "freight": "🚂", "farm": "🌾", "fair": "🎡",
          "harbor": "⛵", "hunter": "🏕", "cold": "🧊", "greenhouse": "🌱", "airfreight": "🛫", "checkpoint": "🪖", "surplus": "🎒", "windmill": "💧", "watertower": "🚰", "harvest": "🌽", "cattle": "🐄", "fortify": "🧱",
          "funhouse": "🤡", "arcade": "🕹", "showbarn": "🐄", "hospital": "🏥", "police": "🚓", "terminal": "🛬"}
@@ -1426,7 +1426,7 @@ def vote_options(data, new_day, rng, missions_ok=True):
     pool = [("run", r) for r in (fresh[:5] or again[:5])]
     picks = rng.sample(pool, min(3, len(pool)))
     missions = [m for m in data.get("missions", []) if m.get("poi") and m.get("status") != "done" and n >= SQUAD_SIZE.get(m.get("difficulty", "hard"), 4)
-                and new_day >= m.get("from_day", 0)]          # "from_day": keep a mission off the ballot until a set day
+                and new_day >= m.get("from_day", 0) and not m.get("story_only")]   # "from_day": keep a mission off the ballot until a set day; "story_only": only when a story beat puts it there
     if missions_ok and missions and picks and rng.random() < .5:
         picks[-1] = ("mission", rng.choice(missions))
     want, pw = {}, power_wants(data)
