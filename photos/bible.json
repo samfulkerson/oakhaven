@@ -439,6 +439,15 @@
    "signature": "a canvas tool roll",
    "face": "goggles down, or from behind",
    "auto": true
+  },
+  "Casey": {
+   "role": "Gunsmith",
+   "skin": "medium-brown skin",
+   "hair": "sandy blonde hair",
+   "outfit": "olive-green jacket, dark brown pants, work gloves",
+   "signature": "a hammer in hand, a leather apron",
+   "face": "head down over the work, or from behind",
+   "auto": true
   }
  },
  "places": {
