@@ -75,12 +75,23 @@ export default {
       if (req.method === 'GET' && path === '/totals') {          // for the nightly script
         const day = +url.searchParams.get('day') || game.day;
         const t = await tally(env, day);
-        return json({ day, totals: t.camp, cap: capOf(game), runs: t.log });
+        // the nightly passes the places the camp's runs went that night (once per day); a run into an infestation clears it
+        const st = await infest(env, game), sent = (url.searchParams.get('runs') || '').split(',').filter(Boolean);
+        const foundToday = infestPublic(st).found.filter(x => x.day === day);
+        let hit = [];
+        if (sent.length && !(await env.SCAV.get('infest-runs:' + day))) {
+          await env.SCAV.put('infest-runs:' + day, '1', { expirationTtl: 86400 * 14 });
+          hit = st.sites.filter(x => sent.includes(x.p)).map(x => ({ p: x.p, found: !!x.found }));
+          if (hit.length) { st.sites = st.sites.filter(x => !sent.includes(x.p)); st.lastClear = game.day; await env.SCAV.put('infest', JSON.stringify(st)); }
+        }
+        const pub = infestPublic(st);
+        return json({ day, totals: t.camp, cap: capOf(game), runs: t.log, infest: { cleared: hit, found: foundToday, known: pub.found.map(x => x.p), hidden: st.sites.filter(x => !x.found).length } });
       }
       if (req.method === 'GET' && path === '/status') {
         const who = url.searchParams.get('s') || '', t = await tally(env, game.day);
         const sh = shareOf(game, t), open = openCap(game, sh);
-        return json({ day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), open, share: sh.name, next: sh.next, full: campFull(t.camp, open), first: !!who && !(t.per[who] || 0) });
+        const inf = infestPublic(await infest(env, game));
+        return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), open, share: sh.name, next: sh.next, full: campFull(t.camp, open), first: !!who && !(t.per[who] || 0) });
       }
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
@@ -123,8 +134,17 @@ export default {
           if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
         }
         const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
+        let inf = null;
+        if (!fish) {                                            // walked into an infestation: the pile they've been guarding pays double, if you get it home
+          const st = await infest(env, game), site = st.sites.find(x => x.p === dest);
+          if (site) {
+            inf = site.found ? 'known' : 'found';
+            if (!site.found) { site.found = { by: run.w, day: game.day }; await env.SCAV.put('infest', JSON.stringify(st)); }
+            if (amt) run.f[run.f.length - 1][1] = amt * 2;
+          }
+        }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
-        return json({ item: amt ? item : null, amt, gear, note, fish: catchOf, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, fish: catchOf, infest: inf, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
@@ -183,6 +203,40 @@ function roll(table) {
   let r = Math.random() * table.reduce((s, x) => s + x[3], 0);
   for (const row of table) if ((r -= row[3]) < 0) return row;
   return table[0];
+}
+// ---- infestations: the twins quietly lead the dead into one building at night and leave them there.
+// Nobody is told where. The area around it gets thick with them (the site's "heat", a rough circle, not the door),
+// and the first survivor who searches it finds out the hard way; from then on it's marked for everyone.
+// Left alone for INFEST_SPREAD days it spreads to the nearest building. A camp run sent there by the vote clears it.
+const INFEST_FROM = 38, INFEST_GAP = 2, INFEST_SPREAD = 4, INFEST_MAX = 3;
+const INFEST_SITES = { pharmacy: [409, 392], diner: [554, 380], gas: [584, 484], market: [554, 600], hardware: [264, 600], gunshop: [685, 392],
+  firestation: [282, 848], storage: [722, 830], maple: [592, 964], mall: [624, 1126], freight: [830, 1096], surplus: [1246, 360],
+  checkpoint: [1244, 290], funhouse: [1350, 634], arcade: [1341, 850], showbarn: [1494, 870], harbor: [822, 488], cold: [816, 646] };
+const hashN = str => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
+async function infest(env, game) {
+  const st = (await env.SCAV.get('infest', 'json')) || { sites: [], lastClear: 0, day: 0 };
+  if (game.day < INFEST_FROM || st.day === game.day) return st;
+  st.day = game.day;
+  const taken = new Set(st.sites.map(x => x.p));
+  for (const x of [...st.sites]) if (!x.spread && game.day - x.since >= INFEST_SPREAD && st.sites.length < INFEST_MAX) {
+    const [ax, ay] = INFEST_SITES[x.p] || [0, 0];
+    const next = Object.keys(INFEST_SITES).filter(k => !taken.has(k)).sort((a, b) => Math.hypot(INFEST_SITES[a][0] - ax, INFEST_SITES[a][1] - ay) - Math.hypot(INFEST_SITES[b][0] - ax, INFEST_SITES[b][1] - ay))[0];
+    x.spread = true;
+    if (next) { st.sites.push({ p: next, since: game.day, from: x.p }); taken.add(next); }
+  }
+  if (!st.sites.length && game.day - (st.lastClear || 0) >= INFEST_GAP) {
+    const keys = Object.keys(INFEST_SITES), p = keys[Math.floor(Math.random() * keys.length)];
+    st.sites.push({ p, since: game.day });
+  }
+  await env.SCAV.put('infest', JSON.stringify(st));
+  return st;
+}
+function infestPublic(st) {                      // what anyone may see: found sites exactly, hidden ones only as a rough circle
+  return {
+    found: st.sites.filter(x => x.found).map(x => ({ p: x.p, at: INFEST_SITES[x.p], by: x.found.by, day: x.found.day })),
+    heat: st.sites.filter(x => !x.found).map(x => { const [dx, dy] = INFEST_SITES[x.p] || [0, 0], a = hashN(x.p + x.since) * 6.283, r = 40 + hashN(x.since + x.p) * 60;
+      return [Math.round(dx + Math.cos(a) * r), Math.round(dy + Math.sin(a) * r), 170]; }),
+  };
 }
 async function tally(env, day) {
   const t = await env.SCAV.get('day:' + day, 'json');
