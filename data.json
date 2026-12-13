@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 36,
- "followers": 130,
+ "day": 37,
+ "followers": 132,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 36. Food lasts three more days, water two. The horde reaches the fence in six. Where do we go?",
+  "q": "Day 37. The power is on, the radio can reach Fort Corran, and Asa wants blood. Three roads out tomorrow. Pick one.",
   "opts": [
    [
-    "HANGAR",
+    "TWINS",
     0,
-    "Hangar 2: medium run, visited before. Known ground, known risks.",
-    "hangar",
-    "🛩"
+    "Six fighters at first light. Deadly, and nobody knows if it works.",
+    "twins",
+    "🪓"
    ],
    [
-    "GUN SHOP",
+    "HARDWARE",
     0,
-    "Gun & Pawn: medium run, visited before. We have 156 rounds left.",
-    "gunshop",
-    "🔫"
+    "Known ground, visited before. Easy, but nothing here is guaranteed.",
+    "hardware",
+    "🔨"
    ],
    [
-    "TERMINAL",
+    "MARKET",
     0,
-    "Hard mission: clear the terminal so the planes can be reached. Big risk.",
-    "terminal",
-    "🛬"
+    "Easy run on known streets. Little to lose, and the way back is clear.",
+    "market",
+    "🛒"
    ]
   ],
-  "how": "Comment HANGAR, GUN SHOP or TERMINAL (or its emoji) on the Day 36 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment TWINS, HARDWARE or MARKET (or its emoji) on the Day 37 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -86,7 +86,7 @@
    "bio": "Tanny is a professional hiker who knows every trail, making them a natural Scout.",
    "joined": 2,
    "outings": 2,
-   "day_outings": 4,
+   "day_outings": 5,
    "gear": [
     {
      "kind": "weapon",
@@ -335,11 +335,7 @@
      "icon": "greataxe"
     }
    ],
-   "outings": 5,
-   "status": "injured",
-   "injury": "grabbed through the broken fence: a wrenched shoulder and bruises, no bite",
-   "injured_until": 37,
-   "injured_on": 35
+   "outings": 5
   },
   {
    "name": "Gabe",
@@ -364,7 +360,7 @@
    "bio": "Mateen swapped spreadsheets for seed packets and intends to keep the entire camp fed and green.",
    "joined": 4,
    "outings": 2,
-   "day_outings": 4,
+   "day_outings": 5,
    "gear": [
     {
      "kind": "weapon",
@@ -379,7 +375,7 @@
    "role": "Sharpshooter",
    "bio": "Jeremy is a stranded soldier who has been waiting for orders for way too long and is ready to take the shot himself.",
    "joined": 4,
-   "outings": 2,
+   "outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -473,6 +469,11 @@
      "kind": "weapon",
      "name": "Riot shotgun",
      "icon": "rifle"
+    },
+    {
+     "kind": "pack",
+     "name": "Hiking pack",
+     "icon": "pack"
     }
    ]
   },
@@ -588,7 +589,7 @@
    "role": "Engineer",
    "bio": "Artemis is an electrician who loves apocalypse vibes and can wire anything to anything.",
    "joined": 10,
-   "outings": 2,
+   "outings": 3,
    "day_outings": 4
   },
   {
@@ -785,6 +786,11 @@
      "kind": "weapon",
      "name": "Crowbar",
      "icon": "club"
+    },
+    {
+     "kind": "pack",
+     "name": "Daypack",
+     "icon": "pack"
     }
    ]
   },
@@ -837,14 +843,15 @@
    "joined": 14,
    "day_outings": 4,
    "outings": 2,
-   "status": "injured",
-   "injury": "claw marks down his forearm, stitched by Steve",
-   "injured_until": 37,
-   "injured_on": 35,
    "gear": [
     {
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
+    },
+    {
      "kind": "pack",
-     "name": "Hiking pack",
+     "name": "Military rucksack",
      "icon": "pack"
     }
    ]
@@ -980,7 +987,8 @@
    "role": "Scout",
    "bio": "Mikhail was a detective before the apocalypse, so he'll spot trouble long before it spots him.",
    "joined": 28,
-   "day_outings": 8
+   "day_outings": 8,
+   "outings": 1
   },
   {
    "name": "Connor",
@@ -988,7 +996,19 @@
    "role": "Scavenger",
    "bio": "Connor digs through the ruins for supplies and asks nicely before he joins the fight.",
    "joined": 29,
-   "day_outings": 7
+   "day_outings": 8,
+   "gear": [
+    {
+     "kind": "weapon",
+     "name": "Machete",
+     "icon": "blade"
+    },
+    {
+     "kind": "pack",
+     "name": "Hiking pack",
+     "icon": "pack"
+    }
+   ]
   },
   {
    "name": "Percival",
@@ -997,7 +1017,7 @@
    "bio": "A medic who cooks. Patches you up, then makes sure you eat something hot before you go back out.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 5
+   "day_outings": 6
   },
   {
    "name": "Krys",
@@ -1006,7 +1026,7 @@
    "bio": "Always keeps a cool head.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 5
+   "day_outings": 6
   },
   {
    "name": "Felipe",
@@ -1014,7 +1034,7 @@
    "role": "Engineer",
    "bio": "Felipe is a civil servant who thinks the zombie apocalypse sounds like a fun idea.",
    "joined": 32,
-   "day_outings": 4,
+   "day_outings": 5,
    "gear": [
     {
      "kind": "pack",
@@ -1027,6 +1047,13 @@
      "icon": "club"
     }
    ]
+  },
+  {
+   "name": "Casey",
+   "ig": "casey.kohlman",
+   "role": "Gunsmith",
+   "bio": "Casey shows up with a toolkit and a steady hand, ready to keep everyone's guns running.",
+   "joined": 37
   }
  ],
  "runs": [
@@ -1167,11 +1194,11 @@
    "difficulty": "medium",
    "loot": "A flare gun and a drum of aviation fuel",
    "place": "Hangar 2",
-   "done_day": 10,
+   "done_day": 36,
    "last_squad": [
-    "Sam",
-    "Frost",
-    "Joseph"
+    "Mikhail",
+    "Artemis",
+    "Jeremy"
    ]
   },
   {
@@ -2028,7 +2055,7 @@
     334,
     166
    ],
-   "status": "rumor",
+   "status": "running",
    "clue": "Hangar 2 had a ground power cart for starting planes. Hook it to the control tower and the radio can talk back, not just listen.",
    "crew": "2 mechanics + 2 haulers",
    "fuel": "Aviation fuel from the trucks",
@@ -2038,21 +2065,30 @@
    "needs": [
     {
      "label": "The ground power cart from Hangar 2",
-     "dest": "hangar"
+     "dest": "hangar",
+     "done": true,
+     "day": 36
     },
     {
      "label": "A mechanic to get it running",
-     "role": "Mechanic"
+     "role": "Mechanic",
+     "done": true,
+     "day": 36
     },
     {
      "label": "An engineer to wire the tower",
-     "role": "Engineer"
+     "role": "Engineer",
+     "done": true,
+     "day": 36
     },
     {
      "label": "A radio operator",
-     "role": "Radio Operator"
+     "role": "Radio Operator",
+     "done": true,
+     "day": 36
     }
-   ]
+   ],
+   "on_day": 36
   },
   {
    "id": "hospital",
@@ -2162,19 +2198,19 @@
   ],
   [
    "Water",
-   112,
+   110,
    200,
    "rations"
   ],
   [
    "Fuel",
-   72,
+   91,
    200,
    "L"
   ],
   [
    "Ammo",
-   156,
+   165,
    500,
    "rds"
   ],
@@ -2186,13 +2222,13 @@
   ],
   [
    "Scrap",
-   76,
+   82,
    200,
    "units"
   ],
   [
    "Barricades",
-   70,
+   83,
    100,
    "%"
   ]
@@ -5348,30 +5384,116 @@
    "notes": [
     "scav_arcade"
    ]
+  },
+  {
+   "day": 36,
+   "vote": {
+    "question": "Day 36. Food lasts three more days, water two. The horde reaches the fence in six. Where do we go?",
+    "results": {
+     "HANGAR": 3,
+     "GUN SHOP": 1,
+     "TERMINAL": 2
+    },
+    "winner": "HANGAR",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/Dg2eyNaS-iX/"
+   },
+   "outings": [
+    {
+     "target": "Hangar 2",
+     "key": "hangar",
+     "first": false,
+     "kind": "run",
+     "difficulty": "medium",
+     "squad": [
+      "Mikhail",
+      "Artemis",
+      "Jeremy"
+     ],
+     "results": [
+      {
+       "name": "Mikhail",
+       "ig": "locchail",
+       "outcome": "ok"
+      },
+      {
+       "name": "Artemis",
+       "ig": "artemistheproto",
+       "outcome": "ok"
+      },
+      {
+       "name": "Jeremy",
+       "ig": "intrepid11",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [
+    "Asa",
+    "Albin Parson"
+   ],
+   "joined": [
+    "Casey"
+   ],
+   "waiting": 0,
+   "power": [
+    "Found the Hangar ground power unit during the hangar run.",
+    "Hangar ground power unit: The ground power cart from Hangar 2 ✓",
+    "Hangar ground power unit: A mechanic to get it running ✓",
+    "Hangar ground power unit: An engineer to wire the tower ✓",
+    "Hangar ground power unit: A radio operator ✓",
+    "⚡ The Hangar ground power unit is RUNNING. The control tower: the radio can transmit, so Oakhaven can answer the Fort Corran broadcast."
+   ],
+   "stock": {
+    "Food": 0,
+    "Ammo": 9,
+    "Fuel": 19,
+    "Scrap": 6,
+    "Water": -2,
+    "Barricades": 13
+   },
+   "camp": [
+    "Camp jobs: 5 of them (foraging the block): +5 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 48 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "Scavenging: 19 runs out on foot by followers playing as their survivors brought in +3 medicine, +16 food, +15 ammo, +10 water, +8 scrap. Busiest out there: Asa, Hudson, Connor.",
+    "Top scavenger today: Albin Parson, +11 brought home. Name them in the Reel.",
+    "Fishing: 28 fish landed and carried home. Biggest today: Albin Parson's 39 lb striper.",
+    "Rare find: Javier found a hiking pack scavenging at Fire Station 3. It's on their card now.",
+    "Found note: Javier found a packing slip pinned to a duffel bag at Army surplus store while scavenging, from Lou, Army & Navy Surplus. It's on the Found Notes page.",
+    "Rare find: Connor found a machete scavenging at Fresh Market. It's on their card now.",
+    "Rare find: Connor found a hiking pack scavenging at Fire Station 3. It's on their card now.",
+    "Rare find: Larry found a daypack scavenging at Fun House. It's on their card now.",
+    "Rare find: Albin Parson found a fire axe scavenging at Hangar 2. It's on their card now.",
+    "Rare find: Albin Parson found a military rucksack scavenging at Hollow Creek Farm. It's on their card now."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [
+    "Asa wants to hunt down one of the twins and end it. It's on the ballot, marked deadly."
+   ],
+   "day_runs": [
+    "Felipe & Krys → Rosie’s Diner (11:50): +1 food",
+    "Percival & Connor → Freight yard (13:30): +1 food",
+    "Mateen & Tanny → Oakhaven Mall (15:05): +1 food"
+   ],
+   "notes": [
+    "scav_surplus"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Water": 0,
-  "Food": -5,
-  "Ammo": 10,
-  "Medicine": 1,
-  "Scrap": 2,
-  "Fuel": 3,
-  "Barricades": 0
+  "Food": 0,
+  "Ammo": 9,
+  "Fuel": 19,
+  "Scrap": 6,
+  "Water": -2,
+  "Barricades": 13
  },
- "schedule": [
-  {
-   "on_day": 37,
-   "do": "ballot",
-   "keys": [
-    "twins",
-    "hardware",
-    "market"
-   ],
-   "note": "Asa wants to hunt down one of the twins and end it. It's on the ballot, marked deadly."
-  }
- ],
+ "schedule": [],
  "broadcast": {
   "day": 10,
   "from": "Officer Reyes's police radio",
@@ -5619,15 +5741,15 @@
   125
  ],
  "undead": {
-  "count": 28356,
+  "count": 28346,
   "last": {
-   "day": 35,
-   "killed": 493,
-   "turned": 8,
-   "arrived": 520
+   "day": 36,
+   "killed": 14,
+   "turned": 4,
+   "arrived": 0
   }
  },
- "last_run": 1797081475,
+ "last_run": 1797169932,
  "horde": {
   "day": 42,
   "week": 6,
@@ -5722,17 +5844,16 @@
   "rules": "Always called 'the twins' or by full name (Ryan Tedeschi, never just Ryan: Ryan the Decoy is a survivor). They lead every horde from the front; they never change the odds and can't die except in a mission Sam chooses to put on the ballot."
  },
  "ballot": {
-  "day": 5,
+  "day": 37,
   "keys": [
-   "gunshop",
-   "fortify",
-   "windmill",
-   "harvest"
+   "twins",
+   "hardware",
+   "market"
   ]
  },
  "weather": {
-  "day": 36,
-  "kind": "clear"
+  "day": 37,
+  "kind": "wind"
  },
  "intel": {
   "horde_day": 28,
@@ -5875,7 +5996,12 @@
    "dest": "harbor",
    "what": "the last page of the harbor log",
    "by": "the harbor master",
-   "text": "Every boat that could float left by Tuesday. A few that couldn't, too.\n\nWe lost the Ellie May and the Dutchman past the breakwater. Saw their lights go out from up here.\n\nI'm staying to keep the light on. Someone has to keep the light on, in case one of them turns around and needs to find the way back in."
+   "text": "Every boat that could float left by Tuesday. A few that couldn't, too.\n\nWe lost the Ellie May and the Dutchman past the breakwater. Saw their lights go out from up here.\n\nI'm staying to keep the light on. Someone has to keep the light on, in case one of them turns around and needs to find the way back in.",
+   "found_day": 37,
+   "found_by": "Bob",
+   "found_with": [
+    "Krys"
+   ]
   },
   {
    "id": "door",
@@ -5969,7 +6095,11 @@
    "what": "a packing slip pinned to a duffel bag",
    "by": "Lou, Army & Navy Surplus",
    "text": "Forty years selling canteens and ponchos to campers and weekend warriors. Never sold a thing anybody actually needed.\n\nLast week I sold out of everything.\n\nIf there's anything left on these shelves, it was always meant for you. No charge. Sign the guest book on the way out.",
-   "scav": true
+   "scav": true,
+   "found_day": 36,
+   "found_by": "Javier",
+   "found_with": [],
+   "found_at": "surplus"
   },
   {
    "id": "scav_greenhouse",
@@ -6232,47 +6362,60 @@
    }
   }
  ],
+ "camp_bonus": [
+  {
+   "item": "Food",
+   "amt": 2,
+   "why": "new survivors' packs"
+  },
+  {
+   "item": "Water",
+   "amt": 2,
+   "why": "new survivors' packs"
+  }
+ ],
  "day_runs": {
-  "day": 36,
+  "day": 37,
   "runs": [
    {
-    "time": "11:50",
-    "dest": "diner",
+    "time": "08:40",
+    "dest": "storage",
     "crew": [
-     "Felipe",
-     "Krys"
+     "Casey",
+     "Felipe"
     ],
     "find": {
-     "Food": 1
+     "Ammo": 2
     },
     "event": "ok",
-    "line": "Felipe: Found 1 jars of peanut butter in a back room. Heading home."
+    "line": "Casey: Found 2 rounds rolling around a drawer. Heading home."
    },
    {
-    "time": "13:30",
-    "dest": "freight",
+    "time": "11:50",
+    "dest": "maple",
     "crew": [
-     "Percival",
-     "Connor"
+     "Gary Finklestein",
+     "Shawn"
     ],
     "find": {
-     "Food": 1
+     "Ammo": 5
     },
     "event": "ok",
-    "line": "Percival: Found 1 cans of soup behind the counter. Heading home."
+    "line": "Gary Finklestein: Found 5 rounds rolling around a drawer. Heading home."
    },
    {
     "time": "15:05",
-    "dest": "mall",
+    "dest": "harbor",
     "crew": [
-     "Mateen",
-     "Tanny"
+     "Bob",
+     "Krys"
     ],
     "find": {
-     "Food": 1
+     "Scrap": 2
     },
     "event": "ok",
-    "line": "Mateen: Found 1 jars of peanut butter in a back room. Heading home."
+    "line": "Krys: Found something. The last page of the harbor log. You should read this. Heading home.",
+    "note": "light"
    }
   ]
  }
