@@ -128,7 +128,7 @@ canvas#world.dragging{cursor:grabbing}
 .chip b{font-weight:500;color:var(--bad)}
 .playbtn{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r);padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .playui{position:absolute;inset:0;pointer-events:none;z-index:6}
-.playui,.playui *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* holding REEL / HIT never selects the word or pops up Copy */
+.playui,.playui *,body.playing,body.playing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* holding REEL / HIT never selects the word or pops up Copy */
 .playui .phud{position:absolute;left:50%;top:46px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto}
 .playui .hp{width:120px;height:10px;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
 .playui .hp i{display:block;height:100%;width:100%;background:#7fbf6a;transition:width .15s}
@@ -4799,6 +4799,7 @@ function playBlocked(x, y, px, py) {
   return false;
 }
 function startPlay(e) {
+  document.body.classList.add('playing');
   if (!playable(e) || PLAY.on) return;
   PLAY.saved = { mode: e.mode, inside: e.inside, hidden: e.hidden };
   if (e.inside || e.hidden) { const ok = e.ix && inHouse(e.ix, e.iy); e.x = ok ? e.ix : HOME.door[0]; e.y = ok ? e.iy : INSIDE_HOME.y + 16; }   // indoors: start in the room and walk out the door
@@ -4814,6 +4815,7 @@ function startPlay(e) {
   $('world').scrollIntoView({ block: 'center', behavior: 'smooth' }); playHud();
 }
 function stopPlay() {
+  document.body.classList.remove('playing');
   if (FISH.on || FISH.idle) fishEnd('', 0, true);
   if (!PLAY.on) return;
   const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset();
@@ -4986,6 +4988,8 @@ window.addEventListener('blur', () => PLAY.keys.clear());
   $('pAtk').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); PLAY.reelHeld = true; if (FISH.on) fishTap(); else playSwing(); });
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('pAtk').addEventListener(t, () => { PLAY.reelHeld = false; });
   $('playUI') && $('playUI').addEventListener('contextmenu', ev => ev.preventDefault());   // no long-press menu on the controls
+  for (const id of ['pAtk', 'pShoot']) $(id).addEventListener('touchstart', ev => ev.preventDefault(), { passive: false });   // a held finger never starts a text selection
+  document.addEventListener('selectstart', ev => { if (PLAY.on) ev.preventDefault(); });
   $('pShoot').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); playShoot(); });
 }
 
