@@ -5556,6 +5556,18 @@
    "name": "Fishing poles",
    "day": 33,
    "note": "Victoria's fishing poles from the Seaview bait shack: anyone out on a run can fish off the piers and at the woods pond"
+  },
+  {
+   "id": "xmas",
+   "name": "Christmas lights",
+   "day": 37,
+   "note": "A box of Christmas lights from the mall, strung around the laundromat's roof"
+  },
+  {
+   "id": "xmas_tree",
+   "name": "Christmas tree",
+   "day": 37,
+   "note": "A little pine in a bucket in the yard's bottom-right corner, with ornaments, lights and a hubcap star"
   }
  ],
  "income": [
@@ -5722,6 +5734,13 @@
    "kind": "good",
    "title": "The greataxe",
    "text": "Sixty miles north through the snow to Millbrook, where Dottie had kept a thousand-year-old greataxe in a glass case for him. He came home with it, a truck bed full of grain, and Dottie's binder for Fort Corran."
+  },
+  {
+   "day": 37,
+   "who": "Seth",
+   "kind": "good",
+   "title": "Christmas at the laundromat",
+   "text": "Seth came back from the mall with a box of Christmas lights and strung them all the way around the laundromat roof. Gabe dragged a little pine in from the woods, stood it in a bucket in the corner of the yard and put a hubcap on top for a star."
   }
  ],
  "zombie_types": [

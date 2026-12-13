@@ -3110,12 +3110,15 @@ const people = [];
 const PLAY = { tick: 0, dz: 0, T: { spd: 1, cd: 22, atkReach: 15, hit: .85, biteP: .7, yardHeal: 90, fieldHeal: 0, search: 4000, reach: 50, chase: 1.6, horde: false }, reach: 50, noise: null, on: false, e: null, hp: 10, max: 10, ax: 0, ay: 0, keys: new Set(), atkCool: 0, down: 0, full: false, heal: 0, saved: null };   // play-as mode (below)
 const FISH = { on: false };   // fishing state (see fishStart)
 const hasFeature = id => (DATA.features || []).some(f => f.id === id);
+const TREE_ON = /[?&]xmas=1/.test(location.search) || (DATA.features || []).some(f => f === 'xmas_tree' || f.id === 'xmas_tree');   // a little pine in the yard's bottom-right corner
+const TREE = { x: 462, y: 529 };
 const YARD_BLOCKS = [[399, 454, 449, 491],                                             // the laundromat
   ...((DATA.power || []).filter(g => g.id === 'laundromat' && g.status !== 'rumor').map(g => [g.at[0] - 7, g.at[1] - 8, g.at[0] + 7, g.at[1] + 3])),   // its generator
   ...(hasFeature('victoria_kitchen') ? [[395, 504, 410, 513], [411, 499, 419, 506]] : []),   // the grill and counter, the sign
   [390, 477, 400, 488],                                                                // the woodpile
   [390, 454, 401, 474],                                                               // the water barrels
-  ...(hasFeature('camp_greenhouse') ? [[365, 445, 387, 461]] : [])];                  // the yard greenhouse
+  ...(hasFeature('camp_greenhouse') ? [[365, 445, 387, 461]] : []),
+  ...(TREE_ON ? [[TREE.x - 5, TREE.y - 4, TREE.x + 5, TREE.y + 2]] : [])];   // the Christmas tree                  // the yard greenhouse
 const inBlock = (x, y, m = 0) => YARD_BLOCKS.some(([a, b, c, d]) => x > a - m && x < c + m && y > b - m && y < d + m);
 function yardSpot() {
   for (let i = 0; i < 30; i++) {
@@ -3868,6 +3871,7 @@ const PB = (c, x, y, col, w = 1, h = 1) => { for (let i = 0; i < w; i++) for (le
 function drawEmissive(c, dark, inView, part) {
   if (part !== 'late') {
     drawFire(c, BARREL[0], BARREL[1] - 5, 2, 6, 1);
+    if (dark > .05) for (const [x, y, col] of xmasBulbs()) if (inView(x, y)) P(c, x, y, col, 1, 1);   // the bulbs glow on their own after dark
     for (const [fx, fy, w, h, k] of [[744, 44, 6, 11, 2], [690, 704, 4, 9, 3]]) if (inView(fx, fy)) drawFire(c, fx, fy, w, h, k);
     if (people.some(e => e.inside)) { PB(c, 440, 488, '#ffcf6a'); PB(c, 440, 487, '#fff2b8'); }
     if (dark > .3) for (const [wx, wy] of clearedWins()) if (inView(wx, wy)) P(c, wx, wy, (frame + wx * 7) % 97 < 90 ? '#ffcf6a' : '#c98a3a');
@@ -3931,8 +3935,57 @@ function moonLight() { const hd = DATA.horde && DATA.horde.day; return .5 - .5 *
 let CLEARED_WINS = null;
 function clearedWins() { return CLEARED_WINS || (CLEARED_WINS = DATA.runs.filter(r => r.done_day && POIS[r.dest] && POIS[r.dest].win).map(r => POIS[r.dest].win[0])); }
 // every light source on (or near) the screen this frame: [x, y, radius, strength, colour, burns (fire, candle, gunfire)]
+// ---- Christmas lights on the laundromat: a strand from the mall, scalloped along the eave and down both corners, twinkling.
+const xmasOn = () => /[?&]xmas=1/.test(location.search) || (DATA.features || []).some(f => f === 'xmas' || f.id === 'xmas');
+function xmasCovered(x, y, base = y) {                     // is someone standing in front of this bulb? (their sprite covers it, like any light on a wall)
+  for (const a of people) if (!a.hidden && !a.inside && a.y > base && Math.abs(a.x - x) <= 5 && a.y - 13 <= y) return true;
+  for (const z of zombies) if (!z.dying && z.y > base && Math.abs(z.x - x) <= 5 && z.y - 13 <= y) return true;
+  return false;
+}
+const XMAS_COLS = ['#ff3b30', '#3bd16f', '#ffd23f', '#3b8bff', '#ff8a1f', '#e04bff'];
+const XMAS_RIM = (() => {                                     // the wire: all the way round the roof's edge, draping a little along the front eave
+  const [bx, by, bw, bh] = HOME.box, ey = by + bh - 14, l = bx + 1, r = bx + bw - 2, t = by + 1, pts = [];
+  for (let x = l; x <= r; x++) pts.push([x, t]);                                     // back edge
+  for (let y = t + 1; y <= ey; y++) pts.push([r, y]);                                // right side
+  for (let x = r - 1; x >= l; x--) { const k = ((r - x) % 8) / 8; pts.push([x, ey + Math.sin(k * Math.PI) * 1.2]); }   // front eave, sagging between hooks
+  for (let y = ey - 1; y > t; y--) pts.push([l, y]);                                 // left side
+  return pts;
+})();
+const XMAS = XMAS_RIM.filter((_, i) => i % 3 === 1).map(([x, y]) => [x, Math.round(y)]);   // a bulb every 3 px along it
+// the yard's Christmas tree: a small pine in a bucket, a few ornaments, a string of bulbs and a hubcap star
+const TREE_ROWS = [   // width of the needles on each row, top to bottom (tiers flare out and pinch in)
+  1, 3, 3, 5, 3, 5, 7, 5, 7, 9, 7, 9, 11];
+const TREE_ORN = [[-1, 3, '#d8342a'], [2, 6, '#e8c24a'], [-2, 8, '#3b7bd8'], [3, 10, '#d8342a'], [-4, 11, '#e8c24a'], [1, 12, '#c8c8d0']];   // [dx, row, colour]
+const TREE_BULBS = [[1, 4], [-2, 6], [0, 7], [-3, 9], [2, 9], [-1, 10], [4, 11], [-5, 12], [3, 12]].map(([dx, r]) => [TREE.x + dx, TREE.y - 16 + r]);
+function drawTree() {
+  const top = TREE.y - 16, X = TREE.x;
+  P(f, X - 4, TREE.y - 2, 'rgba(0,0,0,.35)', 9, 2);                                   // shadow
+  P(f, X - 2, TREE.y - 3, '#6a6e72', 5, 3); P(f, X - 2, TREE.y - 3, '#8a8e92', 5, 1); // the bucket
+  P(f, X, TREE.y - 4, '#4a3420', 1, 1);                                               // trunk
+  TREE_ROWS.forEach((w, r) => { const x0 = X - (w >> 1); for (let i = 0; i < w; i++) P(f, x0 + i, top + r, (i === 0 || (r % 3 === 2 && hash2(x0 + i, r, 7) < .4)) ? '#1e4a2a' : i === w - 1 ? '#2e6a3a' : hash2(x0 + i, r, 9) < .25 ? '#3a7a44' : '#2a5e34'); });
+  for (const [dx, r, c] of TREE_ORN) P(f, X + dx, top + r, c);
+  TREE_BULBS.forEach(([x, y], i) => P(f, x, y, ((i * 5 + (frame >> 4)) % 7) !== 0 ? XMAS_COLS[(i + 2) % XMAS_COLS.length] : '#2a3a2a'));
+  P(f, X, top - 2, '#c8ccd0'); P(f, X - 1, top - 1, '#c8ccd0', 3, 1); P(f, X, top - 1, '#ffe27a'); P(f, X, top, '#c8ccd0');   // the hubcap star
+}
+function xmasBulbs() {                       // every lit bulb this frame: [x, y, colour, the y of what it hangs on]
+  const out = [];
+  if (xmasOn()) XMAS.forEach(([x, y], i) => { if (((i * 7 + (frame >> 4)) % 9) !== 0) out.push([x, y, XMAS_COLS[i % XMAS_COLS.length], y]); });
+  if (TREE_ON) { TREE_BULBS.forEach(([x, y], i) => { if (((i * 5 + (frame >> 4)) % 7) !== 0) out.push([x, y, XMAS_COLS[(i + 2) % XMAS_COLS.length], TREE.y]); }); out.push([TREE.x, TREE.y - 17, '#ffe27a', TREE.y]); }
+  return out.filter(([x, y, , b]) => !xmasCovered(x, y, b));
+}
+function drawXmas(inView) {
+  if (!inView(HOME.box[0] + 24, HOME.box[1] + 18, 40)) return;
+  const t = frame;
+  f.strokeStyle = '#1c2a1c'; f.lineWidth = .5; f.beginPath();
+  XMAS_RIM.forEach(([x, y], i) => i ? f.lineTo(x + .5, y + .5) : f.moveTo(x + .5, y + .5)); f.closePath(); f.stroke();
+  XMAS.forEach(([x, y], i) => {
+    const on = ((i * 7 + (t >> 4)) % 9) !== 0;                     // a few always twinkling off and on
+    P(f, x, y, on ? XMAS_COLS[i % XMAS_COLS.length] : '#3a3a3a', 1, 1);
+  });
+}
 function collectLights(inView) {
   const out = [[BARREL[0], BARREL[1] - 5, 26 + rand() * 3, 1, '255,140,40', true]];
+  for (const [x, y, col] of xmasBulbs()) { const n = parseInt(col.slice(1), 16); out.push([x + .5, y + .5, 3.5, .5, `${n >> 16},${(n >> 8) & 255},${n & 255}`, false]); }
   if (people.some(e => e.inside)) { out.push([440, 488, 10, .9, '255,190,90', true]); if (interiorAlpha() > 0) out.push([426, 470, 30, .95 * interiorAlpha(), '255,200,130', true]); }   // the lantern on the table lights the room
   for (const [x, y, r, a, col, kind, grid] of LIGHTS) {
     if (grid && !powered(grid)) continue;
@@ -4020,11 +4073,14 @@ function draw() {
   for (const e of people) if (!e.hidden && inView(e.x, e.y)) actors.push(e);
   dogStep(); if (dog && !dog.hidden && inView(dog.x, dog.y)) actors.push(dog);
   for (const z of zombies) if (inView(z.x, z.y)) actors.push(z);
+  if (TREE_ON && inView(TREE.x, TREE.y - 8, 20)) actors.push({ kind: 'tree', y: TREE.y });
   actors.sort((a, b) => a.y - b.y);
   FRONT = actors;
+  if (xmasOn()) drawXmas(inView);       // part of the building: anyone standing in front of it covers it
   const swingers = [];
   for (const a of actors) {
     if (a.kind === 'dog') { drawDog(a); continue; }
+    if (a.kind === 'tree') { drawTree(); continue; }
     if (a.kind === 'z') {
       const img = sprite(a.look, a.dying ? 'stand' : poseOf(a));
       if (a.dying) drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667), true);   // bodies lie where they fell, then fade
@@ -4068,6 +4124,17 @@ function draw() {
     vctx.imageSmoothingEnabled = scale < 1;
     vctx.fillStyle = '#0b0a08'; vctx.fillRect(0, 0, view.width, view.height);
     vctx.drawImage(F, camX - VX, camY - VY, vw(), vh(), 0, 0, view.width, view.height);
+  }
+  if (dark > .05) {                 // the bulbs, last of all, so no glare or bloom washes their colors out
+    const lit = xmasBulbs();
+    vctx.globalCompositeOperation = 'lighter';
+    for (const [x, y, col] of lit) {
+      const sx = (x + .5 - camX) * scale, sy = (y + .5 - camY) * scale;
+      const g = vctx.createRadialGradient(sx, sy, 0, sx, sy, scale * 2.2); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00');
+      vctx.fillStyle = g; vctx.fillRect(sx - scale * 2.2, sy - scale * 2.2, scale * 4.4, scale * 4.4);
+    }
+    vctx.globalCompositeOperation = 'source-over';
+    for (const [x, y, col] of lit) { vctx.fillStyle = col; vctx.fillRect(Math.round((x - camX) * scale), Math.round((y - camY) * scale), Math.ceil(scale), Math.ceil(scale)); }
   }
   drawWeatherSky(scale, h);
   // district names on the zoomed-out map
