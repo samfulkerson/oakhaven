@@ -4247,7 +4247,7 @@ function drawXmas(inView) {
 function collectLights(inView) {
   const out = [[BARREL[0], BARREL[1] - 5, 26 + rand() * 3, 1, '255,140,40', true]];
   for (const [x, y, col] of xmasBulbs()) { const n = parseInt(col.slice(1), 16); out.push([x + .5, y + .5, 3.5, .5, `${n >> 16},${(n >> 8) & 255},${n & 255}`, false]); }
-  if (people.some(e => e.inside)) { out.push([440, 488, 10, .9, '255,190,90', true]); if (interiorAlpha() > 0) out.push([426, 470, 30, .95 * interiorAlpha(), '255,200,130', true]); }   // the lantern on the table lights the room
+  if (people.some(e => e.inside)) { out.push([440, 488, 10, .9, '255,190,90', true]); if (interiorAlpha() > 0) out.push([426, 468, 26, .6 * interiorAlpha(), '255,205,140', false]); }   // the lantern on the table lights the room   // soft: a bright glare here washed out everyone in the room
   for (const [x, y, r, a, col, kind, grid] of LIGHTS) {
     if (grid && !powered(grid)) continue;
     if (kind === 'beam') { const an = frame * .02; for (let i = 1; i <= 3; i++) out.push([x + Math.cos(an) * i * 22, y + Math.sin(an) * i * 16, 14 + i * 4, .7 - i * .12, col, false]); continue; }
@@ -4340,6 +4340,8 @@ function draw() {
   FRONT = actors;
   if (xmasOn()) drawXmas(inView);       // part of the building: anyone standing in front of it covers it
   const swingers = [];
+  const iaNow = interiorAlpha();                     // looking into the laundromat: whoever is crowding the doorway goes see-through, so the room reads
+  const dimF = a => iaNow > .5 && !(PLAY.on && a === PLAY.e) && a !== selected && a.x > 396 && a.x < 452 && a.y > 470 && a.y < 502 ? .3 : 1;
   for (const a of actors) {
     if (a.kind === 'dog') { drawDog(a); continue; }
     if (a.kind === 'tree') { drawTree(); continue; }
@@ -4351,8 +4353,8 @@ function draw() {
     } else {
       const spin = (a.spinUntil > frame && !a.moving) || (a.look.role === 'Decoy' && !a.moving && runWait < 1e8 && (frame + (a.x | 0) * 7) % 540 < 40);   // now and then the decoy throws a quick spin, just to stay loose
       if (FISH.on && PLAY.on && a === PLAY.e) drawSprite(sprite(bareLook(a.look), 'stand'), a.x, a.y, a.flip, 1, 1);
-      else if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, a.fade == null ? 1 : a.fade); swingers.push(a); }
-      else drawSprite(sprite(a.look, poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, a.fade == null ? 1 : a.fade);
+      else if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade) * dimF(a)); swingers.push(a); }
+      else drawSprite(sprite(a.look, poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, (a.fade == null ? 1 : a.fade) * dimF(a));
     }
   }
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
@@ -4398,6 +4400,16 @@ function draw() {
     }
     vctx.globalCompositeOperation = 'source-over';
     for (const [x, y, col] of lit) { vctx.fillStyle = col; vctx.fillRect(Math.round((x - camX) * scale), Math.round((y - camY) * scale), Math.ceil(scale), Math.ceil(scale)); }
+  }
+  if (!epiOn()) {                                   // a little bobbing "!" over the things you can walk up to: the board, the radio, the scrapbook
+    const bob = Math.round(Math.sin(frame / 14) * .8);
+    for (const [mx, my] of PROP_MARKS) {
+      const sx = Math.round((mx - camX) * scale), sy = Math.round((my + bob - camY) * scale), u = Math.max(1, Math.round(scale));
+      if (sx < -10 || sy < -10 || sx > view.width + 10 || sy > view.height + 10) continue;
+      vctx.fillStyle = 'rgba(20,14,6,.9)'; vctx.fillRect(sx - u, sy - u, u * 3, u * 6); vctx.fillRect(sx - u, sy + u * 5, u * 3, u * 3);
+      vctx.fillStyle = '#ffd23a'; vctx.fillRect(sx, sy, u, u * 4); vctx.fillRect(sx, sy + u * 6, u, u);
+      vctx.fillStyle = '#fff3b0'; vctx.fillRect(sx, sy, u, u);
+    }
   }
   drawWeatherSky(scale, h);
   // district names on the zoomed-out map
@@ -4713,7 +4725,23 @@ function drawInterior(inView, dark) {
   P(f, HOME.door[0] - 2, R.y + R.h - 1, '#5a4a3a', 5, 1);                                                                                                // door mat
   f.restore();
   // the people indoors: they drift between a few spots, slowly
-  const inn = people.filter(e => e.inside && e.mode === 'wander' && e.d).sort((p, q) => (p.iy || 0) - (q.iy || 0));
+  const all = people.filter(e => e.inside && e.mode === 'wander' && e.d);
+  // too many bodies made the room unreadable: only a few are up and about, everyone else is asleep in a bedroll (hurt ones stay on the cots)
+  const nameKey = e => { let h = 7; for (const c of e.d.name) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0) % 997; };
+  const up = all.filter(e => e === selected || e.d.status === 'injured').concat(all.filter(e => e !== selected && e.d.status !== 'injured').sort((p, q) => nameKey(p) - nameKey(q)).slice(0, 3));   // three up and about
+  const sleepers = all.filter(e => !up.includes(e)).sort((p, q) => nameKey(p) - nameKey(q));
+  const BED = [];
+  for (let k = 0; k < 4; k++) BED.push([R.x + 15 + k * 6, R.y + 9]);          // under the washers
+  for (let k = 0; k < 3; k++) BED.push([R.x + 31 + k * 4, R.y + 18 + (k % 2)]);   // the corner by the dryers
+  for (let k = 0; k < 3; k++) BED.push([R.x + 10 + k * 5, R.y + 20]);          // along the front wall
+  f.save(); f.globalAlpha = a;
+  sleepers.slice(0, BED.length).forEach((e, i) => {
+    const [bx, by] = BED[i], col = (e.look && e.look.jacket) || ['#5a4a6a', '#4a5a3a', '#6a4a3a', '#3a4a5a'][i % 4];
+    P(f, bx, by, 'rgba(0,0,0,.25)', 5, 1); P(f, bx, by - 2, col, 4, 2); P(f, bx, by - 2, 'rgba(255,255,255,.12)', 4, 1);   // a blanket
+    P(f, bx + 4, by - 2, (e.look && e.look.skin) || '#c8956a', 1, 2);                                                 // a head poking out
+  });
+  f.restore();
+  const inn = up.sort((p, q) => (p.iy || 0) - (q.iy || 0));
   let hurtN = 0;
   for (const e of inn) {
     if (!e.ix) { e.ix = R.x + 17 + rand() * 22; e.iy = R.y + 12 + rand() * 9; e.itx = e.ix; e.ity = e.iy; e.iw = rand() * 300 | 0; }
@@ -5661,6 +5689,7 @@ $('cbSheet').addEventListener('click', ev => { if (ev.target.closest('.run')) se
 window.addEventListener('keydown', ev => { if (!CB.open) return; const k = ev.key.toLowerCase(); if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); closeBoard(); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); }, true);
 // ---- things in the camp you can walk up to: the board by the gate, the radio on Sam's desk, the scrapbook on the shelf
 const RADIO_AT = [406, 476], BOOK_AT = [439, 465];
+const PROP_MARKS = [[441, 508], [405, 465], [440, 449]];   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
 const PROPS = [
   { k: 'board', lbl: 'READ', near: e => boardNear(e), open: () => openBoard() },
   { k: 'radio', lbl: 'LISTEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - RADIO_AT[0], e.y - RADIO_AT[1]) < 9, open: () => openRadio() },
