@@ -3558,6 +3558,7 @@ function twinHunt(z) {
 function twinStep(z, dark) {
   const lead = TWINS[0];
   if (z.twin === 1) {                                  // a step behind his brother, always
+    if (z.gone && epiOn()) { z.x = -60; z.y = -60; return; }
     if (lead.hunt && !epiOn()) { const e = PLAY.e; twinWalk(z, e.x - 5, e.y + 3, TWIN_LUNGE); z.flip = e.x < z.x; return; }
     const tx = lead.x - 7, ty = lead.y + 5;
     if (Math.hypot(tx - z.x, ty - z.y) > 1.5) { if (Math.hypot(tx - z.x, ty - z.y) > 14 || z.stuck > 240) moveToward(z, tx, ty, Math.max(z.spd, lead.spd) * 1.2); else twinWalk(z, tx, ty, Math.max(z.spd, lead.spd) * 1.2); } else z.flip = lead.flip;
@@ -3963,7 +3964,7 @@ function update() {
     if (z.horde) {
       if (z.delay > 0) { z.delay--; continue; }
       const wpt = z.path[Math.min(z.wp, z.path.length - 1)];
-      if (moveToward(z, wpt[0], wpt[1], z.spd) && z.wp < z.path.length) z.wp++;
+      if (moveToward(z, wpt[0], wpt[1], z.spd) && z.wp < z.path.length) { if (z.mob && wpt[2]) z.delay = Math.round(wpt[2] * 60); z.wp++; }   // a mob point [x, y, secs] holds there a while
       else if (z.wp >= z.path.length && --z.bang <= 0) {
         z.bang = 30 + rand() * 50; z.flip = !z.flip;
         for (let i = 0; i < 3; i++) parts.push({ x: wpt[0] + (rand() - .5) * 3, y: wpt[1] - 3 - rand() * 3, vx: (rand() - .5) * .3, vy: -.15 - rand() * .2, life: 28, col: '#9a9e9a' });
@@ -6023,6 +6024,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day38: {
+    title: "Day 38 · Not Yet", dur: 117.8, audioOffset: 1.0, weather: [[0, "wind"], [117.8, "wind"]],
+    hook: { from: 12.8, lines: ["ONE OF THE TWINS.", "THE AXE WENT IN.", "THE CUT CLOSED."] },
+    cam: [[0, 760, 990, 110], [1.59, 760, 990, 110], [1.69, 760, 975, 150], [11.65, 760, 1000, 120], [12.25, 762, 1015, 86], [17.75, 762, 1015, 78], [18.65, 772, 980, 170], [27.18, 768, 978, 150], [27.48, 762, 960, 170], [32.47, 760, 940, 140], [36.36, 760, 936, 120], [36.66, 424, 548, 110], [43.4, 424, 530, 110], [43.8, 428, 512, 90], [48.42, 430, 512, 74], [49.42, 432, 510, 58], [50.83, 432, 510, 54], [51.33, 430, 512, 90], [55.18, 760, 960, 260], [55.78, 424, 486, 150], [65.14, 424, 486, 130], [65.16, 560, 240, 170], [67.36, 560, 236, 160], [67.46, 1420, 230, 320], [69.84, 1410, 230, 300], [70.44, 424, 540, 110], [75.26, 424, 528, 100], [75.66, 932, 850, 104], [81.04, 932, 836, 86], [81.64, 440, 500, 130], [88.87, 442, 504, 112], [89.27, 424, 500, 170], [97.97, 424, 500, 220], [98.57, 812, 470, 140], [106.47, 812, 474, 120], [107.17, 760, 700, 1000], [117.8, 760, 700, 940]],
+    hour: [[0, 6.7], [1.59, 6.7], [36.56, 7.3], [36.66, 7.4], [36.76, 8.4], [54.88, 8.8], [55.78, 8.8], [55.88, 11.0], [69.54, 11.5], [70.44, 11.5], [70.54, 14.0], [74.96, 14.3], [75.66, 14.3], [75.76, 15.6], [80.74, 16.0], [81.64, 16.0], [81.74, 19.2], [106.17, 19.4], [107.37, 19.4], [117.8, 19.4]],
+    events: [[0, "away", ["Asa", "Javier", "Opeta Teo", "Johnny", "Victoria", "Albin Parson", "Percival", "Felipe", "Hudson"]], [0, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Gabe", "Mateen", "Jeremy", "Francis", "Jack", "Carl", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Steve", "Kim", "Larry", "Kathryn", "Caleb", "Officer John", "Mikhail", "Connor", "Krys", "Casey"]], [0, "calm", [690, 860, 850, 1030]], [0, "twins", [[-60, -60]]], [3.19, "twins", [[764, 1004], [764, 1004]], 0.08, null, "one"], [0.2, "walk", "Asa", [[760.0, 878], [760, 954], [760, 994]]], [0.36, "walk", "Javier", [[757.6, 878], [752, 944], [752, 984]]], [0.52, "walk", "Opeta Teo", [[762.4, 878], [768, 944], [768, 984]]], [0.68, "walk", "Johnny", [[758.2, 878], [754, 936], [754, 976]]], [0.84, "walk", "Victoria", [[761.8, 878], [766, 936], [766, 976]]], [1.0, "walk", "Albin Parson", [[757.6, 878], [752, 928], [752, 968]]], [1.16, "walk", "Percival", [[762.4, 878], [768, 928], [768, 968]]], [13.25, "strike", "Asa"], [19.05, "walk", "Asa", [[760, 994], [760, 980]]], [19.05, "walk", "Javier", [[752, 984], [752, 970]]], [19.05, "walk", "Opeta Teo", [[768, 984], [768, 970]]], [19.05, "walk", "Johnny", [[754, 976], [754, 962]]], [19.05, "walk", "Victoria", [[766, 976], [766, 962]]], [19.05, "walk", "Albin Parson", [[752, 968], [752, 954]]], [19.05, "walk", "Percival", [[768, 968], [768, 954]]], [27.68, "walk", "Asa", [[760, 980], [760.0, 900], [760.0, 820]]], [27.8, "walk", "Javier", [[752, 970], [755.2, 900], [756.8, 820]]], [27.92, "walk", "Opeta Teo", [[768, 970], [764.8, 900], [763.2, 820]]], [28.04, "walk", "Johnny", [[754, 962], [756.4, 900], [757.6, 820]]], [28.16, "walk", "Victoria", [[766, 962], [763.6, 900], [762.4, 820]]], [28.28, "walk", "Albin Parson", [[752, 954], [755.2, 900], [756.8, 820]]], [28.4, "walk", "Percival", [[768, 954], [764.8, 900], [763.2, 820]]], [18.75, "mob", [[0.1, [[793, 948], [763, 948], [748, 990, 3.21], [746, 934]]], [0.4, [[735, 948], [757, 948], [754, 988, 3.95], [752, 932]]], [0.7, [[742, 1012], [740, 1009], [760, 987, 6.05], [758, 931]]], [1.0, [[778, 1014], [780, 1011], [766, 988, 5.99], [764, 931]]], [1.3, [[812, 948], [763, 948], [772, 990, 0.57], [770, 932]]], [1.6, [[712, 950], [757, 950], [751, 996, 0.31], [776, 934]]], [1.9, [[800, 1008], [763, 1008], [757, 995, 3.35], [749, 940]]], [0.5, [[722, 1008], [757, 1008], [771, 996, 4.58], [755, 939]]], [0.8, [[776, 958], [778, 955], [777, 993, 5.26], [761, 938]]], [1.1, [[744, 958], [742, 955], [745, 995, 4.79], [767, 939]]], [1.4, [[752, 1018], [750, 1015], [763, 993, 5.7], [773, 940]]], [1.7, [[768, 1018], [770, 1015], [775, 1000, 6.21], [752, 946]]], [2.0, [[833, 948], [763, 948], [754, 1001, 0.2], [764, 945]]], [2.3, [[700, 1006], [757, 1006], [747, 1002, 1.58], [758, 947]]]], 0.2], [36.36, "clearHorde"], [36.36, "twins", [[-60, -60]]], [36.56, "walk", "Asa", [[424, 652], [424, 552], [424, 520], [404, 502]]], [37.06, "walk", "Javier", [[424, 659], [424, 552], [424, 520], [413, 502]]], [37.56, "walk", "Opeta Teo", [[424, 666], [424, 552], [424, 520], [422, 502]]], [38.06, "walk", "Johnny", [[424, 673], [424, 552], [424, 520], [431, 502]]], [38.56, "walk", "Victoria", [[424, 680], [424, 552], [424, 520], [404, 507]]], [39.06, "walk", "Albin Parson", [[424, 687], [424, 552], [424, 520], [413, 507]]], [39.56, "walk", "Percival", [[424, 694], [424, 552], [424, 520], [422, 507]]], [35.76, "walk", "Elias", [[424, 493], [424, 503], [430, 510], [432, 511]]], [70.34, "walk", "Felipe", [[424, 600], [424, 552], [424, 520], [418, 506]]], [75.36, "walk", "Hudson", [[932, 900], [932, 870], [932, 845], [932, 830], [932, 827]]], [80.54, "walk", "Seth", [[424, 494], [430, 512], [437, 524]]], [80.94, "walk", "Gabe", [[424, 494], [438, 512], [448, 524]]], [89.07, "stand", ["Sam", "Jaylozy", "Tanny", "Gary Finklestein", "Adam", "Asa", "Mateen", "Jeremy", "Victoria", "Francis", "Jack", "Carl", "Javier", "Quinn", "Elder", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Weston", "Ben", "Frost", "Joseph", "Jeff", "Spenz", "Marco", "Bob", "Amnic0re", "John", "Vic", "Steve", "Kim", "Larry", "Hudson", "Opeta Teo", "Johnny", "Albin Parson", "Kathryn", "Caleb", "Officer John", "Mikhail", "Connor", "Percival", "Krys", "Felipe", "Casey"]]],
+    captions: [[1.0, 4.14, "title", "OAKHAVEN", "DAY 38"], [4.19, 6.24, "capTop", "TWINS WON · 5–1"], [6.42, 9.12, "capTop", "ASA + SIX AT DAWN"], [9.17, 11.85, "capTop", "MILL STREET"], [12.35, 14.75, "capTop", "ASA'S GREATAXE"], [14.8, 18.15, "capTop", "IT CLOSED"], [18.75, 24.6, "capTop", "FROM EVERY DOORWAY"], [24.71, 27.28, "capTop", "A WALL OF THE DEAD"], [27.58, 29.05, "capTop", "RUN"], [29.17, 36.16, "capTop", "THEY STOPPED."], [36.76, 39.3, "capTop", "PERCIVAL · SHOULDER"], [39.35, 41.7, "capTop", "OUT TILL DAY 41"], [41.84, 43.5, "capTop", "EVERYONE ELSE: HOME"], [43.9, 48.42, "capTop", "ELIAS"], [49.52, 51.13, "capTop", "\"NOT YET.\""], [53.4, 55.18, "capTop", "THE TWINS ARE OUT THERE"], [58.03, 62.58, "capTop", "PATIENT ZERO RESEARCH"], [62.67, 65.21, "capTop", "MEDIC + ENGINEER: ON IT"], [65.26, 67.36, "capTop", "NEXT: MERCY HOSPITAL"], [67.46, 69.84, "capTop", "THEN: FORT CORRAN"], [70.54, 72.22, "capTop", "20 RUNS BY YOU"], [72.27, 75.26, "capTop", "FELIPE · TOP SCAVENGER"], [75.76, 77.56, "capTop", "58 FISH"], [77.61, 81.04, "capTop", "33 LB STRIPER · HUDSON"], [81.74, 84.94, "capTop", "SETH: CHRISTMAS LIGHTS"], [84.99, 88.87, "capTop", "GABE: A TREE"], [89.37, 90.66, "capTop", "49 SURVIVORS"], [90.71, 93.43, "capTop", "FOOD 3 DAYS · WATER 2"], [93.48, 95.55, "capTop", "162 ROUNDS · FENCE 96%"], [95.6, 98.17, "capTop", "HORDE: DAY 42"], [98.67, 101.56, "capTop", "THE HARBOR MASTER'S LOG"], [101.61, 106.57, "capTop", "\"KEEP THE LIGHT ON.\""], [107.27, 112.36, "vote", "WHERE TO, DAY 38?", ["GUN SHOP", "FARM", "HARDWARE"]], [112.41, 117.8, "card", "YOU DECIDE", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day37: {
     title: "Day 37 · Ask Yourself Why", dur: 90.7, audioOffset: 1.0, weather: [[0, "clear"], [90.7, "clear"]],
     hook: { from: 51.9, lines: ["ASA WANTS ONE", "OF THEM DEAD.", "ELIAS ASKED TO SPEAK FIRST."] },
@@ -6592,7 +6601,18 @@ function epEvent(ev) {
                 : [F.x0 + 3 + u * (F.x1 - F.x0 - 6), F.y1 + 4 + rand() * 4]);
     }
   }
-  else if (ev[1] === 'twins') twinsTo(ev[2], ev[3], ev[4]);   // [t, 'twins', [[x, y], ...], speed?, face?]: the twins appear at the first point and walk the rest; [[-60, -60]] hides them
+  else if (ev[1] === 'twins') { twinsTo(ev[2], ev[3], ev[4]); if (TWINS[1]) TWINS[1].gone = ev[5] === 'one'; }   // ev[5] 'one': only the lead twin is on screen
+  else if (ev[1] === 'mob') {                        // [t, 'mob', [[delaySecs, [[x, y], ...]], ...], speed]: each one steps out of a doorway and walks its path, then stands there (no fence, no banging)
+    for (const [d, path] of ev[2]) {
+      spawnZombie(false, true); const z = zombies[zombies.length - 1];
+      z.free = null; z.street = null; z.horde = true; z.mob = true; z.wp = 1; z.bang = Infinity; z.spd = ev[3] || .2; z.delay = Math.round((d || 0) * 60);
+      z.path = path.map(q => q.slice()); [z.x, z.y] = z.path[0]; z.hidden = false;
+    }
+  }
+  else if (ev[1] === 'strike') who([ev[2]]).forEach(e => {   // [t, 'strike', 'Name']: a swing at the lead twin; the cut closes (no gore)
+    const tw = TWINS[0]; if (!tw) return; e.flip = tw.x < e.x; e.swingT = SWING;
+    for (let i = 0; i < 6; i++) parts.push({ x: tw.x + (rand() - .5) * 4, y: tw.y - 6 + (rand() - .5) * 4, vx: (rand() - .5) * .4, vy: -.2 - rand() * .2, life: 18, col: '#5a2a2a' });
+  })   // [t, 'twins', [[x, y], ...], speed?, face?]: the twins appear at the first point and walk the rest; [[-60, -60]] hides them
   else if (ev[1] === 'clearHorde') { for (const z of zombies) if (z.horde && !z.dying) { z.dying = 1; } }   // morning: whatever was left at the fence is down
   else if (ev[1] === 'hit') who(ev[2]).forEach(e => { const z = EPI_BRUTE; if (z && !z.dying) melee(e, z, 1); });   // a sure blow with whatever they carry
   else if (ev[1] === 'arrive') {
@@ -6615,7 +6635,7 @@ function epStartRun(names, dest, o = {}) {
   active.push({ r, d, members: ms, timer: 0, hold: o.hold }); r.crew = ms.map(e => e.d.name); r.status = 'leaving'; renderRuns();
 }
 function epPre() {
-  if (EPI.calm) { const [x0, y0, x1, y1] = EPI.calm; for (let k = zombies.length - 1; k >= 0; k--) { const z = zombies[k]; if (z.x > x0 && z.x < x1 && z.y > y0 && z.y < y1) zombies.splice(k, 1); } }
+  if (EPI.calm) { const [x0, y0, x1, y1] = EPI.calm; for (let k = zombies.length - 1; k >= 0; k--) { const z = zombies[k]; if (!z.mob && z.twin == null && z.x > x0 && z.x < x1 && z.y > y0 && z.y < y1) zombies.splice(k, 1); } }   // the script's own dead and the twins stay
   const ep = EPI.ep, t = EPI.t;
   const [a, b] = keyAt(ep.cam, t), span = Math.max(.001, b[0] - a[0]), u = ease(clamp((t - a[0]) / span, 0, 1));
   const pa = camPoint(a), pb = camPoint(b);
