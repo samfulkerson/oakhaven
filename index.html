@@ -389,7 +389,7 @@ body.ovl{overflow:hidden}
 /* ---- the field notebook: a drawer on the side for the survivors, the found notes and your account */
 .nbtab{position:absolute;right:0;top:46%;z-index:6;writing-mode:vertical-rl;transform:translateY(-50%);font:700 12px var(--f-head);letter-spacing:.24em;color:#2a2218;background:linear-gradient(90deg,#d9c79c,#efe3c4);border:0;border-radius:6px 0 0 6px;padding:14px 7px;cursor:pointer;box-shadow:-3px 3px 8px rgba(0,0,0,.45)}
 .nbtab::before{content:"📓";writing-mode:horizontal-tb;display:block;margin-bottom:6px;font-size:15px}
-.nbook{position:fixed;top:0;right:0;bottom:0;z-index:75;width:min(460px,94vw);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .32s cubic-bezier(.3,.7,.2,1);
+.nbook{position:fixed;top:0;right:0;bottom:0;z-index:75;width:min(520px,94vw);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .32s cubic-bezier(.3,.7,.2,1);
   background:linear-gradient(90deg,#3a2416 0 14px,#2a180e 14px 16px,transparent 16px),#efe6cf;box-shadow:-18px 0 50px rgba(0,0,0,.6);--fg:#2a2218; --muted:#5b4f3f; --dim:#7a6d5b; --line:#ddd0b2; --line-2:#c6b48e; --panel:#f3ecd9; --panel-2:#efe6cf; --panel-3:#e7dcc0; --accent:#a65b16; --accent-ink:#fff7e0; --accent-soft:rgba(166,91,22,.12); --ok:#3e7a2c; --warn:#a6560f; --bad:#a3271d; --radio:#2e6a2a; color-scheme:light}
 .nbook.open{transform:none}
 html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge: it must not widen the page on phones */
@@ -411,7 +411,8 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .nbook .nbpage .hand{font:500 18px/1.3 "Caveat",var(--f-body);color:#2a2a4a;margin:0 0 10px}
 .nbook .search label{font:700 18px "Caveat",var(--f-body);color:#1f1a14}
 .nbook .search input{font:600 18px "Caveat",var(--f-body);background:transparent;border:0;border-bottom:2px solid #2a2a4a;border-radius:0;color:#1f2a44}
-.nbook .roster{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.nbook .roster,.nbook .twins .row{grid-template-columns:minmax(0,1fr)}   /* one card per line: two squeezed columns couldn't be read */
+.nbook .card{min-width:0;overflow-wrap:anywhere}.nbook .story li.good span{color:#2f6a22}.nbook .story li.bad span{color:#a3271d}.nbook .card .ig{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbook .nlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .nbook .nlist details{background:#fbf8ee;padding:8px 12px;box-shadow:1px 2px 4px rgba(0,0,0,.2);transform:rotate(var(--r,0deg))}
 .nbook .nlist summary{cursor:pointer;font:700 18px "Caveat",var(--f-body);color:#1f2a44}
