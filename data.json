@@ -5528,6 +5528,7 @@
      "kind": "mission",
      "difficulty": "deadly",
      "squad": [
+      "Asa",
       "Percival",
       "Opeta Teo",
       "Johnny",
@@ -5536,6 +5537,11 @@
       "Albin Parson"
      ],
      "results": [
+      {
+       "name": "Asa",
+       "ig": "asa_von_carstein",
+       "outcome": "ok"
+      },
       {
        "name": "Percival",
        "ig": "percivalfly92",
