@@ -5967,7 +5967,10 @@ function nbNotes() {
   $('nbNotesN').textContent = all.length ? `${all.length} found so far. ${NOTES.length - all.length} more somewhere in Oakhaven.` : 'Nothing yet. The runs are still looking.';
   $('nbNotes').innerHTML = all.map((n, i) => `<li><details style="--r:${(i % 3 - 1) * .6}deg"><summary>${esc(n.what)}<small>Day ${n.found_day} · ${esc(place(n.dest))} · found by ${esc(n.found_by || 'a scout')}</small></summary><p>${esc(n.text)}</p><span class="hand" style="font-size:16px">— ${esc(n.by)}</span><br><a href="notes.html#${esc(n.id)}">Read it on the Found Notes page →</a></details></li>`).join('');
 }
-function nbOpen(k) { NB.open = true; $('nbook').classList.add('open'); $('nbook').setAttribute('aria-hidden', 'false'); $('nbScrim').hidden = false; if (PLAY.on) PLAY.keys.clear(); if (k) nbSheet(k); ovSync(); }
+function nbOpen(k) {
+  const host = document.fullscreenElement || document.webkitFullscreenElement || document.body;   // in full screen only the map's own box is drawn: the notebook has to live inside it
+  for (const id of ['nbScrim', 'nbook']) if ($(id).parentNode !== host) host.appendChild($(id));
+  NB.open = true; $('nbook').classList.add('open'); $('nbook').setAttribute('aria-hidden', 'false'); $('nbScrim').hidden = false; if (PLAY.on) PLAY.keys.clear(); if (k) nbSheet(k); ovSync(); }
 function nbClose() { NB.open = false; $('nbook').classList.remove('open'); $('nbook').setAttribute('aria-hidden', 'true'); $('nbScrim').hidden = true; ovSync(); }
 $('nbTab').addEventListener('click', ev => { ev.stopPropagation(); nbOpen(); });
 $('nbClose').addEventListener('click', nbClose); $('nbScrim').addEventListener('click', nbClose);
