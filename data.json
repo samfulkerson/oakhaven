@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 37,
+ "day": 38,
  "followers": 132,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 37. The power is on, the radio can reach Fort Corran, and Asa wants blood. Three roads out tomorrow. Pick one.",
+  "q": "Day 38. The twins are still out there, and we have water for two days. Where do we send the squad?",
   "opts": [
    [
-    "TWINS",
+    "GUN SHOP",
     0,
-    "Six fighters at first light. Deadly, and nobody knows if it works.",
-    "twins",
-    "🪓"
+    "Medium risk on a run we've made before. Our ammo is at 162 rounds.",
+    "gunshop",
+    "🔫"
+   ],
+   [
+    "FARM",
+    0,
+    "Easy run to known ground. Food is down to three days.",
+    "farm",
+    "🌾"
    ],
    [
     "HARDWARE",
     0,
-    "Known ground, visited before. Easy, but nothing here is guaranteed.",
+    "Easy run to known ground. Nothing here is guaranteed.",
     "hardware",
     "🔨"
-   ],
-   [
-    "MARKET",
-    0,
-    "Easy run on known streets. Little to lose, and the way back is clear.",
-    "market",
-    "🛒"
    ]
   ],
-  "how": "Comment TWINS, HARDWARE or MARKET (or its emoji) on the Day 37 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment GUN SHOP, FARM or HARDWARE (or its emoji) on the Day 38 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -285,7 +285,7 @@
    "bio": "Gary ran a very specialty shop downtown. He knows every back door on Main Street and won't say how.",
    "joined": 2,
    "outings": 2,
-   "day_outings": 4,
+   "day_outings": 5,
    "gear": [
     {
      "kind": "weapon",
@@ -397,7 +397,7 @@
     "long": 1
    },
    "day_outings": 4,
-   "outings": 2
+   "outings": 3
   },
   {
    "name": "Francis",
@@ -463,7 +463,7 @@
    "bio": "Javier was a soldier left behind from the evacuation, and he still wears his gas mask like the war never ended.",
    "joined": 7,
    "day_outings": 4,
-   "outings": 2,
+   "outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -472,7 +472,7 @@
     },
     {
      "kind": "pack",
-     "name": "Hiking pack",
+     "name": "Military rucksack",
      "icon": "pack"
     }
    ]
@@ -515,7 +515,7 @@
    "role": "Guard",
    "bio": "Shawn comes from a military background, so he'll be the one organizing the perimeter and barking orders at the zombies.",
    "joined": 9,
-   "day_outings": 4,
+   "day_outings": 5,
    "gear": [
     {
      "kind": "weapon",
@@ -696,7 +696,7 @@
    "role": "Scavenger",
    "bio": "Bob is old but wise, has seen it all, and knows exactly which places still have supplies.",
    "joined": 10,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 2
   },
   {
@@ -791,6 +791,11 @@
      "kind": "pack",
      "name": "Daypack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Revolver",
+     "icon": "pistol"
     }
    ]
   },
@@ -816,7 +821,7 @@
    "role": "Sharpshooter",
    "bio": "Opeta Teo is an archer who crafts his own bow and arrows and picks off the undead from a safe distance.",
    "joined": 12,
-   "outings": 2,
+   "outings": 3,
    "day_outings": 4,
    "gear": [
     {
@@ -833,7 +838,7 @@
    "bio": "Johnny is an engineer who can fix almost anything, including the apocalypse.",
    "joined": 12,
    "day_outings": 4,
-   "outings": 2
+   "outings": 3
   },
   {
    "name": "Albin Parson",
@@ -842,7 +847,7 @@
    "bio": "Albin Parson wanted to be a General Surgeon, which makes him a medic with big ambitions and very strict rules about who gets through the door.",
    "joined": 14,
    "day_outings": 4,
-   "outings": 2,
+   "outings": 3,
    "gear": [
     {
      "kind": "weapon",
@@ -1016,8 +1021,12 @@
    "role": "Medic",
    "bio": "A medic who cooks. Patches you up, then makes sure you eat something hot before you go back out.",
    "joined": 30,
-   "outings": 1,
-   "day_outings": 6
+   "outings": 2,
+   "day_outings": 6,
+   "status": "injured",
+   "injury": "a dislocated shoulder",
+   "injured_until": 41,
+   "injured_on": 37
   },
   {
    "name": "Krys",
@@ -1026,7 +1035,7 @@
    "bio": "Always keeps a cool head.",
    "joined": 30,
    "outings": 1,
-   "day_outings": 6
+   "day_outings": 7
   },
   {
    "name": "Felipe",
@@ -1034,7 +1043,7 @@
    "role": "Engineer",
    "bio": "Felipe is a civil servant who thinks the zombie apocalypse sounds like a fun idea.",
    "joined": 32,
-   "day_outings": 5,
+   "day_outings": 6,
    "gear": [
     {
      "kind": "pack",
@@ -1045,6 +1054,11 @@
      "kind": "weapon",
      "name": "Crowbar",
      "icon": "club"
+    },
+    {
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
     }
    ]
   },
@@ -1053,7 +1067,8 @@
    "ig": "casey.kohlman",
    "role": "Gunsmith",
    "bio": "Casey shows up with a toolkit and a steady hand, ready to keep everyone's guns running.",
-   "joined": 37
+   "joined": 37,
+   "day_outings": 1
   }
  ],
  "runs": [
@@ -1907,7 +1922,16 @@
    "from_day": 37,
    "days": 1,
    "done_note": "The squad cornered one of the twins on Mill Street at first light. Asa's greataxe went in at the shoulder, and the cut closed while he was still pulling it free. Then the dead came out of every doorway on the street, all of them for the squad, putting themselves between us and him. We ran. They chased us to the end of Mill Street and stopped there, every one of them, like there was a line. The twins are still out there.",
-   "story_only": true
+   "story_only": true,
+   "days_done": 1,
+   "squad": [
+    "Opeta Teo",
+    "Johnny",
+    "Victoria",
+    "Javier",
+    "Albin Parson"
+   ],
+   "status": "done"
   }
  ],
  "power": [
@@ -2192,13 +2216,13 @@
  "stock": [
   [
    "Food",
-   154,
+   149,
    200,
    "rations"
   ],
   [
    "Water",
-   110,
+   111,
    200,
    "rations"
   ],
@@ -2210,7 +2234,7 @@
   ],
   [
    "Ammo",
-   165,
+   162,
    500,
    "rds"
   ],
@@ -2222,13 +2246,13 @@
   ],
   [
    "Scrap",
-   82,
+   86,
    200,
    "units"
   ],
   [
    "Barricades",
-   83,
+   96,
    100,
    "%"
   ]
@@ -5482,15 +5506,120 @@
    "notes": [
     "scav_surplus"
    ]
+  },
+  {
+   "day": 37,
+   "vote": {
+    "question": "Day 37. The power is on, the radio can reach Fort Corran, and Asa wants blood. Three roads out tomorrow. Pick one.",
+    "results": {
+     "TWINS": 5,
+     "HARDWARE": 1
+    },
+    "winner": "TWINS",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/Dg5GLxhScxh/"
+   },
+   "outings": [
+    {
+     "target": "Hunt the twins",
+     "key": "twins",
+     "first": true,
+     "kind": "mission",
+     "difficulty": "deadly",
+     "squad": [
+      "Percival",
+      "Opeta Teo",
+      "Johnny",
+      "Victoria",
+      "Javier",
+      "Albin Parson"
+     ],
+     "results": [
+      {
+       "name": "Percival",
+       "ig": "percivalfly92",
+       "outcome": "injured",
+       "detail": "a dislocated shoulder, out until Day 41"
+      },
+      {
+       "name": "Opeta Teo",
+       "ig": "opeta.teo",
+       "outcome": "ok"
+      },
+      {
+       "name": "Johnny",
+       "ig": "just_johnny_nguyen",
+       "outcome": "ok"
+      },
+      {
+       "name": "Victoria",
+       "ig": "",
+       "outcome": "ok"
+      },
+      {
+       "name": "Javier",
+       "ig": "javimty97",
+       "outcome": "ok"
+      },
+      {
+       "name": "Albin Parson",
+       "ig": "beniiioz",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": "done"
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [
+    "🔬 New camp project: Patient Zero research. The twins heal from anything, and the dead protect them. If we can't kill them, we find out what they are, and what made them.",
+    "Patient Zero research: A medic on it ✓",
+    "Patient Zero research: An engineer on it ✓"
+   ],
+   "stock": {
+    "Food": -5,
+    "Water": 1,
+    "Ammo": -3,
+    "Scrap": 4,
+    "Fuel": 0,
+    "Barricades": 13
+   },
+   "camp": [
+    "The squad cornered one of the twins on Mill Street at first light. Asa's greataxe went in at the shoulder, and the cut closed while he was still pulling it free. Then the dead came out of every doorway on the street, all of them for the squad, putting themselves between us and him. We ran. They chased us to the end of Mill Street and stopped there, every one of them, like there was a line. The twins are still out there.",
+    "Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water.",
+    "Rain catchers: 49 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "Scavenging: 20 runs out on foot by followers playing as their survivors brought in +15 food, +11 scrap, +12 water, +20 ammo, +2 medicine. Busiest out there: Felipe, Javier, Albin Parson.",
+    "Top scavenger today: Felipe, +14 brought home. Name them in the Reel.",
+    "Fishing: 58 fish landed and carried home. Biggest today: Hudson's 33 lb striper.",
+    "Rare find: Felipe found a fire axe scavenging at town. It's on their card now.",
+    "Found note: Javier found a note inside the mirror maze at Fun House while scavenging, from Clyde, who ran the funhouse. It's on the Found Notes page.",
+    "Rare find: Larry found a revolver scavenging at Fun House. It's on their card now.",
+    "Rare find: Javier found a military rucksack scavenging at Hardware store. It's on their card now."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "Casey & Felipe → U-Store-It units (08:40): +2 rounds",
+    "Gary Finklestein & Shawn → Maple Court (11:50): +5 rounds",
+    "Bob & Krys → Harbor Master (15:05): +2 scrap"
+   ],
+   "notes": [
+    "light",
+    "scav_funhouse"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": 0,
-  "Ammo": 9,
-  "Fuel": 19,
-  "Scrap": 6,
-  "Water": -2,
+  "Food": -5,
+  "Water": 1,
+  "Ammo": -3,
+  "Scrap": 4,
+  "Fuel": 0,
   "Barricades": 13
  },
  "schedule": [],
@@ -5760,15 +5889,15 @@
   125
  ],
  "undead": {
-  "count": 28346,
+  "count": 28306,
   "last": {
-   "day": 36,
-   "killed": 14,
-   "turned": 4,
+   "day": 37,
+   "killed": 42,
+   "turned": 2,
    "arrived": 0
   }
  },
- "last_run": 1797169932,
+ "last_run": 1797260118,
  "horde": {
   "day": 42,
   "week": 6,
@@ -5871,7 +6000,7 @@
   ]
  },
  "weather": {
-  "day": 37,
+  "day": 38,
   "kind": "wind"
  },
  "intel": {
@@ -6170,7 +6299,11 @@
    "what": "a note inside the mirror maze",
    "by": "Clyde, who ran the funhouse",
    "text": "After closing I used to stand in the middle of the mirrors and count how many of me there were. Two hundred and fourteen, on a good night.\n\nTonight I counted one.\n\nI'm going to go find the others.",
-   "scav": true
+   "scav": true,
+   "found_day": 37,
+   "found_by": "Javier",
+   "found_with": [],
+   "found_at": "funhouse"
   },
   {
    "id": "scav_showbarn",
@@ -6381,79 +6514,26 @@
    }
   }
  ],
- "camp_bonus": [
-  {
-   "item": "Food",
-   "amt": 2,
-   "why": "new survivors' packs"
-  },
-  {
-   "item": "Water",
-   "amt": 2,
-   "why": "new survivors' packs"
-  }
- ],
- "day_runs": {
-  "day": 37,
-  "runs": [
-   {
-    "time": "08:40",
-    "dest": "storage",
-    "crew": [
-     "Casey",
-     "Felipe"
-    ],
-    "find": {
-     "Ammo": 2
-    },
-    "event": "ok",
-    "line": "Casey: Found 2 rounds rolling around a drawer. Heading home."
-   },
-   {
-    "time": "11:50",
-    "dest": "maple",
-    "crew": [
-     "Gary Finklestein",
-     "Shawn"
-    ],
-    "find": {
-     "Ammo": 5
-    },
-    "event": "ok",
-    "line": "Gary Finklestein: Found 5 rounds rolling around a drawer. Heading home."
-   },
-   {
-    "time": "15:05",
-    "dest": "harbor",
-    "crew": [
-     "Bob",
-     "Krys"
-    ],
-    "find": {
-     "Scrap": 2
-    },
-    "event": "ok",
-    "line": "Krys: Found something. The last page of the harbor log. You should read this. Heading home.",
-    "note": "light"
-   }
-  ]
- },
  "research": {
   "id": "patientzero",
   "name": "Patient Zero research",
   "from_day": 38,
-  "status": "locked",
+  "status": "open",
   "clue": "The twins heal from anything, and the dead protect them. If we can't kill them, we find out what they are, and what made them.",
   "goal": "Learn what turned the twins, and how to end it for good. Or how to bring them back.",
   "ready": "The camp knows enough to choose: end the twins, or try to cure them. Followers decide.",
   "needs": [
    {
     "label": "A medic on it",
-    "role": "Medic"
+    "role": "Medic",
+    "done": true,
+    "day": 37
    },
    {
     "label": "An engineer on it",
-    "role": "Engineer"
+    "role": "Engineer",
+    "done": true,
+    "day": 37
    },
    {
     "label": "Lab gear from Mercy Hospital",
@@ -6466,6 +6546,50 @@
    {
     "label": "The Fort's records",
     "dest": "fort"
+   }
+  ],
+  "opened": 37,
+  "progress": 40
+ },
+ "day_runs": {
+  "day": 38,
+  "runs": [
+   {
+    "time": "10:15",
+    "dest": "showbarn",
+    "crew": [
+     "Casey",
+     "Felipe"
+    ],
+    "find": {},
+    "event": "ok",
+    "line": "Casey: Picked clean. Nothing worth carrying. Heading home."
+   },
+   {
+    "time": "11:50",
+    "dest": "diner",
+    "crew": [
+     "Steve",
+     "Caleb"
+    ],
+    "find": {
+     "Food": 1
+    },
+    "event": "ok",
+    "line": "Steve: Found 1 cans of soup behind the counter. Heading home."
+   },
+   {
+    "time": "15:05",
+    "dest": "storage",
+    "crew": [
+     "Toast",
+     "Connor"
+    ],
+    "find": {
+     "Ammo": 2
+    },
+    "event": "ok",
+    "line": "Toast: Found 2 rounds rolling around a drawer. Heading home."
    }
   ]
  }
