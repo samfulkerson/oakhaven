@@ -41,6 +41,9 @@ const PACKS = [[{ kind: 'pack', name: 'Daypack', icon: 'pack', carry: 4 }, 60], 
                [{ kind: 'pack', name: 'Military rucksack', icon: 'pack', carry: 6 }, 10]];
 const PACK_P = 0.04, PACK_PER_DAY = 4;
 const PACK_CARRY = Object.fromEntries(PACKS.map(([g]) => [g.name, g.carry]));
+// footlockers and swaps: spare gear lives in a footlocker on the survivor's card; players trade it between themselves.
+// Deals agreed during a day go through at that night's nightly (it reads GET /swaps), so every trade is part of the story.
+const LOCKER = 3, DEALS_PER_DAY = 1, POST_DAYS = 7;
 const FISH_CASTS = 15, STRINGER = 5;              // casts per run, and fish a stringer holds
 // every fish gets a weight: most are ordinary, now and then a trophy. [species, lightest, heaviest] by how much food it is
 const FISH_SPECIES = { fish_bay: [null, ['mackerel', .5, 2.6], ['sea bass', 1, 6.5], ['striper', 5, 42]],
@@ -93,9 +96,11 @@ export default {
         const inf = infestPublic(await infest(env, game));
         return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), open, share: sh.name, next: sh.next, full: campFull(t.camp, open), first: !!who && !(t.per[who] || 0) });
       }
+      if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
       if (path === '/link' || path.startsWith('/admin/')) return json(...await links(path, body, env, key, game));
+      if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
       if (path === '/start') {
         const who = String(body.survivor || '');
         if (!game.names.has(who)) return json({ error: 'unknown survivor' }, 400);
@@ -253,9 +258,85 @@ async function gameData(env) {
   for (const n of d.notes || []) if (n.scav && !n.found_day && n.dest) { notes[n.dest] = n.id; noteWhat[n.dest] = n.what; }
   const packs = {};                                         // the biggest pack each survivor already carries (3 = arms only)
   for (const s of d.survivors || []) for (const g of s.gear || []) if (g.kind === 'pack') packs[s.name] = Math.max(packs[s.name] || 3, PACK_CARRY[g.name] || 4);
-  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs,
+  const lockers = {};                                       // spare gear, by survivor: [{kind, name, icon}]
+  for (const s of d.survivors || []) if ((s.locker || []).length) lockers[s.name] = s.locker.map(g => ({ kind: g.kind, name: g.name, icon: g.icon }));
+  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs, lockers,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
+}
+// ---- swaps
+async function swapsLoad(env, game) {
+  const sw = (await env.SCAV.get('swaps', 'json')) || { posts: [], deals: [] };
+  sw.deals = sw.deals.filter(x => x.day >= game.day);                       // older deals went through at last night's nightly
+  const has = (who, item) => (game.lockers[who] || []).some(g => g.name === item);
+  sw.posts = sw.posts.filter(p => p.day > game.day - POST_DAYS && has(p.who, p.give));
+  for (const p of sw.posts) p.offers = (p.offers || []).filter(o => has(o.who, o.give));
+  return sw;
+}
+function swapsPublic(sw, game) {
+  return { day: game.day, locker: LOCKER, perDay: DEALS_PER_DAY, posts: sw.posts, deals: sw.deals };   // the deals include 'use' (take it out of the footlocker): the nightly needs them
+}
+async function swapAct(act, body, env, key, game) {
+  const who = String(body.survivor || '');
+  if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
+  const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);   // only your own link can trade your gear
+  if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ error: 'Sign in with your own link to trade.' }, 403];
+  const sw = await swapsLoad(env, game), day = game.day;
+  const mine = item => (game.lockers[who] || []).some(g => g.name === item);
+  const busy = (w, item) => sw.deals.some(x => (x.a === w && x.ag === item) || (x.b === w && x.bg === item));
+  const today = w => sw.deals.filter(x => x.kind !== 'use' && (x.a === w || x.b === w)).length;
+  const clean = t => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const id = () => crypto.randomUUID().slice(0, 8), give = String(body.give || '');
+  const save = async () => { await env.SCAV.put('swaps', JSON.stringify(sw)); return [{ ok: true, ...swapsPublic(sw, game) }]; };
+  if (act === 'post') {
+    if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
+    if (sw.posts.some(p => p.who === who)) return [{ error: 'You already have a swap up. Take it down first.' }, 400];
+    sw.posts.push({ id: id(), who, give, want: clean(body.want) || 'make an offer', day, offers: [] });
+    return save();
+  }
+  if (act === 'offer') {
+    const p = sw.posts.find(p => p.id === body.id);
+    if (!p) return [{ error: 'That swap is gone.' }, 404];
+    if (p.who === who) return [{ error: "You can't trade with yourself." }, 400];
+    if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
+    p.offers = p.offers.filter(o => o.who !== who); p.offers.push({ id: id(), who, give });
+    return save();
+  }
+  if (act === 'accept') {
+    const p = sw.posts.find(p => p.id === body.id), o = p && p.offers.find(o => o.id === body.offer);
+    if (!p || p.who !== who || !o) return [{ error: 'That offer is gone.' }, 404];
+    if (today(who) >= DEALS_PER_DAY || today(o.who) >= DEALS_PER_DAY) return [{ error: 'One trade a day each. Try again tomorrow.' }, 400];
+    if (busy(who, p.give) || busy(o.who, o.give)) return [{ error: 'One of those is already promised.' }, 400];
+    sw.deals.push({ id: id(), kind: 'swap', a: who, ag: p.give, b: o.who, bg: o.give, day, want: p.want });
+    sw.posts = sw.posts.filter(x => x !== p);
+    for (const q of sw.posts) q.offers = q.offers.filter(x => !((x.who === who && x.give === p.give) || (x.who === o.who && x.give === o.give)));
+    sw.posts = sw.posts.filter(q => !(q.who === o.who && q.give === o.give));
+    return save();
+  }
+  if (act === 'give') {
+    const to = String(body.to || '');
+    if (!game.names.has(to) || to === who) return [{ error: 'Pick someone at the camp.' }, 400];
+    if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
+    if (today(who) >= DEALS_PER_DAY) return [{ error: 'One trade a day. Try again tomorrow.' }, 400];
+    if ((game.lockers[to] || []).length + sw.deals.filter(x => x.kind === 'gift' && x.b === to).length >= LOCKER) return [{ error: `${to}'s footlocker is full.` }, 400];
+    sw.deals.push({ id: id(), kind: 'gift', a: who, ag: give, b: to, day });
+    sw.posts = sw.posts.filter(q => !(q.who === who && q.give === give));
+    for (const q of sw.posts) q.offers = q.offers.filter(x => !(x.who === who && x.give === give));
+    return save();
+  }
+  if (act === 'use') {                                                       // take it out of the footlocker and carry it (what you carried goes in)
+    if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
+    sw.deals = sw.deals.filter(x => !(x.kind === 'use' && x.a === who));
+    sw.deals.push({ id: id(), kind: 'use', a: who, ag: give, day });
+    return save();
+  }
+  if (act === 'cancel') {
+    sw.posts = sw.posts.filter(p => !(p.id === body.id && p.who === who));
+    for (const p of sw.posts) p.offers = p.offers.filter(o => !(o.id === body.id && o.who === who));
+    sw.deals = sw.deals.filter(x => !(x.id === body.id && x.kind === 'use' && x.a === who));
+    return save();
+  }
+  return [{ error: 'not found' }, 404];
 }
 // ---- personal links
 const linkFor = async (key, name, v) => SITE + '/?k=' + await sign(key, { k: 'l', n: name, v });
