@@ -116,7 +116,7 @@ export default {
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
         if (!fish && run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
-        if (fish && ((run.fc || 0) >= FISH_CASTS || (run.fk || 0) >= STRINGER)) return json({ full: true, token: body.token });
+        if (fish && ((run.fc || 0) >= FISH_CASTS || (run.fk || 0) >= STRINGER)) return json({ full: true, why: (run.fk || 0) >= STRINGER ? 'stringer' : 'casts', token: body.token });
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
         run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
@@ -149,7 +149,7 @@ export default {
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
         const [item, amt, species, lb] = run.pf; run.pf = null;
-        run.f.push([item, amt]); run.fk = (run.fk || 0) + 1;
+        run.f.push([item, amt]); if (item === 'Food') run.fk = (run.fk || 0) + 1;   // only fish go on the stringer: a tackle box's shells go in your arms
         if (species) (run.fw = run.fw || []).push([species, lb]);
         return json({ landed: true, token: await sign(key, run) });
       }
