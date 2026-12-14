@@ -4403,7 +4403,9 @@ function draw() {
   }
   if (!epiOn()) {                                   // a little bobbing "!" over the things you can walk up to: the board, the radio, the scrapbook
     const bob = Math.round(Math.sin(frame / 14) * .8);
-    for (const [mx, my] of PROP_MARKS) {
+    const seeIn = interiorAlpha() > .5;
+    for (const [mx, my, inside] of PROP_MARKS) {
+      if (inside && !seeIn) continue;
       const sx = Math.round((mx - camX) * scale), sy = Math.round((my + bob - camY) * scale), u = Math.max(1, Math.round(scale));
       if (sx < -10 || sy < -10 || sx > view.width + 10 || sy > view.height + 10) continue;
       vctx.fillStyle = 'rgba(20,14,6,.9)'; vctx.fillRect(sx - u, sy - u, u * 3, u * 6); vctx.fillRect(sx - u, sy + u * 5, u * 3, u * 3);
@@ -5689,7 +5691,7 @@ $('cbSheet').addEventListener('click', ev => { if (ev.target.closest('.run')) se
 window.addEventListener('keydown', ev => { if (!CB.open) return; const k = ev.key.toLowerCase(); if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); closeBoard(); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); }, true);
 // ---- things in the camp you can walk up to: the board by the gate, the radio on Sam's desk, the scrapbook on the shelf
 const RADIO_AT = [406, 476], BOOK_AT = [439, 465];
-const PROP_MARKS = [[441, 508], [405, 465], [440, 449]];   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
+const PROP_MARKS = [[441, 508], [405, 465, 1], [440, 449, 1]];   // a 1: inside the laundromat, only shown while you can see in   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
 const PROPS = [
   { k: 'board', lbl: 'READ', near: e => boardNear(e), open: () => openBoard() },
   { k: 'radio', lbl: 'LISTEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - RADIO_AT[0], e.y - RADIO_AT[1]) < 9, open: () => openRadio() },
