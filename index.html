@@ -423,6 +423,32 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .nbook .camp button:hover,.nbook .me a:hover,.nbook .me button:hover{color:#a3271d}
 .nbscrim{position:fixed;inset:0;z-index:74;background:rgba(0,0,0,.35)}
 .nbscrim[hidden]{display:none}
+.cboard .tickets .pink{--p:#f6cdd6}
+.cboard #swapBody .hand{margin:0 0 10px}
+.cboard .swp{position:relative;margin:0 0 12px;padding:10px 12px 8px;background:rgba(255,255,255,.55);border-left:3px solid #c9a24a}
+.cboard .swp b{font:400 18px "Permanent Marker",var(--f-head);color:#1a1a1a}
+.cboard .swp .want{color:#5b4f3f}
+.cboard .swp ul{list-style:none;margin:4px 0 0;padding:0}
+.cboard .swp li{margin:2px 0}
+.cboard .sbtn{all:unset;cursor:pointer;display:inline-block;margin:2px 6px 2px 0;padding:0 10px;font:700 18px "Caveat",var(--f-body);color:#b3261e;border:2px solid currentColor;border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
+.cboard .sbtn:hover{background:rgba(179,38,30,.08)}
+.cboard .sbtn.go{color:#2f7a2a}
+.cboard .sform{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0 10px}
+.cboard .sform select,.cboard .sform input{font:600 18px "Caveat",var(--f-body);color:#1f2a44;background:transparent;border:0;border-bottom:2px solid #1f2a44;padding:1px 2px;max-width:100%}
+.cboard .sform input{min-width:180px;flex:1}
+.cboard .serr{color:#b3261e;font-weight:700}
+.cboard .sdeal{color:#2f7a2a}
+.scavleft{margin-top:14px}
+.scavleft h3{font:700 11.5px var(--f-head);letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px;color:var(--muted)}
+.scavleft p{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.scavleft ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.scavleft li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.scavleft li b{min-width:76px}
+.scavleft li .full{color:var(--bad)}
+.cboard .scavleft h3{font:700 26px/1 "Caveat",var(--f-body);letter-spacing:0;text-transform:none;color:#1a1a1a}
+.cboard .scavleft p,.cboard .scavleft li{font:500 19px/1.25 "Caveat",var(--f-body);color:#1f2a44}
+.cboard .scavleft p{color:#6a6458}
+.cboard .scavleft li b{font-weight:700}
 .deck.solo{grid-template-columns:minmax(0,1fr)}
 .screen.full canvas#world{width:100%;height:100%;aspect-ratio:auto}
 .screen.full .hud{top:calc(10px + env(safe-area-inset-top, 0px));left:max(10px, env(safe-area-inset-left, 0px));right:max(10px, env(safe-area-inset-right, 0px))}
@@ -782,6 +808,7 @@ footer a{color:var(--muted)}
                   <button type="button" role="tab" class="card" data-sheet="stock" style="--r:2deg"><i class="tk b"></i>Stockpile</button>
                   <button type="button" role="tab" class="kraft" data-sheet="field" style="--r:-1.5deg"><i class="tk g"></i>Out there</button>
                   <button type="button" role="tab" class="blue" data-sheet="runs" style="--r:2.5deg"><i class="tk y"></i>Runs</button>
+                  <button type="button" role="tab" class="pink" data-sheet="swaps" style="--r:-2deg"><i class="tk g"></i>Swaps</button>
                 </div>
                 <div class="paper"><i class="tk l w"></i><i class="tk r"></i>
                 <div class="sheet" id="cbSheet" role="tabpanel">
@@ -789,6 +816,7 @@ footer a{color:var(--muted)}
                   <div data-sheet="stock" hidden><h3>Stockpile <small id="cbStockNote"></small></h3></div>
                   <div data-sheet="field" hidden><h3>Out there <small id="cbFieldNote"></small></h3></div>
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
+                  <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                 </div></div>
                 <div class="hint" id="cbHint">Esc or E to put it down</div>
               </div>
@@ -874,7 +902,7 @@ footer a{color:var(--muted)}
 
       <section class="card-f quiet">
         <div class="ph"><h2>Stockpile</h2><small id="stockNote"></small></div>
-        <div class="pb"><div class="meters" id="meters"></div><div class="scavboard" id="scavBoard" hidden></div></div>
+        <div class="pb"><div class="meters" id="meters"></div><div class="scavleft" id="scavLeft" hidden></div><div class="scavboard" id="scavBoard" hidden></div></div>
       </section>
     </aside>
   </div>
@@ -1048,6 +1076,7 @@ const DATA = {
 // live data: when the page is hosted next to data.json (GitHub Pages), the loader at the bottom of the page fetches it and the
 // nightly script's numbers replace the sample data above. With no data.json (or offline), the sample data is used as is.
 const LIVE = !!window.LIVE_DATA;
+if (LIVE) for (const k of ['trades', 'surplus']) if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
 if (LIVE) document.querySelectorAll('.sample').forEach(e => e.remove());   // real numbers: drop the 'Sample data' badge
 if (LIVE) for (const k of ['handle', 'day', 'followers', 'timezone', 'stock', 'stock_change', 'hungry_days', 'horde', 'broadcast', 'day_runs', 'features', 'highlights', 'zombie_types', 'milestones_hit', 'undead', 'survivors', 'runs', 'vote', 'power', 'missions', 'milestones', 'log', 'weather', 'twins', 'dog', 'npcs', 'lamps_out'])
   if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
@@ -5108,6 +5137,11 @@ function whereOf(d) {
   return base + (d.status === 'injured' ? ` · injured${d.injury ? ` (${d.injury})` : ''}, resting${d.injured_until ? ` until Day ${d.injured_until}` : ''}` : '');
 }
 let pickedName = null;   // the card that's highlighted (living or fallen)
+function gearLine(d) {                                  // what they carry, and the spares in their footlocker (tradeable on the camp board)
+  const nm = g => esc(g.name), c = (d.gear || []).filter(g => g.kind !== 'keepsake' && g.kind !== 'item'), l = d.locker || [];
+  if (d.status === 'dead' || (!c.length && !l.length)) return '';
+  return '';   // what they carry is already on the card ("Carries"); the footlocker line sits right under it
+}
 function cardOf(d) {
   const dead = d.status === 'dead';
   const meta = dead
@@ -5116,7 +5150,7 @@ function cardOf(d) {
   return `<article class="card${dead ? ' fallen' : ''}${pickedName === d.name ? ' sel' : ''}" data-name="${esc(d.name)}" tabindex="0" aria-label="${esc(d.name)}: show on the map">
     <canvas width="${GW}" height="${GH}" data-portrait="${esc(d.name)}"${dead ? ' style="filter:grayscale(1) brightness(.7)"' : ''}></canvas><div>
     <h3>${dead ? '\u2020 ' : ''}${esc(d.name)}${d.status === 'injured' ? '<span class="tag">Hurt</span>' : d.status === 'away' ? '<span class="tag">Away</span>' : onMission(d) ? '<span class="tag">On mission</span>' : ''}</h3>${d.ig ? `<div class="ig">@${esc(d.ig)}</div>` : '<div class="ig">Story character</div>'}<p>${esc(d.bio)}</p>
-    <div class="meta">${meta}</div>${(d.buddies || []).length ? `<div class="meta gear">Buddy: ${d.buddies.map(n => `<button type="button" class="namebtn" data-name="${esc(n)}">${esc(n)}</button>`).join(' · ')} <span title="On the same outing, buddies cover each other: fewer injuries for both">(they cover each other)</span></div>` : ''}${d.ig && d.status !== 'dead' ? `<div class="meta gear"><a class="namebtn" href="cards/invite-${esc(d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}.jpg" target="_blank" rel="noopener" title="Share it: a friend who joins with you brings a full pack and becomes your buddy">Invite card</a></div>` : ''}${(d.gear || []).length ? `<div class="meta gear">Carries: ${d.gear.map(g => esc(g.name)).join(' · ')}</div>` : ''}
+    <div class="meta">${meta}</div>${gearLine(d)}${(d.buddies || []).length ? `<div class="meta gear">Buddy: ${d.buddies.map(n => `<button type="button" class="namebtn" data-name="${esc(n)}">${esc(n)}</button>`).join(' · ')} <span title="On the same outing, buddies cover each other: fewer injuries for both">(they cover each other)</span></div>` : ''}${d.ig && d.status !== 'dead' ? `<div class="meta gear"><a class="namebtn" href="cards/invite-${esc(d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}.jpg" target="_blank" rel="noopener" title="Share it: a friend who joins with you brings a full pack and becomes your buddy">Invite card</a></div>` : ''}${(d.gear || []).length ? `<div class="meta gear">Carries: ${d.gear.map(g => esc(g.name)).join(' · ')}</div>` : ''}${(d.locker || []).length && d.status !== 'dead' ? `<div class="meta gear">Footlocker: ${d.locker.map(g => esc(g.name)).join(' · ')} <span title="Spare gear. Trade it on the Swaps sheet of the camp board.">(tradeable)</span></div>` : ''}
     <div class="now"><b>Right now</b><span class="nowtxt">${esc(whereOf(d))}</span></div>${storyOf(d)}${shareBtn(d)}</div></article>`;
 }
 function renderRoster(q = '') {
@@ -5790,6 +5824,8 @@ function cbSheet(key) {
   document.querySelectorAll('#cboard .tickets button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sheet === key)));
   document.querySelectorAll('#cbSheet > [data-sheet]').forEach(d => d.hidden = d.dataset.sheet !== key);
   $('cbSheet').scrollTop = 0; CB.sheet = key;
+  if (key === 'swaps' && typeof swLoad === 'function') swLoad();
+  if (key === 'stock' && typeof scavLeftLoad === 'function') scavLeftLoad();
 }
 function openBoard(key) { cbMove(); $('cbHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Tap outside the board to put it down' : 'Esc or E to put it down'; cbSheet(key || CB.sheet || 'vote'); $('cboard').hidden = false; CB.open = true; ovSync(); if (PLAY.on) PLAY.keys.clear(); setTimeout(() => $('cbClose').focus(), 0); }
 function closeBoard() { $('cboard').hidden = true; CB.open = false; ovSync(); }
@@ -5798,7 +5834,8 @@ document.querySelectorAll('#cboard .tickets button').forEach(b => b.addEventList
 $('cbClose').addEventListener('click', closeBoard);
 $('cboard').addEventListener('pointerdown', ev => { if (ev.target === $('cboard')) closeBoard(); });
 $('cbSheet').addEventListener('click', ev => { if (ev.target.closest('.run')) setTimeout(closeBoard, 0); });   // tapping a place flies the camera there: put the board down to watch
-window.addEventListener('keydown', ev => { if (!CB.open) return; const k = ev.key.toLowerCase(); if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); closeBoard(); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); }, true);
+window.addEventListener('keydown', ev => { if (!CB.open) return; if (ev.target.closest && ev.target.closest('input, select, textarea')) { if (ev.key === 'Escape') ev.target.blur(); ev.stopImmediatePropagation(); return; }   // typing on a sheet: the keys are for the text box
+  const k = ev.key.toLowerCase(); if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); closeBoard(); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); }, true);
 // ---- things in the camp you can walk up to: the board by the gate, the radio on Sam's desk, the scrapbook on the shelf
 const RADIO_AT = [406, 476], BOOK_AT = [439, 465];
 const PROP_MARKS = [[441, 508], [405, 465, 1], [440, 449, 1], [424, 459, 1], [394, 480]];   // + the map table inside, the generator in the yard   // a 1: inside the laundromat, only shown while you can see in   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
@@ -5929,6 +5966,84 @@ window.addEventListener('keydown', ev => {
 }, true);
 // the shortcuts under the map: fly there and pick it up
 document.querySelectorAll('.legend .go').forEach(b => b.addEventListener('click', () => campGo(b.dataset.go)));
+// ---- "Left to scavenge today", under the stockpile: the camp's daily limit (it opens in parts through the day), how much of
+// it's been brought in, and anything whose storage is already full (finds of it don't help until some gets used)
+async function scavLeftLoad() {
+  let st = null; try { st = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); } catch (e) {}
+  const box = $('scavLeft'); if (!box || !st || !st.cap) return;
+  const full = new Set((DATA.stock || []).filter(([, n, max]) => max && n >= max).map(([k]) => k));
+  const rows = Object.keys(st.cap).map(k => {
+    const got = (st.camp || {})[k] || 0, cap = st.cap[k], open = (st.open || {})[k] || 0;
+    const note = full.has(k) ? '<span class="full">storage full: finds don’t help yet</span>' : got >= cap ? 'all found today' : got >= open ? `today’s share is in${st.next ? `, more at ${SHARE_AT[st.next] || 'later'}` : ''}` : `${open - got} more can come in now`;
+    return `<li><b>${esc(k)}</b><span>${got} of ${cap}</span><span>· ${note}</span></li>`;
+  }).join('');
+  box.innerHTML = `<h3>Left to scavenge today</h3><p>The whole camp can bring home this much a day. It opens in parts: a quarter at 6am, half at noon, three quarters at 5pm, all of it at 10pm (Central). Your first run of the day always banks up to 3 finds.</p><ul>${rows}</ul>`;
+  box.hidden = false;
+}
+scavLeftLoad(); setInterval(scavLeftLoad, 120000);
+// ---- swaps: the Swaps sheet on the camp board. Spare gear sits in footlockers; signed-in players post, offer, accept, give.
+// Whatever's agreed goes through at tonight's nightly (and into the Reel).
+const SW = { data: null, err: '', busy: false };
+const swEsc = v => esc(String(v == null ? '' : v));
+const meD = () => ACCT.me && DATA.survivors.find(d => d.name === ACCT.me);
+async function swLoad() { try { SW.data = await scavCall('/swaps'); SW.err = ''; } catch (e) { SW.err = 'The board is out of reach right now. Try again in a minute.'; } swRender(); }
+async function swDo(act, extra) {
+  if (SW.busy) return; SW.busy = true; SW.err = '';
+  try { const r = await scavCall('/swap/' + act, { survivor: ACCT.me, key: ACCT.key, ...extra }); if (r.error) SW.err = r.error; else SW.data = r; }
+  catch (e) { SW.err = "Couldn't reach the board. Try again."; }
+  SW.busy = false; swRender();
+}
+function swRender() {
+  const box = $('swapBody'); if (!box) return;
+  const sw = SW.data, me = meD(), locker = (me && me.locker) || [];
+  if (!sw) { box.innerHTML = `<p class="hand">${SW.err || 'Reading the board…'}</p>`; return; }
+  const promised = new Set(sw.deals.filter(x => x.a === ACCT.me).map(x => x.ag).concat(sw.deals.filter(x => x.b === ACCT.me).map(x => x.bg)));
+  const free = locker.filter(g => !promised.has(g.name));
+  const opts = list => list.map(g => `<option value="${swEsc(g.name)}">${swEsc(g.name)}</option>`).join('');
+  const myDeals = sw.deals.filter(x => x.a === ACCT.me || x.b === ACCT.me);
+  const tradedToday = myDeals.some(x => x.kind !== 'use');
+  let h = `<p class="hand">Spare gear lives in your footlocker. Post it here, make offers, or give it away. Deals go through tonight, and they'll be in the Reel. One trade a day each.</p>`;
+  if (SW.err) h += `<p class="hand serr">${swEsc(SW.err)}</p>`;
+  if (!ACCT.me) h += `<p class="hand">Sign in with your own link (<b>My survivor</b>) to trade.</p>`;
+  else {
+    h += `<p class="hand"><b>Your footlocker:</b> ${locker.length ? locker.map(g => swEsc(g.name) + (promised.has(g.name) ? ' (promised)' : '')).join(' · ') : 'empty for now. When you find an upgrade, the old piece lands here.'}</p>`;
+    for (const x of myDeals) h += `<p class="hand sdeal">✓ ${x.kind === 'use' ? `Tonight you'll take out the ${swEsc(x.ag)} and carry it. <button type="button" class="sbtn" data-sw="cancel" data-id="${x.id}">undo</button>` : x.kind === 'gift' ? (x.a === ACCT.me ? `Your ${swEsc(x.ag)} goes to ${swEsc(x.b)} tonight.` : `${swEsc(x.a)} is giving you their ${swEsc(x.ag)} tonight.`) : (x.a === ACCT.me ? `Your ${swEsc(x.ag)} for ${swEsc(x.b)}'s ${swEsc(x.bg)}, tonight.` : `Your ${swEsc(x.bg)} for ${swEsc(x.a)}'s ${swEsc(x.ag)}, tonight.`)}</p>`;
+    if (free.length && !tradedToday) {
+      const mine = sw.posts.find(p => p.who === ACCT.me);
+      if (!mine) h += `<div class="sform"><b class="hand" style="margin:0">Post a swap:</b><select id="swGive">${opts(free)}</select><input id="swWant" maxlength="60" placeholder="what you want for it"><button type="button" class="sbtn go" data-sw="post">pin it up</button></div>`;
+      const others = DATA.survivors.filter(d => d.status !== 'dead' && d.name !== ACCT.me).map(d => d.name).sort();
+      h += `<div class="sform"><b class="hand" style="margin:0">Give:</b><select id="swGiftItem">${opts(free)}</select><span class="hand" style="margin:0">to</span><select id="swGiftTo">${others.map(n => `<option>${swEsc(n)}</option>`).join('')}</select><button type="button" class="sbtn go" data-sw="give">give it</button></div>`;
+    }
+    if (free.length) h += `<div class="sform"><b class="hand" style="margin:0">Carry instead:</b><select id="swUse">${opts(free)}</select><button type="button" class="sbtn" data-sw="use">swap it in tonight</button></div>`;
+    if (tradedToday) h += `<p class="hand">You've made your trade for today.</p>`;
+  }
+  h += `<h3 style="margin-top:14px">On the board</h3>`;
+  if (!sw.posts.length) h += `<p class="hand">Nothing pinned up yet.</p>`;
+  for (const p of sw.posts) {
+    const mine = p.who === ACCT.me, myOffer = p.offers.find(o => o.who === ACCT.me);
+    h += `<div class="swp"><b>${swEsc(p.who)}</b> <span class="hand" style="margin:0">is trading a</span> <b>${swEsc(p.give)}</b><div class="want hand" style="margin:0">wants: ${swEsc(p.want)}</div><ul>`;
+    for (const o of p.offers) h += `<li class="hand" style="margin:0">↳ ${swEsc(o.who)} offers a <b style="font:700 18px 'Caveat'">${swEsc(o.give)}</b> ${mine && !tradedToday ? `<button type="button" class="sbtn go" data-sw="accept" data-id="${p.id}" data-offer="${o.id}">deal</button>` : ''}${o.who === ACCT.me ? `<button type="button" class="sbtn" data-sw="cancel" data-id="${o.id}">take back</button>` : ''}</li>`;
+    h += `</ul>`;
+    if (mine) h += `<button type="button" class="sbtn" data-sw="cancel" data-id="${p.id}">take it down</button>`;
+    else if (ACCT.me && free.length && !tradedToday && !myOffer) h += `<div class="sform"><select data-offer-for="${p.id}">${opts(free)}</select><button type="button" class="sbtn go" data-sw="offer" data-id="${p.id}">offer it</button></div>`;
+    h += `</div>`;
+  }
+  const done = (DATA.trades || []).slice(-6).reverse();
+  if (done.length) h += `<h3 style="margin-top:14px">Lately</h3>` + done.map(t => `<p class="hand" style="margin:0 0 4px">Day ${t.day}: ${t.kind === 'gift' ? `${swEsc(t.from)} gave ${swEsc(t.to)} a ${swEsc(t.item)}.` : `${swEsc(t.a)}'s ${swEsc(t.ag)} for ${swEsc(t.b)}'s ${swEsc(t.bg)}.`}</p>`).join('');
+  box.innerHTML = h;
+  const n = sw.posts.length; $('cbSwapNote').textContent = n ? `· ${n} pinned up` : '';
+}
+$('swapBody').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-sw]'); if (!b) return;
+  const a = b.dataset.sw;
+  if (a === 'post') swDo('post', { give: $('swGive').value, want: $('swWant').value });
+  else if (a === 'give') swDo('give', { give: $('swGiftItem').value, to: $('swGiftTo').value });
+  else if (a === 'use') swDo('use', { give: $('swUse').value });
+  else if (a === 'offer') swDo('offer', { id: b.dataset.id, give: document.querySelector(`[data-offer-for="${b.dataset.id}"]`).value });
+  else if (a === 'accept') swDo('accept', { id: b.dataset.id, offer: b.dataset.offer });
+  else if (a === 'cancel') swDo('cancel', { id: b.dataset.id });
+});
+$('swapBody').addEventListener('keydown', ev => ev.stopPropagation());   // typing "what you want" mustn't walk your survivor or close the board
 // ---- the map table (missions + research) and the generator panel (the power grid): the same live panels, moved into the camp
 (() => {
   const mb = $('mapBody'); mb.appendChild($('p-missions')); $('p-missions').hidden = false;

@@ -281,6 +281,8 @@ def pick_squad(data, kind, item, rng, busy=(), at_least=1):
     living = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= data["day"] and s["name"] not in busy]
     by_name = {s["name"]: s for s in living}
     fixed_names = list(item.get("squad", []))
+    for x in data.get("send_next") or []:                 # Sam's note: "make sure Connor goes on tomorrow's outing" (data.json send_next: [{"day": D, "name": ...}])
+        if x.get("day") == data["day"] and x.get("name") and x["name"] not in fixed_names: fixed_names.append(x["name"])
     if kind == "run" and "Sam" in fixed_names and not item.get("sam") and len(living) > 1:
         fixed_names.remove("Sam")                             # Sam doesn't lead every ordinary run any more: he goes into the rotation like
                                                               # everyone else (fewest outings first). A run or mission with "sam": true keeps him.
@@ -1066,6 +1068,91 @@ def hand_out(data, gear, squad, present):
 POI_NAMES = {"pharmacy": "Pharmacy", "diner": "Rosie’s Diner", "gas": "Gas station", "market": "Fresh Market", "hardware": "Hardware store", "gunshop": "Gun & Pawn", "port": "Pier 9 warehouse", "ranger": "Ranger station", "hangar": "Hangar 2", "hospital": "Mercy Hospital", "police": "Police station", "terminal": "Airport terminal", "ship": "Cargo ship Mara", "firestation": "Fire Station 3", "storage": "U-Store-It units", "maple": "Maple Court", "farm": "Hollow Creek Farm", "mall": "Oakhaven Mall", "freight": "Freight yard", "harbor": "Harbor Master", "cold": "Cold Storage", "watertower": "Water tower", "hunter": "Hunter’s cabin", "greenhouse": "Hollow Creek greenhouse", "airfreight": "Air Freight terminal", "fair": "Fairground", "prison": "Blackrock Penitentiary", "fort": "Fort Corran", "fortwall": "Fort Corran south wall", "checkpoint": "Army checkpoint", "surplus": "Army surplus store", "funhouse": "Fun House", "arcade": "Starlight Arcade", "showbarn": "4-H show barn", "radio": "KOAK radio tower"}   # the map's place names (index.html POIS)
 SCAV_API = os.environ.get("SCAV_API", "https://oakhaven-scav.sam-fulkerson.workers.dev")
 INFEST = {}                                         # the server's word on infestations tonight (see the worker): cleared by our runs, found by players
+# ---- footlockers: a survivor carries one pack, one hand weapon, one gun and one piece of armor; spare gear goes in their
+# footlocker (up to LOCKER items), where players can trade it on the camp board. Gear with "keep" (story gear) never moves on its own.
+LOCKER = 3
+PACK_SIZE = {"Daypack": 4, "Hiking pack": 5, "Military rucksack": 6}
+def gear_slot(g):
+    k = g.get("kind")
+    if k == "pack": return "pack"
+    if k == "armor": return "armor"
+    if k == "weapon": return "gun" if g.get("icon") in ("rifle", "pistol") else "hand"
+    return None                                           # keepsakes, the camera...: not slotted
+def gear_rank(g):
+    n, ic = (g.get("name") or "").lower(), g.get("icon")
+    if g.get("kind") == "pack": return PACK_SIZE.get(g.get("name"), 4)
+    if g.get("kind") == "armor": return 3 if re.search(r"plate|riot", n) else 2 if re.search(r"coat|jacket", n) else 1
+    if ic == "greataxe": return 6
+    if ic == "rifle": return 4 if "shotgun" in n else 3
+    if ic == "pistol": return 2
+    if "hatchet" in n: return 3
+    if ic in ("axe", "blade") or re.search(r"halligan|maul", n): return 4
+    return 3                                              # crowbars, clubs, spears, hooks
+def stow(data, who, g, notes, why=""):
+    """Into the footlocker; if it's full, the camp's surplus crate takes it."""
+    item = {k: g[k] for k in ("kind", "name", "icon") if k in g}
+    if len(who.setdefault("locker", [])) < LOCKER:
+        who["locker"].append(item); return "footlocker"
+    data.setdefault("surplus", []).append({**item, "from": who["name"], "day": data.get("day")})
+    notes.append(f"{who['name']}'s footlocker is full: the {item['name'].lower()} went into the camp's surplus crate{why}.")
+    return "surplus"
+def gear_in(data, who, g, notes):
+    """A new piece of gear: carry it if it's better than what's in that slot (the old one goes in the footlocker), else stow it."""
+    s = gear_slot(g)
+    have = [x for x in who.get("gear", []) if s and gear_slot(x) == s]
+    if any(x.get("name") == g.get("name") for x in who.get("gear", []) + who.get("locker", [])): return "dup"
+    if not s or not have:
+        who.setdefault("gear", []).append({k: g[k] for k in ("kind", "name", "icon") if k in g}); return "carried"
+    cur = max(have, key=gear_rank)
+    if gear_rank(g) > gear_rank(cur) and not cur.get("keep"):
+        who["gear"] = [x for x in who["gear"] if x is not cur]
+        who["gear"].append({k: g[k] for k in ("kind", "name", "icon") if k in g})
+        stow(data, who, cur, notes); return "carried"
+    return stow(data, who, g, notes)
+def swaps_settle(data, notes, day):
+    """Trades agreed on the camp board today go through tonight."""
+    try:
+        import requests
+        j = requests.get(f"{SCAV_API}/swaps", timeout=20).json()
+    except Exception as e:
+        log(f"!! swaps unavailable: {e}"); return
+    S = {x["name"]: x for x in data.get("survivors", [])}
+    def take(who, name):
+        it = next((g for g in who.get("locker", []) if g.get("name") == name), None)
+        if it: who["locker"].remove(it)
+        return it
+    done = []
+    for d in j.get("deals") or []:
+        if d.get("day") != day: continue
+        a, b = S.get(d.get("a")), S.get(d.get("b"))
+        if d.get("kind") == "use" and a:
+            it = take(a, d.get("ag"))
+            if not it: continue
+            sl = gear_slot(it)
+            for cur in [x for x in a.get("gear", []) if sl and gear_slot(x) == sl]:
+                a["gear"].remove(cur); a.setdefault("locker", []).append({k: cur[k] for k in ("kind", "name", "icon") if k in cur})
+            a.setdefault("gear", []).append(it)
+            notes.append(f"Footlocker: {a['name']} took the {it['name'].lower()} out of their footlocker and carries it now.")
+            continue
+        if not a or not b: continue
+        if d.get("kind") == "gift":
+            it = take(a, d.get("ag"))
+            if not it: continue
+            stow(data, b, it, notes, f" (a gift from {a['name']})")
+            done.append({"day": day, "kind": "gift", "from": a["name"], "to": b["name"], "item": it["name"]})
+            notes.append(f"Trade: {a['name']} gave their {it['name'].lower()} to {b['name']}, no strings attached. Name it in the Reel.")
+        elif d.get("kind") == "swap":
+            x, y = take(a, d.get("ag")), take(b, d.get("bg"))
+            if not x or not y:                                       # one side's gone: put back what we took
+                if x: a.setdefault("locker", []).append(x)
+                if y: b.setdefault("locker", []).append(y)
+                continue
+            b.setdefault("locker", []).append(x); a.setdefault("locker", []).append(y)
+            done.append({"day": day, "kind": "swap", "a": a["name"], "ag": x["name"], "b": b["name"], "bg": y["name"]})
+            notes.append(f"Trade: {a['name']} swapped their {x['name'].lower()} to {b['name']} for a {y['name'].lower()}. Name it in the Reel.")
+    if done:
+        data["trades"] = (data.get("trades") or [])[-40:] + done
+
 def scavenged(day, sent=None):
     """What followers carried home on foot that day (play mode on the site), from the scavenging server: ({item: amt}, [runs]).
     "sent" = the places the camp's runs went tonight; a run into an infestation clears it (the server only takes this once a day)."""
@@ -1280,21 +1367,17 @@ def keep_stockpile(data, outings, rng, new_day):
         who = next((x for x in data.get("survivors", []) if x.get("name") == r.get("who")), None)
         for g in r.get("gear") or []:
             if who is None or not isinstance(g, dict): continue
-            if g.get("kind") == "pack":              # a bigger pack replaces the old one; a smaller one found the same day is left behind
-                PACK = {"Daypack": 4, "Hiking pack": 5, "Military rucksack": 6}
-                have = max([PACK.get(x.get("name"), 4) for x in who.get("gear", []) if x.get("kind") == "pack"] or [0])
-                if PACK.get(g.get("name"), 4) <= have: continue
-                who["gear"] = [x for x in who.get("gear", []) if x.get("kind") != "pack"]
-            if not any(x.get("name") == g.get("name") for x in who.get("gear", [])):
-                who.setdefault("gear", []).append({k: g[k] for k in ("kind", "name", "icon") if k in g})
+            went = gear_in(data, who, g, notes)            # better than what's in that slot: carried (the old one to the footlocker); else stowed
+            if went == "dup": continue
             where = (POI_NAMES.get(g.get("at")) or "town") if isinstance(g.get("at"), str) else "town"
-            notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. It's on their card now.")
+            notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. " + ("They carry it now." if went == "carried" else "It went in their footlocker (they've got better)." if went == "footlocker" else "Their footlocker was full: it's in the camp's surplus crate."))
         nid = r.get("note")                          # a scavenger found one of the townspeople's notes
         if nid:
             n = next((n for n in data.get("notes") or [] if n.get("id") == nid and not n.get("found_day")), None)
             if n:
                 n.update(found_day=new_day - 1, found_by=r.get("who"), found_with=[], found_at=n.get("dest"))   # the day they actually found it, so it shows on the page tomorrow
                 notes.append(f"Found note: {r.get('who')} found {n.get('what')} at {POI_NAMES.get(n.get('dest'), n.get('dest'))} while scavenging, from {n.get('by')}. It's on the Found Notes page.")
+    swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
     for inc in data.get("income", []):          # the windmill, the milk cows, Mateen's roof garden once it grows...
         if new_day >= inc.get("from_day", 0):
             add(inc["item"], inc["amt"], inc["why"])
@@ -1637,6 +1720,9 @@ def main():
     if data.get("lamps_out"):                             # a cut floodlight stays dark until it's spliced (the map reads this too)
         data["lamps_out"] = [l for l in data["lamps_out"] if l.get("until", 0) > new_day] or None
         if data["lamps_out"] is None: data.pop("lamps_out")
+    if data.get("send_next"):                             # used up tonight
+        data["send_next"] = [x for x in data["send_next"] if x.get("day", 0) >= new_day] or None
+        if data["send_next"] is None: data.pop("send_next")
     data["day"] = new_day
     entry = {"day": day, "vote": {"question": (data.get("vote") or {}).get("q"), "results": tally, "winner": winner, "tiebreak": tiebreak,
                                   "second": {"place": split["word"], "asked": split["support"]} if split else None,

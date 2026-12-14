@@ -317,22 +317,26 @@
     {
      "kind": "weapon",
      "name": "Red-handled fire axe",
-     "icon": "axe"
+     "icon": "axe",
+     "keep": true
     },
     {
      "kind": "armor",
      "name": "Riot vest",
-     "icon": "vest"
+     "icon": "vest",
+     "keep": true
     },
     {
      "kind": "weapon",
      "name": "Greataxe",
-     "icon": "greataxe"
+     "icon": "greataxe",
+     "keep": true
     },
     {
      "kind": "weapon",
      "name": "Dottie's greataxe",
-     "icon": "greataxe"
+     "icon": "greataxe",
+     "keep": true
     }
    ],
    "outings": 5
@@ -775,17 +779,8 @@
     {
      "kind": "weapon",
      "name": "Boat hook",
-     "icon": "hook"
-    },
-    {
-     "kind": "weapon",
-     "name": "Machete",
-     "icon": "blade"
-    },
-    {
-     "kind": "weapon",
-     "name": "Crowbar",
-     "icon": "club"
+     "icon": "hook",
+     "keep": true
     },
     {
      "kind": "pack",
@@ -796,6 +791,18 @@
      "kind": "weapon",
      "name": "Revolver",
      "icon": "pistol"
+    }
+   ],
+   "locker": [
+    {
+     "kind": "weapon",
+     "name": "Machete",
+     "icon": "blade"
+    },
+    {
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
     }
    ]
   },
@@ -1052,13 +1059,15 @@
     },
     {
      "kind": "weapon",
-     "name": "Crowbar",
-     "icon": "club"
-    },
-    {
-     "kind": "weapon",
      "name": "Fire axe",
      "icon": "axe"
+    }
+   ],
+   "locker": [
+    {
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
     }
    ]
   },
@@ -6598,5 +6607,12 @@
     "line": "Toast: Found 2 rounds rolling around a drawer. Heading home."
    }
   ]
- }
+ },
+ "send_next": [
+  {
+   "day": 38,
+   "name": "Connor",
+   "why": "Sam: Connor goes on whatever the Day 38 vote sends out"
+  }
+ ]
 }
