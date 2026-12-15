@@ -5586,7 +5586,7 @@ function playStep() {
   if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1;
   const m = Math.hypot(vx, vy);
   if (m > .15 && !SCAV.srch && !FISH.on) {
-    const spd = .6 * PLAY.T.spd * Math.min(1, m) / m, px = e.x, py = e.y;
+    const spd = .6 * PLAY.T.spd * carrySlow() * Math.min(1, m) / m, px = e.x, py = e.y;   // a full load home is a slower walk
     const nx = e.x + vx * spd, ny = e.y + vy * spd;
     if (!playBlocked(nx, e.y, px, py)) e.x = nx;     // one axis at a time, so you slide along walls instead of sticking
     if (!playBlocked(e.x, ny, e.x, py)) e.y = ny;
@@ -5812,12 +5812,17 @@ function scavToast(msg, ms = 3200) { const t = $('pToast'); t.textContent = msg;
 const scavList = finds => { const sum = {}; for (const [i, a] of finds) sum[i] = (sum[i] || 0) + a; return Object.entries(sum).map(([i, a]) => `+${a} ${i.toLowerCase()}`).join(' · '); };
 const SHARE_AT = { Afternoon: 'noon', Evening: '5pm', 'Late night': '10pm' };   // when each part of the camp's daily haul opens (Central)
 const shareNext = st => st && st.next ? ` More opens at ${SHARE_AT[st.next] || 'later'} Central.` : '';
+// carrying slows you down: every find in your arms or your pack about 4% slower (fish on the stringer count half), never below 70%
+const CARRY_SLOW = .04;
+function carryLoad() { const run = SCAV.run; return run ? run.finds.length + Math.floor((run.stringer || []).length / 2) : 0; }
+function carrySlow() { return Math.max(.7, 1 - CARRY_SLOW * carryLoad()); }
 function scavHud() {
   const st = SCAV.status, run = SCAV.run;
   $('pRuns').textContent = !st ? '' : st.full && !st.first ? (st.next ? `Camp's share is in · more at ${SHARE_AT[st.next]}` : 'Camp is full up today') : `Runs left today: ${st.runsLeft}/${st.runsPerDay}` + (st.full ? ' · first run still counts' : '');
   const strg = run && run.stringer && run.stringer.length ? `${run.stringer.length} fish (+${run.stringer.reduce((a, f) => a + f[1], 0)} food)` : '';
   const extra = run ? [strg, run.gear && run.gear.name.toLowerCase(), run.note && 'a note'].filter(Boolean) : [];
-  $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') : '';
+  const slow = Math.round((1 - carrySlow()) * 100);
+  $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') + (slow ? ` · ${slow}% slower` : '') : '';
 }
 async function scavLeave() {                       // out the gate: a new run starts (counted, if there's a run and room left today)
   if (SCAV.run) return;
