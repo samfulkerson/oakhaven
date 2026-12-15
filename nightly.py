@@ -991,7 +991,7 @@ def add_survivors(data, parsed):
     added, wait, seen = [], [], set()
     for p in queue:
         ig = str(p.get("ig", "")).lstrip("@").strip()
-        if not ig or ig.lower() in living_ig or ig.lower() in seen or p.get("role") not in ROLES or not p.get("name"):
+        if not ig or ig.lower() in living_ig or ig.lower() in seen or (p.get("role") not in ROLES and not p.get("sam")) or not p.get("name"):   # "sam": added by hand, any job
             continue
         seen.add(ig.lower())
         if len(added) >= MAX_NEW_PER_DAY:
@@ -1304,6 +1304,11 @@ def keep_stockpile(data, outings, rng, new_day):
         job = CAMP_JOBS.get(role_of(s))
         if job:
             jobs.setdefault(job, []).append(s["name"])
+    hurt_jobs = [s for s in present if s.get("status") == "injured" and CAMP_JOBS.get(role_of(s))]
+    for s in home:                                           # Unemployed: between jobs since the world ended, so he covers for whoever's hurt
+        if role_of(s) == "Unemployed" and hurt_jobs:
+            h = hurt_jobs.pop(0); item, amt, why = CAMP_JOBS[role_of(h)]
+            jobs.setdefault((item, amt, f"{why}, covering for {h['name']}"), []).append(s["name"])
     done = []
     for (item, amt, why), names in jobs.items():
         got = add(item, amt * len(names), why)

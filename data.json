@@ -2380,7 +2380,15 @@
    "Take Fort Corran"
   ]
  ],
- "waitlist": [],
+ "waitlist": [
+  {
+   "ig": "koiidafish",
+   "name": "John Oakhaven",
+   "role": "Unemployed",
+   "sam": true,
+   "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up."
+  }
+ ],
  "log": [
   {
    "day": 1,
@@ -6633,7 +6641,8 @@
  "season": "winter",
  "name_overrides": {
   "percival_fly": "Percival",
-  "percivalfly92": "Percival"
+  "percivalfly92": "Percival",
+  "koiidafish": "John Oakhaven"
  },
  "fish_records": [
   {
