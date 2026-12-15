@@ -3643,6 +3643,7 @@ const people = [];
 const PLAY = { tick: 0, dz: 0, T: { spd: 1, cd: 22, atkReach: 15, hit: .85, biteP: .7, yardHeal: 90, fieldHeal: 0, search: 4000, reach: 50, chase: 1.6, horde: false }, reach: 50, noise: null, on: false, e: null, hp: 10, max: 10, ax: 0, ay: 0, keys: new Set(), atkCool: 0, down: 0, full: false, heal: 0, saved: null };   // play-as mode (below)
 const FISH = { on: false };   // fishing state (see fishStart)
 const hasFeature = id => (DATA.features || []).some(f => f.id === id);
+const TRENCH_ON = /[?&]trench=1/.test(location.search) || (DATA.features || []).some(f => f === 'spike_trench' || f.id === 'spike_trench');   // a spike trench outside the fence (build vote)
 const TREE_ON = /[?&]xmas=1/.test(location.search) || (DATA.features || []).some(f => f === 'xmas_tree' || f.id === 'xmas_tree');   // a little pine in the yard's bottom-right corner
 const TREE = { x: 462, y: 529 };
 const YARD_BLOCKS = [[399, 454, 449, 491],                                             // the laundromat
@@ -4841,6 +4842,33 @@ const AFTERMATH = [];        // where bodies lie (flies gather there by day)
   if (built('kitchen')) {         // one long table west of the door, benches both sides, a pot and plates
     P(x, 406, 500, 'rgba(0,0,0,.3)', 13, 1); P(x, 406, 495, '#5a4128', 13, 1); P(x, 406, 499, '#5a4128', 13, 1); P(x, 406, 496, '#8a6a44', 13, 3); P(x, 406, 496, '#a8865a', 13, 1);
     P(x, 408, 497, '#e8e4da'); P(x, 411, 497, '#e8e4da'); P(x, 416, 497, '#e8e4da'); P(x, 413, 496, '#3a3a3a', 2, 2); P(x, 413, 496, '#6e7276', 2, 1);
+  }
+  // the spike trench (a build vote): a narrow ditch dug along the outside of the fence, sharpened rebar and stakes angled out of it.
+  // It stays in the strip between the fence and the street, and leaves the gate and the path out of it clear
+  if (TRENCH_ON) {
+    const ditch = '#1e1610', rim = '#57452f', wood = ['#7a5430', '#5e4024'], steel = ['#d8dce0', '#9aa0a6'];
+    const gap = X => X >= GATE.x0 - 9 && X <= GATE.x1 + 9;
+    // one stake: rooted in the ditch, leaning out over the edge of the street, a sharpened steel point
+    const stake = (bx, by, ox, oy, lean, k) => {
+      const w = wood[k % 2];
+      P(x, bx, by, w); P(x, bx + ox + lean * (oy ? 1 : 0), by + oy + lean * (ox ? 1 : 0), w);
+      P(x, bx + ox * 2 + lean * (oy ? 1 : 0), by + oy * 2 + lean * (ox ? 1 : 0), w);
+      P(x, bx + ox * 3 + lean * (oy ? 2 : 0), by + oy * 3 + lean * (ox ? 2 : 0), steel[k % 2]);
+    };
+    for (let X = FENCE.x0 - 3; X <= FENCE.x1 + 3; X++) {             // north and south: ditch, rim, a stake every 3 px
+      P(x, X, FENCE.y0 - 3, ditch, 1, 2); P(x, X, FENCE.y0 - 4, rim);
+      if (!gap(X)) { P(x, X, FENCE.y1 + 1, ditch, 1, 2); P(x, X, FENCE.y1 + 3, rim); }
+    }
+    for (let Y = FENCE.y0 - 3; Y <= FENCE.y1 + 3; Y++) {             // west and east
+      P(x, FENCE.x0 - 3, Y, ditch, 2, 1); P(x, FENCE.x0 - 4, Y, rim);
+      P(x, FENCE.x1 + 1, Y, ditch, 2, 1); P(x, FENCE.x1 + 3, Y, rim);
+    }
+    let k = 0;
+    for (let X = FENCE.x0; X <= FENCE.x1; X += 3, k++) {
+      stake(X, FENCE.y0 - 2, 0, -1, k % 2 ? 1 : -1, k);
+      if (!gap(X)) stake(X, FENCE.y1 + 2, 0, 1, k % 2 ? 1 : -1, k);
+    }
+    for (let Y = FENCE.y0; Y <= FENCE.y1; Y += 3, k++) { stake(FENCE.x0 - 2, Y, -1, 0, k % 2 ? 1 : -1, k); stake(FENCE.x1 + 2, Y, 1, 0, k % 2 ? 1 : -1, k); }
   }
   // the fence: car doors and scrap wired on as it's repaired (Barricades), bent links where it's taken damage
   const bar = stockOf('Barricades'), paint = ['#7a3b33', '#3f5466', '#8a8e92', '#3a5a3a', '#c9c6b8', '#5a4128'];
