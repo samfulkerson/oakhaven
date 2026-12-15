@@ -1126,6 +1126,20 @@ def gear_in(data, who, g, notes):
         who["gear"].append({k: g[k] for k in ("kind", "name", "icon") if k in g})
         stow(data, who, cur, notes); return "carried"
     return stow(data, who, g, notes)
+LOOK_KEYS = ("skin", "hair", "jacket", "pants", "long", "bun", "buzz", "hat", "hatc", "glasses", "custom", "jobfit")
+def looks_sync(data):
+    """The camp mirror: copy what each survivor picked for their look into their card, so Reels and cards match the live map."""
+    try:
+        import requests
+        looks = requests.get(f"{SCAV_API}/looks", timeout=20).json().get("looks") or {}
+    except Exception as e:
+        log(f"!! looks unavailable: {e}"); return
+    for s in data.get("survivors", []):
+        pick = looks.get(s["name"])
+        if not pick: continue
+        lk = {k: v for k, v in (s.get("look") or {}).items() if k not in LOOK_KEYS}   # keep Sam's hand-set touches (a beard, a hat on an NPC)
+        lk.update({k: v for k, v in pick.items() if k in LOOK_KEYS})
+        s["look"] = lk
 def swaps_settle(data, notes, day):
     """Trades agreed on the camp board today go through tonight."""
     try:
@@ -1400,6 +1414,7 @@ def keep_stockpile(data, outings, rng, new_day):
                 n.update(found_day=new_day - 1, found_by=r.get("who"), found_with=[], found_at=n.get("dest"))   # the day they actually found it, so it shows on the page tomorrow
                 notes.append(f"Found note: {r.get('who')} found {n.get('what')} at {POI_NAMES.get(n.get('dest'), n.get('dest'))} while scavenging, from {n.get('by')}. It's on the Found Notes page.")
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
+    looks_sync(data)                             # the camp mirror
     for inc in data.get("income", []):          # the windmill, the milk cows, Mateen's roof garden once it grows...
         if new_day >= inc.get("from_day", 0):
             add(inc["item"], inc["amt"], inc["why"])

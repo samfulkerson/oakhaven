@@ -367,6 +367,24 @@ body.ovl{overflow:hidden}
 .mtable .run.back .status{color:#2f7a2a!important}.mtable .run.locked{opacity:.75}
 .mtable .diff{font:700 14px "Caveat";text-transform:lowercase;border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
 /* ---- the generator's panel in the yard: the power grid on a steel box with lamps */
+.lmenu{position:relative;width:min(560px,100%);max-height:100%;overflow-y:auto;padding:16px 16px 14px;border-radius:10px;color:#2a2118;background:#efe6d2;background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(80,110,160,.13) 27px 28px);box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 3px #c9b98f}
+.lmenu .x{position:absolute;right:12px;top:10px;font:700 18px "Caveat",var(--f-body);background:#fff;color:#a3271d;border:0;padding:5px 12px 3px;cursor:pointer;transform:rotate(2deg);box-shadow:2px 3px 4px rgba(0,0,0,.35)}
+.lmenu h3{margin:0 0 2px;font:700 30px "Caveat",var(--f-body);color:#3a2a1a}
+.lmenu .sub{margin:0 0 10px;font:600 17px "Caveat",var(--f-body);color:#6b5a44}
+.lmenu .lbody{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
+.lmenu .mirror{position:sticky;top:0;background:#2a2622;border:8px solid #6b4a2a;border-radius:70px 70px 10px 10px;box-shadow:inset 0 0 18px rgba(255,255,255,.12),2px 4px 8px rgba(0,0,0,.4);padding:10px 4px 6px;text-align:center}
+.lmenu .mirror canvas{width:126px;height:154px;image-rendering:pixelated;display:block;margin:0 auto}
+.lmenu .mirror small{display:block;color:#cfc7b4;font:600 11px var(--f-mono,monospace);letter-spacing:.08em;margin-top:2px}
+.lmenu .row{margin:0 0 9px}.lmenu .row b{display:block;font:700 19px "Caveat",var(--f-body);color:#3a2a1a;margin-bottom:3px}
+.lmenu .sw{display:flex;flex-wrap:wrap;gap:6px}
+.lmenu .sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,.35);cursor:pointer;padding:0;box-shadow:1px 2px 2px rgba(0,0,0,.25)}
+.lmenu .sw button[aria-pressed=true]{outline:3px solid #a3271d;outline-offset:2px}
+.lmenu .ch{display:flex;flex-wrap:wrap;gap:6px}.lmenu .ch button{font:700 17px "Caveat",var(--f-body);background:#fffdf6;border:1.5px solid #b9a77f;border-radius:6px;padding:3px 10px 1px;color:#3a2a1a;cursor:pointer}
+.lmenu .ch button[aria-pressed=true]{background:#3a2a1a;color:#fff3d6;border-color:#3a2a1a}
+.lmenu .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.lmenu .acts .save{font:700 20px "Caveat",var(--f-body);background:#3f6a2a;color:#fff;border:0;border-radius:6px;padding:6px 18px 3px;cursor:pointer;box-shadow:2px 3px 4px rgba(0,0,0,.3)}
+.lmenu .acts .undo{font:700 17px "Caveat",var(--f-body);background:none;border:0;color:#6b5a44;text-decoration:underline;cursor:pointer}
+.lmenu .note{font:600 16px "Caveat",var(--f-body);color:#6b5a44;margin:6px 0 0}
+@media (max-width:520px){.lmenu .lbody{grid-template-columns:1fr}.lmenu .mirror{position:relative;width:150px;margin:0 auto}}
 .gpanel{position:relative;width:min(820px,100%);max-height:100%;display:flex;flex-direction:column;padding:16px 16px 14px;border-radius:8px;color:#d8dccf;
   background:radial-gradient(circle at 12px 12px,#8a8e84 0 3px,#3a3d36 3.5px,transparent 4.5px) 0 0/100% 100% no-repeat, radial-gradient(circle at calc(100% - 12px) 12px,#8a8e84 0 3px,#3a3d36 3.5px,transparent 4.5px), radial-gradient(circle at 12px calc(100% - 12px),#8a8e84 0 3px,#3a3d36 3.5px,transparent 4.5px), radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#8a8e84 0 3px,#3a3d36 3.5px,transparent 4.5px),
     repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px), linear-gradient(170deg,#5b6157,#3f443b 55%,#353a31);
@@ -855,6 +873,15 @@ footer a{color:var(--muted)}
                 <div class="gbody" id="genBody"></div>
               </div>
             </div>
+            <div class="gov" id="lookOv" hidden role="dialog" aria-modal="true" aria-label="Change my look">
+              <div class="lmenu"><button type="button" class="x" id="lookClose">✕ close</button>
+                <h3>The camp mirror</h3><p class="sub" id="lookWho">How does your survivor look?</p>
+                <div class="lbody"><div class="mirror"><canvas id="lookCan" width="126" height="154"></canvas><small id="lookDir">FACING YOU</small></div>
+                  <div id="lookRows"></div></div>
+                <div class="acts"><button type="button" class="save" id="lookSave">Save my look</button><button type="button" class="undo" id="lookReset">put it back how it was</button></div>
+                <p class="note" id="lookNote">One change a day. You'll see it on the map right away, and in the Reels after tonight.</p>
+              </div>
+            </div>
             <button type="button" class="nbtab" id="nbTab" aria-controls="nbook">NOTEBOOK</button>
             <div class="studiobar" id="studioBar" hidden>
               <label for="stEp">Episode</label><select id="stEp"></select>
@@ -981,7 +1008,7 @@ footer a{color:var(--muted)}
     <div data-nb="camp" hidden><h4>In the camp</h4><p class="hand">Walk up to any of these (look for the !), or tap one here to go straight to it.</p>
       <div class="camp"><button type="button" data-go="board">📌 The board by the gate: vote, stockpile, runs</button><button type="button" data-go="map">🗺️ The map table: missions and research</button><button type="button" data-go="gen">⚡ The generator: the power grid</button><button type="button" data-go="radio">📻 The radio on Sam's desk</button><button type="button" data-go="book">📖 The scrapbook on the shelf</button></div></div>
     <div data-nb="me" hidden><h4>Me</h4><p class="hand">Sign in to play as your own survivor, or join the camp on Instagram.</p>
-      <div class="me"><button type="button" id="nbAcct">🎒 My survivor</button><a href="https://www.instagram.com/surviveoakhaven/" target="_blank" rel="noopener">✍️ Join the camp: comment your name and job on the latest Reel</a><a href="notes.html">📜 The full Found Notes page</a></div></div>
+      <div class="me"><button type="button" id="nbAcct">🎒 My survivor</button><button type="button" id="nbLook">🪞 Change my look</button><a href="https://www.instagram.com/surviveoakhaven/" target="_blank" rel="noopener">✍️ Join the camp: comment your name and job on the latest Reel</a><a href="notes.html">📜 The full Found Notes page</a></div></div>
   </div>
 </aside>
 <dialog id="acctBox" aria-labelledby="acctTitle"><button class="x" type="button" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button><div id="acctBody"></div></dialog>
@@ -1173,6 +1200,7 @@ const FENCE_LAMPS = [[FENCE.x0, FENCE.y0, -.71, -.71], [FENCE.x1 - 1, FENCE.y0, 
 const GATE = { x0: 419, x1: 429 };
 let gateHold = 0;                                   // frames the camp gate stays open after someone walks through it
 const HOME = { box: [400, 456, 48, 36], door: [424, 492] };
+const MIRROR_AT = [431, 498];   // the camp mirror, nailed up by the laundromat door
 const BARREL = [405, 506];
 const HOME_CENTER = [424, 486];
 const HOME_EXIT = [424, 552];
@@ -3383,12 +3411,35 @@ function lookFor(seed, role, zombie) {
 }
 const ROLE_AS = { EMT: 'Medic' };     // roles that look and work like another: an EMT is a medic in the field
 const CACHE = new Map();
+// ---- things a survivor chose for themselves in the camp mirror: a buzz cut, a hat, a bandana, sunglasses (never over a job's own hat)
+const HAT_JOBS = ['Chef', 'Farmer', 'Builder', 'Cook', 'Mechanic'];   // these jobs already wear a hat
+const darken = c => '#' + c.slice(1).match(/../g).map(h => Math.max(0, Math.round(parseInt(h, 16) * .72)).toString(16).padStart(2, '0')).join('');
+function lookExtras(g, look, v, hair, skin) {
+  const at = (c, r) => (g[r + OY] || [])[c + OX], put = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; };
+  const back = v === 'n' || v === 'ne', side = v === 'e', half = v === 'se';
+  if (look.buzz) for (let r = 1; r <= 4; r++) for (let c = 0; c <= 6; c++) if (at(c, r) === hair && (r >= 2 || c <= 1 || c >= 5)) put(c, r, skin);
+  const hc = look.hatc || '#7a3b33', dk = darken(hc);
+  if (look.hat === 'beanie') { for (let c = 1; c <= 5; c++) { put(c, 0, hc); put(c, 1, dk); } for (let c = 2; c <= 4; c++) put(c, -1, hc); }
+  if (look.hat === 'cap') {
+    for (let c = 1; c <= 5; c++) put(c, 0, hc); for (let c = 2; c <= 4; c++) put(c, -1, hc);
+    if (side) for (let c = 3; c <= 6; c++) put(c, 1, dk); else if (!back) for (let c = half ? 2 : 1; c <= (half ? 6 : 5); c++) put(c, 1, dk); else put(3, 1, dk);
+  }
+  if (look.hat === 'bandana') {
+    if (back) { put(3, 3, hc); put(3, 4, hc); put(4, 4, dk); }
+    else if (side) for (let c = 2; c <= 5; c++) put(c, 4, hc);
+    else for (let c = half ? 2 : 1; c <= (half ? 6 : 5); c++) put(c, 4, hc);
+  }
+  if (look.glasses && !back) {
+    if (side) { put(4, 3, '#1b1b1b'); put(5, 3, '#2e3c4a'); }
+    else { const o = half ? 1 : 0; for (let c = 1 + o; c <= 5 + o; c++) put(c, 3, '#1b1b1b'); put(2 + o, 3, '#34485a'); put(4 + o, 3, '#34485a'); }
+  }
+}
 function spriteFront(look, pose) {   // the front picture; sprite() below turns it to face the way they're going
-  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.weapon || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.px ? JSON.stringify(look.px) : '', pose].join('|');
+  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.buzz ? 'bz' : '', look.hat || '', look.hatc || '', look.glasses ? 'gl' : '', look.custom ? (look.jobfit ? 'jf' : 'cu') : '', look.weapon || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.px ? JSON.stringify(look.px) : '', pose].join('|');
   if (CACHE.has(key)) return CACHE.get(key);
   const g = Array.from({ length: GH }, () => Array(GW).fill(null));
   const set = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; };
-  const role = ROLE_AS[look.role] || look.role || '';           // an EMT looks the part of a medic
+  const role = look.custom && !look.jobfit ? '' : ROLE_AS[look.role] || look.role || '';   // an EMT looks the part of a medic; someone who dressed themselves in the mirror can leave the job's outfit off
   let jacket = look.jacket, hair = look.hair;
   if (role === 'Medic' || role === 'Chef') jacket = '#d8d3c8';
   if (role === 'Scout') { jacket = '#4d5a34'; hair = '#4d5a34'; }
@@ -3428,6 +3479,7 @@ function spriteFront(look, pose) {   // the front picture; sprite() below turns 
   if (role === 'Cook') { for (let c = 2; c <= 4; c++) { set(c, -1, '#e8e4da'); set(c, 0, '#e8e4da'); } set(1, 0, '#e8e4da'); set(5, 0, '#e8e4da'); }
   if (role === 'Decoy') { for (let c = 1; c <= 5; c++) set(c, 1, '#f2efe8'); set(0, 5, '#f2efe8'); set(0, 6, '#f2efe8'); set(6, 5, '#f2efe8'); set(6, 6, '#f2efe8'); }   // white headband, white stripes down the sleeves
   if (role === 'Engineer') { set(2, 3, '#8fd0e0'); set(4, 3, '#8fd0e0'); set(1, 2, '#2a2a2a'); set(5, 2, '#2a2a2a'); }
+  if (!look.zombie) lookExtras(g, HAT_JOBS.includes(role) ? { ...look, hat: '' } : look, 's', hair, look.skin);   // their own choices; a job's hat wins
   if (look.px) for (const [c, r, col] of look.px) set(c, r, col);       // hand-placed pixels for one-off characters (an NPC's glasses, buttons)
   const out = g.map(r => r.slice());
   for (let y = 0; y < GH; y++) for (let X = 0; X < GW; X++) if (!g[y][X]) {
@@ -3512,7 +3564,7 @@ function sprite(look, pose) {
     return finish();
   }
   const side = v === 'e', back = BACKV(v);
-  const role = ROLE_AS[look.role] || look.role || '';
+  const role = look.custom && !look.jobfit ? '' : ROLE_AS[look.role] || look.role || '';   // the job's outfit is optional once they've dressed themselves
   let jacket = look.jacket, hair = look.hair;
   if (role === 'Medic' || role === 'Chef') jacket = '#d8d3c8';
   if (role === 'Scout') { jacket = '#4d5a34'; hair = '#4d5a34'; }
@@ -3558,6 +3610,7 @@ function sprite(look, pose) {
   if (role === 'Builder') { for (let c = 1; c <= 5; c++) { raw(c, 0, '#d9b02a'); raw(c, 1, '#d9b02a'); } raw(0, 1, '#b08a1a'); raw(6, 1, '#b08a1a'); }
   if (role === 'Cook') { for (let c = 2; c <= 4; c++) { raw(c, -1, '#e8e4da'); raw(c, 0, '#e8e4da'); } raw(1, 0, '#e8e4da'); raw(5, 0, '#e8e4da'); }
   if (role === 'Decoy') { for (let c = 1; c <= 5; c++) raw(c, 1, '#f2efe8'); if (!side) { raw(0, 5, '#f2efe8'); raw(0, 6, '#f2efe8'); raw(6, 5, '#f2efe8'); raw(6, 6, '#f2efe8'); } }
+  lookExtras(g, HAT_JOBS.includes(role) ? { ...look, hat: '' } : look, v, hair, look.skin);   // their own choices; a job's hat wins
   if (look.px && v === 'se') for (const [c, r, col] of look.px) raw(c, r, col);   // an NPC's glasses and buttons still show half turned
   return finish();
 }
@@ -4501,6 +4554,12 @@ const TREE_ROWS = [   // width of the needles on each row, top to bottom (tiers 
   1, 3, 3, 5, 3, 5, 7, 5, 7, 9, 7, 9, 11];
 const TREE_ORN = [[-1, 3, '#d8342a'], [2, 6, '#e8c24a'], [-2, 8, '#3b7bd8'], [3, 10, '#d8342a'], [-4, 11, '#e8c24a'], [1, 12, '#c8c8d0']];   // [dx, row, colour]
 const TREE_BULBS = [[1, 4], [-2, 6], [0, 7], [-3, 9], [2, 9], [-1, 10], [4, 11], [-5, 12], [3, 12]].map(([dx, r]) => [TREE.x + dx, TREE.y - 16 + r]);
+// the camp mirror: a cracked shaving mirror nailed to the bricks between the door and the right window (walk up to it: LOOK)
+function drawMirror() {
+  const mx = MIRROR_AT[0], my = MIRROR_AT[1] - 14;
+  P(f, mx - 1, my, '#5a3a22', 5, 7); P(f, mx, my + 1, '#a9b8c4', 3, 5); P(f, mx, my + 1, '#dfe8ee', 1, 2);
+  P(f, mx + 2, my + 4, '#6e7f8c'); P(f, mx + 1, my + 3, '#6e7f8c'); P(f, mx + 1, my - 1, '#3a3a3a');
+}
 function drawTree() {
   const top = TREE.y - 16, X = TREE.x;
   P(f, X - 4, TREE.y - 2, 'rgba(0,0,0,.35)', 9, 2);                                   // shadow
@@ -4618,6 +4677,7 @@ function draw() {
   dogStep(); if (dog && !dog.hidden && inView(dog.x, dog.y)) actors.push(dog);
   for (const z of zombies) if (inView(z.x, z.y)) actors.push(z);
   if (TREE_ON && inView(TREE.x, TREE.y - 8, 20)) actors.push({ kind: 'tree', y: TREE.y });
+  if (inView(MIRROR_AT[0], MIRROR_AT[1] - 10, 20)) actors.push({ kind: 'mirror', y: HOME.box[1] + HOME.box[3] - .5 });
   if (inView(BOARD.x, BOARD.y - 8, 20)) actors.push({ kind: 'board', y: BOARD.y });
   actors.sort((a, b) => a.y - b.y);
   FRONT = actors;
@@ -4628,6 +4688,7 @@ function draw() {
   for (const a of actors) {
     if (a.kind === 'dog') { drawDog(a); continue; }
     if (a.kind === 'tree') { drawTree(); continue; }
+    if (a.kind === 'mirror') { drawMirror(); continue; }
     if (a.kind === 'board') { drawBoard(); continue; }
     if (a.kind === 'z') {
       const img = sprite(a.look, a.dying ? 'stand' : poseOf(a));
@@ -6017,17 +6078,18 @@ window.addEventListener('keydown', ev => { if (!CB.open) return; if (ev.target.c
   const k = ev.key.toLowerCase(); if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); closeBoard(); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); }, true);
 // ---- things in the camp you can walk up to: the board by the gate, the radio on Sam's desk, the scrapbook on the shelf
 const RADIO_AT = [406, 476], BOOK_AT = [439, 465];
-const PROP_MARKS = [[441, 508], [405, 465, 1], [440, 449, 1], [424, 459, 1], [394, 480]];   // + the map table inside, the generator in the yard   // a 1: inside the laundromat, only shown while you can see in   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
+const PROP_MARKS = [[441, 508], [405, 465, 1], [440, 449, 1], [424, 459, 1], [394, 480], [432, 474]];   // + the map table inside, the generator in the yard   // a 1: inside the laundromat, only shown while you can see in   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
 const PROPS = [
   { k: 'board', lbl: 'READ', near: e => boardNear(e), open: () => openBoard() },
   { k: 'radio', lbl: 'LISTEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - RADIO_AT[0], e.y - RADIO_AT[1]) < 9, open: () => openRadio() },
   { k: 'book', lbl: 'OPEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - BOOK_AT[0], e.y - BOOK_AT[1]) < 8, open: () => openBook() },
   { k: 'map', lbl: 'LOOK', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - 424, e.y - 474) < 7, open: () => govOpen('map') },
+  { k: 'mirror', lbl: 'LOOK', near: e => inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - MIRROR_AT[0], e.y - (MIRROR_AT[1] + 2)) < 5, open: () => lookOpen() },
   { k: 'gen', lbl: 'CHECK', near: e => inFence(e.x, e.y) && Math.hypot(e.x - 404, e.y - 497) < 9, open: () => govOpen('gen') }];
 const propNear = e => PROPS.find(p => p.near(e)) || null;
-const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen;
-var GOV = { map: false, gen: false };
-const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
+const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look;
+var GOV = { map: false, gen: false, look: false };
+const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
 
 // the radio: calls type themselves out on the little screen as they come in
 var RD = { open: false, typing: null };   // var: radio() can run before this line does
@@ -6240,6 +6302,85 @@ window.addEventListener('keydown', ev => {
   if (open) { if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); govClose(open); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); return; }
   if (NB.open && k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); nbClose(); }
 }, true);
+// ---- the camp mirror: a survivor changes how they look (signed in with their own link). Jobs' uniforms and gear always draw on top
+const LOOK_OPTS = {
+  skin: [...SKIN, '#f6d7b8', '#a86e45', '#4a2e1e'],
+  hair: [...HAIR, '#d8c08a', '#e8e4da', '#2c4a7a', '#8a2a4a'],
+  jacket: [...JACKET, '#2a2a2e', '#8a5a2a', '#2e5a5a', '#a8a08a'],
+  pants: [...PANTS, '#4a4a52'],
+  hatc: ['#7a3b33', '#3f5466', '#2a2a2e', '#c9a24a', '#3d4a3c', '#d8d3c8', '#c0392e']
+};
+const LOOK_KEYS = ['skin', 'hair', 'jacket', 'pants', 'long', 'bun', 'buzz', 'hat', 'hatc', 'glasses', 'custom', 'jobfit'];
+const LOOK_DIRS = [['s', 0, 'FACING YOU'], ['se', 0, 'HALF TURNED'], ['e', 0, 'SIDE ON'], ['ne', 0, 'HALF AWAY'], ['n', 0, 'BACK'], ['ne', 1, 'HALF AWAY'], ['e', 1, 'SIDE ON'], ['se', 1, 'HALF TURNED']];
+const LK = { e: null, base: null, cur: null, t0: 0 };
+function lookPick(look) { const o = {}; for (const k of LOOK_KEYS) if (look[k] !== undefined) o[k] = look[k]; return o; }
+function lookApply(e, pick) { e.look = { ...e.look, ...pick }; if (!pick.long) delete e.look.long; if (!pick.bun) delete e.look.bun; if (!pick.buzz) delete e.look.buzz; if (!pick.glasses) delete e.look.glasses; if (!pick.jobfit) delete e.look.jobfit; if (!pick.hat) { delete e.look.hat; delete e.look.hatc; } }
+function lookRows() {
+  const c = LK.cur, job = ROLE_AS[c.role] || c.role || '', role = c.jobfit ? job : '', uniform = ['Medic', 'Chef', 'Scout', 'Decoy'].includes(role), hatJob = HAT_JOBS.includes(role);
+  const sw = (k, list) => `<div class="sw">${list.map(col => `<button type="button" data-k="${k}" data-v="${col}" aria-pressed="${c[k] === col}" style="background:${col}" aria-label="${k} ${col}"></button>`).join('')}</div>`;
+  const ch = (k, opts, now) => `<div class="ch">${opts.map(([v, label]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${now === v}">${label}</button>`).join('')}</div>`;
+  const style = c.buzz ? 'buzz' : c.long ? 'long' : c.bun ? 'bun' : 'short';
+  $('lookRows').innerHTML =
+    (job ? `<div class="row"><b>Your ${job.toLowerCase()} outfit</b>${ch('jobfit', [['1', 'Wear it'], ['', 'Leave it off']], c.jobfit ? '1' : '')}</div>` : '') +
+    `<div class="row"><b>Skin</b>${sw('skin', LOOK_OPTS.skin)}</div>` +
+    `<div class="row"><b>Hair</b>${sw('hair', LOOK_OPTS.hair)}${ch('style', [['short', 'Short'], ['long', 'Long'], ['bun', 'Bun'], ['buzz', 'Buzzed']], style)}</div>` +
+    (uniform ? `<div class="row"><b>Jacket</b><p class="note" style="margin:0">Your job's uniform goes over it. Leave the outfit off to pick a jacket.</p></div>` : `<div class="row"><b>Jacket</b>${sw('jacket', LOOK_OPTS.jacket)}</div>`) +
+    `<div class="row"><b>Pants</b>${sw('pants', LOOK_OPTS.pants)}</div>` +
+    (hatJob ? `<div class="row"><b>Hat</b><p class="note" style="margin:0">You're wearing your job's hat. Leave the outfit off to pick your own.</p></div>` :
+      `<div class="row"><b>On your head</b>${ch('hat', [['', 'Nothing'], ['beanie', 'Beanie'], ['cap', 'Cap'], ['bandana', 'Bandana']], c.hat || '')}${c.hat ? sw('hatc', LOOK_OPTS.hatc) : ''}</div>`) +
+    `<div class="row"><b>Sunglasses</b>${ch('glasses', [['', 'No'], ['1', 'Yes']], c.glasses ? '1' : '')}</div>`;
+}
+function lookOpen() {
+  nbClose && NB.open && nbClose();
+  const me = ACCT.me, e = me && people.find(p => p.d && p.d.name === me);
+  if (!e) { $('lookWho').textContent = 'Sign in with your own survivor link first (Notebook → Me → My survivor).'; $('lookRows').innerHTML = ''; $('lookSave').hidden = true; LK.e = null; }
+  else {
+    LK.e = e; LK.base = { ...e.look }; LK.cur = { ...e.look, custom: 1, jobfit: e.look.custom ? e.look.jobfit : 1, hatc: e.look.hatc || LOOK_OPTS.hatc[0] }; if (!LK.cur.jobfit) delete LK.cur.jobfit; $('lookSave').hidden = false;
+    $('lookWho').textContent = `${e.d.name}, ${e.d.role}. How do you look out there?`;
+    $('lookNote').textContent = "One change a day. You'll see it on the map right away, and in the Reels after tonight.";
+    $('lookSave').disabled = false; lookRows();
+  }
+  LK.t0 = performance.now(); govOpen('look'); requestAnimationFrame(lookDraw);
+}
+function lookDraw(t) {
+  if (!GOV.look) return;
+  const cv = $('lookCan'), x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height);
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(63, 146, 34, 6, 0, 0, 7); x.fill();
+  if (LK.e) {
+    const dt = Math.max(0, t - LK.t0), k = Math.floor(dt / 750) % 8, [v, fl, label] = LOOK_DIRS[k], pose = Math.floor(dt / 180) % 2 ? 'w0' : 'w1', S = 10;
+    const img = sprite({ ...LK.cur, hatc: LK.cur.hat ? LK.cur.hatc : undefined }, pose + ':' + v);
+    x.save(); x.translate(fl ? 63 + GW * S / 2 : 63 - GW * S / 2, 150 - GH * S); x.scale(fl ? -1 : 1, 1); x.drawImage(img, 0, 0, GW * S, GH * S); x.restore();
+    $('lookDir').textContent = label;
+  }
+  requestAnimationFrame(lookDraw);
+}
+$('lookRows').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-k]'); if (!b || !LK.cur) return;
+  const k = b.dataset.k, v = b.dataset.v, c = LK.cur;
+  if (k === 'style') { delete c.long; delete c.bun; delete c.buzz; if (v !== 'short') c[v] = 1; }
+  else if (k === 'glasses') { if (v) c.glasses = 1; else delete c.glasses; }
+  else if (k === 'jobfit') { if (v) c.jobfit = 1; else delete c.jobfit; }
+  else if (k === 'hat') { if (v) c.hat = v; else delete c.hat; }
+  else c[k] = v;
+  lookRows();
+});
+$('lookReset').addEventListener('click', () => { if (LK.base) { LK.cur = { ...LK.base, custom: 1, jobfit: LK.base.custom ? LK.base.jobfit : 1, hatc: LK.base.hatc || LOOK_OPTS.hatc[0] }; if (!LK.cur.jobfit) delete LK.cur.jobfit; lookRows(); } });
+$('lookSave').addEventListener('click', async () => {
+  const e = LK.e; if (!e || LK.busy) return;
+  const pick = lookPick(LK.cur); if (!pick.hat) delete pick.hatc;
+  LK.busy = true; $('lookSave').disabled = true; $('lookNote').textContent = 'Saving…';
+  try {
+    const r = await scavCall('/look', { survivor: ACCT.me, key: ACCT.key, look: pick });
+    if (r.error) { $('lookNote').textContent = r.error; $('lookSave').disabled = /already/.test(r.error); }
+    else { lookApply(e, r.look); LK.base = { ...e.look }; $('lookNote').textContent = 'Saved. That’s you now. You’ll look like this in the Reels after tonight.'; setTimeout(() => govClose('look'), 1400); }
+  } catch (err) { $('lookNote').textContent = "Couldn't reach the camp. Try again in a minute."; $('lookSave').disabled = false; }
+  LK.busy = false;
+});
+$('lookClose').addEventListener('click', () => govClose('look'));
+$('lookOv').addEventListener('pointerdown', ev => { if (ev.target === $('lookOv')) govClose('look'); });
+$('nbLook').addEventListener('click', lookOpen);
+window.addEventListener('keydown', ev => { if (GOV.look) { const k = ev.key.toLowerCase(); if (k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); govClose('look'); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); } }, true);
+scavCall('/looks').then(r => { for (const p of people) if (p.d && r.looks && r.looks[p.d.name]) lookApply(p, r.looks[p.d.name]); }).catch(() => {});   // today's mirror changes show right away (the nightly copies them into the data)
 // ---- the field notebook: survivors, found notes, the camp's objects, your account
 var NB = { open: false };
 (() => {
