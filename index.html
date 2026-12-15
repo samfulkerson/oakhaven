@@ -3383,7 +3383,7 @@ function lookFor(seed, role, zombie) {
 }
 const ROLE_AS = { EMT: 'Medic' };     // roles that look and work like another: an EMT is a medic in the field
 const CACHE = new Map();
-function sprite(look, pose) {
+function spriteFront(look, pose) {   // the front picture; sprite() below turns it to face the way they're going
   const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.weapon || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.px ? JSON.stringify(look.px) : '', pose].join('|');
   if (CACHE.has(key)) return CACHE.get(key);
   const g = Array.from({ length: GH }, () => Array(GW).fill(null));
@@ -3437,6 +3437,143 @@ function sprite(look, pose) {
   out.forEach((row, y) => row.forEach((col, X) => { if (col) P(x, X, y, col); }));
   CACHE.set(key, c);
   return c;
+}
+// ---- facing: every survivor and every dead one is drawn the way they're going, in 8 directions.
+// Five pictures each: s (toward the camera), se (half turned), e (side on), ne (half turned away), n (back). West-ish = the same, mirrored.
+const VIEWS = {
+  se: { h: ['..hhh..', '.hhhhh.', '.hhsss.', '..sese.', '..sss..', '.jjjjj.', 'sjjjjjs', 's.jjj.s'],
+        z: ['..h.h..', '.hhggg.', '.hgggg.', '..grgr.', '..ggg..', '.jjjggg', '.jjjj..', '.jj.j..'] },
+  e:  { h: ['..hhh..', '.hhhhh.', '.hhhhs.', '.hhhse.', '..sss..', '..jjj..', '..jjjs.', '..jjj..'],
+        z: ['..h.h..', '.hhgg..', '.hgggg.', '.hhggr.', '..ggg..', '..jjggg', '..jjj..', '..jjj..'] },
+  ne: { h: ['..hhh..', '.hhhhh.', '.hhhhhs', '.hhhhhs', '..hss..', '.jjjjj.', 'sjjjjjs', 's.jjj.s'],
+        z: ['..h.h..', '.hghgh.', '.ggggg.', '.ggggg.', '..ggg..', '.jjjjgg', '.jjjj..', '.jj.j..'] },
+  n:  { h: ['..hhh..', '.hhhhh.', '.hhhhh.', '.hhhhh.', '..sss..', '.jjjjj.', 'sjjjjjs', 's.jjj.s'],
+        z: ['..h.h..', '.hghgh.', '.ghggg.', '.ggggg.', '..ggg..', '.jjjjj.', 'gjjjjjg', '.jj.j..'] }
+};
+const SIDE_LEGS = { stand: ['..pp...', '..pp...', '..bbb..'], w0: ['..ppp..', '.p...p.', 'bb...bb'], w1: ['..pp...', '..pp...', '..bb...'] };
+// the special dead: rows that differ from their front picture, per view; `w` = the rows that change on the second step
+const ZT_VIEWS = {
+  runner: { se: { 3: '..hhggg....', 4: '...grgr....' },
+            e: { 3: '..hhhgg....', 4: '..hhggr....', 5: '...ggx.....', 6: '...jjjggg..', 7: '...jxj.....', 8: '...jjj.....', w: { 10: '...pp......', 11: '...bb......' } },
+            ne: { 3: '..hhhhg....', 4: '...hhhg....', 5: '...ggg.....', 6: '..jjjjgg...', 7: '..jjjj.....' },
+            n: { 3: '..hhhhh....', 4: '...hhh.....', 5: '...ggg.....', 6: '.gjjjjg....', 7: '..jjjj.....' } },
+  bloater: { se: { 4: '...ggrgr...' },
+             e: { 2: '...hgggh...', 4: '...gggrg...', 5: '...gggggg..', 6: '..gjjjjjj..', 7: '..gjjjjoj..', 9: '...jjjoj...' },
+             ne: { 4: '...ggggg...', 7: '.gjjjjjjjg.' },
+             n: { 2: '...hhghh...', 4: '...ggggg...', 7: '.gjjojjjjg.' } },
+  soldier: { se: { 3: '...nngggg..', 4: '....grgr...' },
+             e: { 3: '...nnnggg..', 4: '....ggr....', 6: '....vvgggk.', 7: '....vvv..k.', 8: '....vv...k.', w: { 10: '...p..p....', 11: '..bb..bb...' } },
+             ne: { 3: '...nnnnng..', 4: '....ggg....', 6: '...vvvvggk.' },
+             n: { 3: '...nnnnnn..', 4: '....ggg....', 6: '.k.vvvvv...', 7: '.k.vvvv....', 8: '.k.vv.v....' } },
+  patient: { se: { 4: '....grgr...' },
+             e: { 2: '...hggg....', 3: '...gggg....', 4: '....ggr....', 6: '....jjggg..', 7: '....jqjj...', 8: '....jjjj...', 9: '....jqjj...', 10: '....gg.....', 11: '....gg.....', w: { 10: '...g..g....', 11: '...g..g....' } },
+             ne: { 4: '....gggg...', 6: '...wjjjgg..' },
+             n: { 4: '....ggg....', 6: '...jjwjj...', 7: '...jjwjj...', 9: '...jjjjj...' } },
+  brute: { se: { 4: '....rgggr..' },
+           e: { 2: '..gggggg...', 4: '..gggggr...', 5: '...gggggg..', 6: '..gooooog..', 7: '..gowwwog..', 8: '..g.ooo.g..' },
+           ne: { 4: '...ggggg...' },
+           n: { 4: '...ggggg...' } },
+  screamer: { se: { 3: '..hggrgrh..', 4: '..hggOOOh..', 5: '..h..gOgh..' },
+              e: { 2: '.gh.gggg.g.', 3: '..hhgggrg..', 4: '..hhggOO...', 5: '..h..gO....', 6: '...jjjjj...', 7: '...jjjj....' },
+              ne: { 2: '.gh.ggg.hg.', 3: '..hghghgg..', 4: '..hgggggh..', 5: '..h.ggg.h..' },
+              n: { 2: '.gh.ggg.hg.', 3: '..hghghgh..', 4: '..hgggggh..', 5: '..h.ggg.h..' } },
+  twin: { se: { 3: '..hhgggg...', 4: '....rgrg...' },
+          e: { 2: '..hhhhhh...', 3: '..hhhggg...', 4: '...hhgr....', 6: '...jjwjggg.', 7: '...jjtj....', 8: '...jjjj....', w: { 10: '...pp......', 11: '...bb......' } },
+          ne: { 3: '..hhhhhg...', 4: '...hhhg....', 6: '..jjjjjgg..', 7: '..jjjjj....', 8: '..jjjjj....' },
+          n: { 3: '..hhhhhh...', 4: '...hhhh....', 6: '.gjjjjjg...', 7: '..jjjjj....', 8: '..jjjjj....' } },
+  // a crawler drags itself along the ground: side on it leads with its head; seen end-on it's head-first or feet-first
+  crawler: { e: 'mirror', se: 'mirror', ne: 'mirror',
+             n: { 5: '....hh.....', 6: '...hggh....', 7: '..gjjjjg...', 8: '...jjjj....', 9: '...jjjj....', 10: '...pp.p....', 11: '...p..p....', 12: '...........' },
+             s: { 6: '...p..p....', 7: '...pp.p....', 8: '...jjjj....', 9: '..gjjjjg...', 10: '...hhhh....', 11: '...grgr....', 12: '...ggg.....' } }
+};
+const BACKV = v => v === 'n' || v === 'ne';
+const VCACHE = new Map(), VKEY = new WeakMap();
+function sprite(look, pose) {
+  const [p, v] = String(pose).split(':');
+  const t = look.ztype && ZT[look.ztype];
+  if (!v || (v === 's' && !(t && look.ztype === 'crawler'))) return spriteFront(look, p);
+  let lk = VKEY.get(look); if (!lk) { lk = JSON.stringify(look); if (Object.isExtensible(look)) VKEY.set(look, lk); }
+  const key = v + '|' + p + '|' + lk;
+  if (VCACHE.has(key)) return VCACHE.get(key);
+  const g = Array.from({ length: GH }, () => Array(GW).fill(null));
+  const raw = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; };
+  const finish = () => {
+    const out = g.map(r => r.slice());
+    for (let y = 0; y < GH; y++) for (let X = 0; X < GW; X++) if (!g[y][X] && ((g[y - 1] && g[y - 1][X]) || (g[y + 1] && g[y + 1][X]) || g[y][X - 1] || g[y][X + 1])) out[y][X] = '#0e0c0a';
+    const [c, x] = mk(GW, GH); out.forEach((row, y) => row.forEach((col, X) => { if (col) P(x, X, y, col); }));
+    VCACHE.set(key, c); return c;
+  };
+  if (t) {                                                       // the special dead: their own picture with the rows for this view swapped in
+    const tv = (ZT_VIEWS[look.ztype] || {})[v];
+    if (!tv) return spriteFront(look, p);
+    if (tv === 'mirror') { const base = p === 'w1' && t.w ? t.g.map((row, y) => t.w[y] || row) : t.g; base.forEach((row, y) => [...row].reverse().forEach((ch, X) => { if (ch !== '.') g[y][X] = t.c[ch]; })); return finish(); }
+    const rows = t.g.map((row, y) => tv[y] || row), w = tv.w || t.w;
+    (p === 'w1' && w ? rows.map((row, y) => w[y] || row) : rows).forEach((row, y) => [...row].forEach((ch, X) => { if (ch !== '.') g[y][X] = t.c[ch]; }));
+    return finish();
+  }
+  const side = v === 'e', back = BACKV(v);
+  const role = ROLE_AS[look.role] || look.role || '';
+  let jacket = look.jacket, hair = look.hair;
+  if (role === 'Medic' || role === 'Chef') jacket = '#d8d3c8';
+  if (role === 'Scout') { jacket = '#4d5a34'; hair = '#4d5a34'; }
+  if (role === 'Decoy') jacket = '#c0392e';
+  const map = { h: hair, s: look.skin, e: '#1a1412', j: jacket, p: look.pants, b: '#231c16', g: look.skin, r: '#3a1010' };
+  const legs = side ? SIDE_LEGS : LEGS;
+  VIEWS[v][look.zombie ? 'z' : 'h'].concat(legs[p] || legs.stand).forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') raw(c, r, map[ch]); }));
+  if (look.zombie) return finish();
+  const hand = (c, r, col) => raw(back ? 6 - c : c, r, col);     // from behind, the right hand is on the left of the picture
+  if (look.long) for (let r = 2; r <= 5; r++) { raw(1, r, hair); if (!side) raw(6, r, hair); if (back) for (let c = 1; c <= 5; c++) raw(c, r, hair); }
+  if (look.bun) { raw(2, -1, hair); raw(3, -1, hair); raw(4, -1, hair); }
+  if (role === 'Scavenger' || role === 'Radio Operator') { const c = back ? 7 : side ? 1 : -1; raw(c, 5, '#5a4128'); raw(c, 6, '#6b4f30'); raw(c, 7, '#4a3420'); }
+  if (role === 'Radio Operator') { const c = back ? 7 : side ? 1 : -1; raw(c, 2, '#9a9a9a'); raw(c, 3, '#9a9a9a'); raw(c, 4, '#9a9a9a'); raw(c, 1, '#d84a3a'); }
+  if (role === 'Sharpshooter') { for (let r = 2; r <= 7; r++) hand(7, r, '#262626'); hand(7, 8, '#5a3d22'); }
+  if (role === 'Guard') { for (let r = 3; r <= 7; r++) hand(7, r, '#8a6a40'); hand(7, 2, '#9a7a4a'); }
+  if (look.pack) {                                               // walking away you see the whole pack; side on, a bump behind them
+    const col = look.pack >= 6 ? ['#4d5a34', '#3c4728'] : look.pack >= 5 ? ['#3f5a7a', '#2f4560'] : ['#7a3a2e', '#5e2c22'], top = look.pack >= 5 ? 3 : 4;
+    if (back) { for (let r = top + 1; r <= 8; r++) for (let c = 1; c <= 5; c++) raw(c, r, r === top + 1 || r === 8 || c === 1 || c === 5 ? col[1] : col[0]); raw(2, top, '#2a2420'); raw(4, top, '#2a2420'); }
+    else if (side) { for (let r = top; r <= 8; r++) { raw(1, r, r === top || r === 8 ? col[1] : col[0]); raw(0, r, col[1]); if (look.pack >= 6 && r > top && r < 8) raw(-1, r, col[1]); } }
+    else { for (let r = top; r <= 8; r++) { raw(-1, r, r === top || r === 8 ? col[1] : col[0]); if (look.pack >= 6 && r > top && r < 8) raw(-2, r, col[1]); } raw(0, 4, '#2a2420'); raw(0, 5, '#2a2420'); }
+  }
+  if (look.armor) { if (side) { raw(3, 5, '#8a8e92'); raw(4, 6, '#7a7e82'); raw(3, 6, '#6e7276'); } else { raw(1, 5, '#8a8e92'); raw(5, 5, '#8a8e92'); raw(2, 6, '#6e7276'); raw(3, 6, '#7a7e82'); raw(4, 6, '#6e7276'); } }
+  if (look.shins) for (let c = 0; c < 7; c++) { const X = c + OX, Y = 9 + OY; if (g[Y] && g[Y][X] === look.pants) g[Y][X] = '#e4e0d4'; }
+  const W = look.weapon || (look.axe ? 'axe' : '');
+  if (W === 'blade') { for (let r = 3; r <= 6; r++) hand(7, r, '#c4c8cc'); hand(7, 2, '#e2e5e8'); hand(7, 7, '#3a2a1a'); hand(6, 7, '#5a5e62'); hand(8, 7, '#5a5e62'); }
+  if (W === 'spear') { for (let r = 1; r <= 9; r++) hand(7, r, '#8a6234'); hand(7, -1, '#f2f4f6'); hand(7, 0, '#c4c8cc'); hand(8, 0, '#9aa0a4'); hand(7, 2, '#b4b8bc'); hand(7, 3, '#b4b8bc'); }
+  if (W === 'rifle') { for (let r = 2; r <= 7; r++) hand(7, r, '#262626'); hand(7, 8, '#5a3d22'); }
+  if (W === 'pistol') { hand(8, 6, '#262626'); hand(8, 7, '#3a3a3a'); }
+  if (W === 'hook') { for (let r = 3; r <= 9; r++) hand(7, r, '#b08a52'); hand(7, 2, '#c8ced4'); hand(8, 3, '#9aa2aa'); }
+  if (W === 'club') { for (let r = 4; r <= 8; r++) hand(7, r, '#7a5a34'); hand(7, 2, '#5a3e22'); hand(7, 3, '#5a3e22'); hand(8, 2, '#5a3e22'); hand(8, 3, '#9aa0a4'); }
+  if (W === 'greataxe') { for (let r = 0; r <= 10; r++) hand(7, r, r % 2 ? '#4a3220' : '#5e4128'); hand(7, -1, '#3a3e42'); hand(7, 1, '#c09a40'); hand(8, 0, '#5c6064'); hand(8, 1, '#5c6064'); hand(8, 2, '#5c6064'); hand(8, -1, '#e4e8ec'); hand(8, 3, '#e4e8ec'); }
+  else if (W === 'axe') { for (let r = 2; r <= 8; r++) hand(7, r, '#6b4a2a'); hand(8, 2, '#c4c8cc'); hand(8, 3, '#c4c8cc'); hand(8, 4, '#9aa0a4'); hand(9, 3, '#e2e5e8'); hand(6, 2, '#9aa0a4'); }
+  if (!back) {                                                   // things worn on the chest: only from the front, or a little of it side on
+    const dx = side ? 1 : 0;
+    if (role === 'Gunsmith') for (let c = 2; c <= 4; c++) { raw(c + dx, 6, '#4a3424'); raw(c + dx, 7, '#4a3424'); }
+    if (role === 'Medic') { raw(3 + dx, 5, '#b03a2e'); raw(3 + dx, 6, '#b03a2e'); raw(2 + dx, 6, '#b03a2e'); raw(4 + dx, 6, '#b03a2e'); }
+    if (role === 'Engineer') { if (side) { raw(4, 3, '#8fd0e0'); raw(2, 2, '#2a2a2a'); } else { raw(2 + (v === 'se'), 3, '#8fd0e0'); raw(4 + (v === 'se'), 3, '#8fd0e0'); } }
+  }
+  if (role === 'Gunsmith') { for (let r = 5; r <= 8; r++) hand(7, r, '#6b4a2a'); hand(6, 4, '#8a8e92'); hand(7, 4, '#9aa0a4'); hand(8, 4, '#8a8e92'); }
+  if (role === 'Mechanic') { hand(7, 6, '#9aa0a4'); hand(7, 7, '#9aa0a4'); hand(8, 6, '#9aa0a4'); for (let c = 1; c <= 5; c++) raw(c, 0, '#3f5a7a'); raw(back ? 0 : 6, 1, '#3f5a7a'); }
+  if (role === 'Chef') { for (let c = 1; c <= 5; c++) raw(c, 0, '#f2efe8'); for (let c = 2; c <= 4; c++) raw(c, -1, '#f2efe8'); hand(7, 5, '#b8bcc0'); hand(7, 6, '#b8bcc0'); hand(8, 5, '#b8bcc0'); hand(7, 7, '#4a3420'); }
+  if (role === 'Farmer') { for (let c = 0; c <= 6; c++) raw(c, 0, '#c9a24a'); raw(-1, 1, '#c9a24a'); raw(7, 1, '#c9a24a'); }
+  if (role === 'Builder') { for (let c = 1; c <= 5; c++) { raw(c, 0, '#d9b02a'); raw(c, 1, '#d9b02a'); } raw(0, 1, '#b08a1a'); raw(6, 1, '#b08a1a'); }
+  if (role === 'Cook') { for (let c = 2; c <= 4; c++) { raw(c, -1, '#e8e4da'); raw(c, 0, '#e8e4da'); } raw(1, 0, '#e8e4da'); raw(5, 0, '#e8e4da'); }
+  if (role === 'Decoy') { for (let c = 1; c <= 5; c++) raw(c, 1, '#f2efe8'); if (!side) { raw(0, 5, '#f2efe8'); raw(0, 6, '#f2efe8'); raw(6, 5, '#f2efe8'); raw(6, 6, '#f2efe8'); } }
+  if (look.px && v === 'se') for (const [c, r, col] of look.px) raw(c, r, col);   // an NPC's glasses and buttons still show half turned
+  return finish();
+}
+// which way someone faces, from how they actually moved since the last picture. Standing still they keep facing that way;
+// when the game turns them on the spot (to shoot, to watch the fence) they make a half turn that way.
+const OCT = ['e', 'se', 's', 'se', 'e', 'ne', 'n', 'ne'];         // 0 = east, clockwise (screen y points down)
+function faceOf(e) {
+  const dx = e.x - (e._fx ?? e.x), dy = e.y - (e._fy ?? e.y); e._fx = e.x; e._fy = e.y;
+  if (e.faceFix) return e.faceFix;
+  if (dx * dx + dy * dy > 400) { e._ax = 0; e._ay = 0; }        // a jump (placed, or back on screen): not a walk
+  else { e._ax = (e._ax || 0) + dx; e._ay = (e._ay || 0) + dy; }
+  if (e._ax * e._ax + e._ay * e._ay > .5) {                      // half a pixel of real progress before they turn: no flicker from shuffling on the spot
+    const o = ((Math.round(Math.atan2(e._ay, e._ax) / (Math.PI / 4)) % 8) + 8) % 8;
+    e.view = OCT[o]; if (o !== 2 && o !== 6) e.flip = e._ax < 0; e._flipSeen = e.flip; e._ax = 0; e._ay = 0;
+  } else if (!e.moving && e._flipSeen !== undefined && e.flip !== e._flipSeen) { e.view = 'se'; e._flipSeen = e.flip; }
+  return e.view || 's';
 }
 
 // ------------------------------------------------------------------ street graph and route finding (Sam walks the roads)
@@ -4237,7 +4374,7 @@ function drawSprite(img, x, y, flip, scale = 1, alpha = 1, lying = false) {
   else { if (flip) f.scale(-1, 1); f.drawImage(img, -Math.floor(w / 2), -hh + 1, w, hh); }
   f.restore();
 }
-function poseOf(e) { return e.moving ? ((e.step / 2.5 | 0) % 2 ? 'w0' : 'w1') : 'stand'; }
+function poseOf(e) { return (e.moving ? ((e.step / 2.5 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + faceOf(e); }   // + which way they face
 
 // fire: a flame shape that breathes. Each column licks up and down on its own rhythm; a deep red rim, an orange body,
 // a yellow core and a white-hot base. Now and then a tongue breaks off at the top, and embers drift up into the dark.
