@@ -137,7 +137,7 @@ If a beat needs new game logic (nightly.py), make it a real, tested change (run 
 6. **Milestone / new survivors**: the narrator always says every new arrival's name and job ("Two more at the gate today. Albin Parson, a medic. And Kathryn, a scout."), not just "a medic and a scout". Sam's rule.
 7. **Status**: "Seventeen survivors. Food for two days. Water for one." + the next threat.
 8. **Tease** (radio, a mystery).
-9. **Vote**: name the options in plain words. Every few days, remind people they can name a second place in the same comment ("HANGAR, and send a few to the FARM"): if at least 3 people and 15% of voters ask for the same second place, a separate group goes there too. **End**: one question to drive comments + "Comment your name and your job, to move in."
+9. **Vote**: name the options in plain words. **If an option is a HARD or DEADLY mission, say so out loud in the script** (Sam, Day 39): "Or the terminal: a hard mission." / "Or Fort Corran. That one's deadly." The difficulty is in `data.json` `vote.opts` (the detail text, e.g. "Hard mission to clear the terminal…") and in the mission's `difficulty`. Put it on the vote card too, next to that option (`TERMINAL · HARD`), and in the caption line for that option. People should never vote on a deadly mission without hearing that it's deadly. Every few days, remind people they can name a second place in the same comment ("HANGAR, and send a few to the FARM"): if at least 3 people and 15% of voters ask for the same second place, a separate group goes there too. **End**: one question to drive comments + "Comment your name and your job, to move in."
 
 **Voice**: first person plural ("us", "we"), past tense, flat and tired, no exclamation marks, no hype words, numbers written out as words in the TTS text ("Ninety-seven", "Day ten"). Short sentences; every sentence ends with `.` or `?` (the timing tools split on them).
 
@@ -449,6 +449,7 @@ Deliver the photos + caption to Sam (send + `~/Downloads/oakhaven-camera-roll/<i
 - [ ] You looked at the stills sheet and the final contact sheet, panel by panel.
 - [ ] The video starts on the cold open, the title lands on "Oakhaven. Day N.", captions land on their words.
 - [ ] Vote card and caption options = `data.json` `vote.opts`.
+- [ ] Any HARD or DEADLY mission on the ballot is called that in the narration, on the vote card and in the caption.
 - [ ] No faces in any photo.
 - [ ] Files sent and copied to Sam's Downloads.
 - [ ] index.html / data.json / scrapbook pushed via the web editor and verified; local clone reset; `work/` deleted; server stopped (`pkill -f "http.server 8768"`).

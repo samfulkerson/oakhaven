@@ -93,8 +93,20 @@ def check_episode(js, script_path):
     opts = [o[0] if isinstance(o, list) else o for o in ((data.get('vote') or {}).get('opts') or [])]
     if votes and opts:
         shown = [x.upper() for x in votes[-1][4]]
+        bare = [re.sub(r'\s*·\s*(HARD|DEADLY)$', '', x) for x in shown]
         want = [str(o).upper() for o in opts]
-        if sorted(shown) != sorted(want): fail(f'vote card shows {shown} but tonight\'s vote is {want} (data.json vote.opts)')
+        if sorted(bare) != sorted(want): fail(f'vote card shows {shown} but tonight\'s vote is {want} (data.json vote.opts)')
+        # a HARD or DEADLY mission on the ballot is called that: in the narration and on the vote card (Sam, Day 39)
+        full = [o for o in ((data.get('vote') or {}).get('opts') or []) if isinstance(o, list)]
+        mis = {str(m.get('poi') or m.get('key') or m.get('id')): m for m in data.get('missions', [])}
+        for o in full:
+            detail, key = str(o[2] if len(o) > 2 else ''), str(o[3] if len(o) > 3 else '')
+            m = mis.get(key) or next((m for m in data.get('missions', []) if str(m.get('name', '')).upper() == str(o[0]).upper()), None)
+            lvl = next((w for w in ('deadly', 'hard') if re.search(rf'\b{w}\b', detail, re.I) or (m and str(m.get('difficulty', '')).lower() == w)), None)
+            if not lvl: continue
+            if not re.search(rf'\b{lvl}\b', text, re.I): fail(f'{o[0]} is a {lvl.upper()} mission: the narration has to say so ("Or the {str(o[0]).lower()}: a {lvl} mission.")')
+            lab = next((x for x in shown if re.sub(r'\s*·.*$', '', x) == str(o[0]).upper()), '')
+            if lvl.upper() not in lab: fail(f'vote card: show {o[0]} as "{str(o[0]).upper()} · {lvl.upper()}"')
     elif opts and not votes: warn('there is a vote tonight but no vote card')
 
     # --- the world: people walking into frame, names, darkness, weather
