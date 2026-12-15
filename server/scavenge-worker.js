@@ -97,10 +97,12 @@ export default {
         return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), open, share: sh.name, next: sh.next, full: campFull(t.camp, open), first: !!who && !(t.per[who] || 0) });
       }
       if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
+      if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
       if (path === '/link' || path.startsWith('/admin/')) return json(...await links(path, body, env, key, game));
       if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
+      if (path === '/look') return json(...await lookSave(body, env, key, game));
       if (path === '/start') {
         const who = String(body.survivor || '');
         if (!game.names.has(who)) return json({ error: 'unknown survivor' }, 400);
@@ -272,6 +274,32 @@ async function swapsLoad(env, game) {
   sw.posts = sw.posts.filter(p => p.day > game.day - POST_DAYS && has(p.who, p.give));
   for (const p of sw.posts) p.offers = (p.offers || []).filter(o => has(o.who, o.give));
   return sw;
+}
+// ---- the camp mirror: a survivor picks how they look, from fixed lists only, once a day, with their own link
+const LOOK_OK = {
+  skin: ['#f1c9a5', '#d9a679', '#b97f55', '#8d5a3b', '#5e3b27', '#f6d7b8', '#a86e45', '#4a2e1e'],
+  hair: ['#2a1d14', '#5a3a22', '#141210', '#a8743a', '#7d7d7d', '#7a3a22', '#d8c08a', '#e8e4da', '#2c4a7a', '#8a2a4a'],
+  jacket: ['#5b6b3a', '#6e4a33', '#3f5466', '#7a3b33', '#55525a', '#8a7a4a', '#3d4a3c', '#6a5a7a', '#2a2a2e', '#8a5a2a', '#2e5a5a', '#a8a08a'],
+  pants: ['#2f3540', '#3a3328', '#47402f', '#2b2b2b', '#3b3f2c', '#4a4a52'],
+  hatc: ['#7a3b33', '#3f5466', '#2a2a2e', '#c9a24a', '#3d4a3c', '#d8d3c8', '#c0392e'],
+  hat: ['beanie', 'cap', 'bandana']
+};
+async function lookSave(body, env, key, game) {
+  const who = String(body.survivor || '');
+  if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
+  const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
+  if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ error: 'Sign in with your own link to change your look.' }, 403];
+  if (+(await env.SCAV.get('lookday:' + who) || 0) === game.day) return [{ error: "You already changed your look today. Come back tomorrow." }, 429];
+  const L = body.look || {}, out = { custom: 1 };
+  for (const k of ['skin', 'hair', 'jacket', 'pants']) { if (!LOOK_OK[k].includes(L[k])) return [{ error: 'Pick from the colours in the mirror.' }, 400]; out[k] = L[k]; }
+  const style = L.buzz ? 'buzz' : L.long ? 'long' : L.bun ? 'bun' : '';
+  if (style) out[style] = 1;
+  if (L.hat) { if (!LOOK_OK.hat.includes(L.hat) || !LOOK_OK.hatc.includes(L.hatc)) return [{ error: 'Pick from the hats in the mirror.' }, 400]; out.hat = L.hat; out.hatc = L.hatc; }
+  if (L.glasses) out.glasses = 1;
+  if (L.jobfit) out.jobfit = 1;
+  const looks = JSON.parse(await env.SCAV.get('looks') || '{}'); looks[who] = out;
+  await env.SCAV.put('looks', JSON.stringify(looks)); await env.SCAV.put('lookday:' + who, String(game.day), { expirationTtl: 86400 * 3 });
+  return [{ ok: true, look: out }];
 }
 function swapsPublic(sw, game) {
   return { day: game.day, locker: LOCKER, perDay: DEALS_PER_DAY, posts: sw.posts, deals: sw.deals };   // the deals include 'use' (take it out of the footlocker): the nightly needs them
