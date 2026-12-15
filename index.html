@@ -6084,7 +6084,7 @@ const PROPS = [
   { k: 'radio', lbl: 'LISTEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - RADIO_AT[0], e.y - RADIO_AT[1]) < 9, open: () => openRadio() },
   { k: 'book', lbl: 'OPEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - BOOK_AT[0], e.y - BOOK_AT[1]) < 8, open: () => openBook() },
   { k: 'map', lbl: 'LOOK', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - 424, e.y - 474) < 7, open: () => govOpen('map') },
-  { k: 'mirror', lbl: 'LOOK', near: e => inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - MIRROR_AT[0], e.y - (MIRROR_AT[1] + 2)) < 5, open: () => lookOpen() },
+  { k: 'mirror', lbl: 'LOOK', near: e => inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - MIRROR_AT[0], e.y - (MIRROR_AT[1] + 2)) < 8, open: () => lookOpen() },
   { k: 'gen', lbl: 'CHECK', near: e => inFence(e.x, e.y) && Math.hypot(e.x - 404, e.y - 497) < 9, open: () => govOpen('gen') }];
 const propNear = e => PROPS.find(p => p.near(e)) || null;
 const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look;
