@@ -278,11 +278,16 @@ def trips(s):
 
 
 def pick_squad(data, kind, item, rng, busy=(), at_least=1):
-    living = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= data["day"] and s["name"] not in busy]
-    by_name = {s["name"]: s for s in living}
+    # Sam's note: "make sure Connor goes on tomorrow's outing" (data.json send_next: [{"day": D, "name": ...}]).
+    # Asked for by name, so a daytime run that day doesn't keep them home (only a multi-night mission does).
+    asked = [x["name"] for x in data.get("send_next") or [] if x.get("day") == data["day"] and x.get("name")]
+    busy = set(busy) - (set(asked) - mission_crew(data))
     fixed_names = list(item.get("squad", []))
-    for x in data.get("send_next") or []:                 # Sam's note: "make sure Connor goes on tomorrow's outing" (data.json send_next: [{"day": D, "name": ...}])
-        if x.get("day") == data["day"] and x.get("name") and x["name"] not in fixed_names: fixed_names.append(x["name"])
+    living = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= data["day"] and s["name"] not in busy
+              and (not s.get("hold") or s["name"] in fixed_names or s["name"] in asked)]     # "hold": kept off ordinary outings until their story
+    by_name = {s["name"]: s for s in living}
+    for n in asked:
+        if n not in fixed_names: fixed_names.append(n)
     if kind == "run" and "Sam" in fixed_names and not item.get("sam") and len(living) > 1:
         fixed_names.remove("Sam")                             # Sam doesn't lead every ordinary run any more: he goes into the rotation like
                                                               # everyone else (fewest outings first). A run or mission with "sam": true keeps him.
@@ -364,6 +369,17 @@ def resolve_outing(data, kind, item, rng, busy=(), at_least=1):
             die_s *= BUDDY_RISK; inj_s *= BUDDY_RISK
         if has_feat(data, "training") and s["outings"] <= 3:           # milestone: rookies have been drilled before their first runs
             inj_s *= 0.75
+        night = item.get("days_done", 0) + 1 if kind == "mission" else 1
+        fate = next((f for f in item.get("fates") or [] if f.get("name") == s["name"] and f.get("night", 1) == night), None)
+        if fate:                                            # a story outcome Sam set ahead of time (data.json mission "fates": [{name, night, outcome, cause}])
+            if fate.get("outcome") == "dead":
+                s.update(status="dead", died_day=data["day"], died_at=place, cause=fate.get("cause") or rng.choice(DEATHS).format(p=place))
+                results.append({"name": s["name"], "ig": s.get("ig", ""), "outcome": "dead", "detail": s["cause"]})
+            else:
+                results.append({"name": s["name"], "ig": s.get("ig", ""), "outcome": "ok"})
+            continue
+        if item.get("fates") or item.get("no_deaths"):    # on a mission with a set outcome, nobody else dies by chance
+            die_s = 0
         if roll < die_s and not s.get("protected"):
             s.update(status="dead", died_day=data["day"], died_at=place, cause=rng.choice(DEATHS).format(p=place))
             results.append({"name": s["name"], "ig": s.get("ig", ""), "outcome": "dead", "detail": s["cause"]})
@@ -563,7 +579,7 @@ def horde_night(data, rng, day):
     margin = round(defense - strength)
     ratio = defense / max(1, strength)                    # outcomes go by how far ahead or behind the camp is, so they work at any size
     def hurt(n, why):
-        pool = [s for s in fit if s.get("status") != "injured"]
+        pool = [s for s in fit if s.get("status") != "injured" and not s.get("hold")]   # "hold": kept safe for a story Sam has planned
         rng.shuffle(pool)
         out = []
         for s in pool[:n]:
@@ -637,7 +653,8 @@ DAY_TIMES = ["08:40", "10:15", "11:50", "13:30", "15:05"]
 
 def plan_day_runs(data, new_day, rng):
     busy = mission_crew(data)
-    fit = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= new_day and s["name"] not in busy]
+    keep = {x["name"] for x in data.get("send_next") or [] if x.get("day") == new_day}   # saved for that night's outing (Sam asked)
+    fit = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= new_day and s["name"] not in busy | keep and not s.get("hold")]
     # only places the story has already been: a voted mission (done_day) or survivors in a daily post (scouted)
     places = [r["dest"] for r in data.get("runs", []) if r.get("done_day") or r.get("scouted")]
     if not fit or not places:
@@ -1497,7 +1514,8 @@ def research_progress(data, outings, new_day):
     if not r or new_day < r.get("from_day", 0) or r.get("status") == "ready":
         return []
     living = [s for s in data["survivors"] if s.get("status") not in ("dead", "injured", "away") and s.get("joined", 1) <= new_day]
-    came_back = {o.get("key") for o in outings if o.get("results") and any(x["outcome"] != "dead" for x in o["results"])}
+    came_back = {o.get("key") for o in outings if o.get("results") and any(x["outcome"] != "dead" for x in o["results"])
+                 and o.get("mission_status") in (None, "done")}       # a multi-night mission only counts once it's finished
     news = []
     if r.get("status") != "open":
         r["status"], r["opened"] = "open", new_day - 1
@@ -1578,6 +1596,9 @@ def vote_options(data, new_day, rng, missions_ok=True):
     wt = next((m for m in missions if m.get("poi") == "watertower"), None)
     if wt and missions_ok and days_left(data, "Water") < 2 and all(it is not wt for _, it in picks):    # out of water: tapping the tower is always on the ballot
         picks = (picks[:2] if len(picks) >= 3 else picks) + [("mission", wt)]
+    pin = next((m for m in missions if m.get("pin")), None)
+    if pin and missions_ok and all(it is not pin for _, it in picks):     # "pin": true keeps a story mission on every ballot until it's voted in
+        picks = picks[:1] + [("mission", pin)] + picks[2:] if len(picks) > 1 else picks + [("mission", pin)]
     known = [k for k in INFEST.get("known", []) if k not in {c["p"] for c in INFEST.get("cleared", [])}]
     inf = next((r for r in runs if r["dest"] in known), None)
     if inf and all(it is not inf for _, it in picks):    # a found infestation is always on the ballot until somebody clears it

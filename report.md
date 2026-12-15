@@ -1,7 +1,7 @@
 # Oakhaven: Day 38 recap
 
 **Vote:** HARDWARE 1, FARM 1, GUN SHOP 4. Winner: GUN SHOP.
-**Run: Gun & Pawn** (medium), squad: Ryan, Spenz, Hudson
+**Run: Gun & Pawn** (medium), squad: Ryan, Spenz, Connor, Hudson
 - Hudson (@hay_ant_hud) was hurt: hurt clearing the infestation, out until Day 40
 **Small runs today:** Casey & Felipe → 4-H show barn (10:15): nothing · Steve & Caleb → Rosie’s Diner (11:50): +1 food · Toast & Connor → U-Store-It units (15:05): +2 rounds
 **Found a note:** Felipe found a waybill taped to an empty pallet at Air Freight terminal, written by Nadia, dispatch. Full text on the Found Notes page. For the Reel, end on a line or two of it:

@@ -511,7 +511,8 @@
      "name": "Pump shotgun",
      "icon": "rifle"
     }
-   ]
+   ],
+   "hold": true
   },
   {
    "name": "Shawn",
@@ -1036,7 +1037,8 @@
      "name": "Hiking pack",
      "icon": "pack"
     }
-   ]
+   ],
+   "outings": 1
   },
   {
    "name": "Percival",
@@ -1162,7 +1164,8 @@
    "last_squad": [
     "Ryan",
     "Spenz",
-    "Hudson"
+    "Hudson",
+    "Connor"
    ]
   },
   {
@@ -1485,11 +1488,25 @@
   {
    "poi": "hospital",
    "difficulty": "hard",
-   "goal": "Clear the ground floor and reach the basement generator.",
+   "goal": "Get the basement generator running so the lifts work, then bring the lab gear down from the upper floors.",
    "crew": "6 fighters + 2 medics",
    "reward": "Months of medicine and power for the hospital",
    "name": "Mercy Hospital",
-   "area": "City"
+   "area": "City",
+   "from_day": 43,
+   "pin": true,
+   "days": 2,
+   "squad": [
+    "Elder"
+   ],
+   "fates": [
+    {
+     "name": "Elder",
+     "night": 2,
+     "outcome": "dead",
+     "cause": "stayed in the basement at Mercy Hospital to keep the generator running so the squad could get the lab gear out"
+    }
+   ]
   },
   {
    "poi": "police",
@@ -5672,6 +5689,7 @@
      "squad": [
       "Ryan",
       "Spenz",
+      "Connor",
       "Hudson"
      ],
      "results": [
@@ -5683,6 +5701,11 @@
       {
        "name": "Spenz",
        "ig": "its_spencerist",
+       "outcome": "ok"
+      },
+      {
+       "name": "Connor",
+       "ig": "cjm.092",
        "outcome": "ok"
       },
       {
@@ -5992,6 +6015,13 @@
    "kind": "good",
    "title": "Christmas at the laundromat",
    "text": "Seth came back from the mall with a box of Christmas lights and strung them all the way around the laundromat roof. Gabe dragged a little pine in from the woods, stood it in a bucket in the corner of the yard and put a hubcap on top for a star."
+  },
+  {
+   "day": 39,
+   "who": "Felipe",
+   "kind": "good",
+   "title": "Quartermaster",
+   "text": "Felipe is the camp's quartermaster now. He keeps the books on the footlockers and runs the Swaps sheet on the camp board: questions about a trade go to him."
   }
  ],
  "zombie_types": [
@@ -6719,5 +6749,22 @@
     "line": "Gary Finklestein: Found 1 boxes of crackers nobody wanted. Heading home."
    }
   ]
- }
+ },
+ "story_queue": [
+  {
+   "day": 40,
+   "who": "Elder",
+   "text": "Patient Zero research: the medic and the engineer say the lab gear they need is on the upper floors of Mercy Hospital, and the power's out, so the lifts are dead. Someone has to get the basement generator running first. Elder, the camp's mechanic, says it'll be him, and grumbles about it. One or two lines in the Reel."
+  },
+  {
+   "day": 41,
+   "who": "Elder",
+   "text": "Elder spent the day in the yard rebuilding a starter for Mercy Hospital's basement generator: a wrench in one hand, a sigh in the other. One line in the Reel; show him at the workbench in the yard."
+  },
+  {
+   "day": 42,
+   "who": "Elder",
+   "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.)"
+  }
+ ]
 }
