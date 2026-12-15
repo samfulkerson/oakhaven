@@ -236,7 +236,7 @@ dayN: {
 | `[t, 'settle', [names]]` | back inside the laundromat |
 | `[t, 'stand', [names]]` | visible, wandering in the yard |
 | `[t, 'walk', 'Name', [[x,y], [x,y], ...]]` | appears at the first point and walks the path (about 12 world px per second) |
-| `[t, 'mob', [[delay, [[x,y], ..., [x,y,wait,speedAfter], ...]], ...], speed]` | scripted dead: each appears at its first point (after `delay` s) and walks its path; a point `[x, y, wait, speed]` holds there `wait` s, then carries on at `speed`. They don't touch the fence and never fight. |
+| `[t, 'mob', [[delay, [[x,y], ..., [x,y,wait,speedAfter], ...]], ...], speed]` | scripted dead: each appears at its first point (after `delay` s) and walks its path; a point `[x, y, wait, speed]` holds there `wait` s, then carries on at `speed`. A last point `[x, y, 0, 0, 'poiKey']` (just outside that place's door) takes them **in through the door**: they fade into the dark doorway and are gone. They don't touch the fence and never fight. |
 | `[t, 'strike', 'Name']` | a swing at the lead twin; the cut closes (no gore) |
 | `[t, 'run', 'Name' or [names], 'poiKey', {near: px, hold: s}]` | walks the real route to a place, goes **in through the door** (fades into the dark doorway), stays inside `hold` seconds (default 6), then comes back out and walks home. `near: 120` starts them that many world px short of the door instead of at the camp (use it for far places; walking is about 33 px a second) |
 | `[t, 'leave', [names], 'poiKey']` | they step out of that place's door one at a time and walk home |
@@ -251,6 +251,8 @@ dayN: {
 | `[t, 'spin', ['Ryan'], seconds]` | Ryan (the Decoy) breaks into a spin on cue; he must be standing still (`defend`) |
 
 Zombies already in the world fight anyone walking outside the fence by themselves. Survivors kill them.
+
+**Inside means inside (Sam, Day 39).** When the story says the dead are *in* a building, or a crew *goes in*, show it: the dead walk to the door and go in with a `mob` point `[x, y, 0, 0, 'poiKey']`, and the crew goes in with `run` (`{near, hold}`), stays inside while the narration covers the fight, and comes back out. Never stage an "inside" fight outside the door, never have a crew walk up to a door and turn away, and never use `clearHorde` to make a crowd drop on the spot: the dead only fall where someone is actually fighting them (a horde at the fence, a `hit`).
 
 **Nobody pops in: not survivors, not the dead, not the twins (Sam, Day 38).** Every `walk`, `mob` and `twins` path starts **out of frame** (or at a door) at the moment it fires, and walks in. The twins' `twins` event places them at the first point: make that point off camera and give them a path in. `check_reel.py` checks survivors; for the dead and the twins, step the episode and confirm nothing first shows up inside the camera's view.
 
