@@ -2351,7 +2351,7 @@
   ],
   [
    "Scrap",
-   97,
+   62,
    200,
    "units"
   ],
@@ -5992,6 +5992,12 @@
    "name": "Christmas tree",
    "day": 37,
    "note": "A little pine in a bucket in the yard's bottom-right corner, with ornaments, lights and a hubcap star"
+  },
+  {
+   "id": "water_still",
+   "name": "Water still",
+   "day": 40,
+   "note": "The build vote: two solar stills and a rain tank on the laundromat roof, piped to a tap by the door. Francis and Weston built it from 35 scrap."
   }
  ],
  "income": [
@@ -6037,6 +6043,11 @@
    "item": "Food",
    "amt": 2,
    "why": "Stray cattle"
+  },
+  {
+   "item": "Water",
+   "amt": 5,
+   "why": "the water still"
   }
  ],
  "highlights": [
@@ -6172,6 +6183,13 @@
    "kind": "good",
    "title": "Quartermaster",
    "text": "Felipe is the camp's quartermaster now. He keeps the books on the footlockers and runs the Swaps sheet on the camp board: questions about a trade go to him."
+  },
+  {
+   "day": 40,
+   "who": "Francis",
+   "kind": "good",
+   "title": "The water still",
+   "text": "You voted for it, and Francis and Weston built it: two solar stills and a rain tank on the laundromat roof, piped down to a tap by the door. 35 scrap, and +5 clean water every night from now on."
   }
  ],
  "zombie_types": [

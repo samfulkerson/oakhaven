@@ -3696,6 +3696,7 @@ const people = [];
 const PLAY = { tick: 0, dz: 0, T: { spd: 1, cd: 22, atkReach: 15, hit: .85, biteP: .7, yardHeal: 90, fieldHeal: 0, search: 4000, reach: 50, chase: 1.6, horde: false }, reach: 50, noise: null, on: false, e: null, hp: 10, max: 10, ax: 0, ay: 0, keys: new Set(), atkCool: 0, down: 0, full: false, heal: 0, saved: null };   // play-as mode (below)
 const FISH = { on: false };   // fishing state (see fishStart)
 const hasFeature = id => (DATA.features || []).some(f => f.id === id);
+const STILL_ON = /[?&]still=1/.test(location.search) || (DATA.features || []).some(f => f === 'water_still' || f.id === 'water_still');   // the water still on the laundromat roof (build vote, Day 40)
 const TRENCH_ON = /[?&]trench=1/.test(location.search) || (DATA.features || []).some(f => f === 'spike_trench' || f.id === 'spike_trench');   // a spike trench outside the fence (build vote)
 const TREE_ON = /[?&]xmas=1/.test(location.search) || (DATA.features || []).some(f => f === 'xmas_tree' || f.id === 'xmas_tree');   // a little pine in the yard's bottom-right corner
 const TREE = { x: 462, y: 529 };
@@ -4554,6 +4555,23 @@ const TREE_ROWS = [   // width of the needles on each row, top to bottom (tiers 
   1, 3, 3, 5, 3, 5, 7, 5, 7, 9, 7, 9, 11];
 const TREE_ORN = [[-1, 3, '#d8342a'], [2, 6, '#e8c24a'], [-2, 8, '#3b7bd8'], [3, 10, '#d8342a'], [-4, 11, '#e8c24a'], [1, 12, '#c8c8d0']];   // [dx, row, colour]
 const TREE_BULBS = [[1, 4], [-2, 6], [0, 7], [-3, 9], [2, 9], [-1, 10], [4, 11], [-5, 12], [3, 12]].map(([dx, r]) => [TREE.x + dx, TREE.y - 16 + r]);
+// the water still (build vote, Day 40): two slanted glass solar stills on the laundromat roof, a big rain tank in the back corner,
+// and a pipe down the wall to a tap by the door. Francis and Weston built it from 35 scrap: +5 clean water every night
+function drawStill() {
+  const X = HOME.box[0], Y = HOME.box[1];
+  for (const [x0, y0] of [[X + 5, Y + 3], [X + 15, Y + 3]]) {            // the solar stills: a glass lid over a black pan
+    P(f, x0, y0, '#3c4044', 8, 6); P(f, x0 + 1, y0 + 1, '#1c2226', 6, 4);
+    for (let i = 0; i < 6; i++) P(f, x0 + 1 + i, y0 + 1 + (i >> 1), i % 2 ? '#9fd3e6' : '#7fbad0', 1, 3 - (i >> 1));
+    P(f, x0 + 1, y0 + 1, '#e6f4fa'); P(f, x0 + 2, y0 + 1, '#cfeaf4');
+    P(f, x0, y0 + 6, '#5a5e62', 8, 1);                                     // the trough that catches the clean water
+  }
+  const tx = X + 36, ty = Y + 2;                                           // the tank
+  P(f, tx, ty + 1, '#6e7478', 9, 9); P(f, tx + 1, ty, '#a8b0b6', 7, 2); P(f, tx + 1, ty + 2, '#8a9096', 7, 7);
+  P(f, tx + 1, ty + 4, '#5e6468', 7, 1); P(f, tx + 1, ty + 7, '#5e6468', 7, 1); P(f, tx + 7, ty + 2, '#b8c0c6', 1, 6);
+  P(f, tx + 3, ty + 5, '#4a90c8', 3, 2); P(f, tx + 3, ty + 5, '#7fb8e0');  // a little window: you can see the water level
+  P(f, X + 13, Y + 9, '#6e7276', 23, 1);                                   // pipes: stills to the tank, tank down the wall
+  P(f, X + 46, Y + 11, '#6e7276', 1, 24); P(f, X + 45, Y + 34, '#8a9096', 2, 1); P(f, X + 44, Y + 35, '#4a90c8');
+}
 // the camp mirror: a cracked shaving mirror nailed to the bricks between the door and the right window (walk up to it: LOOK)
 function drawMirror() {
   const mx = MIRROR_AT[0], my = MIRROR_AT[1] - 14;
@@ -4678,6 +4696,7 @@ function draw() {
   for (const z of zombies) if (inView(z.x, z.y)) actors.push(z);
   if (TREE_ON && inView(TREE.x, TREE.y - 8, 20)) actors.push({ kind: 'tree', y: TREE.y });
   if (inView(MIRROR_AT[0], MIRROR_AT[1] - 10, 20)) actors.push({ kind: 'mirror', y: HOME.box[1] + HOME.box[3] - .5 });
+  if (STILL_ON && inView(HOME.box[0] + 24, HOME.box[1] + 8, 40) && interiorAlpha() < .5) actors.push({ kind: 'still', y: HOME.box[1] + 1 });
   if (inView(BOARD.x, BOARD.y - 8, 20)) actors.push({ kind: 'board', y: BOARD.y });
   actors.sort((a, b) => a.y - b.y);
   FRONT = actors;
@@ -4689,6 +4708,7 @@ function draw() {
     if (a.kind === 'dog') { drawDog(a); continue; }
     if (a.kind === 'tree') { drawTree(); continue; }
     if (a.kind === 'mirror') { drawMirror(); continue; }
+    if (a.kind === 'still') { drawStill(); continue; }
     if (a.kind === 'board') { drawBoard(); continue; }
     if (a.kind === 'z') {
       const img = sprite(a.look, a.dying ? 'stand' : poseOf(a));
