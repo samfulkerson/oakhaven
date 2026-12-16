@@ -448,6 +448,15 @@
    "signature": "a hammer in hand, a leather apron",
    "face": "head down over the work, or from behind",
    "auto": true
+  },
+  "John Oakhaven": {
+   "role": "Unemployed",
+   "skin": "brown skin",
+   "hair": "sandy blonde hair",
+   "outfit": "khaki-tan jacket, olive cargo pants, work gloves",
+   "signature": "a canvas shoulder bag",
+   "face": "from behind or in shadow",
+   "auto": true
   }
  },
  "places": {
