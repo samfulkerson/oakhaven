@@ -6262,7 +6262,7 @@ function swRender() {
   const free = locker.filter(g => !promised.has(g.name));
   const opts = list => list.map(g => `<option value="${swEsc(g.name)}">${swEsc(g.name)}</option>`).join('');
   const myDeals = sw.deals.filter(x => x.a === ACCT.me || x.b === ACCT.me);
-  const tradedToday = myDeals.some(x => x.kind !== 'use');
+  const tradedToday = myDeals.some(x => x.kind === 'swap' || (x.kind === 'gift' && x.a === ACCT.me));   // being given something doesn't use up your trade
   let h = `<p class="hand">Spare gear lives in your footlocker. Post it here, make offers, or give it away. Deals go through tonight, and they'll be in the Reel. One trade a day each.</p>`;
   if (SW.err) h += `<p class="hand serr">${swEsc(SW.err)}</p>`;
   if (!ACCT.me) h += `<p class="hand">Sign in with your own link (<b>My survivor</b>) to trade.</p>`;
