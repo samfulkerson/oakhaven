@@ -1631,7 +1631,7 @@
    "reward": "A way onto the airfield",
    "name": "Airport terminal",
    "area": "Airport",
-   "days": 5,
+   "days": 3,
    "days_done": 1,
    "squad": [
     "Steve",
