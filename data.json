@@ -908,11 +908,6 @@
    "locker": [
     {
      "kind": "weapon",
-     "name": "Machete",
-     "icon": "blade"
-    },
-    {
-     "kind": "weapon",
      "name": "Crowbar",
      "icon": "club"
     }
@@ -1125,6 +1120,11 @@
      "kind": "pack",
      "name": "Hiking pack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Machete",
+     "icon": "blade"
     }
    ],
    "look": {
