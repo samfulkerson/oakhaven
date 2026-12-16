@@ -1150,6 +1150,13 @@
    "role": "Unemployed",
    "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up.",
    "joined": 40
+  },
+  {
+   "name": "David Martinez",
+   "ig": "dupra09",
+   "role": "Guard",
+   "bio": "David came in late with a guard's habits: eyes on the fence line, back to the wall, first up when something moves outside.",
+   "joined": 40
   }
  ],
  "runs": [
@@ -6806,7 +6813,8 @@
  "name_overrides": {
   "percival_fly": "Percival",
   "percivalfly92": "Percival",
-  "koiidafish": "John Oakhaven"
+  "koiidafish": "John Oakhaven",
+  "dupra09": "David Martinez"
  },
  "fish_records": [
   {
