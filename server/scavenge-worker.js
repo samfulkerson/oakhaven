@@ -312,7 +312,7 @@ async function swapAct(act, body, env, key, game) {
   const sw = await swapsLoad(env, game), day = game.day;
   const mine = item => (game.lockers[who] || []).some(g => g.name === item);
   const busy = (w, item) => sw.deals.some(x => (x.a === w && x.ag === item) || (x.b === w && x.bg === item));
-  const today = w => sw.deals.filter(x => x.kind !== 'use' && (x.a === w || x.b === w)).length;
+  const today = w => sw.deals.filter(x => x.kind === 'swap' ? (x.a === w || x.b === w) : x.kind === 'gift' && x.a === w).length;   // a gift only uses up the giver's trade
   const clean = t => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
   const id = () => crypto.randomUUID().slice(0, 8), give = String(body.give || '');
   const save = async () => { await env.SCAV.put('swaps', JSON.stringify(sw)); return [{ ok: true, ...swapsPublic(sw, game) }]; };
