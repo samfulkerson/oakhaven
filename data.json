@@ -5919,7 +5919,7 @@
   "Water": -7,
   "Food": -1,
   "Ammo": 5,
-  "Scrap": 7,
+  "Scrap": -28,
   "Medicine": 1,
   "Fuel": 0,
   "Barricades": 0
