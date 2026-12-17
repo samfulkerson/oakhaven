@@ -38,6 +38,10 @@ CHEF_STRETCH = 0.1          # a chef at home stretches every meal: this share of
 PACK = {"Food": 2, "Water": 2}  # what each new survivor carries in; counted the next night, when they start eating
 ROLES = ["Scavenger", "Medic", "EMT", "Scout", "Sharpshooter", "Gunsmith", "Farmer", "Builder", "Radio Operator", "Mechanic", "Guard", "Cook", "Engineer"]
 ACTS_AS = {"EMT": "Medic"}     # roles that do another role's job in the game: an EMT patches people up like a medic
+SHINY_TITLE = {"mackerel": "Gold mackerel", "sea bass": "Electric blue sea bass", "striper": "Violet striped bass", "scup": "Rose scup", "summer flounder": "Calico flounder",
+               "bluefish": "Emerald bluefish", "black drum": "Crimson black drum", "bluegill": "Gold bluegill", "largemouth bass": "Albino largemouth bass", "catfish": "Albino catfish",
+               "yellow perch": "Blue yellow perch", "crappie": "Golden crappie", "common carp": "Koi carp"}
+
 def role_of(s):
     r = s.get("role", "")
     return ACTS_AS.get(r, r)
@@ -1383,19 +1387,27 @@ def keep_stockpile(data, outings, rng, new_day):
         best, n_best = haul.most_common(1)[0] if haul else (None, 0)
         if best and n_best > 0:
             notes.append(f"Top scavenger today: {best}, +{n_best} brought home. Name them in the Reel.")
-    caught = [(f[1], f[0], r.get("who")) for r in runs for f in (r.get("fish") or [])]
+    caught = [(f[1], f[0], r.get("who")) for r in runs for f in (r.get("fish") or []) if not (len(f) > 2 and f[2])]
+    shiny = [(f[0], f[1], r.get("who")) for r in runs for f in (r.get("fish") or []) if len(f) > 2 and f[2]]
     if caught:                                       # fishing: how many came home, and the biggest one
         lb, sp, who = max(caught)
-        notes.append(f"Fishing: {len(caught)} fish landed and carried home. Biggest today: {who}'s {lb} lb {sp}.")
+        notes.append(f"Fishing: {len(caught) + len(shiny)} fish landed and carried home. Biggest today: {who}'s {lb} lb {sp}.")
+    for sp, lb, who in shiny:                        # one fish in 500 comes up shiny: a shoutout in the Reel, and a place on the list for good
+        title = SHINY_TITLE.get(sp, "shiny " + sp)
+        ig = next((x.get("ig") for x in data.get("survivors", []) if x.get("name") == who), None)
+        notes.append(f"SHINY CATCH: {who}{f' (@{ig})' if ig else ''} landed a {title.lower()}, {lb} lb (+6 food). One fish in 500 comes up shiny. Shout them out in the Reel and tag them in the caption.")
+        data.setdefault("shiny_catches", []).append({"who": who, "species": sp, "lb": lb, "day": new_day - 1})
     done_day = new_day - 1
     if done_day % 7 == 0:                            # the fishing week ends: biggest of each kind, for the Reel
         ws, best = done_day - 6, {}
         for d in range(ws, done_day + 1):
             for r in (runs if d == done_day else scavenged(d)[1]):
-                for sp, lb in (r.get("fish") or []):
+                for f in (r.get("fish") or []):
+                    if len(f) > 2 and f[2]: continue          # shiny fish have their own list, not the records
+                    sp, lb = f[0], f[1]
                     if sp not in best or lb > best[sp][0]: best[sp] = (lb, r.get("who"), d)
         if best:
-            order = ["striper", "sea bass", "mackerel", "catfish", "largemouth bass", "bluegill"]
+            order = ["black drum", "striper", "bluefish", "summer flounder", "sea bass", "scup", "mackerel", "common carp", "catfish", "largemouth bass", "crappie", "yellow perch", "bluegill"]
             recs = "; ".join(f"{sp}: {best[sp][1]}, {best[sp][0]} lb" for sp in order if sp in best)
             notes.append(f"Fishing records for the week (Days {ws}-{done_day}): {recs}. Name the winners in the Reel.")
             data.setdefault("fish_records", []).append({"week": [ws, done_day], "best": {sp: {"who": w, "lb": lb, "day": d} for sp, (lb, w, d) in best.items()}})
