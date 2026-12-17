@@ -459,6 +459,7 @@ export class Room {
     let m; try { m = JSON.parse(raw); } catch (err) { return; }
     const num = v => Math.max(0, Math.min(4000, Math.round(+v * 10) / 10 || 0));
     a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
+    a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
     ws.serializeAttachment(a);
     this.cast({ t: 'p', ...a }, ws);
   }
