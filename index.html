@@ -5595,6 +5595,7 @@ function playBlocked(x, y, px, py) {
 function startPlay(e) {
   document.body.classList.add('playing');
   if (!playable(e) || PLAY.on) return;
+  if (matchMedia('(pointer: fine)').matches && !navigator.maxTouchPoints && !screenEl.classList.contains('full') && !EPI.on && !navigator.webdriver) setFull(true);   // on a computer, playing goes full screen (Esc or Exit to leave)
   PLAY.saved = { mode: e.mode, inside: e.inside, hidden: e.hidden };
   if (e.inside || e.hidden) { const ok = e.ix && inHouse(e.ix, e.iy); e.x = ok ? e.ix : HOME.door[0]; e.y = ok ? e.iy : INSIDE_HOME.y + 16; }   // indoors: start in the room and walk out the door
   else if (e.mode === 'watch') { e.x = LOOK_UP[0][0]; e.y = LOOK_UP[0][1]; }   // up the lookout tower: climb down to the foot of the ladder first
