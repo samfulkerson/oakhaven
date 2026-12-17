@@ -1133,7 +1133,7 @@
    "outings": 3,
    "day_outings": 7,
    "status": "injured",
-   "injury": "burned hands",
+   "injury": "burned hands (jet fuel fire, burning the dead out of the terminal baggage hall)",
    "injured_until": 43,
    "injured_on": 40
   },
@@ -6364,6 +6364,13 @@
    "kind": "good",
    "title": "The water still",
    "text": "You voted for it, and Francis and Weston built it: two solar stills and a rain tank on the laundromat roof, piped down to a tap by the door. 35 scrap, and +5 clean water every night from now on."
+  },
+  {
+   "day": 41,
+   "who": "Elias",
+   "kind": "odd",
+   "title": "Elias at the fence",
+   "text": "Elias stood at the fence most of the night before the horde, looking down the road. When Connor asked what he saw, he said, quietly: \"They're slower than last time. We'll be all right.\""
   }
  ],
  "zombie_types": [
