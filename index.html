@@ -6681,7 +6681,7 @@ function fishCard(fish, amt) {
   if (!c) { c = document.createElement('div'); c.id = 'catchCard'; screenEl.appendChild(c); c.addEventListener('click', () => c.classList.remove('on')); }
   const sh = !!fish.shiny, src = FISH_ART[fish.species + (sh ? '*' : '')] || FISH_ART[fish.species];
   c.className = sh ? 'shiny' : '';
-  c.innerHTML = `<div class="cc-box"><p class="cc-top">${sh ? 'SHINY!' : 'YOU CAUGHT'}</p><div class="cc-fish"${sh && src ? ` style="--m:url(${src})"` : ''}>${src ? `<img src="${src}" alt="">` : ''}<i></i><i></i><i></i></div>
+  c.innerHTML = `<div class="cc-box"><p class="cc-top">${sh ? 'SHINY!' : 'YOU CAUGHT'}</p><div class="cc-fish"${sh && src ? ` style="--m:url(${src})"` : ''}>${src ? `<img src="${src}" alt="">` : ''}${sh ? '<i></i><i></i><i></i>' : ''}</div>
     <p class="cc-name">${esc(fishTitle(fish.species, sh))}</p><p class="cc-lb">${fish.lb} LB &middot; +${amt} FOOD</p>${sh ? '<p class="cc-note">1 in 500 &middot; shoutout in tomorrow\u2019s Reel</p>' : ''}</div>`;
   void c.offsetWidth; c.classList.add('on');
   clearTimeout(c.t); c.t = setTimeout(() => c.classList.remove('on'), sh ? 7000 : 3200);
