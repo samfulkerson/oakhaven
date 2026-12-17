@@ -46,8 +46,16 @@ const PACK_CARRY = Object.fromEntries(PACKS.map(([g]) => [g.name, g.carry]));
 const LOCKER = 3, DEALS_PER_DAY = 1, POST_DAYS = 7;
 const FISH_CASTS = 15, STRINGER = 5;              // casts per run, and fish a stringer holds
 // every fish gets a weight: most are ordinary, now and then a trophy. [species, lightest, heaviest] by how much food it is
-const FISH_SPECIES = { fish_bay: [null, ['mackerel', .5, 2.6], ['sea bass', 1, 6.5], ['striper', 5, 42]],
-                       fish_pond: [null, ['bluegill', .2, 1.4], ['largemouth bass', 1, 9.5], ['catfish', 2, 31]] };
+// each food level has a few kinds, [species, lightest, heaviest, how often]; the big rare ones turn up less
+const FISH_SPECIES = {
+  fish_bay: [null, [['mackerel', .5, 2.6, 3], ['scup', .4, 3, 2]],
+                   [['sea bass', 1, 6.5, 3], ['summer flounder', 1, 14, 2], ['bluefish', 2, 20, 2]],
+                   [['striper', 5, 42, 3], ['black drum', 5, 90, 1]]],
+  fish_pond: [null, [['bluegill', .2, 1.4, 3], ['yellow perch', .2, 2, 2]],
+                    [['largemouth bass', 1, 9.5, 3], ['crappie', .3, 4, 2]],
+                    [['catfish', 2, 31, 3], ['common carp', 3, 45, 1]]] };
+const SHINY_P = 1 / 500, SHINY_FOOD = 6;          // one fish in five hundred comes up shiny: a different colour, huge, and worth more
+function fishPick(list) { let x = Math.random() * list.reduce((a, k) => a + k[3], 0); for (const k of list) if ((x -= k[3]) < 0) return k; return list[0]; }
 function fishWeight([, lo, hi]) {
   const r = Math.random(), k = Math.random() < .03 ? Math.pow(r, .4) : Math.pow(r, 2.2);      // a trophy about one cast in thirty
   return Math.round((lo + (hi - lo) * k) * 10) / 10;
@@ -128,12 +136,13 @@ export default {
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
         run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
-        const [item, lo, hi] = roll(LOOT[kind]), amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
+        const [item, lo, hi] = roll(LOOT[kind]); let amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
         let catchOf = null;
         if (amt && fish) {                                      // a fish is only yours once it's landed: it waits on the line until /land
-          const sp = item === 'Food' ? (FISH_SPECIES[kind] || [])[amt] : null;
+          const list = item === 'Food' ? (FISH_SPECIES[kind] || [])[amt] : null, sp = list ? fishPick(list) : null;
           catchOf = sp ? { species: sp[0], lb: fishWeight(sp) } : null;
-          run.pf = [item, amt, catchOf ? catchOf.species : null, catchOf ? catchOf.lb : null];
+          if (catchOf && Math.random() < SHINY_P) { catchOf.shiny = 1; catchOf.lb = Math.round(sp[2] * (1.3 + Math.random() * .5) * 10) / 10; amt = SHINY_FOOD; }
+          run.pf = [item, amt, catchOf ? catchOf.species : null, catchOf ? catchOf.lb : null, catchOf && catchOf.shiny ? 1 : 0];
         } else if (amt) run.f.push([item, amt]);
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
@@ -156,9 +165,9 @@ export default {
       }
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
-        const [item, amt, species, lb] = run.pf; run.pf = null;
+        const [item, amt, species, lb, shiny] = run.pf; run.pf = null;
         run.f.push([item, amt]); if (item === 'Food') run.fk = (run.fk || 0) + 1;   // only fish go on the stringer: a tackle box's shells go in your arms
-        if (species) (run.fw = run.fw || []).push([species, lb]);
+        if (species) (run.fw = run.fw || []).push(shiny ? [species, lb, 1] : [species, lb]);
         return json({ landed: true, token: await sign(key, run) });
       }
       if (path === '/finish') {
