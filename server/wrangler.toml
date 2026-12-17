@@ -1,0 +1,23 @@
+# How GitHub deploys the scavenging server (.github/workflows/deploy-worker.yml runs `wrangler deploy` with this).
+name = "oakhaven-scav"
+main = "scavenge-worker.js"
+compatibility_date = "2026-12-07"
+account_id = "73679b3b4272c5f79927232fd76fd610"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "SCAV"
+id = "1d25ed2bef5f481c9c017a48356b7b9f"
+
+# the live room: everyone on the site joins it to see each other on the map (class Room in scavenge-worker.js)
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "live-v1"
+new_sqlite_classes = ["Room"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1
