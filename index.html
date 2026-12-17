@@ -5932,6 +5932,14 @@ function livePut(a) {
   if (a.st === 'look' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
   if (e.mode !== 'remote') { e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
   e.rx = a.x; e.ry = a.y; e.hidden = !!a.h;
+  if (a.ts) {                      // keep a short trail of where they've been, stamped with their own clock (see liveStep)
+    const now = performance.now(), lag = now - a.ts;
+    e.rOff = e.rOff == null || lag < e.rOff ? lag : e.rOff + .5;   // the quickest any update has taken; eases up slowly if the network slows
+    const jit = e.rJit || (e.rJit = []); jit.push([now, lag]); while (jit.length && jit[0][0] < now - 4000) jit.shift();
+    const buf = e.rBuf || (e.rBuf = []);
+    if (!buf.length || a.ts > buf[buf.length - 1].t) buf.push({ t: a.ts, x: a.x, y: a.y });
+    if (buf.length > 40) buf.splice(0, buf.length - 40);
+  }
 }
 function liveLeave(n) { NET.others.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
 function liveRelease(e) {          // they stopped playing: back to their own life (in the yard they carry on; out in town they head home, off screen)
@@ -5941,13 +5949,33 @@ function liveRelease(e) {          // they stopped playing: back to their own li
   else { e.inside = !!sv.inside; e.hidden = !!sv.hidden; }
 }
 function liveClear() { for (const e of people) if (e.mode === 'remote') liveRelease(e); NET.others.clear(); NET.visitors = 0; liveBox(); }
-function liveStep(e) {             // glide toward where they last said they were (updates come a few times a second)
-  const dx = e.rx - e.x, dy = e.ry - e.y, d = Math.hypot(dx, dy);
+function liveStep(e) {             // replay their walk a fifth of a second behind, so updates that arrive in bursts still look like walking
+  const buf = e.rBuf;
+  if (buf && buf.length && e.rOff != null) {
+    let late = 0; for (const [, l] of e.rJit || []) late = Math.max(late, l - e.rOff);   // how late their updates have been running lately
+    const want = Math.min(1200, Math.max(LIVE_DELAY, late + 90));
+    e.rDel = e.rDel == null ? want : e.rDel + (want - e.rDel) * (want > e.rDel ? .08 : .01);   // ease the delay in, so time never jumps
+    const at = performance.now() - e.rOff - e.rDel;
+    let x = buf[buf.length - 1].x, y = buf[buf.length - 1].y;
+    if (at <= buf[0].t) { x = buf[0].x; y = buf[0].y; }
+    else for (let i = buf.length - 1; i > 0; i--) if (buf[i - 1].t <= at) {
+      const A = buf[i - 1], B = buf[i]; if (at >= B.t) break;
+      const k = (at - A.t) / Math.max(1, B.t - A.t); x = A.x + (B.x - A.x) * k; y = A.y + (B.y - A.y) * k; break;
+    }
+    while (buf.length > 2 && buf[1].t < at - 1000) buf.shift();
+    const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy);
+    if (d > 60) { e.x = x; e.y = y; return; }
+    if (d < .02) return;
+    e.x = x; e.y = y; if (Math.abs(dx) > .05) e.flip = dx < 0; e.step += d; e.moving = true;
+    return;
+  }
+  const dx = e.rx - e.x, dy = e.ry - e.y, d = Math.hypot(dx, dy);   // (an update with no clock on it: just glide there)
   if (d > 80) { e.x = e.rx; e.y = e.ry; return; }
   if (d < .25) return;
   const v = Math.min(d, Math.max(WALK, d * .18));
   e.x += dx / d * v; e.y += dy / d * v; if (Math.abs(dx) > .3) e.flip = dx < 0; e.step += v; e.moving = true;
 }
+const LIVE_DELAY = 160;   // the least they're drawn behind; more on a choppy connection
 function liveTags(t, inView) {           // names over the heads of everyone playing live
   for (const e of people) {
     if (e.mode !== 'remote' || e.hidden || !inView(e.x, e.y, 20)) continue;
@@ -5966,10 +5994,12 @@ setInterval(() => {
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
   const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
   const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town' } : { x: 0, y: 0, h: 0, st: 'look' };
+  m.ts = Math.round(performance.now());
   const was = NET.sent, now = Date.now();
-  const moved = !was || was.st !== m.st || was.h !== m.h || Math.hypot(m.x - was.x, m.y - was.y) > .6;
+  const moved = !was || was.st !== m.st || was.h !== m.h || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
+  m.still = !!was && m.x === was.x && m.y === was.y;
   if (moved || now - NET.sentAt > 15000) { try { ws.send(JSON.stringify(m)); NET.sent = m; NET.sentAt = now; } catch (err) {} }
-}, 200);
+}, 125);
 setInterval(() => { const now = Date.now(); for (const [n, o] of NET.others) if (now - o.at > 45000) liveLeave(n); }, 5000);   // went quiet without saying goodbye
 document.addEventListener('visibilitychange', () => {        // a phone in a pocket shouldn't stay on the map
   if (document.hidden) { clearTimeout(NET.hideT); NET.hideT = setTimeout(() => { if (document.hidden) liveDrop(); }, 20000); }
