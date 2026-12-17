@@ -457,6 +457,15 @@
    "signature": "a canvas shoulder bag",
    "face": "from behind or in shadow",
    "auto": true
+  },
+  "David Martinez": {
+   "role": "Guard",
+   "skin": "fair skin",
+   "hair": "brown hair",
+   "outfit": "dark green jacket, dark brown pants, work gloves",
+   "signature": "a long wooden club",
+   "face": "from behind, shoulders squared to the fence",
+   "auto": true
   }
  },
  "places": {
