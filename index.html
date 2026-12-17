@@ -730,6 +730,15 @@ footer a{color:var(--muted)}
   .ctrls button{padding:6px 8px;font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){.pill .dot,.radio div:last-child span::after{animation:none}.tile .track i{transition:none}}
+.livebox{position:relative;pointer-events:auto;margin-right:auto;z-index:6;font:600 12px/1.2 'Chakra Petch',system-ui,sans-serif;color:#e8f4ff}
+.livebox .lb-pill{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(10,12,14,.78);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 10px 4px 8px;white-space:nowrap}
+.livebox .lb-pill i{width:8px;height:8px;border-radius:50%;background:#5ad16a;box-shadow:0 0 6px #5ad16a}
+.livebox .lb-pill span{color:#9aa7b2;font-weight:500}
+.livebox .lb-list{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:190px;max-width:calc(100vw - 30px);background:rgba(10,12,14,.9);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;max-height:40vh;overflow:auto}
+.livebox.open .lb-list{display:block}
+.livebox .lb-list p{margin:4px 0;display:flex;justify-content:space-between;gap:12px;cursor:pointer}
+.livebox .lb-list p span{font-weight:500;color:#9aa7b2}.livebox .lb-list .st-town{color:#f0b44a}.livebox .lb-list .st-camp{color:#5ad16a}
+.livebox .lb-list .lb-v{color:#9aa7b2;font-weight:500;cursor:default}
 </style>
 
 <header class="topbar gut">
@@ -4256,6 +4265,8 @@ function update() {
       npcStep(e); continue;
     } else if (e.mode === 'player') {
       continue;                                       // a visitor is steering this one (playStep below)
+    } else if (e.mode === 'remote') {
+      liveStep(e); continue;                          // another player, live, somewhere else (see LIVE)
     } else if (e.mode === 'defend') {
       continue;                                       // a studio defender holds their spot at the fence
     } else if (e.mode === 'run') {
@@ -4619,7 +4630,7 @@ function collectLights(inView) {
   for (const s of shots) { out.push([s.x1, s.y1, 10 + s.life * 4, .85, '255,220,140', true]); out.push([s.x2, s.y2, 9, .6, '255,200,120', true]); }
   // anyone out on a run carries a flashlight: a cone that points where they're walking and sways a little with each step
   // (a follower playing their survivor too, once they're out past the fence)
-  for (const e of people) if (!e.hidden && ((e.mode === 'run' && !(inFence(e.x, e.y) && e.wp >= (e.path || []).length)) || (e.mode === 'player' && !inFence(e.x, e.y)))) {   // home and standing still in the yard: the light goes off
+  for (const e of people) if (!e.hidden && ((e.mode === 'run' && !(inFence(e.x, e.y) && e.wp >= (e.path || []).length)) || ((e.mode === 'player' || e.mode === 'remote') && !inFence(e.x, e.y)))) {   // home and standing still in the yard: the light goes off
     const mx = e.x - (e.fpx ?? e.x), my = e.y - (e.fpy ?? e.y); e.fpx = e.x; e.fpy = e.y;
     if (Math.hypot(mx, my) > .02) { const t = Math.atan2(my, mx), d = t - (e.fh ?? t); e.fh = (e.fh ?? t) + Math.atan2(Math.sin(d), Math.cos(d)) * .15; }
     const an = (e.fh ?? (e.flip ? Math.PI : 0)) + Math.sin(frame * .05 + e.x * .3) * .12;
@@ -4722,6 +4733,7 @@ function draw() {
     }
   }
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
+  liveTags(performance.now() / 1000, inView);   // other players, live: names over their heads
   if (PLAY.on) { drawScav(inView); drawFish(inView); }   // the weapon on top, so a blow is never hidden behind the one it lands on
   drawCrows(inView);
   for (const p of parts) if (inView(p.x, p.y)) { f.globalAlpha = Math.min(1, p.life / 40) * .7; P(f, Math.round(p.x), Math.round(p.y), p.col); }
@@ -5881,6 +5893,105 @@ function acctRender() {
 }
 $('acctTop').addEventListener('click', acctOpen);
 acctRefresh();
+
+// ---- live: other players' survivors walk the map as they play, with their name over their head; an "online" list shows
+// who's on. Everyone joins one room on the server; only your own link puts you on the map (anyone else watches).
+// Each game still runs its own zombies: the room only passes along where people are. ?live=0 turns it off on this device,
+// and the Reel studio (an automated browser) never joins.
+const NET = { ws: null, as: null, on: !/[?&]live=0/.test(location.search) && (!navigator.webdriver || /[?&]liveapi=/.test(location.search)), others: new Map(), visitors: 0, sent: null, sentAt: 0, retry: 1000, gone: false, open: false };
+const LIVE_URL = (new URLSearchParams(location.search).get('liveapi') || SCAV_API.replace(/^http/, 'ws')) + '/live';
+function liveWant() { return ACCT.me && ACCT.key ? ACCT.me : ''; }
+function liveConnect() {
+  if (!NET.on || NET.gone || EPI.on || document.hidden) return;
+  const as = liveWant(); NET.as = as;
+  let ws; try { ws = new WebSocket(LIVE_URL + (as ? `?s=${encodeURIComponent(as)}&key=${encodeURIComponent(ACCT.key)}` : '')); } catch (err) { return; }
+  NET.ws = ws; NET.sent = null;
+  ws.onopen = () => { NET.retry = 1000; };
+  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (err) { return; } liveGot(m); };
+  ws.onclose = ev => {
+    if (NET.ws !== ws) return;
+    NET.ws = null; liveClear();
+    if (ev.code === 4000) { NET.gone = true; liveBox(); return; }      // signed in on another device: that one's on the map now
+    setTimeout(liveConnect, NET.retry); NET.retry = Math.min(30000, NET.retry * 2);
+  };
+}
+function liveDrop() { const w = NET.ws; NET.ws = null; if (w) try { w.close(); } catch (err) {} liveClear(); }
+function liveGot(m) {
+  if (EPI.on) return;
+  if (m.t === 'all') { liveClear(); for (const a of m.list) if (a.n !== NET.as) livePut(a); NET.visitors = m.visitors; }
+  else if (m.t === 'p') { if (m.n !== NET.as) livePut(m); }
+  else if (m.t === 'bye') liveLeave(m.n);
+  else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
+  liveBox();
+}
+// their survivor on your map: the same person who wanders the yard, handed over to the network while they play
+function livePut(a) {
+  const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, at: Date.now() }); NET.others.set(a.n, o);
+  const e = people.find(p => p.d && p.d.name === a.n);
+  if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
+  if (a.st === 'look' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
+  if (e.mode !== 'remote') { e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
+  e.rx = a.x; e.ry = a.y; e.hidden = !!a.h;
+}
+function liveLeave(n) { NET.others.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
+function liveRelease(e) {          // they stopped playing: back to their own life (in the yard they carry on; out in town they head home, off screen)
+  const sv = e.liveSaved || {}; e.liveSaved = null;
+  e.mode = sv.mode && sv.mode !== 'remote' && sv.mode !== 'player' ? sv.mode : 'wander'; e.wait = 60; e.hidden = false;
+  if (e.mode === 'wander') { [e.tx, e.ty] = yardSpot(); if (!inFence(e.x, e.y) || inHouse(e.x, e.y)) { e.inside = true; e.hidden = true; e.x = HOME.door[0]; e.y = HOME.door[1] + 1; } }
+  else { e.inside = !!sv.inside; e.hidden = !!sv.hidden; }
+}
+function liveClear() { for (const e of people) if (e.mode === 'remote') liveRelease(e); NET.others.clear(); NET.visitors = 0; liveBox(); }
+function liveStep(e) {             // glide toward where they last said they were (updates come a few times a second)
+  const dx = e.rx - e.x, dy = e.ry - e.y, d = Math.hypot(dx, dy);
+  if (d > 80) { e.x = e.rx; e.y = e.ry; return; }
+  if (d < .25) return;
+  const v = Math.min(d, Math.max(WALK, d * .18));
+  e.x += dx / d * v; e.y += dy / d * v; if (Math.abs(dx) > .3) e.flip = dx < 0; e.step += v; e.moving = true;
+}
+function liveTags(t, inView) {           // names over the heads of everyone playing live
+  for (const e of people) {
+    if (e.mode !== 'remote' || e.hidden || !inView(e.x, e.y, 20)) continue;
+    const nm = e.d.name.split(' ')[0].toUpperCase().replace(/[^A-Z0-9 ]/g, ''), w = textW(nm);
+    const X = Math.round(e.x - w / 2), Y = Math.round(e.y - 23);
+    P(f, X - 4, Y - 1, 'rgba(0,0,0,.65)', w + 6, 7);
+    P(f, X - 3, Y + 2, (t * 2 | 0) % 2 ? '#5ad16a' : '#3a9a48', 2, 2);
+    text(f, nm, X, Y, '#e8f4ff');
+  }
+}
+// send where you are a few times a second while you play (only when you've moved); once in a while otherwise
+setInterval(() => {
+  if (!NET.on || EPI.on) return;
+  if (!NET.ws && !document.hidden && !NET.gone) return;
+  if (NET.ws && NET.as !== liveWant()) { liveDrop(); liveConnect(); return; }    // just signed in (or out): rejoin as the right person
+  const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
+  const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
+  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town' } : { x: 0, y: 0, h: 0, st: 'look' };
+  const was = NET.sent, now = Date.now();
+  const moved = !was || was.st !== m.st || was.h !== m.h || Math.hypot(m.x - was.x, m.y - was.y) > .6;
+  if (moved || now - NET.sentAt > 15000) { try { ws.send(JSON.stringify(m)); NET.sent = m; NET.sentAt = now; } catch (err) {} }
+}, 200);
+setInterval(() => { const now = Date.now(); for (const [n, o] of NET.others) if (now - o.at > 45000) liveLeave(n); }, 5000);   // went quiet without saying goodbye
+document.addEventListener('visibilitychange', () => {        // a phone in a pocket shouldn't stay on the map
+  if (document.hidden) { clearTimeout(NET.hideT); NET.hideT = setTimeout(() => { if (document.hidden) liveDrop(); }, 20000); }
+  else { clearTimeout(NET.hideT); if (!NET.ws) { NET.retry = 1000; liveConnect(); } }
+});
+// the "online" pill on the map; tap it for who's on, tap a name to go to them
+function liveBox() {
+  let b = $('liveBox');
+  if (!b) { b = document.createElement('div'); b.id = 'liveBox'; b.className = 'livebox'; $('clock').after(b);
+    b.addEventListener('click', ev => { const nm = ev.target.closest('[data-live]');
+      if (nm) { const e = people.find(p => p.d && p.d.name === nm.dataset.live); if (e && !e.hidden && (e.mode === 'remote' || PLAY.e === e)) { setZoom(Math.max(zi, 4), e.x, e.y); centerOn(e.x, e.y); } return; }
+      b.classList.toggle('open'); }); }
+  const me = NET.as && NET.ws ? [{ n: NET.as, st: PLAY.on && PLAY.e && PLAY.e.d.name === NET.as ? (inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town') : 'look', you: 1 }] : [];
+  const list = [...me, ...NET.others.values()].sort((a, b) => LIVE_ORDER[a.st] - LIVE_ORDER[b.st] || a.n.localeCompare(b.n));
+  const n = list.length, v = NET.visitors;
+  b.hidden = !NET.on || (!NET.ws && !NET.gone);
+  b.innerHTML = `<button type="button" class="lb-pill"><i></i>${n} online${v ? ` <span>+${v} watching</span>` : ''}</button>
+    <div class="lb-list">${NET.gone ? '<p>You\u2019re playing on another device.</p>' : ''}${list.map(o => `<p data-live="${esc(o.n)}"><b>${esc(o.n)}${o.you ? ' (you)' : ''}</b><span class="st-${o.st}">${LIVE_WHERE[o.st]}</span></p>`).join('') || '<p>Nobody else is on right now.</p>'}${v ? `<p class="lb-v">${v} visitor${v === 1 ? '' : 's'} watching</p>` : ''}</div>`;
+}
+const LIVE_ORDER = { town: 0, camp: 1, look: 2 }, LIVE_WHERE = { town: 'out in town', camp: 'in camp', look: 'looking around' };
+setInterval(() => { if ($('liveBox') && $('liveBox').classList.contains('open')) liveBox(); }, 2000);
+setTimeout(liveConnect, 1500);
 function scavReset() { if (FISH.on || FISH.idle) fishEnd('', 0, true); if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
 // ---- infestations (the server keeps where; see the worker): searching one lets them out. Around one, they keep coming.
 function infestBurst(p, first) {
