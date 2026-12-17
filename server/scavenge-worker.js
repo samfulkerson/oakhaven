@@ -96,6 +96,7 @@ export default {
         const inf = infestPublic(await infest(env, game));
         return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), open, share: sh.name, next: sh.next, full: campFull(t.camp, open), first: !!who && !(t.per[who] || 0) });
       }
+      if (req.method === 'GET' && path === '/live') return live(req, url, env);   // the town, live: who's on and where (see Room below)
       if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
@@ -418,3 +419,54 @@ async function verify(key, token) {
 }
 function b64(bytes) { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+
+// ---- live: everyone on the site joins one room and sees the others' survivors move around the map, live.
+// Only a survivor's own link puts them on the map; anyone else joins as a visitor who watches (they're counted, not shown).
+// Each player's game still runs its own zombies: the room only passes along where people are.
+async function live(req, url, env) {
+  if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected a websocket', { status: 426 });
+  if (!env.ROOM) return new Response('live is off', { status: 503 });
+  let who = '';
+  const s = url.searchParams.get('s') || '', k = url.searchParams.get('key') || '';
+  if (s && k) {
+    const lv = await env.SCAV.get('lv:' + s), l = await verify(await signingKey(env), k);
+    if (lv != null && l && l.k === 'l' && l.n === s && l.v === +lv) who = s;
+  }
+  const h = new Headers(req.headers); h.set('X-Who', who);
+  return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
+}
+const LIVE_ST = ['town', 'camp', 'look'];
+export class Room {
+  constructor(ctx) { this.ctx = ctx; }
+  open() { return this.ctx.getWebSockets().filter(w => w.readyState === 1); }
+  cast(msg, skip) { const m = JSON.stringify(msg); for (const w of this.open()) if (w !== skip) { try { w.send(m); } catch (err) {} } }
+  roster() { const out = [], seen = new Set(); let v = 0;
+    for (const w of this.open()) { const a = w.deserializeAttachment() || {}; if (!a.n) { v++; continue; } if (!seen.has(a.n)) { seen.add(a.n); out.push(a); } }
+    return { list: out, visitors: v }; }
+  async fetch(req) {
+    const who = req.headers.get('X-Who') || '';
+    const [c, s] = Object.values(new WebSocketPair());
+    if (who) for (const w of this.ctx.getWebSockets(who)) { try { w.close(4000, 'playing on another device'); } catch (err) {} }   // one device per survivor
+    this.ctx.acceptWebSocket(s, who ? [who] : []);
+    const me = { n: who, st: 'look', x: 0, y: 0, h: 0 };
+    s.serializeAttachment(me);
+    s.send(JSON.stringify({ t: 'all', me: who, ...this.roster() }));
+    this.cast(who ? { t: 'p', ...me } : { t: 'v', visitors: this.roster().visitors }, s);
+    return new Response(null, { status: 101, webSocket: c });
+  }
+  webSocketMessage(ws, raw) {
+    const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > 200) return;
+    let m; try { m = JSON.parse(raw); } catch (err) { return; }
+    const num = v => Math.max(0, Math.min(4000, Math.round(+v * 10) / 10 || 0));
+    a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
+    ws.serializeAttachment(a);
+    this.cast({ t: 'p', ...a }, ws);
+  }
+  webSocketClose(ws, code) { this.gone(ws, code); }
+  webSocketError(ws) { this.gone(ws, 0); }
+  gone(ws, code) {
+    const a = ws.deserializeAttachment() || {};
+    if (a.n) { if (code !== 4000 && !this.open().some(w => w !== ws && (w.deserializeAttachment() || {}).n === a.n)) this.cast({ t: 'bye', n: a.n }, ws); }
+    else this.cast({ t: 'v', visitors: this.roster().visitors - (ws.readyState === 1 ? 1 : 0) }, ws);
+  }
+}
