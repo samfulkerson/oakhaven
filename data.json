@@ -365,7 +365,7 @@
      "keep": true
     }
    ],
-   "outings": 5,
+   "outings": 6,
    "locker": [
     {
      "kind": "pack",
@@ -505,7 +505,7 @@
    "bio": "Javier was a soldier left behind from the evacuation, and he still wears his gas mask like the war never ended.",
    "joined": 7,
    "day_outings": 4,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "weapon",
@@ -6147,7 +6147,9 @@
      "kind": "run",
      "difficulty": "easy",
      "squad": [
-      "Ben"
+      "Ben",
+      "Asa",
+      "Javier"
      ],
      "results": [
       {
@@ -6155,6 +6157,16 @@
        "ig": "bennyliebs",
        "outcome": "injured",
        "detail": "hurt clearing the infestation, out until Day 43"
+      },
+      {
+       "name": "Asa",
+       "ig": "asa_von_carstein",
+       "outcome": "ok"
+      },
+      {
+       "name": "Javier",
+       "ig": "javimty97",
+       "outcome": "ok"
       }
      ],
      "mission_status": null
