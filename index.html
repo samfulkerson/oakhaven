@@ -154,6 +154,8 @@ canvas#world.dragging{cursor:grabbing}
 .cboard .tickets .kraft{--p:#d9b98a;background-image:radial-gradient(rgba(90,60,30,.18) 1px, transparent 1.4px);background-size:5px 5px}
 .cboard .tickets .blue{--p:#cfe3f1}
 .cboard .tickets .mint{--p:#d6efcf}
+.cboard .tickets .blood{--p:#e9c2b8}
+.cboard .info ol.kl{margin:2px 0 8px;padding-left:26px}.cboard .info ol.kl li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(31,42,68,.22)}.cboard .info ol.kl li span{font-weight:700;color:var(--red,#b3261e)}.cboard .info ol.kl li.me b{text-decoration:underline 1.5px}
 .cboard .sheet.infow,.cboard .info{font-size:19px;line-height:23px}
 .cboard .info h4{font:700 22px/1 "Caveat",var(--f-body);margin:16px 0 4px;color:var(--red,#b3261e);text-decoration:underline 1.5px;text-underline-offset:3px}
 .cboard .info ul{margin:0 0 4px;padding-left:20px}.cboard .info li{margin:2px 0}
@@ -498,6 +500,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui,.playui *,body.playing,body.playing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* holding REEL / HIT never selects the word or pops up Copy */
 .playui .phud{position:absolute;left:50%;top:46px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto}
 .playui .hp{width:120px;height:10px;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
+.playui .pkills{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.04em;color:#e9d9b0;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:2px 6px;white-space:nowrap;text-shadow:0 1px 2px #000}
 .playui .hp i{display:block;height:100%;width:100%;background:#7fbf6a;transition:width .15s}
 .playui .who{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);text-shadow:0 1px 2px #000}
 .playui .pstop{white-space:nowrap;font-family:var(--f-head);font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:rgba(10,13,15,.85);color:var(--fg);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:6px 10px;cursor:pointer}
@@ -831,7 +834,7 @@ footer a{color:var(--muted)}
             <button type="button" class="playbtn" id="playBtn" hidden>▶ Play as <span></span></button>
             <div class="playui" id="playUI" hidden>
               <div class="hurt" id="pHurt"></div>
-              <div class="phud"><span class="who" id="pWho"></span><div class="hp" aria-label="Health"><i id="pHp"></i></div><button type="button" class="pstop" id="pStop">✕ Stop</button></div>
+              <div class="phud"><span class="who" id="pWho"></span><div class="hp" aria-label="Health"><i id="pHp"></i></div><span class="pkills" id="pKills" hidden title="Zombies you have put down today"></span><button type="button" class="pstop" id="pStop">✕ Stop</button></div>
               <div class="stick" id="pStick" aria-label="Move"><b></b></div>
               <div class="pinfo"><span id="pPerk"></span><span id="pRuns"></span><span id="pCarry"></span></div>
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
@@ -876,6 +879,7 @@ footer a{color:var(--muted)}
                   <button type="button" role="tab" class="blue" data-sheet="runs" style="--r:2.5deg"><i class="tk y"></i>Runs</button>
                   <button type="button" role="tab" class="pink" data-sheet="swaps" style="--r:-2deg"><i class="tk g"></i>Swaps</button>
                   <button type="button" role="tab" class="mint" data-sheet="info" style="--r:1.5deg"><i class="tk b"></i>Info</button>
+                  <button type="button" role="tab" class="blood" data-sheet="kills" style="--r:-2.5deg"><i class="tk w"></i>Kills</button>
                 </div>
                 <div class="paper"><i class="tk l w"></i><i class="tk r"></i>
                 <div class="sheet" id="cbSheet" role="tabpanel">
@@ -884,6 +888,7 @@ footer a{color:var(--muted)}
                   <div data-sheet="field" hidden><h3>Out there <small id="cbFieldNote"></small></h3></div>
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
+                  <div data-sheet="kills" hidden class="info"><h3>Kill count <small id="cbKillNote"></small></h3><div id="killBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="info" hidden class="info"><h3>Info <small>· how it all works, written down by Felipe</small></h3>
                     <h4>Your runs</h4>
                     <ul><li><b>3 runs a day</b> that count, with your own link. They reset at the nightly.</li>
@@ -4084,7 +4089,7 @@ function melee(from, target, hitChance) {
   const w = from.look && !from.look.zombie && weaponPix(from.look);
   if (w && w.px.length) from.swingT = SWING;
   else swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
-  if (rand() < hitChance && --target.hp <= 0) target.dying = 1;
+  if (rand() < hitChance && --target.hp <= 0) { target.dying = 1; if (typeof killAdd === 'function' && from === PLAY.e) killAdd(); }
 }
 function line(c, x0, y0, x1, y1, col) {
   x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
@@ -5682,7 +5687,7 @@ function stopPlay() {
   document.body.classList.remove('playing');
   if (FISH.on || FISH.idle) fishEnd('', 0, true);
   if (!PLAY.on) return;
-  const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset();
+  const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset(); killFlush(); killHud();
   if (e.mode === 'player') {                       // hand them back: in the yard they just carry on; out in town they head home (off screen)
     e.mode = PLAY.saved && PLAY.saved.mode !== 'player' && PLAY.saved.mode !== 'run' ? PLAY.saved.mode : 'wander';
     if (e.mode === 'wander') { e.wait = 60; [e.tx, e.ty] = yardSpot(); if (inHouse(e.x, e.y) || inDoorway(e.x, e.y)) { e.inside = true; e.hidden = true; e.ix = e.x; e.iy = Math.min(e.y, INSIDE_HOME.y + 20); e.x = HOME.door[0]; e.y = HOME.door[1] + 1; }
@@ -5745,9 +5750,9 @@ function playShoot() {
   const close = td < g.range * .5, hit = rand() < (close ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
   const ty = t.y - (t.brute ? Math.round(6 * BRUTE_SC) : 6);
   shots.push({ x1: e.x + (e.flip ? -3 : 3), y1: e.y - 7, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5 });
-  if (hit) { t.hp -= g === GUNS.pistol ? 2 : 3; if (t.hp <= 0) t.dying = 1; }
+  if (hit) { t.hp -= g === GUNS.pistol ? 2 : 3; if (t.hp <= 0) { t.dying = 1; killAdd(); } }
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
-    shots.push({ x1: e.x + (e.flip ? -3 : 3), y1: e.y - 7, x2: z.x, y2: z.y - 6, life: 4 }); if ((z.hp -= 2) <= 0) z.dying = 1; break;
+    shots.push({ x1: e.x + (e.flip ? -3 : 3), y1: e.y - 7, x2: z.x, y2: z.y - 6, life: 4 }); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(); } break;
   }
   const loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1));
   PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 3500, reach: loud };
@@ -6316,6 +6321,7 @@ function cbSheet(key) {
   document.querySelectorAll('#cbSheet > [data-sheet]').forEach(d => d.hidden = d.dataset.sheet !== key);
   $('cbSheet').scrollTop = 0; CB.sheet = key;
   if (key === 'swaps' && typeof swLoad === 'function') swLoad();
+  if (key === 'kills' && typeof killLoad === 'function') killLoad();
   if (key === 'stock' && typeof scavLeftLoad === 'function') scavLeftLoad();
 }
 function openBoard(key) { cbMove(); $('cbHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Tap outside the board to put it down' : 'Esc or E to put it down'; cbSheet(key || CB.sheet || 'vote'); $('cboard').hidden = false; CB.open = true; ovSync(); if (PLAY.on) PLAY.keys.clear(); setTimeout(() => $('cbClose').focus(), 0); }
@@ -6880,9 +6886,50 @@ async function scavLivePoll() {
     SCAV.week = [ws, ws + 6];
     const all = await Promise.all(days.map(d => scavCall('/totals?day=' + d).catch(() => null)));
     SCAV.board = { today: (all[0] && all[0].day === DATA.day && all[0].runs) || [], week: all.flatMap(t => (t && t.runs) || []) };
+    await killLoad();
     scavBoard();
   } catch (err) {}
 }
+// ---- zombie kills: each player's own game counts the ones they put down (playing their own survivor, with their own link)
+// and sends the count to the server every so often. The server keeps today's and all-time totals; the board shows the leaders.
+const KILLS = { n: 0, today: null, busy: false, board: null };
+function killMine() { return !!(PLAY.on && PLAY.e && ACCT.key && ACCT.me && ACCT.me === PLAY.e.d.name); }
+function killAdd() { if (!killMine()) return; KILLS.n++; if (KILLS.today != null) KILLS.today++; killHud(); }
+function killHud() {
+  const el = $('pKills'); if (!el) return;
+  const on = killMine(); el.hidden = !on;
+  if (on) el.textContent = `🧟 ${KILLS.today != null ? KILLS.today : KILLS.n} today`;
+}
+async function killFlush(keep) {
+  if (!KILLS.n || KILLS.busy || !ACCT.key || !ACCT.me) return;
+  const n = Math.min(KILLS.n, 80); KILLS.busy = true; KILLS.n -= n;
+  try {
+    const r = await fetch(SCAV_API + '/kills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ survivor: ACCT.me, key: ACCT.key, n }), keepalive: !!keep }).then(x => x.json());
+    if (r && r.today != null) { KILLS.today = r.today + KILLS.n; killHud(); }
+    else if (!(r && r.why === 'owned')) KILLS.n += n;            // the server didn't take them: try again later
+  } catch (err) { KILLS.n += n; }
+  KILLS.busy = false;
+}
+async function killLoad() {
+  try {
+    const r = await fetch(SCAV_API + '/kills?day=' + DATA.day).then(x => x.json());
+    if (!r || r.day !== DATA.day) return;
+    KILLS.board = r; killSheet();
+    if (ACCT.me && KILLS.today == null) { KILLS.today = (r.today[ACCT.me] || 0) + KILLS.n; killHud(); }
+  } catch (err) {}
+}
+function killSheet() {                             // the Kills sheet on the camp board
+  const K = KILLS.board, el = $('killBody'); if (!el || !K) return;
+  const top = (m, n) => Object.entries(m || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const list = l => `<ol class="kl">${l.map(([w, v]) => `<li${w === ACCT.me ? ' class="me"' : ''}><b>${esc(w)}</b><span>${v}</span></li>`).join('')}</ol>`;
+  const t = top(K.today, 10), a = top(K.all, 10), camp = Object.values(K.today || {}).reduce((x, v) => x + v, 0), ever = Object.values(K.all || {}).reduce((x, v) => x + v, 0);
+  $('cbKillNote').textContent = camp ? `· ${camp} put down today` : '';
+  el.innerHTML = `<h4>Today</h4>` + (t.length ? list(t) : '<p class="hand">Nobody has put one down yet today.</p>')
+    + `<h4>All time</h4>` + (a.length ? list(a) + `<p class="hand">${ever} put down since the count started.</p>` : '<p class="hand">The count starts now.</p>')
+    + `<p class="hand key">Every zombie you drop while playing your own survivor, with your own link, counts. Swings and shots both count. It resets at the nightly; all time doesn't.</p>`;
+}
+setInterval(() => killFlush(), 20000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) killFlush(true); });
 // today's top scavengers (counted runs only), under the stockpile
 function scavBoard() {
   const B = SCAV.board || { today: [], week: [] }, tab = SCAV.boardTab || 'today', runs = B[tab], by = {};
