@@ -409,11 +409,7 @@
      "name": "Fire axe",
      "icon": "axe"
     }
-   ],
-   "status": "injured",
-   "injury": "burned hands",
-   "injured_until": 44,
-   "injured_on": 41
+   ]
   },
   {
    "name": "Jeremy",
@@ -6129,8 +6125,7 @@
       {
        "name": "Mateen",
        "ig": "mateenegml",
-       "outcome": "injured",
-       "detail": "burned hands, out until Day 44"
+       "outcome": "ok"
       },
       {
        "name": "Toast",
