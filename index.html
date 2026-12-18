@@ -153,6 +153,19 @@ canvas#world.dragging{cursor:grabbing}
 .cboard .tickets .card{--p:#fbfaf4;background-image:linear-gradient(#e4707a,#e4707a) 0 9px/100% 1px no-repeat, repeating-linear-gradient(transparent 0 12px, rgba(90,140,200,.35) 12px 13px)}
 .cboard .tickets .kraft{--p:#d9b98a;background-image:radial-gradient(rgba(90,60,30,.18) 1px, transparent 1.4px);background-size:5px 5px}
 .cboard .tickets .blue{--p:#cfe3f1}
+.cboard .tickets .mint{--p:#d6efcf}
+.cboard .sheet.infow,.cboard .info{font-size:19px;line-height:23px}
+.cboard .info h4{font:700 22px/1 "Caveat",var(--f-body);margin:16px 0 4px;color:var(--red,#b3261e);text-decoration:underline 1.5px;text-underline-offset:3px}
+.cboard .info ul{margin:0 0 4px;padding-left:20px}.cboard .info li{margin:2px 0}
+.cboard .info b{font-weight:700;color:#14203a}
+.cboard .info ul.cols{columns:2;column-gap:22px}
+.cboard .info table{border-collapse:collapse;font-size:17px;line-height:20px;margin:4px 0 6px;width:100%}
+.cboard .info th{font-weight:700;text-align:left;padding:2px 6px;border-bottom:1.5px solid rgba(31,42,68,.5)}
+.cboard .info td{padding:3px 6px;border-bottom:1px dashed rgba(31,42,68,.25);vertical-align:top}
+.cboard .info td:first-child{font-weight:700}
+.cboard .info td small{font-size:14px;color:var(--pencil,#6a6458)}.cboard .info td:not(:first-child),.cboard .info th{white-space:nowrap}
+@media (max-width:640px){.cboard .info ul.cols{columns:1}.cboard .info table{font-size:14px;line-height:17px;margin-left:-14px;width:calc(100% + 14px)}.cboard .info th,.cboard .info td{padding:2px 1px}.cboard .info td small{font-size:11px}}
+.cboard .info .key{font-size:16px;line-height:20px;margin:2px 0 4px;color:var(--pencil,#6a6458)}
 .cboard .paper{position:relative;min-height:0;display:flex;transform:rotate(-.35deg);margin:6px 4px 0}
 .cboard .paper::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:6px;height:30px;box-shadow:0 14px 16px rgba(0,0,0,.5);transform:skewY(-1deg)}
 .cboard .paper > .tk.l{left:14px;top:-6px}.cboard .paper > .tk.r{right:14px;top:-6px}
@@ -862,6 +875,7 @@ footer a{color:var(--muted)}
                   <button type="button" role="tab" class="kraft" data-sheet="field" style="--r:-1.5deg"><i class="tk g"></i>Out there</button>
                   <button type="button" role="tab" class="blue" data-sheet="runs" style="--r:2.5deg"><i class="tk y"></i>Runs</button>
                   <button type="button" role="tab" class="pink" data-sheet="swaps" style="--r:-2deg"><i class="tk g"></i>Swaps</button>
+                  <button type="button" role="tab" class="mint" data-sheet="info" style="--r:1.5deg"><i class="tk b"></i>Info</button>
                 </div>
                 <div class="paper"><i class="tk l w"></i><i class="tk r"></i>
                 <div class="sheet" id="cbSheet" role="tabpanel">
@@ -870,6 +884,56 @@ footer a{color:var(--muted)}
                   <div data-sheet="field" hidden><h3>Out there <small id="cbFieldNote"></small></h3></div>
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
+                  <div data-sheet="info" hidden class="info"><h3>Info <small>· how it all works, written down by Felipe</small></h3>
+                    <h4>Your runs</h4>
+                    <ul><li><b>3 runs a day</b> that count, with your own link. They reset at the nightly.</li>
+                    <li>Up to <b>8 searches</b> a run. A search takes about 4 seconds (a Scavenger's, about 2½).</li>
+                    <li>You can carry <b>3 finds</b> in your arms. A <b>daypack</b> holds 4, a <b>hiking pack</b> 5, a <b>military rucksack</b> 6.</li>
+                    <li>Every find you carry slows you <b>4%</b>, down to 70% of your speed at most. Fish on the stringer count half.</li>
+                    <li>Walk it back through the gate to bank it.</li>
+                    <li><b>Infested</b> buildings pay <b>double</b>, but the first search lets 12 of the dead out (3 of them runners), and every search after, 6 more.</li></ul>
+                    <h4>What a search turns up</h4>
+                    <table><tr><th></th><th>Food</th><th>Water</th><th>Meds</th><th>Scrap</th><th>Ammo</th><th>Nothing</th></tr>
+                    <tr><td>Medical</td><td>15%<br><small>×1</small></td><td>25%<br><small>×1</small></td><td>35%<br><small>×1</small></td><td>–</td><td>–</td><td>25%</td></tr>
+                    <tr><td>Stores</td><td>40%<br><small>×1–3</small></td><td>30%<br><small>×1–2</small></td><td>10%<br><small>×1</small></td><td>5%<br><small>×1</small></td><td>–</td><td>15%</td></tr>
+                    <tr><td>Other</td><td>25%<br><small>×1–2</small></td><td>20%<br><small>×1–2</small></td><td>–</td><td>20%<br><small>×1–2</small></td><td>15%<br><small>×2–4</small></td><td>20%</td></tr></table>
+                    <p class="hand key"><b>Medical:</b> pharmacy, hospital, fire station. <b>Stores:</b> diner, market, mall, gas station, farm, greenhouse, hunting shop. <b>Other:</b> houses and everywhere else.</p>
+                    <h4>Rare finds</h4>
+                    <ul><li>Every search has a <b>1 in 40</b> chance of real gear, at most one per run. The whole camp can find <b>2 a day</b>.</li>
+                    <li>What it is: crowbar 30% · machete 20% · fire axe 15% · boat hook 10% · Kevlar vest 10% · revolver 10% · hunting rifle 5%.</li>
+                    <li><b>Backpacks</b> are their own find: <b>1 in 25</b> searches, up to <b>4 a day</b> camp-wide. Daypack 60% · hiking pack 30% · rucksack 10%, and you only ever find one bigger than yours.</li>
+                    <li>A <b>found note</b> from the townspeople turns up about once a day for the whole camp.</li>
+                    <li>A second of something you already own goes in your footlocker as a spare, to trade or give away.</li></ul>
+                    <h4>Gear: what it does</h4>
+                    <ul><li><b>Revolver:</b> 6 rounds. Up close it nearly always drops one; further out, about 60%.</li>
+                    <li><b>Hunting rifle:</b> 5 rounds, the longest reach, slower between shots.</li>
+                    <li><b>Shotgun:</b> 5 rounds, short range; the spread can drop a second one behind the first.</li>
+                    <li>Your rounds are your own, not the camp's, and they refill every morning. Sharpshooters get 2 extra. A gunshot is loud: it pulls the dead in from all around.</li>
+                    <li><b>Hand weapons</b> (crowbar, machete, axes, boat hook) all hit the same when you play; they change how you look. On the camp's missions a hand weapon cuts the chance of dying by 15% and of getting hurt by 10%.</li>
+                    <li><b>Kevlar vest:</b> on missions, 40% less chance of getting hurt or killed. Weapons and armor also help hold the fence on horde night.</li></ul>
+                    <h4>Staying alive out there</h4>
+                    <ul><li>You have <b>10 health</b> (Guards 15, Engineers and Builders 12). A bite lands 70% of the time and takes 1; a big one, or any bite on horde night, takes 2.</li>
+                    <li><b>At night</b> the dead notice you from further away, move faster, and bite more often (+15%). On <b>horde night</b> they come from every direction, and now and then something big.</li>
+                    <li>Go down and you wake up in the yard, and <b>you drop everything you were carrying</b>, rare finds too. Back in camp you heal on your own.</li></ul>
+                    <h4>Your job's edge when you play</h4>
+                    <ul class="cols"><li>Scout: 30% faster</li><li>Decoy: 20% faster, noticed sooner</li><li>Guard: 15 health</li><li>Sharpshooter: longer reach, quicker swings</li><li>Gunsmith, Mechanic: never miss</li><li>Scavenger: faster searches</li><li>Engineer, Builder: 12 health, heal fast at camp</li><li>Medic, EMT: heal out there</li><li>Radio Operator: noticed later</li><li>Farmer, Chef: bitten less</li></ul>
+                    <h4>Fishing</h4>
+                    <ul><li><b>15 casts</b> a run, and the stringer holds <b>5 fish</b>.</li>
+                    <li>Bay: nothing 15% · 1 food 40% · 2 food 30% · 3 food 12% · a tackle box with shells 3%. Pond: nothing 8% · 1 food 45% · 2 food 33% · 3 food 14%.</li>
+                    <li>13 kinds of fish. About 1 cast in 30 is a trophy. <b>1 fish in 500 comes up shiny</b>: a different colour, huge, and +6 food.</li></ul>
+                    <h4>The camp's daily limit</h4>
+                    <ul><li>The camp can take in <b>15 food, 10 water, 20 ammo, 3 medicine and 10 scrap</b> a day from runs. Past that, finds stop counting.</li>
+                    <li>It opens in four parts (Central time): a quarter at <b>6am</b>, half by <b>noon</b>, three quarters by <b>5pm</b>, all of it at <b>10pm</b>.</li>
+                    <li>Your <b>first run</b> of the day always banks up to 3 finds, even when the camp's full.</li></ul>
+                    <h4>Footlockers and swaps</h4>
+                    <ul><li>Your footlocker holds <b>3 spare items</b>. When it's full, extras go to the camp's surplus crate.</li>
+                    <li><b>One trade a day.</b> Giving something away uses the giver's trade, not the one who gets it. Posts stay up 7 days, and deals go through at the nightly.</li></ul>
+                    <h4>The camp's missions (the daily vote)</h4>
+                    <table><tr><th></th><th>Hurt</th><th>Killed</th><th>Squad</th><th>Nights</th></tr>
+                    <tr><td>Easy</td><td>6%</td><td>0.5%</td><td>1</td><td>2</td></tr><tr><td>Medium</td><td>12%</td><td>2%</td><td>3</td><td>3</td></tr>
+                    <tr><td>Hard</td><td>20%</td><td>5%</td><td>4</td><td>5</td></tr><tr><td>Deadly</td><td>30%</td><td>12%</td><td>6</td><td>7</td></tr></table>
+                    <p class="hand">A Medic on the squad halves the chance of dying. A Sharpshooter cuts both by a quarter.</p>
+                  </div>
                 </div></div>
                 <div class="hint" id="cbHint">Esc or E to put it down</div>
               </div>
