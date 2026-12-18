@@ -4,7 +4,7 @@
  "followers": 134,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 42. The horde hits tonight, and we have two days of food and water left. Smoke is rising over Fort Corran. Where do we go?",
+  "q": "Day 42. The horde hits tonight, and we have two days of food and water left. Where do we go?",
   "opts": [
    [
     "MALL",
@@ -21,14 +21,14 @@
     "🎡"
    ],
    [
-    "FORT",
+    "RADIO",
     0,
-    "Deadly. Rear gate from Dottie's binder. Smoke's been rising inside.",
-    "fort",
-    ""
+    "Medium. Power the KOAK tower and go on the air, and find out who keeps saying three words on 88.1.",
+    "radio",
+    "📡"
    ]
   ],
-  "how": "Comment MALL, FAIR or FORT (or its emoji) on the Day 42 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment MALL, FAIR or RADIO (or its emoji) on the Day 42 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -1747,12 +1747,13 @@
    "reward": "Military supplies and a helicopter",
    "name": "Fort Corran",
    "area": "Eastside",
-   "from_day": 35,
+   "from_day": 999,
    "risk": [
     0.2,
     0.05
    ],
-   "binder": "Dottie's binder: the bus route and the rear vehicle gate. Hard instead of deadly. And look for Gene."
+   "binder": "Dottie's binder: the bus route and the rear vehicle gate. Hard instead of deadly. And look for Gene.",
+   "held": "Held back by Sam: Fort Corran stays off the ballot until the Patient Zero research sends the camp there."
   },
   {
    "poi": "radio",
@@ -1884,7 +1885,9 @@
    ],
    "goal": "Get through the inner fence and open the three ammo bunkers. One door is already hanging open.",
    "crew": "6 fighters + bolt cutters",
-   "reward": "Rifles, ammunition and body armor for every runner"
+   "reward": "Rifles, ammunition and body armor for every runner",
+   "from_day": 999,
+   "held": "Held back by Sam: Fort Corran stays off the ballot until the Patient Zero research sends the camp there."
   },
   {
    "name": "The Black Hawk",
@@ -1896,7 +1899,9 @@
    ],
    "goal": "Refuel the helicopter on the east pad and get its rotor turning.",
    "crew": "1 pilot + 2 mechanics + aviation fuel from the airport",
-   "reward": "Air scouting over the whole map"
+   "reward": "Air scouting over the whole map",
+   "from_day": 999,
+   "held": "Held back by Sam: Fort Corran stays off the ballot until the Patient Zero research sends the camp there."
   },
   {
    "name": "Smoke inside the fort",
@@ -1908,7 +1913,9 @@
    ],
    "goal": "Somebody keeps a fire burning in the motor pool. Find out who before the horde does.",
    "crew": "2 scouts",
-   "reward": "A new survivor, or a warning"
+   "reward": "A new survivor, or a warning",
+   "from_day": 999,
+   "held": "Held back by Sam: Fort Corran stays off the ballot until the Patient Zero research sends the camp there."
   },
   {
    "name": "The big top",
