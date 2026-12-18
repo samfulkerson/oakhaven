@@ -2,6 +2,24 @@
   "note": "The Oakhaven scrapbook: every camera roll from every mission. Newest first. Each photo lives in scrapbook/<id>-<n>.jpg (1080x1350) with a 432x540 copy in scrapbook/thumbs/. 'who' lists the survivors in a photo; a photo without 'who' counts everyone in the roll's crew.",
   "rolls": [
     {
+      "id": "day40-terminal",
+      "day": 40,
+      "place": "The airport terminal",
+      "by": "Mateen",
+      "crew": ["Steve", "Krys", "Toast"],
+      "intro": "A HARD three-night mission to clear the airport terminal. Mateen went in with the squad and kept the camera in his coat.",
+      "outro": "Krys's hands were burned in the baggage-hall fire. One more night inside, and the horde hits the fence tomorrow.",
+      "photos": [
+        {"time": "09:52", "note": "Day 40. Walking in. The tail of the crashed jet sticks up over the roof."},
+        {"time": "10:31", "who": ["Toast"], "note": "The check-in hall. Toast went first."},
+        {"time": "14:18", "who": ["Krys"], "note": "Down the concourse. Krys didn't miss."},
+        {"time": "21:40", "who": ["Steve"], "note": "First night, camped at a gate. Steve counting gauze."},
+        {"time": "10:47", "who": ["Krys", "Toast"], "note": "Day 41. The baggage hall below was full of them. Krys poured jet fuel down the chute. It caught faster than anyone thought."},
+        {"time": "15:26", "who": ["Krys", "Steve"], "note": "Both hands burned. Krys is out until Day 43."},
+        {"time": "18:58", "who": ["Toast"], "note": "One more night. The horde hits the fence tomorrow."}
+      ]
+    },
+    {
       "id": "day32-freight",
       "day": 32,
       "place": "The freight yard, and Seaview pier",
