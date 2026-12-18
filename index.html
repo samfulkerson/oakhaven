@@ -283,6 +283,11 @@ canvas#world.dragging{cursor:grabbing}
 @keyframes rnew{50%{box-shadow:0 0 0 3px rgba(120,220,100,.25)}}
 .legend .go{font:inherit;font-size:12.5px;color:var(--fg);background:var(--panel-3);border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;cursor:pointer}
 .legend .go:hover{border-color:var(--accent)}
+.legend .campgo{flex-wrap:wrap;width:100%;gap:6px}
+.legend .campgo .lbl{font-style:normal}
+.legend .go .lg{display:inline}
+.legend .go{white-space:nowrap;line-height:1.5}
+@media (max-width:640px){.legend{gap:6px 14px}.legend .campgo{gap:7px}.legend .campgo{display:grid;grid-template-columns:repeat(3,1fr)}.legend .campgo .lbl{grid-column:1/-1}.legend .go{font-size:13px;padding:6px 4px;text-align:center}.legend .go .lg{display:none}}
 /* the scrapbook: a leather album; pages are kraft cardstock with prints, washi tape, stamps and handwriting */
 .bk{--pw:min(470px, 45.5vw, calc((100vh - 150px) * .72));position:relative;width:calc(var(--pw) * 2);height:calc(var(--pw) / .72);perspective:2600px;
   padding:0;border-radius:6px;box-shadow:0 0 0 12px #3a2416, 0 0 0 13px #1e120a, 0 0 0 16px #4a2e1c, 0 26px 60px rgba(0,0,0,.7)}
@@ -923,7 +928,7 @@ footer a{color:var(--muted)}
           </div>
         </div>
         <div class="legend">
-          <span>In the camp: <button type="button" class="go" data-go="board">📌 Board by the gate</button><button type="button" class="go" data-go="radio">📻 Radio on Sam's desk</button><button type="button" class="go" data-go="book">📖 Scrapbook on the shelf</button><button type="button" class="go" data-go="map">🗺️ Map table</button><button type="button" class="go" data-go="gen">⚡ Generator</button><button type="button" class="go" data-go="nb">📓 Notebook</button></span>
+          <span class="campgo"><i class="lbl">In the camp:</i> <button type="button" class="go" data-go="board">📌 Board<span class="lg"> by the gate</span></button><button type="button" class="go" data-go="radio">📻 Radio<span class="lg"> on Sam's desk</span></button><button type="button" class="go" data-go="book">📖 Scrapbook<span class="lg"> on the shelf</span></button><button type="button" class="go" data-go="map">🗺️ Map<span class="lg"> table</span></button><button type="button" class="go" data-go="gen">⚡ Generator</button><button type="button" class="go" data-go="nb">📓 Notebook</button></span>
           <span><kbd>Drag</kbd> pan the city</span>
           <span><kbd>Map</kbd> see the whole world</span>
           <span><kbd>Zoom in</kbd> on the laundromat to see inside</span>
