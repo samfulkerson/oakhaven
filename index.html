@@ -6737,8 +6737,9 @@ function fishStep(e, moving, held) {
       SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.fish ? `${r.fish.lb} LB · +${r.amt} FOOD` : r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
       if (r.fish && run) (run.catches = run.catches || []).push(r.fish);
       if (r.fish) fishCard(r.fish, r.amt);
-      if (r.gear && run) { run.gear = r.gear; scavToast(`Rare find on the line: a ${r.gear.name.toLowerCase()}!`, 4200); }
+      if (r.gear && run) { run.gear = r.gear; SCAV.floats.push({ x: e.x, y: e.y - 26, s: `RARE: ${r.gear.name.toUpperCase()}`, col: '#ff9a3c', life: 220 }); }
       const n = run ? run.stringer.length : 0;
+      if (r.gear && run) return fishEnd(`Rare find on the line: a ${r.gear.name.toLowerCase()}! Get it home and it's ${PLAY.e.d.name}'s for good.`, 6000);   // don't let the catch message cover it
       return fishEnd((r.item ? `You landed ${what}!` : `You reeled in ${what}.`) + (n >= STRINGER ? ' Your stringer is full: take them home.' : r.item === 'Food' ? ` ${n} of ${STRINGER} on the stringer.` : ''), 3800);
     }
   }

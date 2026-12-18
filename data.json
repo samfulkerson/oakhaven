@@ -890,6 +890,11 @@
      "kind": "pack",
      "name": "Daypack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
     }
    ],
    "look": {
@@ -954,6 +959,11 @@
     }
    ],
    "locker": [
+    {
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
+    },
     {
      "kind": "weapon",
      "name": "Fire axe",
@@ -1168,6 +1178,11 @@
      "kind": "weapon",
      "name": "Machete",
      "icon": "blade"
+    },
+    {
+     "kind": "pack",
+     "name": "Military rucksack",
+     "icon": "pack"
     }
    ],
    "look": {

@@ -1121,7 +1121,8 @@ def gear_in(data, who, g, notes):
     """A new piece of gear: carry it if it's better than what's in that slot (the old one goes in the footlocker), else stow it."""
     s = gear_slot(g)
     have = [x for x in who.get("gear", []) if s and gear_slot(x) == s]
-    if any(x.get("name") == g.get("name") for x in who.get("gear", []) + who.get("locker", [])): return "dup"
+    if any(x.get("name") == g.get("name") for x in who.get("gear", []) + who.get("locker", [])):
+        return stow(data, who, g, notes, " (a spare)")    # a second of something they have: a spare to trade or give away
     if not s or not have:
         who.setdefault("gear", []).append({k: g[k] for k in ("kind", "name", "icon") if k in g}); return "carried"
     cur = max(have, key=gear_rank)
@@ -1418,7 +1419,7 @@ def keep_stockpile(data, outings, rng, new_day):
             went = gear_in(data, who, g, notes)            # better than what's in that slot: carried (the old one to the footlocker); else stowed
             if went == "dup": continue
             where = (POI_NAMES.get(g.get("at")) or "town") if isinstance(g.get("at"), str) else "town"
-            notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. " + ("They carry it now." if went == "carried" else "It went in their footlocker (they've got better)." if went == "footlocker" else "Their footlocker was full: it's in the camp's surplus crate."))
+            notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. " + ("They carry it now." if went == "carried" else "It went in their footlocker (they've got better, or it's a spare to trade)." if went == "footlocker" else "Their footlocker was full: it's in the camp's surplus crate."))
         nid = r.get("note")                          # a scavenger found one of the townspeople's notes
         if nid:
             n = next((n for n in data.get("notes") or [] if n.get("id") == nid and not n.get("found_day")), None)
