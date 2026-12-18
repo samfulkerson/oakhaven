@@ -104,6 +104,7 @@ export default {
         const inf = infestPublic(await infest(env, game));
         return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), open, share: sh.name, next: sh.next, full: campFull(t.camp, open), first: !!who && !(t.per[who] || 0) });
       }
+      if (req.method === 'GET' && path === '/kills') return json(await killsGet(env, +url.searchParams.get('day') || game.day));
       if (req.method === 'GET' && path === '/live') return live(req, url, env);   // the town, live: who's on and where (see Room below)
       if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
@@ -112,6 +113,7 @@ export default {
       if (path === '/link' || path.startsWith('/admin/')) return json(...await links(path, body, env, key, game));
       if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
       if (path === '/look') return json(...await lookSave(body, env, key, game));
+      if (path === '/kills') return json(...await killsAdd(body, env, key, game));
       if (path === '/start') {
         const who = String(body.survivor || '');
         if (!game.names.has(who)) return json({ error: 'unknown survivor' }, 400);
@@ -294,6 +296,25 @@ const LOOK_OK = {
   hatc: ['#7a3b33', '#3f5466', '#2a2a2e', '#c9a24a', '#3d4a3c', '#d8d3c8', '#c0392e'],
   hat: ['beanie', 'cap', 'bandana']
 };
+// ---- zombie kills: the player's own game counts them and sends them in batches. Only a survivor's own link counts.
+// The totals live in their own copy of the Room (named 'kills'), whose storage takes one change at a time, so no batch is lost.
+// The game reports the number, so it's for bragging rights: a batch is capped, and so is a day.
+const KILLS_PER_POST = 80, KILLS_PER_DAY = 1500;
+const killsRoom = env => env.ROOM.get(env.ROOM.idFromName('kills'));
+async function killsGet(env, day) {
+  const r = await killsRoom(env).fetch('https://room/kills?day=' + day, { headers: { 'X-Kills': 'get' } });
+  return r.json();
+}
+async function killsAdd(body, env, key, game) {
+  const who = String(body.survivor || '');
+  if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
+  const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
+  if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ counted: false, why: 'owned' }];
+  const n = Math.max(0, Math.min(KILLS_PER_POST, Math.round(+body.n) || 0));
+  const r = await killsRoom(env).fetch('https://room/kills', { method: 'POST', headers: { 'X-Kills': 'add' }, body: JSON.stringify({ who, n, day: game.day }) });
+  return [await r.json()];
+}
+
 async function lookSave(body, env, key, game) {
   const who = String(body.survivor || '');
   if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
@@ -453,6 +474,7 @@ export class Room {
     for (const w of this.open()) { const a = w.deserializeAttachment() || {}; if (!a.n) { v++; continue; } if (!seen.has(a.n)) { seen.add(a.n); out.push(a); } }
     return { list: out, visitors: v }; }
   async fetch(req) {
+    const kq = req.headers.get('X-Kills'); if (kq) return this.kills(kq, req);
     const who = req.headers.get('X-Who') || '';
     const [c, s] = Object.values(new WebSocketPair());
     if (who) for (const w of this.ctx.getWebSockets(who)) { try { w.close(4000, 'playing on another device'); } catch (err) {} }   // one device per survivor
@@ -462,6 +484,17 @@ export class Room {
     s.send(JSON.stringify({ t: 'all', me: who, ...this.roster() }));
     this.cast(who ? { t: 'p', ...me } : { t: 'v', visitors: this.roster().visitors }, s);
     return new Response(null, { status: 101, webSocket: c });
+  }
+  async kills(kq, req) {                         // only the copy named 'kills' is asked this
+    const S = this.ctx.storage;
+    if (kq === 'add') {
+      const { who, n, day } = await req.json();
+      const d = (await S.get('d:' + day)) || {}, got = Math.max(0, Math.min(n, KILLS_PER_DAY - (d[who] || 0)));
+      if (got) { d[who] = (d[who] || 0) + got; const all = (await S.get('all')) || {}; all[who] = (all[who] || 0) + got; await S.put({ ['d:' + day]: d, all }); }
+      return Response.json({ ok: true, today: d[who] || 0 });
+    }
+    const day = +new URL(req.url).searchParams.get('day') || 0;
+    return Response.json({ day, today: (await S.get('d:' + day)) || {}, all: (await S.get('all')) || {} });
   }
   webSocketMessage(ws, raw) {
     const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > 200) return;
