@@ -1,36 +1,34 @@
-# Oakhaven: Day 40 recap
+# Oakhaven: Day 41 recap
 
-**Vote:** FARM 6. Winner: FARM.
-**Mission: Airport terminal** (hard), squad: Steve, Krys, Mateen, Toast — mission active
-- Krys (@gliesepyros) was hurt: burned hands, out until Day 43
-**Run: Hollow Creek Farm** (easy), squad: David Martinez
-- Everyone came back in one piece.
-**Small runs today:** John Oakhaven & Casey → Air Freight terminal (11:50): +1 scrap · Felipe & Tanny → Hangar 2 (13:30): nothing · Francis & Officer John → Gun & Pawn (15:05): +3 scrap
-**Found a note:** David Martinez found a letter on the kitchen table, weighed down with a coffee can at Hollow Creek Farm, written by Hal. Full text on the Found Notes page. For the Reel, end on a line or two of it:
-> Bev,
+**Vote:** MAPLE 4. Winner: MAPLE.
+**Mission: Airport terminal** (hard), squad: Steve, Mateen, Toast, Spenz — mission done
+- Mateen (@mateenegml) was hurt: burned hands, out until Day 44
+**Run: Maple Court** (easy), squad: Ben
+- Ben (@bennyliebs) was hurt: hurt clearing the infestation, out until Day 43
+**Small runs today:** John Oakhaven & David Martinez → Freight yard (11:50): +1 water (a close call) · Casey & Bob → Fun House (13:30): nothing · Weston & Quinn → Cold Storage (15:05): +3 scrap
+**Found a note:** Hudson found a note in the margin of a shipping manifest at Pier 9 warehouse, written by the night crane operator. Full text on the Found Notes page. For the Reel, end on a line or two of it:
+> Container 4471 was supposed to go to Rotterdam. Shoes. Forty thousand pairs of shoes.
 > 
-> Let the cows out. Figured they had a better chance in the field than in the barn. The old girl wouldn't go. She stood at the gate looking at the house like she was waiting on you too.
+> I keep thinking about that. All those people who were going to walk somewhere new in them.
 > 
-> You said you'd be back by supper Friday. It's Tuesday. That's all right. You were always late.
-> 
-> I'm going to sit on the porch like I said I would. Coffee's in the can.
-> 
-> Hal
-**Undead in Oakhaven:** 28,265 (−25 killed, +7 newly turned)
-**Stockpile:** Food 151 (+2 new survivors' packs, +18 Hollow Creek Farm, +5 foraging the block, +4 snares and hunting, +6 Victoria's cooking, +13 followers' scavenging runs, -51 eaten, +2 Rosie’s freezer generator) · Water 115 (+2 new survivors' packs, +8 Hollow Creek Farm, +12 pipe taps and filters, +13 rain catchers, +10 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, +5 the water still, -51 drunk) · Scrap 73 (+4 small runs, +10 followers' scavenging runs, -3 fence repairs) · Ammo 214 (-15 Airport terminal run, -2 Hollow Creek Farm run, +14 followers' scavenging runs) · Fuel 91 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
-**Supplies left:** food for 2 days, water for 2 days, 214 rounds, fence at 100%
-**Camp:** Elder spent the day in the yard rebuilding a starter for Mercy Hospital's basement generator: a wrench in one hand, a sigh in the other. One line in the Reel; show him at the workbench in the yard.
-**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; 6 of them (pipe taps and filters): +12 water; Victoria stretched every meal: +6 food.
+> I left the crane cab unlocked. The view from up there is still the best in town.
+**Back on their feet:** Krys
+**Undead in Oakhaven:** 28,248 (−21 killed, +4 newly turned)
+**Stockpile:** Water 117 (+1 small runs, +12 pipe taps and filters, +13 rain catchers, +8 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, +5 the water still, -51 drunk) · Scrap 81 (+3 small runs, +8 followers' scavenging runs, -3 fence repairs) · Ammo 218 (-15 Airport terminal run, -2 Maple Court run, +2 Maple Court, +4 the pile the dead were guarding at Maple Court, +15 followers' scavenging runs) · Food 151 (+13 Maple Court, +5 foraging the block, +4 snares and hunting, +3 the farm plots, covering for Mateen, +6 Victoria's cooking, +6 the pile the dead were guarding at Maple Court, +12 followers' scavenging runs, -51 eaten, +2 Rosie’s freezer generator) · Fuel 91 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, +8 Gas station standby) · Medicine 49 (-1 Krys's injury) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
+**Supplies left:** food for 2 days, water for 2 days, 218 rounds, fence at 100%
+**Camp:** After the horde, Elias found Elder by the generator and said, quietly: "You'll get the lights on." (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.)
+**Camp:** Shout out Albin Parson (@beniiioz) as Oakhaven's new Dockmaster: the camp's head fisherman (63 fish landed since scavenging went live, the most of anyone, and the most rare finds). He leads the fishing crew. Name him with the title in the Reel and tag him in the caption.
+**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; 6 of them (pipe taps and filters): +12 water; John Oakhaven (the farm plots, covering for Mateen): +3 food; Victoria stretched every meal: +6 food.
 **Camp:** Rain catchers: 51 of us, barrels on every roof and gutter: +13 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).
-**Camp:** INFESTATION found: David Martinez searched Maple Court and it was packed with the dead the twins had led there. It's marked on the map now. Clear it with a run there, or it spreads.
-**Camp:** Scavenging: 15 runs out on foot by followers playing as their survivors brought in +10 water, +15 food, +10 scrap, +1 medicine, +14 ammo. Busiest out there: Asa, David Martinez, Sam.
-**Camp:** Top scavenger today: Albin Parson, +12 brought home. Name them in the Reel.
-**Camp:** Fishing: 30 fish landed and carried home. Biggest today: Hudson's 34.6 lb striper.
-**Camp:** Rare find: Hudson found a military rucksack scavenging at Rosie’s Diner. They carry it now.
-**Camp:** Rare find: Hudson found a crowbar scavenging at town. They carry it now.
-**Camp:** Rare find: Sam found a boat hook scavenging at Fresh Market. It went in their footlocker (they've got better).
-**Camp:** Footlocker: Albin Parson took the crowbar out of their footlocker and carries it now.
-**Horde:** reaches the fence in 1 day (Day 42).
+**Camp:** INFESTATION at Maple Court: players had already found it, so the crew knew what was waiting. They fought through and cleared it out: the pile the dead were sitting on came home (+6 food, +4 ammo). Ben got hurt doing it.
+**Camp:** Scavenging: 12 runs out on foot by followers playing as their survivors brought in +8 scrap, +14 food, +15 ammo, +8 water, +2 medicine. Busiest out there: Hudson, Albin Parson, Sam.
+**Camp:** Top scavenger today: Hudson, +19 brought home. Name them in the Reel.
+**Camp:** Fishing: 26 fish landed and carried home. Biggest today: Hudson's 33.9 lb striper.
+**Camp:** Found note: Hudson found a note in the margin of a shipping manifest at Pier 9 warehouse while scavenging, from the night crane operator. It's on the Found Notes page.
+**Camp:** Rare find: David Martinez found a daypack scavenging at Fire Station 3. They carry it now.
+**Camp:** Trade: Hudson gave their hiking pack to Asa, no strings attached. Name it in the Reel.
+**Camp:** Trade: Felipe gave their hiking pack to Asa, no strings attached. Name it in the Reel.
+**Horde:** arrives TONIGHT (Day 42). Fence 100%, 218 rounds.
 **New survivors (0):** none
-**Followers:** 134  |  **Tomorrow is Day 41**
-**Tomorrow's vote:** Day 41. Food and water last two days, and the horde reaches the fence the day after. Where do we send the small team? 🎡 FAIR (Medium risk. We've been here before, and that cuts both ways.) / 🏘 MAPLE (Packed with the dead. Clear it now or the infestation spreads.) / 🔨 HARDWARE (Easy run, low risk. We've been here before, so it may be thin.)
+**Followers:** 134  |  **Tomorrow is Day 42**
+**Tomorrow's vote:** Day 42. The horde hits tonight, and we have two days of food and water left. Smoke is rising over Fort Corran. Where do we go? 🛍 MALL (Medium risk on ground we've already worked. Known, but not safe.) / 🎡 FAIR (Medium risk on ground we've been to before. Familiar, not easy.) / FORT (Deadly. Rear gate from Dottie's binder. Smoke's been rising inside.)

@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 41,
+ "day": 42,
  "followers": 134,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 41. Food and water last two days, and the horde reaches the fence the day after. Where do we send the small team?",
+  "q": "Day 42. The horde hits tonight, and we have two days of food and water left. Smoke is rising over Fort Corran. Where do we go?",
   "opts": [
+   [
+    "MALL",
+    0,
+    "Medium risk on ground we've already worked. Known, but not safe.",
+    "mall",
+    "🛍"
+   ],
    [
     "FAIR",
     0,
-    "Medium risk. We've been here before, and that cuts both ways.",
+    "Medium risk on ground we've been to before. Familiar, not easy.",
     "fair",
     "🎡"
    ],
    [
-    "MAPLE",
+    "FORT",
     0,
-    "Packed with the dead. Clear it now or the infestation spreads.",
-    "maple",
-    "🏘"
-   ],
-   [
-    "HARDWARE",
-    0,
-    "Easy run, low risk. We've been here before, so it may be thin.",
-    "hardware",
-    "🔨"
+    "Deadly. Rear gate from Dottie's binder. Smoke's been rising inside.",
+    "fort",
+    ""
    ]
   ],
-  "how": "Comment FAIR, MAPLE or HARDWARE (or its emoji) on the Day 41 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment MALL, FAIR or FORT (or its emoji) on the Day 42 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -365,7 +365,19 @@
      "keep": true
     }
    ],
-   "outings": 5
+   "outings": 5,
+   "locker": [
+    {
+     "kind": "pack",
+     "name": "Hiking pack",
+     "icon": "pack"
+    },
+    {
+     "kind": "pack",
+     "name": "Hiking pack",
+     "icon": "pack"
+    }
+   ]
   },
   {
    "name": "Gabe",
@@ -389,7 +401,7 @@
    "role": "Farmer",
    "bio": "Mateen swapped spreadsheets for seed packets and intends to keep the entire camp fed and green.",
    "joined": 4,
-   "outings": 4,
+   "outings": 5,
    "day_outings": 5,
    "gear": [
     {
@@ -397,7 +409,11 @@
      "name": "Fire axe",
      "icon": "axe"
     }
-   ]
+   ],
+   "status": "injured",
+   "injury": "burned hands",
+   "injured_until": 44,
+   "injured_on": 41
   },
   {
    "name": "Jeremy",
@@ -524,7 +540,7 @@
    "role": "Sharpshooter",
    "bio": "Quinn is a hunter with a shotgun and a head full of survival knowledge, and the zombies have started avoiding the woods.",
    "joined": 7,
-   "day_outings": 3,
+   "day_outings": 4,
    "outings": 3,
    "gear": [
     {
@@ -616,7 +632,7 @@
    "bio": "Toast shows up with an M240 machine gun and zero plans to be quiet about it.",
    "joined": 10,
    "day_outings": 5,
-   "outings": 4,
+   "outings": 5,
    "gear": [
     {
      "kind": "weapon",
@@ -640,7 +656,7 @@
    "role": "Builder",
    "bio": "Weston is a carpenter who will build you a fortress, then argue about the door hinges.",
    "joined": 10,
-   "day_outings": 3,
+   "day_outings": 4,
    "outings": 3,
    "gear": [
     {
@@ -662,14 +678,18 @@
    "bio": "Ben is a military radio operator who will keep the group talking, even when nobody asked.",
    "joined": 10,
    "day_outings": 3,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "weapon",
      "name": "Pitchfork",
      "icon": "spear"
     }
-   ]
+   ],
+   "status": "injured",
+   "injury": "hurt clearing an infestation",
+   "injured_until": 43,
+   "injured_on": 41
   },
   {
    "name": "Frost",
@@ -719,7 +739,7 @@
    "bio": "Spenz is a sniper who never misses, mostly because nobody sees them coming.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "armor",
@@ -743,7 +763,7 @@
    "role": "Scavenger",
    "bio": "Bob is old but wise, has seen it all, and knows exactly which places still have supplies.",
    "joined": 10,
-   "day_outings": 5,
+   "day_outings": 6,
    "outings": 2
   },
   {
@@ -794,7 +814,7 @@
      "icon": "club"
     }
    ],
-   "outings": 4
+   "outings": 5
   },
   {
    "name": "Kim",
@@ -873,11 +893,6 @@
     {
      "kind": "pack",
      "name": "Daypack",
-     "icon": "pack"
-    },
-    {
-     "kind": "pack",
-     "name": "Hiking pack",
      "icon": "pack"
     }
    ],
@@ -1131,11 +1146,7 @@
    "bio": "Always keeps a cool head.",
    "joined": 30,
    "outings": 3,
-   "day_outings": 7,
-   "status": "injured",
-   "injury": "burned hands (jet fuel fire, burning the dead out of the terminal baggage hall)",
-   "injured_until": 43,
-   "injured_on": 40
+   "day_outings": 7
   },
   {
    "name": "Felipe",
@@ -1158,11 +1169,6 @@
    ],
    "locker": [
     {
-     "kind": "pack",
-     "name": "Hiking pack",
-     "icon": "pack"
-    },
-    {
      "kind": "weapon",
      "name": "Machete",
      "icon": "blade"
@@ -1183,7 +1189,7 @@
    "role": "Gunsmith",
    "bio": "Casey shows up with a toolkit and a steady hand, ready to keep everyone's guns running.",
    "joined": 37,
-   "day_outings": 4
+   "day_outings": 5
   },
   {
    "name": "John Oakhaven",
@@ -1191,7 +1197,7 @@
    "role": "Unemployed",
    "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up.",
    "joined": 40,
-   "day_outings": 1,
+   "day_outings": 2,
    "look": {
     "custom": 1,
     "skin": "#d9a679",
@@ -1220,7 +1226,15 @@
     "hatc": "#7a3b33",
     "glasses": 1,
     "jobfit": 1
-   }
+   },
+   "day_outings": 1,
+   "gear": [
+    {
+     "kind": "pack",
+     "name": "Daypack",
+     "icon": "pack"
+    }
+   ]
   }
  ],
  "runs": [
@@ -1386,9 +1400,9 @@
    "difficulty": "easy",
    "loot": "Canned soup and a shotgun with four shells",
    "place": "Maple Court",
-   "done_day": 34,
+   "done_day": 41,
    "last_squad": [
-    "Kathryn"
+    "Ben"
    ]
   },
   {
@@ -1702,13 +1716,13 @@
    "name": "Airport terminal",
    "area": "Airport",
    "days": 3,
-   "days_done": 2,
+   "days_done": 3,
    "squad": [
     "Steve",
-    "Mateen",
-    "Toast"
+    "Toast",
+    "Spenz"
    ],
-   "status": "active"
+   "status": "done"
   },
   {
    "poi": "ship",
@@ -2396,7 +2410,7 @@
   ],
   [
    "Water",
-   115,
+   117,
    200,
    "rations"
   ],
@@ -2408,19 +2422,19 @@
   ],
   [
    "Ammo",
-   214,
+   218,
    500,
    "rds"
   ],
   [
    "Medicine",
-   50,
+   49,
    50,
    "doses"
   ],
   [
    "Scrap",
-   73,
+   81,
    200,
    "units"
   ],
@@ -6080,15 +6094,127 @@
    "notes": [
     "bev"
    ]
+  },
+  {
+   "day": 41,
+   "vote": {
+    "question": "Day 41. Food and water last two days, and the horde reaches the fence the day after. Where do we send the small team?",
+    "results": {
+     "MAPLE": 4
+    },
+    "winner": "MAPLE",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DhDcwvtTGGt/"
+   },
+   "outings": [
+    {
+     "target": "Airport terminal",
+     "key": "terminal",
+     "first": true,
+     "kind": "mission",
+     "difficulty": "hard",
+     "squad": [
+      "Steve",
+      "Mateen",
+      "Toast",
+      "Spenz"
+     ],
+     "results": [
+      {
+       "name": "Steve",
+       "ig": "samuelnathanael16",
+       "outcome": "ok"
+      },
+      {
+       "name": "Mateen",
+       "ig": "mateenegml",
+       "outcome": "injured",
+       "detail": "burned hands, out until Day 44"
+      },
+      {
+       "name": "Toast",
+       "ig": "totally.am.toastyy",
+       "outcome": "ok"
+      },
+      {
+       "name": "Spenz",
+       "ig": "its_spencerist",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": "done"
+    },
+    {
+     "target": "Maple Court",
+     "key": "maple",
+     "first": false,
+     "kind": "run",
+     "difficulty": "easy",
+     "squad": [
+      "Ben"
+     ],
+     "results": [
+      {
+       "name": "Ben",
+       "ig": "bennyliebs",
+       "outcome": "injured",
+       "detail": "hurt clearing the infestation, out until Day 43"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [
+    "Krys"
+   ],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Water": 2,
+    "Scrap": 8,
+    "Ammo": 4,
+    "Food": 0,
+    "Fuel": 0,
+    "Medicine": -1,
+    "Barricades": 0
+   },
+   "camp": [
+    "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.)",
+    "Shout out Albin Parson (@beniiioz) as Oakhaven's new Dockmaster: the camp's head fisherman (63 fish landed since scavenging went live, the most of anyone, and the most rare finds). He leads the fishing crew. Name him with the title in the Reel and tag him in the caption.",
+    "Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; 6 of them (pipe taps and filters): +12 water; John Oakhaven (the farm plots, covering for Mateen): +3 food; Victoria stretched every meal: +6 food.",
+    "Rain catchers: 51 of us, barrels on every roof and gutter: +13 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "INFESTATION at Maple Court: players had already found it, so the crew knew what was waiting. They fought through and cleared it out: the pile the dead were sitting on came home (+6 food, +4 ammo). Ben got hurt doing it.",
+    "Scavenging: 12 runs out on foot by followers playing as their survivors brought in +8 scrap, +14 food, +15 ammo, +8 water, +2 medicine. Busiest out there: Hudson, Albin Parson, Sam.",
+    "Top scavenger today: Hudson, +19 brought home. Name them in the Reel.",
+    "Fishing: 26 fish landed and carried home. Biggest today: Hudson's 33.9 lb striper.",
+    "Found note: Hudson found a note in the margin of a shipping manifest at Pier 9 warehouse while scavenging, from the night crane operator. It's on the Found Notes page.",
+    "Rare find: David Martinez found a daypack scavenging at Fire Station 3. They carry it now.",
+    "Trade: Hudson gave their hiking pack to Asa, no strings attached. Name it in the Reel.",
+    "Trade: Felipe gave their hiking pack to Asa, no strings attached. Name it in the Reel."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "John Oakhaven & David Martinez → Freight yard (11:50): +1 water (a close call)",
+    "Casey & Bob → Fun House (13:30): nothing",
+    "Weston & Quinn → Cold Storage (15:05): +3 scrap"
+   ],
+   "notes": [
+    "scav_port"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": -1,
-  "Water": 13,
-  "Scrap": 11,
-  "Ammo": -3,
+  "Water": 2,
+  "Scrap": 8,
+  "Ammo": 4,
+  "Food": 0,
   "Fuel": 0,
+  "Medicine": -1,
   "Barricades": 0
  },
  "schedule": [],
@@ -6390,15 +6516,15 @@
   125
  ],
  "undead": {
-  "count": 28265,
+  "count": 28248,
   "last": {
-   "day": 40,
-   "killed": 25,
-   "turned": 7,
+   "day": 41,
+   "killed": 21,
+   "turned": 4,
    "arrived": 0
   }
  },
- "last_run": 1797504755,
+ "last_run": 1797591181,
  "horde": {
   "day": 42,
   "week": 6,
@@ -6501,7 +6627,7 @@
   ]
  },
  "weather": {
-  "day": 41,
+  "day": 42,
   "kind": "clear"
  },
  "intel": {
@@ -6771,7 +6897,11 @@
    "what": "a note in the margin of a shipping manifest",
    "by": "the night crane operator",
    "text": "Container 4471 was supposed to go to Rotterdam. Shoes. Forty thousand pairs of shoes.\n\nI keep thinking about that. All those people who were going to walk somewhere new in them.\n\nI left the crane cab unlocked. The view from up there is still the best in town.",
-   "scav": true
+   "scav": true,
+   "found_day": 41,
+   "found_by": "Hudson",
+   "found_with": [],
+   "found_at": "port"
   },
   {
    "id": "scav_airfreight",
@@ -6842,7 +6972,13 @@
    "radio": "One of them was on the porch at the farm. Work shirt. The name patch says Hal.",
    "text": "There was a walker on the porch steps at Hollow Creek Farm when they came up the drive. Tan work shirt, faded, with a name patch over the pocket: HAL. He was sitting down. He didn't get up until they were almost to the steps.\n\nThey put him down as gently as you can do a thing like that, and left him on the porch, facing the road.",
    "photo": "scrapbook/echoes/bev-shirt.jpg",
-   "time": "16:05"
+   "time": "16:05",
+   "found_day": 42,
+   "found_by": "John Oakhaven",
+   "found_with": [
+    "David Martinez"
+   ],
+   "found_at": "farm"
   },
   {
    "id": "bev-wallet",
@@ -7065,18 +7201,6 @@
   "opened": 37,
   "progress": 40
  },
- "story_queue": [
-  {
-   "day": 42,
-   "who": "Elder",
-   "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.)"
-  },
-  {
-   "day": 42,
-   "who": "Albin Parson",
-   "text": "Shout out Albin Parson (@beniiioz) as Oakhaven's new Dockmaster: the camp's head fisherman (63 fish landed since scavenging went live, the most of anyone, and the most rare finds). He leads the fishing crew. Name him with the title in the Reel and tag him in the caption."
-  }
- ],
  "trades": [
   {
    "day": 39,
@@ -7084,48 +7208,65 @@
    "from": "Felipe",
    "to": "Albin Parson",
    "item": "Crowbar"
+  },
+  {
+   "day": 41,
+   "kind": "gift",
+   "from": "Hudson",
+   "to": "Asa",
+   "item": "Hiking pack"
+  },
+  {
+   "day": 41,
+   "kind": "gift",
+   "from": "Felipe",
+   "to": "Asa",
+   "item": "Hiking pack"
   }
  ],
  "day_runs": {
-  "day": 41,
+  "day": 42,
   "runs": [
    {
-    "time": "11:50",
-    "dest": "freight",
+    "time": "08:40",
+    "dest": "farm",
     "crew": [
      "John Oakhaven",
      "David Martinez"
     ],
     "find": {
-     "Water": 1
+     "Water": 2
     },
     "event": "scare",
-    "line": "John Oakhaven: Found 1 jugs of water under a sink. Heading home.",
-    "scare": "David Martinez: Three of them at the door when we came out. Went out the back."
+    "line": "John Oakhaven: One of them was on the porch at the farm. Work shirt. The name patch says Hal. Heading home.",
+    "scare": "David Martinez: One came out of the freezer aisle. We're fine. Heading back.",
+    "echo": "bev-shirt"
    },
    {
-    "time": "13:30",
+    "time": "11:50",
     "dest": "funhouse",
     "crew": [
      "Casey",
-     "Bob"
+     "Carl"
     ],
-    "find": {},
+    "find": {
+     "Water": 1
+    },
     "event": "ok",
-    "line": "Casey: Picked clean. Nothing worth carrying. Heading home."
+    "line": "Casey: Found 1 containers of rainwater worth boiling. Heading home."
    },
    {
     "time": "15:05",
-    "dest": "cold",
+    "dest": "airfreight",
     "crew": [
-     "Weston",
-     "Quinn"
+     "Gabe",
+     "Jeff"
     ],
     "find": {
-     "Scrap": 3
+     "Scrap": 2
     },
     "event": "ok",
-    "line": "Weston: Found 3 armfuls of planks and bolts. Heading home."
+    "line": "Gabe: Found 2 loads of sheet metal and wire. Heading home."
    }
   ]
  }
