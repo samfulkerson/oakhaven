@@ -7283,5 +7283,12 @@
     "line": "Gabe: Found 2 loads of sheet metal and wire. Heading home."
    }
   ]
- }
+ },
+ "story_queue": [
+  {
+   "day": 43,
+   "who": "Elias",
+   "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.) Moved from Day 42: the horde hits on the night of Day 42."
+  }
+ ]
 }
