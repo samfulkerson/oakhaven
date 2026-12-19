@@ -3,8 +3,12 @@
 // Followers playing as a survivor on surviveoakhaven.com can search spots around town and carry what they find back to
 // the laundromat. This worker decides what each search turns up, and keeps the day's tally so it can't unbalance the game:
 //   - each survivor gets RUNS_PER_SURVIVOR counted runs per game day
-//   - the whole camp can bring in at most CAMP_CAP of each item per game day; past that, finds stop counting
-// The nightly script reads GET /totals?day=N when it closes day N and adds it to the stockpile.
+//   - every counted run banks everything it carries home (Scavenging v2, Day 43). The stockpile takes up to CAMP_CAP of each
+//     item a day straight from runs; anything past that goes to the Cache, a stash outside the fence that the nightly uses to
+//     top the stockpile up on slower days (so the camp still grows at a steady pace however many people play)
+//   - buildings get picked over: every banked search at a spot makes the next one there likelier to turn up nothing, until
+//     it's picked clean (PICK_CLEAN searches); it all refills when the day turns over
+// The nightly script reads GET /totals?day=N when it closes day N: totals go to the stockpile, cache to the Cache.
 //
 // A run in progress lives in a signed token the browser holds (nothing is written until the haul is dropped off), so the
 // free KV write allowance only gets one write per finished run. The signing key is made by the worker itself on first use
@@ -16,9 +20,7 @@
 
 // ---- the knobs: change these numbers to rebalance (then Save and deploy in the Cloudflare dashboard)
 const RUNS_PER_SURVIVOR = 3;
-// the camp's daily cap opens in parts through the day (Sam's clock), so evening players get a share too; whatever a part doesn't use carries on
-const SHARES = [[6, .25, 'Morning'], [12, .5, 'Afternoon'], [17, .75, 'Evening'], [22, 1, 'Late night']];
-const FIRST_RUN_ITEMS = 3;                      // everyone's first run of the day banks up to this many items, even when the share is full
+const PICK_CLEAN = 10;                // banked searches at one spot in a day before it's picked clean (each one before that adds a tenth to the chance of nothing)
 const CAMP_CAP = { Food: 15, Water: 10, Ammo: 20, Medicine: 3, Scrap: 10 };
 const SEARCHES_PER_RUN = 8;           // buildings one trip can search (the game also sends you home once your arms, or your pack, are full: 3 finds, up to 6 with a rucksack)
 const SEARCH_GAP_MS = 2500;           // a search takes a couple of seconds; faster than this isn't a person playing
@@ -96,13 +98,13 @@ export default {
           if (hit.length) { st.sites = st.sites.filter(x => !sent.includes(x.p)); st.lastClear = game.day; await env.SCAV.put('infest', JSON.stringify(st)); }
         }
         const pub = infestPublic(st);
-        return json({ day, totals: t.camp, cap: capOf(game), runs: t.log, infest: { cleared: hit, found: foundToday, known: pub.found.map(x => x.p), hidden: st.sites.filter(x => !x.found).length } });
+        return json({ day, totals: t.camp, cache: t.cache || {}, cap: capOf(game), runs: t.log, infest: { cleared: hit, found: foundToday, known: pub.found.map(x => x.p), hidden: st.sites.filter(x => !x.found).length } });
       }
       if (req.method === 'GET' && path === '/status') {
         const who = url.searchParams.get('s') || '', t = await tally(env, game.day);
-        const sh = shareOf(game, t), open = openCap(game, sh);
-        const inf = infestPublic(await infest(env, game));
-        return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cap: capOf(game), open, share: sh.name, next: sh.next, full: campFull(t.camp, open), first: !!who && !(t.per[who] || 0) });
+        const inf = infestPublic(await infest(env, game)), cap = capOf(game);
+        return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cache: t.cache || {}, cap, open: cap, full: false,
+          picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2 });
       }
       if (req.method === 'GET' && path === '/kills') return json(await killsGet(env, +url.searchParams.get('day') || game.day));
       if (req.method === 'GET' && path === '/live') return live(req, url, env);   // the town, live: who's on and where (see Room below)
@@ -122,10 +124,8 @@ export default {
         { const l = await verify(key, body.key); if (!l || l.k !== 'l' || l.n !== who || l.v !== +lv) return json({ counted: false, why: 'owned' }); }
         const t = await tally(env, game.day);
         if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0 });
-        const sh = shareOf(game, t), first = !(t.per[who] || 0);
-        if (!first && campFull(t.camp, openCap(game, sh))) return json({ counted: false, why: 'full', share: sh.name, next: sh.next });
         const run = { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], id: crypto.randomUUID().slice(0, 8) };
-        return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0), first, full: campFull(t.camp, openCap(game, sh)), share: sh.name, next: sh.next });
+        return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0), full: false });
       }
       const run = await verify(key, body.token);
       if (!run || Date.now() - run.t0 > RUN_TTL_MS) return json({ error: 'run expired' }, 400);
@@ -138,7 +138,8 @@ export default {
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
         run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
-        const [item, lo, hi] = roll(LOOT[kind]); let amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
+        const picked = fish ? 0 : Math.min(1, ((t.picked || {})[spot] || 0) / PICK_CLEAN);   // how picked over this spot is today
+        const [item, lo, hi] = Math.random() < picked ? ['none', 0, 0] : roll(LOOT[kind]); let amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
         let catchOf = null;
         if (amt && fish) {                                      // a fish is only yours once it's landed: it waits on the line until /land
           const list = item === 'Food' ? (FISH_SPECIES[kind] || [])[amt] : null, sp = list ? fishPick(list) : null;
@@ -163,7 +164,7 @@ export default {
           }
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
-        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, fish: catchOf, infest: inf, token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, fish: catchOf, infest: inf, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
@@ -177,28 +178,25 @@ export default {
         const day = game.day, t = await tally(env, day);
         if (t.done.includes(run.id)) return json({ error: 'already counted' }, 400);
         if ((t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', credited: {} });
-        const credited = {}, cap = capOf(game), sh = shareOf(game, t), open = openCap(game, sh), first = !(t.per[run.w] || 0);
-        let n = 0, bonus = 0;
-        const left = [];
-        for (const [item, amt] of run.f) {                    // whatever still fits under the share of the cap that's open now
-          const room = (open[item] || 0) - (t.camp[item] || 0), got = Math.max(0, Math.min(room, amt));
-          if (got) { t.camp[item] = (t.camp[item] || 0) + got; credited[item] = (credited[item] || 0) + got; n += got; }
-          if (amt > got) left.push([item, amt - got]);
+        const credited = {}, cached = {}, cap = capOf(game);
+        t.cache = t.cache || {};
+        for (const [item, amt] of run.f) {                    // everything counts: the stockpile takes the day's amount, the rest goes to the Cache
+          const room = Math.max(0, (cap[item] || 0) - (t.camp[item] || 0)), got = Math.min(room, amt), over = amt - got;
+          if (got) { t.camp[item] = (t.camp[item] || 0) + got; credited[item] = (credited[item] || 0) + got; }
+          if (over) { t.cache[item] = (t.cache[item] || 0) + over; cached[item] = (cached[item] || 0) + over; }
         }
-        if (first) for (const [item, amt] of left) {           // first run of the day: it counts for something whatever the share says
-          if (n >= FIRST_RUN_ITEMS) break;
-          const got = Math.max(0, Math.min(amt, FIRST_RUN_ITEMS - n, 2 * (cap[item] || 0) - (t.camp[item] || 0))); if (!got) continue;   // never past double the day's cap
-          t.camp[item] = (t.camp[item] || 0) + got; credited[item] = (credited[item] || 0) + got; n += got; bonus += got;
-        }
+        t.picked = t.picked || {};
+        for (const sp of run.s) t.picked[sp] = (t.picked[sp] || 0) + 1;     // the spots this run searched are that much more picked over
         t.t0 = t.t0 || Date.now();
         t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
         const gear = (run.g || []).filter(g => g.kind === 'pack' ? (t.packs || 0) < PACK_PER_DAY + 1 : (t.gear || 0) < RARE_PER_DAY + 1);
         for (const g of gear) if (g.kind === 'pack') t.packs = (t.packs || 0) + 1; else t.gear = (t.gear || 0) + 1;
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
-        t.log.push({ who: run.w, got: credited, at: Date.now(), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}) }); if (t.log.length > 300) t.log.shift();
+        const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
+        t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
-        return json({ counted: true, credited, bonus, gear, note, camp: t.camp, cap, open, share: sh.name, next: sh.next, full: campFull(t.camp, open), runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
+        return json({ counted: true, credited, cached, bonus: 0, gear, note, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
@@ -207,15 +205,8 @@ export default {
   },
 };
 
-function shareOf(game, t) {                     // which part of the day it is on Sam's clock, and how much of the cap is open
-  const h = +new Intl.DateTimeFormat('en-US', { timeZone: game.tz || 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(new Date(Date.now()));
-  let i = SHARES.length - 1;
-  if (h >= SHARES[0][0]) for (let k = 0; k < SHARES.length; k++) if (h >= SHARES[k][0]) i = k;
-  if (t && t.t0 && Date.now() - t.t0 > 16 * 3600e3) i = SHARES.length - 1;   // the day has run long: all of it is open
-  return { frac: SHARES[i][1], name: SHARES[i][2], next: i < SHARES.length - 1 ? SHARES[i + 1][2] : null };
-}
-const openCap = (game, sh) => Object.fromEntries(Object.entries(capOf(game)).map(([k, v]) => [k, Math.ceil(v * sh.frac)]));
-const campFull = (camp, cap) => Object.keys(cap).every(k => (camp[k] || 0) >= cap[k]);
+// picked-over levels for the map's door markers: only the named buildings (p:...), as a percent
+const pickedPublic = t => Object.fromEntries(Object.entries(t.picked || {}).filter(([k]) => k.startsWith('p:')).map(([k, n]) => [k.slice(2), Math.min(100, Math.round(n / PICK_CLEAN * 100))]));
 // the scavengers' board (150-follower milestone) lets the camp take in half as much again each day
 const capOf = game => game.board ? Object.fromEntries(Object.entries(CAMP_CAP).map(([k, v]) => [k, Math.round(v * 1.5)])) : CAMP_CAP;
 function roll(table) {
