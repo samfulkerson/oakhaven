@@ -4149,7 +4149,7 @@ const fitToGo = d => !!d && !d.npc && d.status !== 'dead' && d.status !== 'injur
 const CREW_N = { easy: 2, medium: 2, hard: 3, deadly: 4 };
 let nextCrew = null;
 function planCrew(r) {
-  const pool = people.filter(e => e.d && fitToGo(e.d) && e.mode !== 'run' && e.mode !== 'watch').sort((a, b) => (a.d.runsDone - b.d.runsDone) || (rand() - .5));
+  const pool = people.filter(e => e.d && fitToGo(e.d) && e.mode !== 'run' && e.mode !== 'watch' && e.mode !== 'player').sort((a, b) => (a.d.runsDone - b.d.runsDone) || (rand() - .5));
   return pool.slice(0, Math.min(CREW_N[r.difficulty] || 2, pool.length));
 }
 function startRun() {
@@ -4158,7 +4158,7 @@ function startRun() {
   for (let k = 0; k < ROAM.length && !r; k++) { const c = ROAM[(runIdx + k) % ROAM.length]; if (!active.some(a => a.r === c)) { r = c; runIdx = (runIdx + k) % ROAM.length; } }
   if (!r) return;
   const d = POIS[r.dest];
-  const members = nextCrew && nextCrew.length && nextCrew.every(m => fitToGo(m.d) && m.mode !== 'run' && m.mode !== 'watch') ? nextCrew : planCrew(r);
+  const members = nextCrew && nextCrew.length && nextCrew.every(m => fitToGo(m.d) && m.mode !== 'run' && m.mode !== 'watch' && m.mode !== 'player') ? nextCrew : planCrew(r);
   nextCrew = null;
   if (!members.length) { runWait = 900; return; }        // nobody is fit to go: wait and check again
   if (active.length && people.filter(e => e.d && fitToGo(e.d) && e.mode !== 'run').length - members.length < 1) { runWait = 600; return; }   // keep someone at the fence
@@ -4191,7 +4191,7 @@ function stepDayRuns() {
     // a planned run can go somewhere that isn't a mission (Tanny's look at the Fort): it gets its own run card for the day
     const r = DATA.runs.find(q => q.dest === x.dest) || (POIS[x.dest] && POIS[x.dest].path && (x.r || (x.r = { dest: x.dest, difficulty: 'hard', squad: [], place: x.place || POIS[x.dest].name, status: 'queued' }))), crew = x.crew.map(n => byName[n]).filter(Boolean);
     if (!r || !crew.length) { tallyFind(x); continue; }
-    if (active.some(a => a.r === r) || crew.some(e => e.mode === 'run' || e.mode === 'away' || e.mode === 'watch')) continue;    // wait until they're free
+    if (active.some(a => a.r === r) || crew.some(e => e.mode === 'run' || e.mode === 'away' || e.mode === 'watch' || e.mode === 'player')) continue;    // wait until they're free (never pull someone out of their own run while they're playing)
     x.state = 'out'; launch(r, crew, x);
   }
   if (!dayRunsSeen) { dayRunsSeen = true; const t = foundTxt(); if (t) radio(`${DATA.survivors[0].name}: Small runs so far today: ${t}.`); }
