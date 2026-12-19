@@ -6531,6 +6531,13 @@
    "name": "Water still",
    "day": 40,
    "note": "The build vote: two solar stills and a rain tank on the laundromat roof, piped to a tap by the door. Francis and Weston built it from 35 scrap."
+  },
+  {
+   "id": "gary_cuffs",
+   "name": "Gary's gate lock",
+   "by": "Gary Finklestein",
+   "day": 43,
+   "note": "After the fence broke on Day 42, Gary came back from his old shop with a pair of pink fuzzy handcuffs. They hold the south gate shut now. Francis says they're surprisingly well made."
   }
  ],
  "income": [
