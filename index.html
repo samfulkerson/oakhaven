@@ -155,6 +155,7 @@ canvas#world.dragging{cursor:grabbing}
 .cboard .tickets .blue{--p:#cfe3f1}
 .cboard .tickets .mint{--p:#d6efcf}
 .cboard .tickets .blood{--p:#e9c2b8}
+.cboard .tickets .sun{--p:#f4e3a1}
 .cboard .info ol.kl{margin:2px 0 8px;padding-left:26px}.cboard .info ol.kl li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(31,42,68,.22)}.cboard .info ol.kl li span{font-weight:700;color:var(--red,#b3261e)}.cboard .info ol.kl li.me b{text-decoration:underline 1.5px}
 .cboard .sheet.infow,.cboard .info{font-size:19px;line-height:23px}
 .cboard .info h4{font:700 22px/1 "Caveat",var(--f-body);margin:16px 0 4px;color:var(--red,#b3261e);text-decoration:underline 1.5px;text-underline-offset:3px}
@@ -880,6 +881,7 @@ footer a{color:var(--muted)}
                   <button type="button" role="tab" class="pink" data-sheet="swaps" style="--r:-2deg"><i class="tk g"></i>Swaps</button>
                   <button type="button" role="tab" class="mint" data-sheet="info" style="--r:1.5deg"><i class="tk b"></i>Info</button>
                   <button type="button" role="tab" class="blood" data-sheet="kills" style="--r:-2.5deg"><i class="tk w"></i>Kills</button>
+                  <button type="button" role="tab" class="sun" data-sheet="updates" style="--r:2deg"><i class="tk g"></i>Updates</button>
                 </div>
                 <div class="paper"><i class="tk l w"></i><i class="tk r"></i>
                 <div class="sheet" id="cbSheet" role="tabpanel">
@@ -888,10 +890,26 @@ footer a{color:var(--muted)}
                   <div data-sheet="field" hidden><h3>Out there <small id="cbFieldNote"></small></h3></div>
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
+                  <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 43 · Scavenging 2.0</h4>
+                    <p class="hand">Built from what you all told us when we asked how scavenging should work. Thanks to Connor, Hudson, Asa, Larry, David, Albin, Javier and Felipe.</p>
+                    <ul><li><b>Every run counts.</b> No more "the camp's full": whatever you carry home through the gate is banked and credited to you, morning or midnight. (Hudson, David, Javier, Connor, Asa)</li>
+                    <li><b>The Cache.</b> The stockpile still takes the same amount a day, but anything past it now goes into a stash outside the fence instead of being wasted. At the nightly, the Cache tops the stockpile up on slow days, and build projects can be paid from it. (Hudson, Larry)</li>
+                    <li><b>Buildings get picked over.</b> Every search at a building, by anyone, makes the next one there a little worse, until it's picked clean. Levels show over the doors and refill every night. Go further out for the good stuff. (Asa, Larry)</li>
+                    <li><b>Gone:</b> the 6am / noon / 5pm / 10pm opening times, and the first-run-only rule. You don't need them anymore.</li>
+                    <li><b>Unchanged:</b> 3 runs a day, carry limits, packs, rare finds, notes, fishing, footlockers and trades.</li>
+                    <li>See the <b>Info</b> tab for all the numbers.</li></ul>
+                    <h4>Also new this week</h4>
+                    <ul><li><b>Kills tab:</b> every zombie you drop playing your own survivor counts. Today's and all-time leaders on the board.</li>
+                    <li><b>Info tab:</b> drop rates, carry limits, gear stats, fishing odds and more.</li>
+                    <li><b>Fixed:</b> the camp's own runs could pull you out of your run while you were playing, and you'd lose your pack. They won't touch a survivor someone's playing anymore. (Thanks, Hudson.)</li>
+                    <li><b>Fixed:</b> giving gear away no longer uses up the other person's trade for the day. (Thanks, Felipe.)</li></ul>
+                    <p class="hand key">Coming later: something out there has noticed the Cache.</p>
+                  </div>
                   <div data-sheet="kills" hidden class="info"><h3>Kill count <small id="cbKillNote"></small></h3><div id="killBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="info" hidden class="info"><h3>Info <small>· how it all works, written down by Felipe</small></h3>
                     <h4>Your runs</h4>
-                    <ul><li><b>3 runs a day</b> that count, with your own link. They reset at the nightly.</li>
+                    <ul><li><b>3 runs a day</b> that count, with your own link. They reset at the nightly. Everything you bring home counts.</li>
                     <li>Up to <b>8 searches</b> a run. A search takes about 4 seconds (a Scavenger's, about 2½).</li>
                     <li>You can carry <b>3 finds</b> in your arms. A <b>daypack</b> holds 4, a <b>hiking pack</b> 5, a <b>military rucksack</b> 6.</li>
                     <li>Every find you carry slows you <b>4%</b>, down to 70% of your speed at most. Fish on the stringer count half.</li>
@@ -926,10 +944,13 @@ footer a{color:var(--muted)}
                     <ul><li><b>15 casts</b> a run, and the stringer holds <b>5 fish</b>.</li>
                     <li>Bay: nothing 15% · 1 food 40% · 2 food 30% · 3 food 12% · a tackle box with shells 3%. Pond: nothing 8% · 1 food 45% · 2 food 33% · 3 food 14%.</li>
                     <li>13 kinds of fish. About 1 cast in 30 is a trophy. <b>1 fish in 500 comes up shiny</b>: a different colour, huge, and +6 food.</li></ul>
-                    <h4>The camp's daily limit</h4>
-                    <ul><li>The camp can take in <b>15 food, 10 water, 20 ammo, 3 medicine and 10 scrap</b> a day from runs. Past that, finds stop counting.</li>
-                    <li>It opens in four parts (Central time): a quarter at <b>6am</b>, half by <b>noon</b>, three quarters by <b>5pm</b>, all of it at <b>10pm</b>.</li>
-                    <li>Your <b>first run</b> of the day always banks up to 3 finds, even when the camp's full.</li></ul>
+                    <h4>The stockpile and the Cache</h4>
+                    <ul><li><b>Everything you carry home counts</b>, any time of day, and it's credited to you.</li>
+                    <li>The stockpile takes up to <b>15 food, 10 water, 20 ammo, 3 medicine and 10 scrap</b> a day from runs. Anything past that goes into the <b>Cache</b>, a stash outside the fence.</li>
+                    <li>At the nightly, the Cache <b>tops the stockpile up</b> to a full day's worth of anything the runs came up short on. Build projects can be paid from it too.</li></ul>
+                    <h4>Picked-over buildings</h4>
+                    <ul><li>Every search at a building, by anyone, makes the next one there a little likelier to turn up nothing. After <b>10 searches</b> in a day it's <b>picked clean</b>.</li>
+                    <li>Buildings that have been hit show it over the door (<b>40% PICKED</b>, <b>PICKED CLEAN</b>). Everything refills at the nightly. Early birds get the spots near camp; later, it pays to go further out.</li></ul>
                     <h4>Footlockers and swaps</h4>
                     <ul><li>Your footlocker holds <b>3 spare items</b>. When it's full, extras go to the camp's surplus crate.</li>
                     <li><b>One trade a day.</b> Giving something away uses the giver's trade, not the one who gets it. Posts stay up 7 days, and deals go through at the nightly.</li></ul>
@@ -1209,7 +1230,7 @@ const DATA = {
 const LIVE = !!window.LIVE_DATA;
 if (LIVE) for (const k of ['trades', 'surplus']) if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
 if (LIVE) document.querySelectorAll('.sample').forEach(e => e.remove());   // real numbers: drop the 'Sample data' badge
-if (LIVE) for (const k of ['handle', 'day', 'followers', 'timezone', 'stock', 'stock_change', 'hungry_days', 'horde', 'broadcast', 'day_runs', 'features', 'highlights', 'zombie_types', 'milestones_hit', 'undead', 'survivors', 'runs', 'vote', 'power', 'missions', 'milestones', 'log', 'weather', 'twins', 'dog', 'npcs', 'lamps_out'])
+if (LIVE) for (const k of ['handle', 'day', 'followers', 'timezone', 'stock', 'stock_change', 'cache', 'hungry_days', 'horde', 'broadcast', 'day_runs', 'features', 'highlights', 'zombie_types', 'milestones_hit', 'undead', 'survivors', 'runs', 'vote', 'power', 'missions', 'milestones', 'log', 'weather', 'twins', 'dog', 'npcs', 'lamps_out'])
   if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
 function lampOut(i) { const d = DATA.day || 0; return (DATA.lamps_out || []).some(l => l.lamp === i && d > l.since && d < l.until); }   // a fence floodlight whose line was cut (data.json lamps_out)
 DATA.survivors = DATA.survivors.filter(d => d && d.name).map(d => ({ ig: '', role: 'Scavenger', bio: '', joined: 1, ...d }));
@@ -6163,15 +6184,13 @@ async function scavStatus() {
 }
 function scavToast(msg, ms = 3200) { const t = $('pToast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(SCAV.toastT); SCAV.toastT = setTimeout(() => { t.style.opacity = 0; }, ms); }
 const scavList = finds => { const sum = {}; for (const [i, a] of finds) sum[i] = (sum[i] || 0) + a; return Object.entries(sum).map(([i, a]) => `+${a} ${i.toLowerCase()}`).join(' · '); };
-const SHARE_AT = { Afternoon: 'noon', Evening: '5pm', 'Late night': '10pm' };   // when each part of the camp's daily haul opens (Central)
-const shareNext = st => st && st.next ? ` More opens at ${SHARE_AT[st.next] || 'later'} Central.` : '';
 // carrying slows you down: every find in your arms or your pack about 4% slower (fish on the stringer count half), never below 70%
 const CARRY_SLOW = .04;
 function carryLoad() { const run = SCAV.run; return run ? run.finds.length + Math.floor((run.stringer || []).length / 2) : 0; }
 function carrySlow() { return Math.max(.7, 1 - CARRY_SLOW * carryLoad()); }
 function scavHud() {
   const st = SCAV.status, run = SCAV.run;
-  $('pRuns').textContent = !st ? '' : st.full && !st.first ? (st.next ? `Camp's share is in · more at ${SHARE_AT[st.next]}` : 'Camp is full up today') : `Runs left today: ${st.runsLeft}/${st.runsPerDay}` + (st.full ? ' · first run still counts' : '');
+  $('pRuns').textContent = !st ? '' : `Runs left today: ${st.runsLeft}/${st.runsPerDay || 3}`;
   const strg = run && run.stringer && run.stringer.length ? `${run.stringer.length} fish (+${run.stringer.reduce((a, f) => a + f[1], 0)} food)` : '';
   const extra = run ? [strg, run.gear && run.gear.name.toLowerCase(), run.note && 'a note'].filter(Boolean) : [];
   const slow = Math.round((1 - carrySlow()) * 100);
@@ -6183,15 +6202,12 @@ async function scavLeave() {                       // out the gate: a new run st
   try {
     const r = await scavCall('/start', { survivor: PLAY.e.d.name, key: ACCT.key || undefined });
     if (SCAV.run !== run) return;
-    run.first = !!r.first; run.full = !!r.full; run.next = r.next || null;
     if (r.counted) { run.counted = true; run.token = r.token; }
     else run.why = r.why || 'off';
   } catch (err) { run.why = 'offline'; }
   if (run.why === 'nolink') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `Just exploring: only ${PLAY.e.d.name}'s own survivor link brings finds home. Need yours? DM @surviveoakhaven.`, 5200);
   else if (run.why === 'owned') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `${PLAY.e.d.name} has their own link from Sam, so only they can bring finds home. You can still explore.`, 5200);
   else if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. You can still explore, but finds won't go to the camp.`, 4500);
-  else if (run.why === 'full') scavToast((run.next ? `The camp has hauled in all it can for now.${shareNext(run)}` : 'The camp has hauled in all it can today.') + " You can still explore, but finds won't count until then.", 5200);
-  else if (run.counted && run.first && run.full) scavToast(`The camp's share is full right now, but your first run of the day still counts: bring home up to ${3} things.`, 5200);
   else if (run.counted) scavToast('Out on a run. Glinting spots can be searched (E / SEARCH). Bring it back to the yard.', 3800);
 }
 async function scavHome() {                        // back in the yard: drop off whatever you carried
@@ -6205,11 +6221,14 @@ async function scavHome() {                        // back in the yard: drop off
   try {
     const r = await scavCall('/finish', { token: run.token });
     if (r.counted) {
-      const got = Object.entries(r.credited || {}).map(([i, a]) => [i, a]), lost = run.finds.reduce((n, [, a]) => n + a, 0) - got.reduce((n, [, a]) => n + a, 0);
+      const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
       const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} keeps the ${r.gear[0].name.toLowerCase()}` : '', r.note ? 'the note goes up on Found Notes tomorrow' : ''].filter(Boolean).join(', and ');
-      scavToast((got.length ? `Dropped off for the camp: ${scavList(got)}${r.bonus ? ' (your first run today, so it counts)' : ''}${lost > 0 ? `. The camp's full up on the rest for now.${shareNext(r)}` : '.'}` : run.finds.length ? `The camp's full up on that for now, so it doesn't count.${shareNext(r)}` : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : ''), 5200);
+      scavToast((got.length && cached.length ? `Dropped off: ${scavList(got)} for the stockpile, and ${scavList(cached)} into the Cache.`
+        : got.length ? `Dropped off for the stockpile: ${scavList(got)}.`
+        : cached.length ? `The stockpile's had its fill today, so ${scavList(cached)} went into the Cache. It all counts for you.`
+        : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : ''), 5600);
       for (const g of r.gear || []) if (g.kind === 'pack' && PLAY.e) { try { localStorage.setItem('oak-pack', JSON.stringify({ day: DATA.day, name: PLAY.e.d.name, carry: g.carry || 4 })); } catch (e) {} }
-      SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, full: r.full, first: false, share: r.share, next: r.next, open: r.open, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
+      SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, cache: r.cache, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
       scavLive(r.camp); scavLivePoll();
     } else if (r.why === 'runs') scavToast("That run didn't count: no counted runs left today.");
     else scavToast(r.error === 'too quick' ? 'That was too quick a trip to count.' : "Couldn't drop it off: " + (r.error || 'server problem'));
@@ -6246,7 +6265,7 @@ async function scavRoll(p) {                     // what this building turns up 
       const r = await scavCall('/search', { token: run.token, spot: p.id, kind: p.kind });
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
-      return { item, amt, gear: r.gear || null, note: r.note || null, infest: r.infest || null };
+      return { item, amt, gear: r.gear || null, note: r.note || null, infest: r.infest || null, picked: r.picked || 0 };
     } catch (err) {}
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt };
@@ -6254,7 +6273,7 @@ async function scavRoll(p) {                     // what this building turns up 
 function scavShow(p, res) {
   const run = SCAV.run; if (!run) return;
   if (res.item && res.amt) run.finds.push([res.item, res.amt]);
-  SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
+  SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : res.picked >= 100 ? 'PICKED CLEAN' : res.picked >= 50 ? 'PICKED OVER' : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
   if (res.gear) {                                  // a rare find: real gear for this survivor, once it's home
     run.gear = res.gear;
     SCAV.floats.push({ x: p.x, y: p.y - 26, s: `RARE: ${res.gear.name.toUpperCase()}`, col: '#ff9a3c', life: 170 });
@@ -6470,18 +6489,21 @@ window.addEventListener('keydown', ev => {
 }, true);
 // the shortcuts under the map: fly there and pick it up
 document.querySelectorAll('.legend .go').forEach(b => b.addEventListener('click', () => campGo(b.dataset.go)));
-// ---- "Left to scavenge today", under the stockpile: the camp's daily limit (it opens in parts through the day), how much of
-// it's been brought in, and anything whose storage is already full (finds of it don't help until some gets used)
+// ---- "Today's haul", under the stockpile (Scavenging v2): how much of the stockpile's day has come in, what went to the Cache,
+// and what's waiting in the Cache
 async function scavLeftLoad() {
   let st = null; try { st = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); } catch (e) {}
   const box = $('scavLeft'); if (!box || !st || !st.cap) return;
   const full = new Set((DATA.stock || []).filter(([, n, max]) => max && n >= max).map(([k]) => k));
+  const today = st.cache || {}, bank = DATA.cache || {};
   const rows = Object.keys(st.cap).map(k => {
-    const got = (st.camp || {})[k] || 0, cap = st.cap[k], open = (st.open || {})[k] || 0;
-    const note = full.has(k) ? '<span class="full">storage full: finds don’t help yet</span>' : got >= cap ? 'all found today' : got >= open ? `today’s share is in${st.next ? `, more at ${SHARE_AT[st.next] || 'later'}` : ''}` : `${open - got} more can come in now`;
+    const got = (st.camp || {})[k] || 0, cap = st.cap[k], over = today[k] || 0;
+    const note = full.has(k) ? '<span class="full">storage full: finds wait in the Cache</span>' : got >= cap ? `stockpile's full for today${over ? `, +${over} to the Cache` : ''}` : `${cap - got} more to fill today`;
     return `<li><b>${esc(k)}</b><span>${got} of ${cap}</span><span>· ${note}</span></li>`;
   }).join('');
-  box.innerHTML = `<h3>Left to scavenge today</h3><p>The whole camp can bring home this much a day. It opens in parts: a quarter at 6am, half at noon, three quarters at 5pm, all of it at 10pm (Central). Your first run of the day always banks up to 3 finds.</p><ul>${rows}</ul>`;
+  const cacheTxt = Object.entries(bank).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(' · ');
+  box.innerHTML = `<h3>Today's haul</h3><p>Every run you bring home counts. The stockpile takes this much a day from runs; anything past it goes into the Cache outside the fence, and the Cache tops the stockpile up on slower days.</p><ul>${rows}</ul>`
+    + `<p><b>In the Cache:</b> ${cacheTxt || 'nothing yet'}.</p>`;
   box.hidden = false;
 }
 scavLeftLoad(); setInterval(scavLeftLoad, 120000);
@@ -6866,6 +6888,12 @@ function drawScav(inView) {
     f.globalAlpha = .35 + .4 * a; f.strokeStyle = '#d02a1a'; f.lineWidth = 1; f.beginPath(); f.arc(dx + .5, dy - 4.5, r, 0, 6.283); f.stroke(); f.globalAlpha = 1;
     const w = 'INFESTED'.length * 4 - 1; P(f, dx - Math.round(w / 2) - 1, dy - 20, 'rgba(0,0,0,.7)', w + 2, 7); text(f, 'INFESTED', dx - Math.round(w / 2), dy - 19, '#ff5a3c');
   }
+  const pk = (SCAV.status && SCAV.status.picked) || {}, inf = new Set(((SCAV.status && SCAV.status.infest && SCAV.status.infest.found) || []).map(x => x.p));
+  for (const [id, lv] of Object.entries(pk)) {      // Scavenging v2: how picked over each building is today (it refills at the nightly)
+    const d = POIS[id]; if (!d || !d.door || lv < 30 || inf.has(id) || !inView(d.door[0], d.door[1], 30)) continue;
+    const s = lv >= 100 ? 'PICKED CLEAN' : lv + '% PICKED', w = s.length * 4 - 1, [dx, dy] = d.door;
+    P(f, dx - Math.round(w / 2) - 1, dy - 20, 'rgba(0,0,0,.7)', w + 2, 7); text(f, s, dx - Math.round(w / 2), dy - 19, lv >= 100 ? '#d0d0d0' : lv >= 60 ? '#f0a850' : '#f0e0b0');
+  }
   for (let i = SCAV.floats.length - 1; i >= 0; i--) {
     const fl = SCAV.floats[i]; fl.life--; fl.y -= .08;
     if (fl.life <= 0) { SCAV.floats.splice(i, 1); continue; }
@@ -6886,7 +6914,7 @@ function scavLive(camp) {
 }
 async function scavLivePoll() {
   if (document.hidden) return;
-  try { const r = await scavCall('/status'); if (r && r.day === DATA.day) scavLive(r.camp); } catch (err) {}
+  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day === DATA.day) { scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; } } catch (err) {}
   try {
     const ws = Math.floor((DATA.day - 1) / 7) * 7 + 1, days = [...Array(DATA.day - ws + 1)].map((_, i) => DATA.day - i).filter(d => d >= 31);
     SCAV.week = [ws, ws + 6];

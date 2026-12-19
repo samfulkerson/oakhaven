@@ -1207,8 +1207,12 @@ def swaps_settle(data, notes, day):
     if done:
         data["trades"] = (data.get("trades") or [])[-40:] + done
 
+CACHE_IN = {}
+CAMP_CAP = {"Food": 15, "Water": 10, "Ammo": 20, "Medicine": 3, "Scrap": 10}    # same as the scavenging server's daily amounts
+
 def scavenged(day, sent=None):
     """What followers carried home on foot that day (play mode on the site), from the scavenging server: ({item: amt}, [runs]).
+    What went past the day's amount (Scavenging v2) comes back in CACHE_IN, for the Cache.
     "sent" = the places the camp's runs went tonight; a run into an infestation clears it (the server only takes this once a day)."""
     try:
         import requests
@@ -1216,6 +1220,7 @@ def scavenged(day, sent=None):
         j = requests.get(f"{SCAV_API}/totals", params=params, timeout=20).json()
         if sent is not None:
             INFEST.clear(); INFEST.update(j.get("infest") or {})
+            CACHE_IN.clear(); CACHE_IN.update({k: int(v) for k, v in (j.get("cache") or {}).items() if int(v) > 0})
         return {k: int(v) for k, v in (j.get("totals") or {}).items() if int(v) > 0}, j.get("runs") or []
     except Exception as e:                          # never let it stop the night
         log(f"!! scavenging tally unavailable: {e}")
@@ -1400,6 +1405,24 @@ def keep_stockpile(data, outings, rng, new_day):
         top = ", ".join(n for n, _ in who.most_common(3))
         notes.append(f"Scavenging: {len(runs)} run{'s' if len(runs) != 1 else ''} out on foot by followers playing as their survivors brought in "
                      + ", ".join(f"+{a} {i.lower()}" for i, a in got.items()) + (f". Busiest out there: {top}." if top else "."))
+    # Scavenging v2: what came in past the day's amount went to the Cache outside the fence. The Cache tops the stockpile up to
+    # a full day's worth of each item on slower days, so the camp grows at a steady pace however busy it gets.
+    cache = data.setdefault("cache", {})
+    for item, amt in CACHE_IN.items():
+        cache[item] = cache.get(item, 0) + amt
+    cap = {k: round(v * 1.5) for k, v in CAMP_CAP.items()} if any(f.get("id") == "board" for f in data.get("features", [])) else CAMP_CAP
+    topped = {}
+    for item, have in list(cache.items()):
+        room = max(0, cap.get(item, 0) - got.get(item, 0))
+        moved = add(item, min(have, room), "the Cache") if have and room else 0
+        if moved: cache[item] = have - moved; topped[item] = moved
+    for k in [k for k, v in cache.items() if v <= 0]: cache.pop(k)
+    if CACHE_IN:
+        notes.append("The Cache: runs brought in more than the stockpile takes in a day, so " + ", ".join(f"{a} {i.lower()}" for i, a in CACHE_IN.items()) + " went into the Cache outside the fence.")
+    if topped:
+        notes.append("The Cache topped up the stockpile: " + ", ".join(f"+{a} {i.lower()}" for i, a in topped.items()) + ".")
+    if cache:
+        notes.append("In the Cache now: " + ", ".join(f"{a} {i.lower()}" for i, a in cache.items()) + ". (Build projects can be paid from it.)")
     if runs:
         haul = Counter()
         for r in runs: haul[r.get("who")] += sum(int(v) for v in (r.get("got") or {}).values())
