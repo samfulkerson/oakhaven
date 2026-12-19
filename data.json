@@ -1817,12 +1817,13 @@
    "name": "KOAK radio tower",
    "area": "Eastside",
    "from_day": 30,
-   "days": 3,
+   "days": 2,
    "days_done": 1,
    "squad": [
     "John",
-    "Felipe",
-    "Larry"
+    "Frost",
+    "Seth",
+    "Caleb"
    ],
    "status": "active"
   },
