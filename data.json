@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 43,
+ "day": 44,
  "followers": 133,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 43. The fence gave way last night, and the horde reaches it in six days. Food and water last two days. Where do we send a runner?",
+  "q": "Day 44. Food and water cover two days, and the horde reaches the fence in five. Where do we send the squads?",
   "opts": [
-   [
-    "HARDWARE",
-    0,
-    "Scrap and fence parts before Day 49. Fence is at 60%, and the store may be picked over.",
-    "hardware",
-    "🔨"
-   ],
-   [
-    "FAIR",
-    0,
-    "Medium run to a place we've been before. Open ground, big crowds once. Nothing guaranteed.",
-    "fair",
-    "🎡"
-   ],
    [
     "PHARMACY",
     0,
-    "Easy run. Medicine is at 50 and Weston is out until Day 44. Shelves may already be bare.",
+    "Known ground, known risk. Whatever was left last time may be long gone.",
     "pharmacy",
     "💊"
+   ],
+   [
+    "MARKET",
+    0,
+    "Packed with the dead the twins led in. Clear it now, or it spreads.",
+    "market",
+    "🛒"
+   ],
+   [
+    "FIRE STATION",
+    0,
+    "A quick run. Low risk.",
+    "firestation",
+    "🚒"
    ]
   ],
-  "how": "Comment HARDWARE, FAIR or PHARMACY (or its emoji) on the Day 43 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment PHARMACY, MARKET or FIRE STATION (or its emoji) on the Day 44 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -77,6 +77,11 @@
      "kind": "weapon",
      "name": "Fire axe",
      "icon": "axe"
+    },
+    {
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
     }
    ]
   },
@@ -298,7 +303,7 @@
     "hair": "#d9b45a",
     "bun": 1
    },
-   "outings": 3
+   "outings": 4
   },
   {
    "name": "Gary Finklestein",
@@ -340,7 +345,6 @@
     "long": 1,
     "hat": "bandana",
     "hatc": "#2a2a2e",
-    "glasses": 1,
     "jobfit": 1
    },
    "day_outings": 2,
@@ -378,9 +382,14 @@
    "outings": 6,
    "locker": [
     {
-     "kind": "pack",
-     "name": "Hiking pack",
-     "icon": "pack"
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
+    },
+    {
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
     }
    ]
   },
@@ -430,7 +439,7 @@
      "icon": "spear"
     }
    ],
-   "day_outings": 4
+   "day_outings": 5
   },
   {
    "name": "Victoria",
@@ -675,10 +684,7 @@
      "name": "Hiking pack",
      "icon": "pack"
     }
-   ],
-   "status": "injured",
-   "injury": "bitten back from the breach",
-   "injured_until": 44
+   ]
   },
   {
    "name": "Ben",
@@ -703,7 +709,7 @@
    "bio": "Frost is a plumber who knows exactly where the water pipes run and how to make them useful.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "weapon",
@@ -728,7 +734,7 @@
    "bio": "Jeff is a mechanic who can fix any vehicle, as long as it isn't on fire.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "armor",
@@ -787,7 +793,11 @@
    "bio": "John is a paranoid mushroom grower and canning expert with a spear, a fear of the dead, and a lot of jars.",
    "joined": 10,
    "day_outings": 5,
-   "outings": 3
+   "outings": 4,
+   "status": "injured",
+   "injury": "a concussion",
+   "injured_until": 46,
+   "injured_on": 43
   },
   {
    "name": "Vic",
@@ -795,7 +805,7 @@
    "role": "Gunsmith",
    "bio": "Vic is a blacksmith with a taste for big rewards, aiming for the Hangar and maybe the Farm on the way back.",
    "joined": 11,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 3,
    "gear": [
     {
@@ -912,9 +922,9 @@
      "icon": "pack"
     },
     {
-     "kind": "weapon",
-     "name": "Crowbar",
-     "icon": "club"
+     "kind": "pack",
+     "name": "Hiking pack",
+     "icon": "pack"
     }
    ],
    "look": {
@@ -1103,7 +1113,7 @@
    "bio": "Caleb hunts and traps for a living, so the zombies never see him coming.",
    "joined": 16,
    "day_outings": 8,
-   "outings": 1
+   "outings": 2
   },
   {
    "name": "Officer John",
@@ -1180,7 +1190,7 @@
    "bio": "A medic who cooks. Patches you up, then makes sure you eat something hot before you go back out.",
    "joined": 30,
    "outings": 2,
-   "day_outings": 6
+   "day_outings": 7
   },
   {
    "name": "Krys",
@@ -1238,7 +1248,7 @@
    "role": "Gunsmith",
    "bio": "Casey shows up with a toolkit and a steady hand, ready to keep everyone's guns running.",
    "joined": 37,
-   "day_outings": 6
+   "day_outings": 7
   },
   {
    "name": "John Oakhaven",
@@ -1246,7 +1256,7 @@
    "role": "Unemployed",
    "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up.",
    "joined": 40,
-   "day_outings": 3,
+   "day_outings": 4,
    "look": {
     "custom": 1,
     "skin": "#d9a679",
@@ -1276,7 +1286,7 @@
     "glasses": 1,
     "jobfit": 1
    },
-   "day_outings": 2,
+   "day_outings": 3,
    "gear": [
     {
      "kind": "pack",
@@ -1333,9 +1343,9 @@
    "difficulty": "easy",
    "loot": "Plywood, a crowbar and a box of screws",
    "place": "Hardware store",
-   "done_day": 3,
+   "done_day": 43,
    "last_squad": [
-    "Sam"
+    "Jeff"
    ]
   },
   {
@@ -1818,14 +1828,13 @@
    "area": "Eastside",
    "from_day": 30,
    "days": 2,
-   "days_done": 1,
+   "days_done": 2,
    "squad": [
-    "John",
     "Frost",
     "Seth",
     "Caleb"
    ],
-   "status": "active"
+   "status": "done"
   },
   {
    "name": "Clear the runway",
@@ -2469,13 +2478,13 @@
  "stock": [
   [
    "Food",
-   147,
+   146,
    200,
    "rations"
   ],
   [
    "Water",
-   121,
+   122,
    200,
    "rations"
   ],
@@ -2487,7 +2496,7 @@
   ],
   [
    "Ammo",
-   183,
+   195,
    500,
    "rds"
   ],
@@ -2499,13 +2508,13 @@
   ],
   [
    "Scrap",
-   88,
+   100,
    200,
    "units"
   ],
   [
    "Barricades",
-   60,
+   72,
    100,
    "%"
   ]
@@ -6438,17 +6447,123 @@
     "scav_fair",
     "bev-shirt"
    ]
+  },
+  {
+   "day": 43,
+   "vote": {
+    "question": "Day 43. The fence gave way last night, and the horde reaches it in six days. Food and water last two days. Where do we send a runner?",
+    "results": {
+     "HARDWARE": 7,
+     "FAIR": 1
+    },
+    "winner": "HARDWARE",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DhInqyatrBB/"
+   },
+   "outings": [
+    {
+     "target": "KOAK radio tower",
+     "key": "radio",
+     "first": true,
+     "kind": "mission",
+     "difficulty": "medium",
+     "squad": [
+      "John",
+      "Frost",
+      "Seth",
+      "Caleb"
+     ],
+     "results": [
+      {
+       "name": "John",
+       "ig": "linguistic_syllable",
+       "outcome": "injured",
+       "detail": "a concussion, out until Day 46"
+      },
+      {
+       "name": "Frost",
+       "ig": "sir_waffles45",
+       "outcome": "ok"
+      },
+      {
+       "name": "Seth",
+       "ig": "uriahwilde",
+       "outcome": "ok"
+      },
+      {
+       "name": "Caleb",
+       "ig": "calebcravens10",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": "done"
+    },
+    {
+     "target": "Hardware store",
+     "key": "hardware",
+     "first": false,
+     "kind": "run",
+     "difficulty": "easy",
+     "squad": [
+      "Jeff"
+     ],
+     "results": [
+      {
+       "name": "Jeff",
+       "ig": "zigos1229",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [
+    "Weston"
+   ],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Food": -1,
+    "Ammo": 12,
+    "Scrap": 12,
+    "Water": 1,
+    "Fuel": 0,
+    "Barricades": 12
+   },
+   "camp": [
+    "Camp jobs: 4 of them (foraging the block): +4 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 5 of them (pipe taps and filters): +10 water; John Oakhaven (foraging the block, covering for John): +1 food; Victoria stretched every meal: +6 food.",
+    "Rain catchers: 51 of us, barrels on every roof and gutter: +13 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "INFESTATION found: Steve searched Fresh Market and it was packed with the dead the twins had led there. It's marked on the map now. Clear it with a run there, or it spreads.",
+    "Scavenging: 13 runs out on foot by followers playing as their survivors brought in +20 ammo, +10 scrap, +15 food, +3 medicine, +10 water. Busiest out there: Hudson, Asa, Sam.",
+    "The Cache: runs brought in more than the stockpile takes in a day, so 68 food, 12 water, 1 medicine went into the Cache outside the fence.",
+    "In the Cache now: 68 food, 12 water, 1 medicine. (Build projects can be paid from it.)",
+    "Top scavenger today: Sam, +44 brought home. Name them in the Reel.",
+    "Fishing: 42 fish landed and carried home. Biggest today: Sam's 59.9 lb black drum.",
+    "Rare find: Asa found a fire axe scavenging at Pier 9 warehouse. It went in their footlocker (they've got better, or it's a spare to trade).",
+    "Rare find: Sam found a crowbar scavenging at Air Freight terminal. It went in their footlocker (they've got better, or it's a spare to trade).",
+    "Trade: Hudson swapped their crowbar to Asa for a hiking pack. Name it in the Reel."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "John Oakhaven & David Martinez → Fun House (08:40): nothing (a close call)",
+    "Casey & Jeremy → Army checkpoint (10:15): +2 food",
+    "Vic & Percival → Fire Station 3 (15:05): nothing"
+   ],
+   "notes": null
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Water": 4,
-  "Scrap": 7,
-  "Ammo": 0,
-  "Food": -4,
-  "Medicine": 1,
+  "Food": -1,
+  "Ammo": 12,
+  "Scrap": 12,
+  "Water": 1,
   "Fuel": 0,
-  "Barricades": 0
+  "Barricades": 12
  },
  "schedule": [],
  "broadcast": {
@@ -6756,15 +6871,15 @@
   125
  ],
  "undead": {
-  "count": 28570,
+  "count": 28554,
   "last": {
-   "day": 42,
-   "killed": 329,
-   "turned": 4,
-   "arrived": 647
+   "day": 43,
+   "killed": 21,
+   "turned": 5,
+   "arrived": 0
   }
  },
- "last_run": 1797689127,
+ "last_run": 1797767594,
  "horde": {
   "day": 49,
   "week": 7,
@@ -6869,7 +6984,7 @@
   ]
  },
  "weather": {
-  "day": 43,
+  "day": 44,
   "kind": "clear"
  },
  "intel": {
@@ -7237,8 +7352,8 @@
     "hardware"
    ],
    "gap": 2,
-   "radio": "Dropped one outside {place}. A wallet fell out of its pocket. You need to see the name on it.",
-   "text": "A walker came at them outside {place}. When it went down, a wallet fell out of its coat pocket.\n\nInside: a driver's license for Beverly Ann Hollis, Hollow Creek Road. A photo of a man in a tan work shirt holding a calf. A grocery list in her handwriting: coffee, flour, call Marlene.\n\nShe was trying to get home for supper Friday. She almost made it to the truck.",
+   "radio": "Dropped one outside the pharmacy. A wallet fell out of its pocket. You need to see the name on it.",
+   "text": "A walker came at them outside the pharmacy. When it went down, a wallet fell out of its coat pocket.\n\nInside: a driver's license for Beverly Ann Hollis, Hollow Creek Road. A photo of a man in a tan work shirt holding a calf. A grocery list in her handwriting: coffee, flour, call Marlene.\n\nShe was trying to get home for supper Friday. She almost made it to the truck.",
    "at": {
     "market": "the Fresh Market",
     "mall": "the mall",
@@ -7247,7 +7362,13 @@
     "hardware": "the hardware store"
    },
    "photo": "scrapbook/echoes/bev-wallet.jpg",
-   "time": "12:40"
+   "time": "12:40",
+   "found_day": 44,
+   "found_by": "John Oakhaven",
+   "found_with": [
+    "David Martinez"
+   ],
+   "found_at": "pharmacy"
   },
   {
    "id": "door-flowers",
@@ -7526,11 +7647,19 @@
    "from": "Felipe",
    "to": "Asa",
    "item": "Hiking pack"
+  },
+  {
+   "day": 43,
+   "kind": "swap",
+   "a": "Hudson",
+   "ag": "Crowbar",
+   "b": "Asa",
+   "bg": "Hiking pack"
   }
  ],
  "story_queue": [
   {
-   "day": 44,
+   "day": 45,
    "who": "Elias",
    "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.) Moved from Day 42: the horde hits on the night of Day 42."
   }
@@ -7556,46 +7685,69 @@
    "name": "Crowbar",
    "at": "funhouse",
    "went": "carried"
+  },
+  {
+   "day": 43,
+   "who": "Asa",
+   "name": "Fire axe",
+   "at": "port",
+   "went": "footlocker"
+  },
+  {
+   "day": 43,
+   "who": "Sam",
+   "name": "Crowbar",
+   "at": "airfreight",
+   "went": "footlocker"
   }
  ],
+ "cache": {
+  "Food": 68,
+  "Water": 12,
+  "Medicine": 1
+ },
  "day_runs": {
-  "day": 43,
+  "day": 44,
   "runs": [
    {
     "time": "08:40",
-    "dest": "funhouse",
+    "dest": "pharmacy",
     "crew": [
      "John Oakhaven",
      "David Martinez"
-    ],
-    "find": {},
-    "event": "scare",
-    "line": "John Oakhaven: Picked clean. Nothing worth carrying. Heading home.",
-    "scare": "David Martinez: Had to hide in a stairwell for ten minutes. They moved on."
-   },
-   {
-    "time": "10:15",
-    "dest": "checkpoint",
-    "crew": [
-     "Casey",
-     "Jeremy"
     ],
     "find": {
      "Food": 2
     },
     "event": "ok",
-    "line": "Casey: Found 2 boxes of crackers nobody wanted. Heading home."
+    "line": "John Oakhaven: Dropped one outside the pharmacy. A wallet fell out of its pocket. You need to see the name on it. Heading home.",
+    "echo": "bev-wallet"
    },
    {
-    "time": "15:05",
-    "dest": "firestation",
+    "time": "10:15",
+    "dest": "greenhouse",
     "crew": [
-     "Vic",
-     "Percival"
+     "Casey",
+     "Artemis"
     ],
-    "find": {},
+    "find": {
+     "Water": 1
+    },
     "event": "ok",
-    "line": "Vic: Picked clean. Nothing worth carrying. Heading home."
+    "line": "Casey: Found 1 jugs of water under a sink. Heading home."
+   },
+   {
+    "time": "13:30",
+    "dest": "maple",
+    "crew": [
+     "Gabe",
+     "Tanny"
+    ],
+    "find": {
+     "Food": 1
+    },
+    "event": "ok",
+    "line": "Gabe: Found 1 cans of soup behind the counter. Heading home."
    }
   ]
  }
