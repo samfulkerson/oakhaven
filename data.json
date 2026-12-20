@@ -2426,7 +2426,7 @@
     1572,
     1002
    ],
-   "status": "rumor",
+   "status": "running",
    "clue": "KOAK 88.1 has a diesel generator in a cage at the foot of the tower.",
    "crew": "1 engineer + 1 radio operator",
    "fuel": "50 L diesel",
@@ -6566,10 +6566,10 @@
   "Barricades": 12
  },
  "schedule": [],
- "broadcast": {
-  "day": 10,
-  "from": "Officer Reyes's police radio",
-  "text": "...this is Fort Corran... if you can hear this, do not come to the fort... the gates are open... they're inside... do not come..."
+"broadcast": {
+  "day": 44,
+  "from": "KOAK 88.1, the signal from Blackrock",
+  "text": "...we hear you... we hear you... we hear you..."
  },
  "features": [
   {
