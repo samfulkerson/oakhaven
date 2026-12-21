@@ -4096,9 +4096,23 @@ function stepTowardHome(z) {
 
 // ------------------------------------------------------------------ effects
 const shots = [], parts = [];
+// turning to face what you hit (all 8 ways), and where a gun's barrel is for that facing
+function faceToward(e, tx, ty) {
+  const o = ((Math.round(Math.atan2(ty - e.y, tx - e.x) / (Math.PI / 4)) % 8) + 8) % 8;
+  e.view = OCT[o]; if (o !== 2 && o !== 6) e.flip = tx < e.x; e._flipSeen = e.flip; e._ax = 0; e._ay = 0;
+}
+function muzzle(e) {
+  const v = e.view || 'e', s = e.flip ? -1 : 1;
+  if (v === 'n') return [e.x - 2 * s, e.y - 12];
+  if (v === 's') return [e.x + 2 * s, e.y - 4];
+  if (v === 'ne') return [e.x + 3 * s, e.y - 10];
+  if (v === 'se') return [e.x + 3 * s, e.y - 5];
+  return [e.x + 3 * s, e.y - 7];
+}
 function shoot(from, target, hitChance) {
-  const hit = rand() < hitChance, ty = target.y - (target.brute ? Math.round(6 * BRUTE_SC) : 6);
-  shots.push({ x1: from.x + (from.flip ? -3 : 3), y1: from.y - 7, x2: target.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5 });
+  faceToward(from, target.x, target.y);
+  const hit = rand() < hitChance, ty = target.y - (target.brute ? Math.round(6 * BRUTE_SC) : 6), [mx, my] = muzzle(from);
+  shots.push({ x1: mx, y1: my, x2: target.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5 });
   if (hit && --target.hp <= 0) target.dying = 1;
 }
 // the small groups out on the map save the camp's few rounds: they fight up close with whatever they carry
@@ -4127,17 +4141,36 @@ function swingAngle(k, jab) {
   if (k < .7) return 1.9;                                            // follow-through, held a beat
   return 1.9 * (1 - ease((k - .7) / .3));                            // and back to carrying it
 }
+// The blow follows the way they face: side on, an arc in front (tilted on the diagonals); facing us, an overhead chop that comes
+// down toward the camera; facing away, a chop out ahead of them from the hand on that side. Poles jab straight ahead.
 function drawSwing(a, w) {
-  const k = 1 - a.swingT / SWING, t = swingAngle(k, w.jab), cs = Math.cos(t), sn = Math.sin(t);
-  const push = w.jab ? 3.5 * Math.sin(Math.min(1, k / .5) * Math.PI) : 0, x0 = Math.round(a.x), y0 = Math.round(a.y);
+  const k = 1 - a.swingT / SWING, v = a.view || 'e', t = swingAngle(k, w.jab), x0 = Math.round(a.x), y0 = Math.round(a.y);
+  const push = w.jab ? 3.5 * Math.sin(Math.min(1, k / .5) * Math.PI) : 0;
+  const put = (px, py, col) => P(f, Math.round(x0 + (a.flip ? 4 - px : px - 5)), Math.round(y0 + py - 12), col);
+  if (v === 's') {                                    // toward the camera: the weapon goes up over the head, then comes down at us
+    const sy = Math.cos(t * (w.jab ? 2.5 : 1.65));
+    const up = !w.jab && t < 0 ? -t * 3.5 : 0;        // the wind-up lifts it high over the head
+    for (const [X, Y, col] of w.px) put(X - (up ? 1 : 0), 8 + (Y - 8) * (up ? 1 : sy) - up + (w.jab ? push : 0), col);
+    return;
+  }
+  if (v === 'n') {                                    // away from the camera: from the hand on the left of the picture, out ahead (up the screen)
+    const c = Math.cos(t * (w.jab ? 2.5 : 1.65)), sy = w.jab ? 1 - .55 * Math.min(1, t / 1.25) : .65 + .35 * c;
+    const lift = w.jab ? push : t > 0 ? (1 - c) * 1.6 : 0;
+    for (const [X, Y, col] of w.px) put(1 - (X - 9), 8 + (Y - 8) * sy - lift, col);
+    return;
+  }
+  // the whole arc turns so the blow lands out ahead along the way they face: east 1.9 (just past level), south-east down and out,
+  // north-east up and out (the wind-up comes back over the shoulder toward us)
+  const tilt = w.jab ? (v === 'se' ? 1.1 : v === 'ne' ? -.47 : 0) : v === 'se' ? .65 : v === 'ne' ? -1.05 : 0;
+  const th = t + tilt, cs = Math.cos(th), sn = Math.sin(th), hx = v === 'ne' ? 8 : 9;
+  const jx = w.jab && tilt ? push * Math.sin(th) : push, jy = w.jab && tilt ? -push * Math.cos(th) : 0;   // a jab thrusts along the way it points
   for (const [X, Y, col] of w.px) {
-    const rx = X - 9, ry = Y - 8, px = 9 + rx * cs - ry * sn + push, py = 8 + rx * sn + ry * cs;
-    const dx = a.flip ? 4 - px : px - 5;
-    P(f, Math.round(x0 + dx), Math.round(y0 + py - 12), col);
+    const rx = X - 9, ry = Y - 8;
+    put(hx + rx * cs - ry * sn + jx, 8 + rx * sn + ry * cs + jy, col);
   }
 }
 function melee(from, target, hitChance) {
-  from.flip = target.x < from.x;
+  faceToward(from, target.x, target.y);
   const w = from.look && !from.look.zombie && weaponPix(from.look);
   if (w && w.px.length) from.swingT = SWING;
   else swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
@@ -5899,13 +5932,14 @@ function playShoot() {
     td = dd; t = z;
   }
   if (!t) { scavToast(twin ? "Don't. Nothing you carry can hurt them." : 'Nothing in range to shoot at.', 2000); return; }
-  roundsSpend(d); PLAY.shotCool = g.cd; e.flip = t.x < e.x;
+  roundsSpend(d); PLAY.shotCool = g.cd; faceToward(e, t.x, t.y);
   const close = td < g.range * .5, hit = rand() < (close ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
   const ty = t.y - (t.brute ? Math.round(6 * BRUTE_SC) : 6);
-  shots.push({ x1: e.x + (e.flip ? -3 : 3), y1: e.y - 7, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5 });
+  const [mx, my] = muzzle(e);
+  shots.push({ x1: mx, y1: my, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5 });
   if (hit) { t.hp -= g === GUNS.pistol ? 2 : 3; if (t.hp <= 0) { t.dying = 1; killAdd(); } }
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
-    shots.push({ x1: e.x + (e.flip ? -3 : 3), y1: e.y - 7, x2: z.x, y2: z.y - 6, life: 4 }); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(); } break;
+    shots.push({ x1: mx, y1: my, x2: z.x, y2: z.y - 6, life: 4 }); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(); } break;
   }
   const sup = modsOn(d, 'gun').has('suppressor'), loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1) * (sup ? .3 : 1));
   PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 3500, reach: loud };
