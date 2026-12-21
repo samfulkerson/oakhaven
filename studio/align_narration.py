@@ -14,7 +14,7 @@ from pocketsphinx import Decoder
 
 PRON = {
     "dm": "D IY EH M", "waybill": "W EY B IH L", "dottie's": "D AA T IY Z", "maple's": "M EY P AH L Z", "millbrook's": "M IH L B R UH K S", "albin's": "AE L B IH N Z", "ski's": "S K IY Z",
-    "krys": "K R IH S", "krys's": "K R IH S IH Z", "dockmaster": "D AA K M AE S T ER", "koak": "K EY OW EY K EY",
+    "krys": "K R IH S", "krys's": "K R IH S IH Z", "dockmaster": "D AA K M AE S T ER", "koak": "K EY OW EY K EY", "weaponsmith": "W EH P AH N S M IH TH",
     "glovebox": "G L AH V B AA K S", "reyes's": "R EY AH S IH Z",
     "breaker's": "B R EY K ER Z", "frost's": "F R AO S T S", "funhouse": "F AH N HH AW S", "tripwire": "T R IH P W AY ER", "checkpoint's": "CH EH K P OY N T S", "weston's": "W EH S T AH N Z", "mateen's": "M AH T IY N Z", "mres": "EH M AA R IY Z", "crawlers": "K R AO L ER Z", "greataxe": "G R EY T AE K S", "longship": "L AO NG SH IH P", "oakhaven": "OW K HH EY V AH N", "oakhaven's": "OW K HH EY V AH N Z", "tedesky": "T AH D EH S K IY", "tedeschi": "T AH D EH S K IY", "mmm": "M", "emt": "IY EH M T IY", "opeta": "OW P EH T AH", "mateen": "M AH T IY N", "francis": "F R AE N S IH S", "javier": "HH AA V Y EH R", "quinn": "K W IH N",
     "gabe": "G EY B", "gabe's": "G EY B Z", "tanny": "T AE N IY", "tanny's": "T AE N IY Z", "jaylozy": "JH EY L OW Z IY", "jaylozy's": "JH EY L OW Z IY Z",
