@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 44,
+ "day": 45,
  "followers": 133,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 44. Food and water cover two days, and the horde reaches the fence in five. Where do we send the squads?",
+  "q": "Day 45. Two days of food, two days of water, and the horde reaches the fence on Day 49. Where do we send the crews?",
   "opts": [
    [
-    "PHARMACY",
+    "CABIN",
     0,
-    "Known ground, known risk. Whatever was left last time may be long gone.",
-    "pharmacy",
-    "💊"
+    "Medium risk, and we've been here before. Familiar ground, but nothing is guaranteed.",
+    "hunter",
+    "🏕"
    ],
    [
-    "MARKET",
+    "HOSPITAL",
     0,
-    "Packed with the dead the twins led in. Clear it now, or it spreads.",
-    "market",
-    "🛒"
+    "Hard run. Power first, then the lab gear upstairs. The basement is the gamble.",
+    "hospital",
+    "🏥"
    ],
    [
     "FIRE STATION",
     0,
-    "A quick run. Low risk.",
+    "Easy run with Frost. The rusted valves may not give up the water they hold.",
     "firestation",
     "🚒"
    ]
   ],
-  "how": "Comment PHARMACY, MARKET or FIRE STATION (or its emoji) on the Day 44 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment CABIN, HOSPITAL or FIRE STATION (or its emoji) on the Day 45 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -113,7 +113,7 @@
    "bio": "Tanny is a professional hiker who knows every trail, making them a natural Scout.",
    "joined": 2,
    "outings": 2,
-   "day_outings": 6,
+   "day_outings": 7,
    "gear": [
     {
      "kind": "weapon",
@@ -350,46 +350,43 @@
    "day_outings": 2,
    "gear": [
     {
-     "kind": "weapon",
-     "name": "Red-handled fire axe",
-     "icon": "axe",
-     "keep": true
-    },
-    {
      "kind": "armor",
      "name": "Riot vest",
      "icon": "vest",
      "keep": true
     },
     {
-     "kind": "weapon",
-     "name": "Greataxe",
-     "icon": "greataxe",
-     "keep": true
-    },
-    {
-     "kind": "weapon",
-     "name": "Dottie's greataxe",
-     "icon": "greataxe",
-     "keep": true
-    },
-    {
      "kind": "pack",
      "name": "Hiking pack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
     }
    ],
    "outings": 6,
    "locker": [
     {
      "kind": "weapon",
-     "name": "Fire axe",
+     "name": "Crowbar",
+     "icon": "club"
+    },
+    {
+     "kind": "weapon",
+     "name": "Red-handled fire axe",
      "icon": "axe"
     },
     {
      "kind": "weapon",
-     "name": "Crowbar",
-     "icon": "club"
+     "name": "Greataxe",
+     "icon": "greataxe"
+    },
+    {
+     "kind": "weapon",
+     "name": "Dottie's greataxe",
+     "icon": "greataxe"
     }
    ]
   },
@@ -399,7 +396,7 @@
    "role": "Medic",
    "bio": "Gabe is a doctor who plans to keep the whole camp patched up, since the apocalypse is just a bad case of Monday.",
    "joined": 4,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 3,
    "gear": [
     {
@@ -503,7 +500,7 @@
    "bio": "Carl is an EMT (a Rettungssanitäter back home) who has seen every kind of disaster, and he's ready to patch up the survivors who are left.",
    "joined": 6,
    "day_outings": 4,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "armor",
@@ -663,7 +660,7 @@
    "bio": "Artemis is an electrician who loves apocalypse vibes and can wire anything to anything.",
    "joined": 10,
    "outings": 3,
-   "day_outings": 4
+   "day_outings": 5
   },
   {
    "name": "Weston",
@@ -793,11 +790,7 @@
    "bio": "John is a paranoid mushroom grower and canning expert with a spear, a fear of the dead, and a lot of jars.",
    "joined": 10,
    "day_outings": 5,
-   "outings": 4,
-   "status": "injured",
-   "injury": "a concussion",
-   "injured_until": 46,
-   "injured_on": 43
+   "outings": 4
   },
   {
    "name": "Vic",
@@ -827,6 +820,11 @@
      "kind": "weapon",
      "name": "Halligan bar",
      "icon": "club"
+    },
+    {
+     "kind": "pack",
+     "name": "Daypack",
+     "icon": "pack"
     }
    ],
    "outings": 5,
@@ -999,6 +997,11 @@
      "kind": "weapon",
      "name": "Fire axe",
      "icon": "axe"
+    },
+    {
+     "kind": "weapon",
+     "name": "Boat hook",
+     "icon": "hook"
     }
    ],
    "look": {
@@ -1249,7 +1252,7 @@
    "role": "Gunsmith",
    "bio": "Casey shows up with a toolkit and a steady hand, ready to keep everyone's guns running.",
    "joined": 37,
-   "day_outings": 7
+   "day_outings": 8
   },
   {
    "name": "John Oakhaven",
@@ -1257,7 +1260,7 @@
    "role": "Unemployed",
    "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up.",
    "joined": 40,
-   "day_outings": 4,
+   "day_outings": 5,
    "look": {
     "custom": 1,
     "skin": "#d9a679",
@@ -1287,7 +1290,7 @@
     "glasses": 1,
     "jobfit": 1
    },
-   "day_outings": 3,
+   "day_outings": 4,
    "gear": [
     {
      "kind": "pack",
@@ -1334,9 +1337,9 @@
    "difficulty": "easy",
    "loot": "Six cans of beans from the stockroom",
    "place": "Fresh Market",
-   "done_day": 31,
+   "done_day": 44,
    "last_squad": [
-    "Ben"
+    "Carl"
    ]
   },
   {
@@ -2479,43 +2482,43 @@
  "stock": [
   [
    "Food",
-   146,
+   151,
    200,
    "rations"
   ],
   [
    "Water",
-   122,
+   138,
    200,
    "rations"
   ],
   [
    "Fuel",
-   91,
+   89,
    200,
    "L"
   ],
   [
    "Ammo",
-   195,
+   217,
    500,
    "rds"
   ],
   [
    "Medicine",
-   50,
+   49,
    50,
    "doses"
   ],
   [
    "Scrap",
-   100,
+   99,
    200,
    "units"
   ],
   [
    "Barricades",
-   72,
+   85,
    100,
    "%"
   ]
@@ -6555,19 +6558,94 @@
     "Vic & Percival → Fire Station 3 (15:05): nothing"
    ],
    "notes": null
+  },
+  {
+   "day": 44,
+   "vote": {
+    "question": "Day 44. Food and water cover two days, and the horde reaches the fence in five. Where do we send the squads?",
+    "results": {
+     "MARKET": 4
+    },
+    "winner": "MARKET",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DhLC4GCyjYK/"
+   },
+   "outings": [
+    {
+     "target": "Fresh Market",
+     "key": "market",
+     "first": false,
+     "kind": "run",
+     "difficulty": "easy",
+     "squad": [
+      "Carl"
+     ],
+     "results": [
+      {
+       "name": "Carl",
+       "ig": "prinz_carl062",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [
+    "John"
+   ],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Food": 5,
+    "Water": 16,
+    "Ammo": 22,
+    "Scrap": -1,
+    "Fuel": -2,
+    "Medicine": -1,
+    "Barricades": 13
+   },
+   "camp": [
+    "The Weaponsmith update went live on Day 44 (Hudson's idea): Hudson takes over the yard workbench as the camp's Weaponsmith. Parts (duct tape, insulated wire, batteries, springs, oil filters, small fuel canisters) turn up on runs; walk up to the workbench and tap USE to order an upgrade (suppressor, extra rounds, weapon light, wrapped grip, sharpened edge), and Hudson builds it overnight. Show Hudson at the workbench; point people to the Updates tab on the camp board.",
+    "Camp jobs: 4 of them (foraging the block): +4 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water; John Oakhaven (foraging the block, covering for John): +1 food; Victoria stretched every meal: +6 food.",
+    "Rain catchers: 51 of us, barrels on every roof and gutter: +13 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "INFESTATION at Fresh Market: players had already found it, so the crew knew what was waiting. They fought through and cleared it out: the pile the dead were sitting on came home (+6 food, +4 ammo).",
+    "Scavenging: 12 runs out on foot by followers playing as their survivors brought in +15 food, +20 ammo, +10 water, +8 scrap, +3 medicine. Busiest out there: Albin Parson, Hudson, Steve.",
+    "The Cache: runs brought in more than the stockpile takes in a day, so 100 food, 14 water, 4 medicine, 4 ammo went into the Cache outside the fence.",
+    "In the Cache now: 168 food, 26 water, 5 medicine, 4 ammo. (Build projects can be paid from it.)",
+    "Top scavenger today: Hudson, +59 brought home. Name them in the Reel.",
+    "Fishing: 45 fish landed and carried home. Biggest today: Albin Parson's 56.9 lb black drum.",
+    "Rare find: Albin Parson found a boat hook scavenging at Freight yard. It went in their footlocker (they've got better, or it's a spare to trade).",
+    "Rare find: Steve found a daypack scavenging at Gas station. They carry it now.",
+    "Footlocker: Asa took the fire axe out of their footlocker and carries it now."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "John Oakhaven & David Martinez → Pharmacy (08:40): +2 food",
+    "Casey & Artemis → Hollow Creek greenhouse (10:15): +1 water",
+    "Gabe & Tanny → Maple Court (13:30): +1 food"
+   ],
+   "notes": [
+    "dee",
+    "bev-wallet"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": -1,
-  "Ammo": 12,
-  "Scrap": 12,
-  "Water": 1,
-  "Fuel": 0,
-  "Barricades": 12
+  "Food": 5,
+  "Water": 16,
+  "Ammo": 22,
+  "Scrap": -1,
+  "Fuel": -2,
+  "Medicine": -1,
+  "Barricades": 13
  },
  "schedule": [],
-"broadcast": {
+ "broadcast": {
   "day": 44,
   "from": "KOAK 88.1, the signal from Blackrock",
   "text": "...we hear you... we hear you... we hear you..."
@@ -6872,15 +6950,15 @@
   125
  ],
  "undead": {
-  "count": 28554,
+  "count": 28548,
   "last": {
-   "day": 43,
-   "killed": 21,
-   "turned": 5,
+   "day": 44,
+   "killed": 8,
+   "turned": 2,
    "arrived": 0
   }
  },
- "last_run": 1797767594,
+ "last_run": 1797850024,
  "horde": {
   "day": 49,
   "week": 7,
@@ -6985,7 +7063,7 @@
   ]
  },
  "weather": {
-  "day": 44,
+  "day": 45,
   "kind": "clear"
  },
  "intel": {
@@ -7165,7 +7243,10 @@
    "dest": "market",
    "what": "a note on the back of a price label, stuck to register 3",
    "by": "Dee",
-   "text": "Mom,\n\nIf you come here looking for me, I went with the bus to the high school. They said there's food and a doctor.\n\nWear your good shoes, not the slippers. It's a long walk.\n\nI waited till four. I'm sorry I couldn't wait longer.\nI love you. I'll leave a note at the high school too.\n\n—Dee"
+   "text": "Mom,\n\nIf you come here looking for me, I went with the bus to the high school. They said there's food and a doctor.\n\nWear your good shoes, not the slippers. It's a long walk.\n\nI waited till four. I'm sorry I couldn't wait longer.\nI love you. I'll leave a note at the high school too.\n\n—Dee",
+   "found_day": 44,
+   "found_by": "Carl",
+   "found_with": []
   },
   {
    "id": "ski",
@@ -7660,14 +7741,9 @@
  ],
  "story_queue": [
   {
-   "day": 45,
+   "day": 46,
    "who": "Elias",
    "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.) Moved from Day 42: the horde hits on the night of Day 42."
-  },
-  {
-   "day": 45,
-   "who": "Hudson",
-   "text": "The Weaponsmith update went live on Day 44 (Hudson's idea): Hudson takes over the yard workbench as the camp's Weaponsmith. Parts (duct tape, insulated wire, batteries, springs, oil filters, small fuel canisters) turn up on runs; walk up to the workbench and tap USE to order an upgrade (suppressor, extra rounds, weapon light, wrapped grip, sharpened edge), and Hudson builds it overnight. Show Hudson at the workbench; point people to the Updates tab on the camp board."
   }
  ],
  "gear_log": [
@@ -7705,19 +7781,34 @@
    "name": "Crowbar",
    "at": "airfreight",
    "went": "footlocker"
+  },
+  {
+   "day": 44,
+   "who": "Albin Parson",
+   "name": "Boat hook",
+   "at": "freight",
+   "went": "footlocker"
+  },
+  {
+   "day": 44,
+   "who": "Steve",
+   "name": "Daypack",
+   "at": "gas",
+   "went": "carried"
   }
  ],
  "cache": {
-  "Food": 68,
-  "Water": 12,
-  "Medicine": 1
+  "Food": 168,
+  "Water": 26,
+  "Medicine": 5,
+  "Ammo": 4
  },
  "day_runs": {
-  "day": 44,
+  "day": 45,
   "runs": [
    {
     "time": "08:40",
-    "dest": "pharmacy",
+    "dest": "greenhouse",
     "crew": [
      "John Oakhaven",
      "David Martinez"
@@ -7726,34 +7817,31 @@
      "Food": 2
     },
     "event": "ok",
-    "line": "John Oakhaven: Dropped one outside the pharmacy. A wallet fell out of its pocket. You need to see the name on it. Heading home.",
-    "echo": "bev-wallet"
+    "line": "John Oakhaven: Found 2 cans of soup behind the counter. Heading home."
    },
    {
     "time": "10:15",
     "dest": "greenhouse",
     "crew": [
      "Casey",
-     "Artemis"
+     "Shawn"
+    ],
+    "find": {},
+    "event": "ok",
+    "line": "Casey: Picked clean. Nothing worth carrying. Heading home."
+   },
+   {
+    "time": "11:50",
+    "dest": "diner",
+    "crew": [
+     "Johnny",
+     "Hudson"
     ],
     "find": {
      "Water": 1
     },
     "event": "ok",
-    "line": "Casey: Found 1 jugs of water under a sink. Heading home."
-   },
-   {
-    "time": "13:30",
-    "dest": "maple",
-    "crew": [
-     "Gabe",
-     "Tanny"
-    ],
-    "find": {
-     "Food": 1
-    },
-    "event": "ok",
-    "line": "Gabe: Found 1 cans of soup behind the counter. Heading home."
+    "line": "Johnny: Found 1 cases of bottled water in a stockroom. Heading home."
    }
   ]
  }
