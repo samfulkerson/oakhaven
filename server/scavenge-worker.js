@@ -68,6 +68,30 @@ const GEAR = [
   [{ kind: 'armor', name: 'Kevlar vest', icon: 'vest' }, 10], [{ kind: 'weapon', name: 'Revolver', icon: 'pistol' }, 10],
   [{ kind: 'weapon', name: 'Hunting rifle', icon: 'rifle' }, 5],
 ];
+// ---- the Weaponsmith (Day 44, Hudson's idea): parts turn up in searches, go in a survivor's parts pouch, trade on the board,
+// and Hudson builds weapon upgrades from them at the yard workbench overnight (the nightly reads GET /crafts).
+const PART_P = 1 / 12, PARTS_PER_DAY = 16, PARTS_PER_RUN = 2;
+const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister'];
+const PART_BASE = { 'Duct tape': 40, 'Insulated wire': 15, 'Batteries': 15, 'Springs': 10, 'Oil filter': 10, 'Small fuel canister': 10 };
+const PART_AT = {                                   // where each part is likelier: a building id gets these on top of the base odds
+  'Insulated wire': ['hardware', 'hangar', 'freight', 'storage', 'radio', 'maple', 'airfreight', 'fair', 'funhouse', 'arcade'],
+  'Small fuel canister': ['gas', 'hunter', 'farm', 'ranger', 'hangar', 'harbor', 'showbarn'],
+  'Oil filter': ['gas', 'freight', 'hangar', 'storage', 'airfreight', 'checkpoint'],
+  'Springs': ['hardware', 'gunshop', 'surplus', 'storage', 'police', 'mall'],
+  'Batteries': ['pharmacy', 'market', 'police', 'mall', 'firestation', 'hospital', 'checkpoint', 'surplus'],
+};
+function partPick(dest) {
+  const w = Object.entries(PART_BASE).map(([p, b]) => [p, b + ((PART_AT[p] || []).includes(dest) ? 45 : 0)]);
+  let x = Math.random() * w.reduce((a, [, v]) => a + v, 0); for (const [p, v] of w) if ((x -= v) < 0) return p; return w[0][0];
+}
+const MODS = {                                      // what Hudson can build, and from what (the game and the nightly use the same list)
+  suppressor: { name: 'Makeshift suppressor', parts: { 'Oil filter': 1, 'Duct tape': 1 }, on: 'gun' },
+  rounds:     { name: 'Extra rounds',         parts: { 'Springs': 2 }, on: 'gun' },
+  light:      { name: 'Weapon light',         parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any' },
+  grip:       { name: 'Wrapped grip',         parts: { 'Duct tape': 1, 'Insulated wire': 1 }, on: 'hand' },
+  edge:       { name: 'Sharpened edge',       parts: { 'Small fuel canister': 1, 'Duct tape': 1 }, on: 'hand' },
+};
+const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
 const SITE = 'https://surviveoakhaven.com';
@@ -108,6 +132,7 @@ export default {
       }
       if (req.method === 'GET' && path === '/kills') return json(await killsGet(env, +url.searchParams.get('day') || game.day));
       if (req.method === 'GET' && path === '/live') return live(req, url, env);   // the town, live: who's on and where (see Room below)
+      if (req.method === 'GET' && path === '/crafts') return json(await craftsGet(env, game));
       if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
@@ -116,6 +141,7 @@ export default {
       if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
       if (path === '/look') return json(...await lookSave(body, env, key, game));
       if (path === '/kills') return json(...await killsAdd(body, env, key, game));
+      if (path === '/craft') return json(...await craftAct(body, env, key, game));
       if (path === '/start') {
         const who = String(body.survivor || '');
         if (!game.names.has(who)) return json({ error: 'unknown survivor' }, 400);
@@ -154,6 +180,8 @@ export default {
           if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
         }
         const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
+        let part = null;                                        // a part for Hudson's workbench: takes a slot in your arms like any find
+        if (!fish && (run.pt || []).length < PARTS_PER_RUN && (t.parts || 0) < PARTS_PER_DAY && Math.random() < PART_P) { part = partPick(dest); (run.pt = run.pt || []).push(part); }
         let inf = null;
         if (!fish) {                                            // walked into an infestation: the pile they've been guarding pays double, if you get it home
           const st = await infest(env, game), site = st.sites.find(x => x.p === dest);
@@ -164,7 +192,7 @@ export default {
           }
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
-        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, fish: catchOf, infest: inf, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, fish: catchOf, infest: inf, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
@@ -191,12 +219,13 @@ export default {
         t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
         const gear = (run.g || []).filter(g => g.kind === 'pack' ? (t.packs || 0) < PACK_PER_DAY + 1 : (t.gear || 0) < RARE_PER_DAY + 1);
         for (const g of gear) if (g.kind === 'pack') t.packs = (t.packs || 0) + 1; else t.gear = (t.gear || 0) + 1;
+        const parts = (run.pt || []).slice(0, Math.max(0, PARTS_PER_DAY + 2 - (t.parts || 0))); t.parts = (t.parts || 0) + parts.length;
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
-        t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}) }); if (t.log.length > 300) t.log.shift();
+        t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
-        return json({ counted: true, credited, cached, bonus: 0, gear, note, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
+        return json({ counted: true, credited, cached, bonus: 0, gear, note, parts, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
@@ -265,7 +294,12 @@ async function gameData(env) {
   for (const s of d.survivors || []) for (const g of s.gear || []) if (g.kind === 'pack') packs[s.name] = Math.max(packs[s.name] || 3, PACK_CARRY[g.name] || 4);
   const lockers = {};                                       // spare gear, by survivor: [{kind, name, icon}]
   for (const s of d.survivors || []) if ((s.locker || []).length) lockers[s.name] = s.locker.map(g => ({ kind: g.kind, name: g.name, icon: g.icon }));
-  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs, lockers,
+  const parts = {}, arms = {};                              // parts pouches (they trade like footlocker items) and carried weapons
+  for (const s of d.survivors || []) {
+    if (s.parts && Object.keys(s.parts).length) { parts[s.name] = s.parts; for (const [p, n] of Object.entries(s.parts)) for (let i = 0; i < n; i++) (lockers[s.name] = lockers[s.name] || []).push({ kind: 'part', name: p, icon: 'part' }); }
+    arms[s.name] = (s.gear || []).filter(g => g.kind === 'weapon').map(g => ({ name: g.name, icon: g.icon, mods: g.mods || [] }));
+  }
+  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs, lockers, parts, arms,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
 }
@@ -292,6 +326,38 @@ const LOOK_OK = {
 // The game reports the number, so it's for bragging rights: a batch is capped, and so is a day.
 const KILLS_PER_POST = 80, KILLS_PER_DAY = 1500;
 const killsRoom = env => env.ROOM.get(env.ROOM.idFromName('kills'));
+// ---- the workbench: orders for Hudson, one day's worth at a time (the nightly builds them and clears the list)
+async function craftsLoad(env, game) {
+  const c = (await env.SCAV.get('crafts', 'json')) || { day: game.day, orders: [] };
+  if (c.day !== game.day) return { day: game.day, orders: [] };
+  return c;
+}
+async function craftsGet(env, game) { const c = await craftsLoad(env, game); return { day: c.day, orders: c.orders, mods: MODS, parts: PARTS, perDay: CRAFTS_PER_DAY }; }
+async function craftAct(body, env, key, game) {
+  const who = String(body.survivor || '');
+  if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
+  const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
+  if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ error: 'Only your own link can order from Hudson.' }, 403];
+  const c = await craftsLoad(env, game);
+  if (body.cancel) { c.orders = c.orders.filter(o => !(o.who === who && o.id === body.cancel)); await env.SCAV.put('crafts', JSON.stringify(c)); return [{ ok: true, orders: c.orders }]; }
+  const m = MODS[body.mod], weapon = String(body.weapon || '');
+  if (!m) return [{ error: "Hudson doesn't know how to build that." }, 400];
+  const arm = (game.arms[who] || []).find(g => g.name === weapon);
+  if (!arm) return [{ error: "That weapon isn't one you're carrying." }, 400];
+  const gun = arm.icon === 'pistol' || arm.icon === 'rifle';
+  if ((m.on === 'gun' && !gun) || (m.on === 'hand' && gun)) return [{ error: `A ${m.name.toLowerCase()} doesn't go on a ${weapon.toLowerCase()}.` }, 400];
+  const mine = c.orders.filter(o => o.who === who);
+  if (arm.mods.includes(body.mod) || mine.some(o => o.weapon === weapon && o.mod === body.mod)) return [{ error: `Your ${weapon.toLowerCase()} already has that (or it's on order).` }, 400];
+  if (mine.length >= CRAFTS_PER_DAY) return [{ error: `Hudson takes ${CRAFTS_PER_DAY} orders a day from each of you. Try again tomorrow.` }, 400];
+  const need = {}; for (const o of [...mine, { mod: body.mod }]) for (const [p, n] of Object.entries(MODS[o.mod].parts)) need[p] = (need[p] || 0) + n;
+  const have = game.parts[who] || {}, sw = await swapsLoad(env, game);
+  const promised = p => sw.deals.filter(x => x.day === game.day && ((x.a === who && x.ag === p) || (x.b === who && x.bg === p))).length + sw.posts.filter(q => q.who === who && q.give === p).length;
+  for (const [p, n] of Object.entries(need)) if ((have[p] || 0) - promised(p) < n) return [{ error: `You need ${n} ${p.toLowerCase()} for that (counting your other orders and trades).` }, 400];
+  c.orders.push({ id: crypto.randomUUID().slice(0, 6), who, weapon, mod: body.mod, at: Date.now() });
+  await env.SCAV.put('crafts', JSON.stringify(c));
+  return [{ ok: true, orders: c.orders }];
+}
+
 async function killsGet(env, day) {
   const r = await killsRoom(env).fetch('https://room/kills?day=' + day, { headers: { 'X-Kills': 'get' } });
   return r.json();
@@ -368,12 +434,13 @@ async function swapAct(act, body, env, key, game) {
     if (!game.names.has(to) || to === who) return [{ error: 'Pick someone at the camp.' }, 400];
     if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
     if (today(who) >= DEALS_PER_DAY) return [{ error: 'One trade a day. Try again tomorrow.' }, 400];
-    if ((game.lockers[to] || []).length + sw.deals.filter(x => x.kind === 'gift' && x.b === to).length >= LOCKER) return [{ error: `${to}'s footlocker is full.` }, 400];
+    if (!PARTS.includes(give) && (game.lockers[to] || []).filter(g => g.kind !== 'part').length + sw.deals.filter(x => x.kind === 'gift' && x.b === to && !PARTS.includes(x.ag)).length >= LOCKER) return [{ error: `${to}'s footlocker is full.` }, 400];
     sw.deals.push({ id: id(), kind: 'gift', a: who, ag: give, b: to, day });
     sw.posts = sw.posts.filter(q => !(q.who === who && q.give === give));
     for (const q of sw.posts) q.offers = q.offers.filter(x => !(x.who === who && x.give === give));
     return save();
   }
+  if (act === 'use' && PARTS.includes(give)) return [{ error: 'Parts go to Hudson at the workbench, not in your hands.' }, 400];
   if (act === 'use') {                                                       // take it out of the footlocker and carry it (what you carried goes in)
     if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
     sw.deals = sw.deals.filter(x => !(x.kind === 'use' && x.a === who));
