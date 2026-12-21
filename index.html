@@ -4300,7 +4300,80 @@ function stepDoorway(e) {               // true while it has the person's whole 
   if (e.fade != null && e.fade < 1) { e.fade = Math.min(1, e.fade + 1 / 22); if (e.fade < .5) return true; }   // a beat in the doorway before walking off
   return false;
 }
+// ---- crawlers (reworked Day 45): the same dead as the walkers, flat on the ground, dragging themselves along by their arms.
+// Four frames: reach, plant, DRAG, rest. They don't glide: nearly all the ground they cover is on the drag.
+const CRAWL_PULL = [.35, .15, 2.6, .9], CRAWL_STEP = .7;
+const CRAWL_CACHE = new Map();
+function crawlerImg(look, v, fr) {
+  const key = v + fr + look.skin + look.jacket + look.pants + look.hair;
+  const hit = CRAWL_CACHE.get(key); if (hit) return hit;
+  const W2 = v === 'e' ? 18 : 11, H2 = v === 'e' ? 9 : 13;
+  const g = Array.from({ length: H2 }, () => Array(W2).fill(null));
+  const put = (x, y, col) => { if (x >= 0 && x < W2 && y >= 0 && y < H2) g[y][x] = col; };
+  const ln = (x0, y0, x1, y1, col) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) put(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), col); };
+  const arm = (pts, col) => { for (let i = 1; i < pts.length; i++) ln(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], col); };
+  const sk = look.skin, dk = darken(sk), jk = look.jacket, jd = darken(jk), pn = look.pants, pd = darken(pn), hr = look.hair, bt = '#231c16', bl = '#3a1010';
+  if (v === 'e') {                                          // side on, heading right (mirrored for left); the ground is the bottom row
+    const lift = fr < 2 ? 1 : 0, ht = 4 - lift;              // it pushes its head and shoulders up to reach
+    for (let x = 1; x <= 6; x++) put(x, 8, pn);              // the near leg, flat; the far one behind it (bent on the drag)
+    for (let x = fr === 2 ? 3 : 2; x <= 6; x++) put(x, 7, pd);
+    put(0, 8, bt); put(1, 8, bt); put(fr === 2 ? 2 : 1, 7, bt); put(0, 7, bl);
+    put(6, 7, pd); put(7, 7, pd); put(7, 8, pn);             // the hips
+    for (let x = 8; x <= 12; x++) { put(x, 7, jk); put(x, 8, jd); }   // the back, low at the waist and up at the shoulders
+    for (let x = 10; x <= 12; x++) put(x, 6, jk); if (lift) { put(11, 5, jk); put(12, 5, jk); }
+    put(9, 7, bl); put(10, 6, jd);
+    put(13, ht + 2, sk); put(13, ht + 3, dk);                // the neck
+    for (let x = 13; x <= 16; x++) for (let y = ht; y <= ht + 2; y++) put(x, y, sk);   // the head
+    for (let x = 13; x <= 15; x++) put(x, ht, hr); put(13, ht + 1, hr); put(14, ht - 1, hr);
+    put(16, ht + 1, bl); put(16, ht + 2, bl); put(15, ht + 2, dk);   // the eye socket, the jaw hanging open
+    const S = [12, 7 - lift], A = [                            // the arms: reach, plant, drag (elbow up, hand still planted), rest
+      [S, [17, 7 - lift]], [S, [15, 7], [17, 8]], [S, [14, 6], [16, 8]], [S, [13, 8], [14, 8]]][fr];
+    arm(A.map(([x, y]) => [x - 1, y - 1]), dk);              // the far arm, then the near one over it
+    arm(A, sk); const H = A[A.length - 1]; put(H[0], H[1], dk);
+  } else if (v === 'n') {                                   // heading away: the back of the head, the back, the legs toward us
+    for (let x = 2; x <= 8; x++) put(x, 4, jk);              // shoulders wider than the hips
+    for (let y = 5; y <= 7; y++) for (let x = 3; x <= 7; x++) put(x, y, y === 7 ? jd : jk);
+    put(5, 5, bl); put(4, 6, jd);
+    for (let x = 4; x <= 6; x++) for (let y = 1; y <= 3; y++) put(x, y, y === 3 ? sk : hr);   // the back of the head, the neck
+    put(3, 2, sk); put(7, 2, sk);                            // ears
+    for (let x = 3; x <= 7; x++) put(x, 8, x === 5 ? pd : pn);
+    const bent = fr === 2;
+    for (let y = 9; y <= 11; y++) { put(3, y, pn); put(4, y, pd); if (!bent || y < 11) { put(6, y, pn); put(7, y, pd); } }
+    put(3, 12, bt); put(4, 12, bt); put(6, bent ? 11 : 12, bt); put(7, bent ? 11 : 12, bt);
+    const A = [[[[2, 4], [1, 0]], [[8, 4], [9, 0]]], [[[2, 4], [1, 2], [2, 0]], [[8, 4], [9, 2], [8, 0]]],
+               [[[2, 4], [0, 2], [2, 1]], [[8, 4], [10, 2], [8, 1]]], [[[2, 4], [1, 6]], [[8, 4], [9, 6]]]][fr];
+    for (const a of A) { arm(a, sk); const H = a[a.length - 1]; put(H[0], H[1], dk); }
+  } else {                                                  // heading toward us: face first, arms reaching out at us, legs behind
+    put(3, 0, bt); put(4, 0, bt); put(6, 0, bt); put(7, 0, bt);
+    for (let y = 1; y <= 3; y++) { put(3, y, pd); put(4, y, pn); put(6, y, pd); put(7, y, pn); }
+    for (let x = 3; x <= 7; x++) put(x, 4, pd);
+    for (let y = 5; y <= 7; y++) for (let x = 3; x <= 7; x++) put(x, y, y === 5 ? jd : jk);
+    for (let x = 2; x <= 8; x++) put(x, 8, jk);
+    put(4, 6, bl);
+    for (let x = 4; x <= 6; x++) for (let y = 9; y <= 11; y++) put(x, y, sk);   // the face
+    put(4, 9, hr); put(5, 9, hr); put(6, 9, hr); put(3, 10, dk); put(7, 10, dk);
+    put(4, 10, bl); put(6, 10, bl); put(5, 11, bl);           // eyes, mouth
+    const A = [[[[2, 8], [0, 12]], [[8, 8], [10, 12]]], [[[2, 8], [1, 10], [1, 12]], [[8, 8], [9, 10], [9, 12]]],
+               [[[2, 8], [0, 9], [2, 12]], [[8, 8], [10, 9], [8, 12]]], [[[2, 8], [2, 12]], [[8, 8], [8, 12]]]][fr];
+    for (const a of A) { arm(a, sk); const H = a[a.length - 1]; put(H[0], H[1], dk); }
+  }
+  const out = g.map(r => r.slice());                       // the dark outline every sprite has
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (!g[y][x] && ((g[y - 1] && g[y - 1][x]) || (g[y + 1] && g[y + 1][x]) || g[y][x - 1] || g[y][x + 1])) out[y][x] = '#0e0c0a';
+  const [cv, cx] = mk(W2, H2); out.forEach((row, y) => row.forEach((col, x) => { if (col) P(cx, x, y, col); }));
+  CRAWL_CACHE.set(key, cv); return cv;
+}
+function drawCrawler(z) {
+  const view = z.dying ? (z.cview || 'e') : faceOf(z), v = view === 's' ? 's' : view === 'n' ? 'n' : 'e';
+  const fr = z.dying || !z.moving ? 3 : ((z.cyc || 0) / CRAWL_STEP | 0) % 4;
+  z.cview = view;
+  const img = crawlerImg(z.look, v, fr), ax = v === 'e' ? 9 : 5;
+  f.save(); f.globalAlpha = z.dying ? (z.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - z.dying) / 667)) : (z.fade == null ? 1 : z.fade);
+  f.translate(Math.round(z.x), Math.round(z.y)); if (v === 'e' && z.flip) f.scale(-1, 1);
+  f.drawImage(img, -ax, -img.height + 1); f.restore();
+  z.ceye = v === 'n' ? [] : v === 's' ? [[-1, -2], [1, -2]] : [[7 * (z.flip ? -1 : 1), (fr < 2 ? 4 : 5) - 8]];   // where its eyes are, for the glow after dark
+}
 function moveToward(e, tx, ty, spd) {
+  if (e.ztype === 'crawler') { e.cyc = (e.cyc || 0) + spd; spd *= CRAWL_PULL[(e.cyc / CRAWL_STEP | 0) % 4]; }
   const dx = tx - e.x, dy = ty - e.y, dist = Math.hypot(dx, dy);
   if (dist < spd + .2) { e.x = tx; e.y = ty; return true; }
   e.x += dx / dist * spd; e.y += dy / dist * spd; if (Math.abs(dx) > .3) e.flip = dx < 0; e.step += spd; e.moving = true;
@@ -4674,7 +4747,7 @@ function drawEmissive(c, dark, inView, part) {
       if (z.dying || !inView(z.x, z.y) || (dark <= .4 && !(z.twin != null && dark > .12))) continue;    // the twins' eyes show first, at dusk
       const zx = Math.round(z.x), zy = Math.round(z.y), fx = z.flip ? -1 : 1;
       if (z.brute) { const ey = zy - Math.round(GH * BRUTE_SC) + 1 + Math.round(4.3 * BRUTE_SC), ex = Math.round(2.3 * BRUTE_SC); P(c, zx - ex, ey, '#ff3b2a', 2, 1); P(c, zx + ex - 2, ey, '#ff3b2a', 2, 1); }
-      else if (z.ztype === 'crawler') P(c, fx > 0 ? zx - 3 : zx + 2, zy - 2, '#ff3b2a');     // low to the ground, at the front of the body
+      else if (z.ztype === 'crawler') { for (const [ex, ey] of z.ceye || []) P(c, zx + ex, zy + ey, '#ff3b2a'); }     // low to the ground, at the head
       else { P(c, zx - fx, zy - 8, '#ff3b2a'); P(c, zx + fx, zy - 8, '#ff3b2a'); }
     }
     if (TWINS.length && (vw() <= 300 || TWINS.includes(selected)) && inView(TWINS[0].x, TWINS[0].y) && !epiOn())
@@ -4875,6 +4948,7 @@ function draw() {
     if (a.kind === 'mirror') { drawMirror(); continue; }
     if (a.kind === 'still') { drawStill(); continue; }
     if (a.kind === 'board') { drawBoard(); continue; }
+    if (a.kind === 'z' && a.ztype === 'crawler') { drawCrawler(a); continue; }
     if (a.kind === 'z') {
       const img = sprite(a.look, a.dying ? 'stand' : poseOf(a));
       if (a.dying) drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667), true);   // bodies lie where they fell, then fade
