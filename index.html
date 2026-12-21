@@ -388,6 +388,15 @@ body.ovl{overflow:hidden}
 .mtable .run.back .status{color:#2f7a2a!important}.mtable .run.locked{opacity:.75}
 .mtable .diff{font:700 14px "Caveat";text-transform:lowercase;border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
 /* ---- the generator's panel in the yard: the power grid on a steel box with lamps */
+.lmenu.bench .bw{margin:10px 0 4px;padding:8px 10px;border:1px solid rgba(42,33,24,.25);border-radius:6px;background:rgba(255,255,255,.35)}
+.lmenu.bench h4{margin:0 0 4px;font:700 15px var(--f-head, sans-serif)}.lmenu.bench h4 small{font-weight:400;color:#6a5a40}
+.lmenu.bench .brow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed rgba(42,33,24,.2)}
+.lmenu.bench .brow:first-of-type{border-top:0}.lmenu.bench .brow b{font-size:14px}.lmenu.bench .brow span{font-size:12px;color:#7a5a2a}
+.lmenu.bench .brow small{display:block;font-size:12px;color:#4a3d2c}.lmenu.bench .brow em{font-style:normal;font-size:12px;color:#3a7a3a;white-space:nowrap}
+.lmenu.bench .bbtn{font:700 12px var(--f-head, sans-serif);padding:5px 9px;border-radius:4px;border:1px solid #6a5a40;background:#f6efe0;color:#2a2118;cursor:pointer;white-space:nowrap}
+.lmenu.bench .bbtn.go{background:#b03a2e;border-color:#7a2a20;color:#fff}.lmenu.bench .bbtn:disabled{opacity:.45;cursor:default}
+.lmenu.bench .berr{color:#a02a20}
+.lmenu.bench .brow em.no{color:#8a7a60}.lmenu.bench h3{margin-right:130px}
 .lmenu{position:relative;width:min(560px,100%);max-height:100%;overflow-y:auto;padding:16px 16px 14px;border-radius:10px;color:#2a2118;background:#efe6d2;background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(80,110,160,.13) 27px 28px);box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 3px #c9b98f}
 .lmenu .x{position:absolute;right:12px;top:10px;font:700 18px "Caveat",var(--f-body);background:#fff;color:#a3271d;border:0;padding:5px 12px 3px;cursor:pointer;transform:rotate(2deg);box-shadow:2px 3px 4px rgba(0,0,0,.35)}
 .lmenu h3{margin:0 0 2px;font:700 30px "Caveat",var(--f-body);color:#3a2a1a}
@@ -891,6 +900,12 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 44 · The Weaponsmith</h4>
+                    <p class="hand">Hudson's idea, and now his job: Hudson is the camp's Weaponsmith.</p>
+                    <ul><li><b>Parts.</b> Searches can turn up parts: duct tape, insulated wire, batteries, springs, oil filters and small fuel canisters. They take a slot in your arms; get them home and they go in your parts pouch.</li>
+                    <li><b>The workbench.</b> Walk up to the workbench in the yard and tap <b>USE</b>. Pick an upgrade for a weapon you carry; Hudson builds it overnight.</li>
+                    <li><b>Upgrades:</b> makeshift suppressor, extra rounds, weapon light, wrapped grip, sharpened edge. They change how your weapon plays and stay on it for good. Full list on the <b>Info</b> tab.</li>
+                    <li><b>Trade parts</b> on the Swaps sheet like any spare. Short a spring? Someone has one.</li></ul>
                     <h4>Day 43 · Scavenging 2.0</h4>
                     <p class="hand">Built from what you all told us when we asked how scavenging should work. Thanks to Connor, Hudson, Asa, Larry, David, Albin, Javier and Felipe.</p>
                     <ul><li><b>Every run counts.</b> No more "the camp's full": whatever you carry home through the gate is banked and credited to you, morning or midnight. (Hudson, David, Javier, Connor, Asa)</li>
@@ -940,6 +955,16 @@ footer a{color:var(--muted)}
                     <li>Go down and you wake up in the yard, and <b>you drop everything you were carrying</b>, rare finds too. Back in camp you heal on your own.</li></ul>
                     <h4>Your job's edge when you play</h4>
                     <ul class="cols"><li>Scout: 30% faster</li><li>Decoy: 20% faster, noticed sooner</li><li>Guard: 15 health</li><li>Sharpshooter: longer reach, quicker swings</li><li>Gunsmith, Mechanic: never miss</li><li>Scavenger: faster searches</li><li>Engineer, Builder: 12 health, heal fast at camp</li><li>Medic, EMT: heal out there</li><li>Radio Operator: noticed later</li><li>Farmer, Chef: bitten less</li></ul>
+                    <h4>Parts and Hudson's workbench</h4>
+                    <ul><li>About <b>1 search in 12</b> turns up a <b>part</b> (up to 2 a run, 16 a day for the whole camp). A part takes a slot in your arms; get it home and it goes in your <b>parts pouch</b> (holds 12, separate from your footlocker).</li>
+                    <li>Some places are better for some parts: wire at the hardware store and hangar, fuel and oil filters at the gas station, springs at the gun shop and surplus store, batteries at the pharmacy, market and police station. Duct tape is everywhere.</li>
+                    <li>Walk up to the <b>workbench</b> in the yard and tap <b>USE</b>. Hudson builds your order overnight; 2 orders a day each. Upgrades stay on the weapon, even if you trade it.</li></ul>
+                    <table><tr><th>Upgrade</th><th>Parts</th><th>What it does</th></tr>
+                    <tr><td>Makeshift suppressor</td><td>oil filter + duct tape</td><td>guns: shots only carry 30% as far</td></tr>
+                    <tr><td>Extra rounds</td><td>2 springs</td><td>guns: +2 rounds a day</td></tr>
+                    <tr><td>Weapon light</td><td>wire + batteries</td><td>any weapon: at night they notice you no sooner than by day</td></tr>
+                    <tr><td>Wrapped grip</td><td>duct tape + wire</td><td>hand weapons: swing 20% faster</td></tr>
+                    <tr><td>Sharpened edge</td><td>fuel canister + duct tape</td><td>hand weapons: miss less (+8% to hit)</td></tr></table>
                     <h4>Fishing</h4>
                     <ul><li><b>15 casts</b> a run, and the stringer holds <b>5 fish</b>.</li>
                     <li>Bay: nothing 15% · 1 food 40% · 2 food 30% · 3 food 12% · a tackle box with shells 3%. Pond: nothing 8% · 1 food 45% · 2 food 33% · 3 food 14%.</li>
@@ -995,6 +1020,12 @@ footer a{color:var(--muted)}
               <div class="gpanel"><button type="button" class="x" id="genClose">✕ close the panel</button>
                 <div class="plate">OAKHAVEN GRID<small>LAUNDROMAT GENERATOR · PANEL 1</small></div>
                 <div class="gbody" id="genBody"></div>
+              </div>
+            </div>
+            <div class="gov" id="benchOv" hidden role="dialog" aria-modal="true" aria-label="Hudson's workbench">
+              <div class="lmenu bench"><button type="button" class="x" id="benchClose">✕ step away</button>
+                <h3>Hudson's workbench</h3><p class="sub">Bring Hudson the parts and pick an upgrade. He builds it tonight, and it stays on the weapon for good.</p>
+                <div id="benchBody"></div>
               </div>
             </div>
             <div class="gov" id="lookOv" hidden role="dialog" aria-modal="true" aria-label="Change my look">
@@ -5529,13 +5560,15 @@ let pickedName = null;   // the card that's highlighted (living or fallen)
 function gearLine(d) {                                  // what they carry, and the spares in their footlocker (tradeable on the camp board)
   const nm = g => esc(g.name), c = (d.gear || []).filter(g => g.kind !== 'keepsake' && g.kind !== 'item'), l = d.locker || [];
   if (d.status === 'dead' || (!c.length && !l.length)) return '';
-  return '';   // what they carry is already on the card ("Carries"); the footlocker line sits right under it
+  const up = c.filter(g => (g.mods || []).length).map(g => `${esc(g.name)} (${g.mods.map(m => MODS[m] ? esc(MODS[m].name.toLowerCase()) : '').filter(Boolean).join(', ')})`);
+  const pp = d.parts && Object.keys(d.parts).length ? partsTxt(d.parts) : '';
+  return (up.length ? `<div class="meta gear">Upgrades: ${up.join(' · ')}</div>` : '') + (pp ? `<div class="meta gear">Parts: ${esc(pp)}</div>` : '');
 }
 function cardOf(d) {
   const dead = d.status === 'dead';
   const meta = dead
     ? `${esc(d.role)} · arrived Day ${d.joined} · fell on Day ${d.died_day || '?'}${d.died_at ? ` at the ${esc(d.died_at)}` : ''}${d.cause ? `. ${esc(d.cause)}` : ''}`
-    : `${esc(d.role)} · arrived Day ${d.joined}`;
+    : `${esc(d.role)}${d.title ? ` · <b>${esc(d.title)}</b>` : ''} · arrived Day ${d.joined}`;
   return `<article class="card${dead ? ' fallen' : ''}${pickedName === d.name ? ' sel' : ''}" data-name="${esc(d.name)}" tabindex="0" aria-label="${esc(d.name)}: show on the map">
     <canvas width="${GW}" height="${GH}" data-portrait="${esc(d.name)}"${dead ? ' style="filter:grayscale(1) brightness(.7)"' : ''}></canvas><div>
     <h3>${dead ? '\u2020 ' : ''}${esc(d.name)}${d.status === 'injured' ? '<span class="tag">Hurt</span>' : d.status === 'away' ? '<span class="tag">Away</span>' : onMission(d) ? '<span class="tag">On mission</span>' : ''}</h3>${d.ig ? `<div class="ig">@${esc(d.ig)}</div>` : '<div class="ig">Story character</div>'}<p>${esc(d.bio)}</p>
@@ -5726,6 +5759,23 @@ function stopPlay() {
   if (PLAY.full) { setFull(false); PLAY.full = false; }
 }
 function playHud() { $('pHp').style.width = Math.max(0, PLAY.hp / PLAY.max * 100) + '%'; $('pHp').style.background = PLAY.hp > 6 ? '#7fbf6a' : PLAY.hp > 3 ? '#e0b44a' : '#d65a3c'; }
+// ---- the Weaponsmith (Day 44, Hudson's idea): parts turn up on runs and go in your parts pouch; at Hudson's workbench in the yard you
+// order an upgrade for a weapon you carry, and he builds it overnight. Upgrades live on the weapon (g.mods) and change how you play.
+const PARTS_LIST = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister'];
+const MODS = {
+  suppressor: { name: 'Makeshift suppressor', parts: { 'Oil filter': 1, 'Duct tape': 1 }, on: 'gun', does: "Your shots don't pull the dead in from blocks away." },
+  rounds:     { name: 'Extra rounds', parts: { 'Springs': 2 }, on: 'gun', does: '+2 rounds a day for this gun.' },
+  light:      { name: 'Weapon light', parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any', does: "After dark, the dead don't notice you any sooner than in daylight." },
+  grip:       { name: 'Wrapped grip', parts: { 'Duct tape': 1, 'Insulated wire': 1 }, on: 'hand', does: 'Faster swings with this weapon.' },
+  edge:       { name: 'Sharpened edge', parts: { 'Small fuel canister': 1, 'Duct tape': 1 }, on: 'hand', does: 'Misses less.' },
+};
+const isGunG = g => !!g && (g.icon === 'pistol' || g.icon === 'rifle');
+const modFits = (m, g) => MODS[m].on === 'any' || (MODS[m].on === 'gun') === isGunG(g);
+function modsOn(d, kind) {                          // the upgrades on a survivor's gun ('gun'), hand weapon ('hand') or any weapon
+  const ws = ((d && d.gear) || []).filter(g => g.kind === 'weapon' && (kind === 'any' || (kind === 'gun') === isGunG(g)));
+  return new Set(ws.flatMap(g => g.mods || []));
+}
+const partsTxt = o => Object.entries(o).map(([p, n]) => `${n > 1 ? n + ' ' : ''}${p.toLowerCase()}`).join(' + ');
 // ---- guns: anyone with a gun on their card carries their own rounds, separate from the camp's stockpile. They refill every morning.
 // A gunshot is loud: it pulls the dead in from a wide circle around you for a few seconds, more of them at night.
 const GUNS = {
@@ -5741,7 +5791,7 @@ function gunOf(d) {
   if (g.some(x => x.kind === 'weapon' && x.icon === 'pistol')) return GUNS.pistol;
   return null;
 }
-const roundsMax = d => { const g = gunOf(d); return g ? g.rounds + (d.role === 'Sharpshooter' ? 2 : 0) : 0; };
+const roundsMax = d => { const g = gunOf(d); return g ? g.rounds + (d.role === 'Sharpshooter' ? 2 : 0) + (modsOn(d, 'gun').has('rounds') ? 2 : 0) : 0; };
 function roundsUsed(d) { try { const t = JSON.parse(localStorage.getItem('oak-rounds') || 'null'); return t && t.day === DATA.day ? t.used[d.name] || 0 : 0; } catch (e) { return PLAY.roundsUsed || 0; } }
 function roundsSpend(d) {
   PLAY.roundsUsed = (PLAY.roundsUsed || 0) + 1;
@@ -5783,10 +5833,10 @@ function playShoot() {
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
     shots.push({ x1: e.x + (e.flip ? -3 : 3), y1: e.y - 7, x2: z.x, y2: z.y - 6, life: 4 }); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(); } break;
   }
-  const loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1));
+  const sup = modsOn(d, 'gun').has('suppressor'), loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1) * (sup ? .3 : 1));
   PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 3500, reach: loud };
   PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.max(PLAY.reach, loud);
-  if (!PLAY.gunWarned) { PLAY.gunWarned = true; scavToast(`That was loud. Every one of them for blocks heard it.`, 2600); }
+  if (!PLAY.gunWarned) { PLAY.gunWarned = true; scavToast(sup ? "Hudson's suppressor: a dull thump. Only the ones close by heard it." : `That was loud. Every one of them for blocks heard it.`, 2600); }
   gunHud();
 }
 // ---- the twins are Oakhaven's patient zeros: a cut on them closes in seconds, and every dead thing nearby comes to protect them.
@@ -5915,9 +5965,12 @@ function playTune() {                               // the role's perk, then the
   const role = PLAY.e && PLAY.e.d.role, k = PERKS[role] || {}, night = isNight(), horde = hordeNight();
   const T = PLAY.T;
   T.spd = k.spd || 1; T.cd = k.cd || 22; T.atkReach = k.atkReach || 15; T.hit = k.hit || .85;
+  const hm = modsOn(PLAY.e && PLAY.e.d, 'hand'), lit = modsOn(PLAY.e && PLAY.e.d, 'any').has('light');   // Hudson's upgrades
+  if (hm.has('grip')) T.cd = Math.round(T.cd * .8);
+  if (hm.has('edge')) T.hit = Math.min(1, T.hit + .08);
   T.yardHeal = k.yardHeal || 90; T.fieldHeal = k.fieldHeal || 0; T.search = k.search || 4000;
   T.biteP = Math.min(.95, (k.biteP || .7) + (night ? .15 : 0));
-  T.reach = Math.round((night ? 70 : 50) * (k.reachMul || 1) * (horde ? 1.3 : 1));
+  T.reach = Math.round((night && !lit ? 70 : 50) * (k.reachMul || 1) * (horde ? 1.3 : 1));
   T.chase = night ? 1.9 : 1.6; T.horde = horde;
   if (!SCAV.srch && !FISH.on && !FISH.idle && !PLAY.loud) PLAY.reach = T.reach;
   const want = k.max || 10; if (PLAY.max !== want) { PLAY.max = want; PLAY.hp = Math.min(PLAY.hp, want); if (!PLAY.started) PLAY.hp = want; playHud(); }
@@ -6188,13 +6241,14 @@ function scavToast(msg, ms = 3200) { const t = $('pToast'); t.textContent = msg;
 const scavList = finds => { const sum = {}; for (const [i, a] of finds) sum[i] = (sum[i] || 0) + a; return Object.entries(sum).map(([i, a]) => `+${a} ${i.toLowerCase()}`).join(' · '); };
 // carrying slows you down: every find in your arms or your pack about 4% slower (fish on the stringer count half), never below 70%
 const CARRY_SLOW = .04;
-function carryLoad() { const run = SCAV.run; return run ? run.finds.length + Math.floor((run.stringer || []).length / 2) : 0; }
+function carryLoad() { const run = SCAV.run; return run ? run.finds.length + (run.parts || []).length + Math.floor((run.stringer || []).length / 2) : 0; }
+const armsFull = () => SCAV.run.finds.length + (SCAV.run.parts || []).length >= scavCarry();
 function carrySlow() { return Math.max(.7, 1 - CARRY_SLOW * carryLoad()); }
 function scavHud() {
   const st = SCAV.status, run = SCAV.run;
   $('pRuns').textContent = !st ? '' : `Runs left today: ${st.runsLeft}/${st.runsPerDay || 3}`;
   const strg = run && run.stringer && run.stringer.length ? `${run.stringer.length} fish (+${run.stringer.reduce((a, f) => a + f[1], 0)} food)` : '';
-  const extra = run ? [strg, run.gear && run.gear.name.toLowerCase(), run.note && 'a note'].filter(Boolean) : [];
+  const extra = run ? [strg, run.gear && run.gear.name.toLowerCase(), ...(run.parts || []).map(p => p.toLowerCase()), run.note && 'a note'].filter(Boolean) : [];
   const slow = Math.round((1 - carrySlow()) * 100);
   $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') + (slow ? ` · ${slow}% slower` : '') : '';
 }
@@ -6215,7 +6269,7 @@ async function scavLeave() {                       // out the gate: a new run st
 async function scavHome() {                        // back in the yard: drop off whatever you carried
   const run = SCAV.run; if (!run) return;
   SCAV.run = null; scavHud();
-  if (!run.finds.length && !run.gear && !run.note && !(run.stringer || []).length) return;   // empty-handed: that didn't use up a run
+  if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length) return;   // empty-handed: that didn't use up a run
   if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
   if (run.landing) await run.landing;                // the last fish has to be on the stringer before the trip is counted
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
@@ -6224,7 +6278,7 @@ async function scavHome() {                        // back in the yard: drop off
     const r = await scavCall('/finish', { token: run.token });
     if (r.counted) {
       const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
-      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} keeps the ${r.gear[0].name.toLowerCase()}` : '', r.note ? 'the note goes up on Found Notes tomorrow' : ''].filter(Boolean).join(', and ');
+      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} keeps the ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} go${r.parts.length > 1 ? '' : 'es'} in your parts pouch tonight` : '', r.note ? 'the note goes up on Found Notes tomorrow' : ''].filter(Boolean).join(', and ');
       scavToast((got.length && cached.length ? `Dropped off: ${scavList(got)} for the stockpile, and ${scavList(cached)} into the Cache.`
         : got.length ? `Dropped off for the stockpile: ${scavList(got)}.`
         : cached.length ? `The stockpile's had its fill today, so ${scavList(cached)} went into the Cache. It all counts for you.`
@@ -6240,7 +6294,7 @@ async function scavHome() {                        // back in the yard: drop off
 function scavDropped() {
   if (FISH.on || FISH.idle) fishEnd('', 0, true);
   SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.noise = null;
-  if (SCAV.run && (SCAV.run.finds.length || SCAV.run.gear || SCAV.run.note || (SCAV.run.stringer || []).length)) scavToast('You dropped everything you were carrying' + (SCAV.run.gear || SCAV.run.note ? ', rare find and all.' : (SCAV.run.stringer || []).length ? ', fish and all.' : '.'));
+  if (SCAV.run && (SCAV.run.finds.length || SCAV.run.gear || SCAV.run.note || (SCAV.run.parts || []).length || (SCAV.run.stringer || []).length)) scavToast('You dropped everything you were carrying' + (SCAV.run.gear || SCAV.run.note || (SCAV.run.parts || []).length ? ', rare finds and all.' : (SCAV.run.stringer || []).length ? ', fish and all.' : '.'));
   if (SCAV.run && SCAV.run.gear && SCAV.run.gear.kind === 'pack' && PLAY.e) PLAY.e.look = { ...PLAY.e.look, pack: packOf(PLAY.e.d) || 0 };   // the new pack went down with the rest
   SCAV.run = null; scavHud();
 }
@@ -6255,7 +6309,7 @@ function scavFullMsg() { const n = scavCarry(); return n > 3 ? `Your pack's full
 function scavTrySearch() {
   if (!PLAY.on || PLAY.down || SCAV.srch || !SCAV.run) return;
   const p = scavNear(PLAY.e); if (!p) return;
-  if (SCAV.run.finds.length >= scavCarry()) { scavToast(scavFullMsg()); return; }
+  if (armsFull()) { scavToast(scavFullMsg()); return; }
   if (SCAV.run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
   SCAV.srch = { p, phase: 'in', t0: performance.now(), res: null }; PLAY.reach = Math.round(PLAY.T.reach * 1.9);
 }
@@ -6267,7 +6321,7 @@ async function scavRoll(p) {                     // what this building turns up 
       const r = await scavCall('/search', { token: run.token, spot: p.id, kind: p.kind });
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
-      return { item, amt, gear: r.gear || null, note: r.note || null, infest: r.infest || null, picked: r.picked || 0 };
+      return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, infest: r.infest || null, picked: r.picked || 0 };
     } catch (err) {}
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt };
@@ -6276,6 +6330,11 @@ function scavShow(p, res) {
   const run = SCAV.run; if (!run) return;
   if (res.item && res.amt) run.finds.push([res.item, res.amt]);
   SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : res.picked >= 100 ? 'PICKED CLEAN' : res.picked >= 50 ? 'PICKED OVER' : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
+  if (res.part) {                                  // a part for Hudson's workbench: it takes a slot in your arms
+    (run.parts = run.parts || []).push(res.part);
+    SCAV.floats.push({ x: p.x, y: p.y - (res.gear ? 46 : 36), s: `PART: ${res.part.toUpperCase()}`, col: '#9ad8ff', life: 170 });
+    if (!PLAY.partTold) { PLAY.partTold = true; scavToast(`A part for Hudson's workbench: ${res.part.toLowerCase()}. It takes a slot in your arms. Get it home and it goes in your parts pouch.`, 4600); }
+  }
   if (res.gear) {                                  // a rare find: real gear for this survivor, once it's home
     run.gear = res.gear;
     SCAV.floats.push({ x: p.x, y: p.y - 26, s: `RARE: ${res.gear.name.toUpperCase()}`, col: '#ff9a3c', life: 170 });
@@ -6289,7 +6348,7 @@ function scavShow(p, res) {
     SCAV.floats.push({ x: p.x, y: p.y - (res.gear ? 36 : 26), s: 'FOUND A NOTE', col: '#cfe3ff', life: 170 });
     scavToast(`You found ${res.note.what}. Get it home and it goes up on the Found Notes page tomorrow, with your name on it.`, 5200);
   }
-  if (run.finds.length >= scavCarry()) scavToast(scavFullMsg());   // empty-handed searches don't fill your arms
+  if (armsFull()) scavToast(scavFullMsg());   // empty-handed searches don't fill your arms
   scavHud();
 }
 function scavStep(e, moving) {
@@ -6362,18 +6421,19 @@ window.addEventListener('keydown', ev => { if (!CB.open) return; if (ev.target.c
   const k = ev.key.toLowerCase(); if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); closeBoard(); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); }, true);
 // ---- things in the camp you can walk up to: the board by the gate, the radio on Sam's desk, the scrapbook on the shelf
 const RADIO_AT = [406, 476], BOOK_AT = [439, 465];
-const PROP_MARKS = [[441, 508], [405, 465, 1], [440, 449, 1], [424, 459, 1], [394, 480], [432, 474]];   // + the map table inside, the generator in the yard   // a 1: inside the laundromat, only shown while you can see in   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
+const PROP_MARKS = [[441, 508], [405, 465, 1], [440, 449, 1], [424, 459, 1], [394, 480], [432, 474], [442, 499]];   // + the map table inside, the generator in the yard   // a 1: inside the laundromat, only shown while you can see in   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
 const PROPS = [
   { k: 'board', lbl: 'READ', near: e => boardNear(e), open: () => openBoard() },
   { k: 'radio', lbl: 'LISTEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - RADIO_AT[0], e.y - RADIO_AT[1]) < 9, open: () => openRadio() },
   { k: 'book', lbl: 'OPEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - BOOK_AT[0], e.y - BOOK_AT[1]) < 8, open: () => openBook() },
   { k: 'map', lbl: 'LOOK', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - 424, e.y - 474) < 7, open: () => govOpen('map') },
   { k: 'mirror', lbl: 'LOOK', near: e => inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - MIRROR_AT[0], e.y - (MIRROR_AT[1] + 2)) < 8, open: () => lookOpen() },
-  { k: 'gen', lbl: 'CHECK', near: e => inFence(e.x, e.y) && Math.hypot(e.x - 404, e.y - 497) < 9, open: () => govOpen('gen') }];
+  { k: 'gen', lbl: 'CHECK', near: e => inFence(e.x, e.y) && Math.hypot(e.x - 404, e.y - 497) < 9, open: () => govOpen('gen') },
+  { k: 'bench', lbl: 'USE', near: e => hasFeature('workshop') && inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - 442, e.y - 514) < 8, open: () => benchOpen() }];
 const propNear = e => PROPS.find(p => p.near(e)) || null;
-const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look;
-var GOV = { map: false, gen: false, look: false };
-const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
+const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench;
+var GOV = { map: false, gen: false, look: false, bench: false };
+const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
 
 // the radio: calls type themselves out on the little screen as they come in
 var RD = { open: false, typing: null };   // var: radio() can run before this line does
@@ -6523,10 +6583,11 @@ async function swDo(act, extra) {
 }
 function swRender() {
   const box = $('swapBody'); if (!box) return;
-  const sw = SW.data, me = meD(), locker = (me && me.locker) || [];
+  const sw = SW.data, me = meD(), gearL = (me && me.locker) || [], pouch = Object.entries((me && me.parts) || {}).flatMap(([p, n]) => Array.from({ length: n }, () => ({ kind: 'part', name: p })));
+  const locker = [...gearL, ...pouch];
   if (!sw) { box.innerHTML = `<p class="hand">${SW.err || 'Reading the board…'}</p>`; return; }
   const promised = new Set(sw.deals.filter(x => x.a === ACCT.me).map(x => x.ag).concat(sw.deals.filter(x => x.b === ACCT.me).map(x => x.bg)));
-  const free = locker.filter(g => !promised.has(g.name));
+  const free = locker.filter((g, i, a) => !promised.has(g.name) && a.findIndex(x => x.name === g.name) === i);
   const opts = list => list.map(g => `<option value="${swEsc(g.name)}">${swEsc(g.name)}</option>`).join('');
   const myDeals = sw.deals.filter(x => x.a === ACCT.me || x.b === ACCT.me);
   const tradedToday = myDeals.some(x => x.kind === 'swap' || (x.kind === 'gift' && x.a === ACCT.me));   // being given something doesn't use up your trade
@@ -6534,7 +6595,8 @@ function swRender() {
   if (SW.err) h += `<p class="hand serr">${swEsc(SW.err)}</p>`;
   if (!ACCT.me) h += `<p class="hand">Sign in with your own link (<b>My survivor</b>) to trade.</p>`;
   else {
-    h += `<p class="hand"><b>Your footlocker:</b> ${locker.length ? locker.map(g => swEsc(g.name) + (promised.has(g.name) ? ' (promised)' : '')).join(' · ') : 'empty for now. When you find an upgrade, the old piece lands here.'}</p>`;
+    h += `<p class="hand"><b>Your footlocker:</b> ${gearL.length ? gearL.map(g => swEsc(g.name) + (promised.has(g.name) ? ' (promised)' : '')).join(' · ') : 'empty for now. When you find an upgrade, the old piece lands here.'}</p>`;
+    if (pouch.length) h += `<p class="hand"><b>Your parts pouch:</b> ${swEsc(partsTxt(me.parts))}. Parts trade here too.</p>`;
     for (const x of myDeals) h += `<p class="hand sdeal">✓ ${x.kind === 'use' ? `Tonight you'll take out the ${swEsc(x.ag)} and carry it. <button type="button" class="sbtn" data-sw="cancel" data-id="${x.id}">undo</button>` : x.kind === 'gift' ? (x.a === ACCT.me ? `Your ${swEsc(x.ag)} goes to ${swEsc(x.b)} tonight.` : `${swEsc(x.a)} is giving you their ${swEsc(x.ag)} tonight.`) : (x.a === ACCT.me ? `Your ${swEsc(x.ag)} for ${swEsc(x.b)}'s ${swEsc(x.bg)}, tonight.` : `Your ${swEsc(x.bg)} for ${swEsc(x.a)}'s ${swEsc(x.ag)}, tonight.`)}</p>`;
     if (free.length && !tradedToday) {
       const mine = sw.posts.find(p => p.who === ACCT.me);
@@ -6542,7 +6604,7 @@ function swRender() {
       const others = DATA.survivors.filter(d => d.status !== 'dead' && d.name !== ACCT.me).map(d => d.name).sort();
       h += `<div class="sform"><b class="hand" style="margin:0">Give:</b><select id="swGiftItem">${opts(free)}</select><span class="hand" style="margin:0">to</span><select id="swGiftTo">${others.map(n => `<option>${swEsc(n)}</option>`).join('')}</select><button type="button" class="sbtn go" data-sw="give">give it</button></div>`;
     }
-    if (free.length) h += `<div class="sform"><b class="hand" style="margin:0">Carry instead:</b><select id="swUse">${opts(free)}</select><button type="button" class="sbtn" data-sw="use">swap it in tonight</button></div>`;
+    if (free.some(g => g.kind !== 'part')) h += `<div class="sform"><b class="hand" style="margin:0">Carry instead:</b><select id="swUse">${opts(free.filter(g => g.kind !== 'part'))}</select><button type="button" class="sbtn" data-sw="use">swap it in tonight</button></div>`;
     if (tradedToday) h += `<p class="hand">You've made your trade for today.</p>`;
   }
   h += `<h3 style="margin-top:14px">On the board</h3>`;
@@ -6577,15 +6639,61 @@ $('swapBody').addEventListener('keydown', ev => ev.stopPropagation());   // typi
   const mb = $('mapBody'); mb.appendChild($('p-missions')); $('p-missions').hidden = false;
   const gb = $('genBody'); gb.appendChild($('p-power')); $('p-power').hidden = false;
 })();
+// ---- Hudson's workbench: what's in your parts pouch, what each upgrade needs and does, and today's orders (built overnight)
+const BENCH = { orders: [], err: '', busy: false };
+async function benchLoad() {
+  try { const r = await scavCall('/crafts'); if (r && r.day === DATA.day) BENCH.orders = r.orders || []; BENCH.err = ''; }
+  catch (err) { BENCH.err = "Can't reach the workbench list right now."; }
+  benchRender();
+}
+function benchOpen() { BENCH.err = ''; benchRender(); govOpen('bench'); benchLoad(); }
+function benchRender() {
+  const box = $('benchBody'); if (!box) return;
+  const me = ACCT.me && DATA.survivors.find(d => d.name === ACCT.me && d.status !== 'dead');
+  const smith = DATA.survivors.find(d => d.title === 'Weaponsmith');
+  let h = '';
+  if (!me) { box.innerHTML = '<p class="sub">Sign in with your own survivor link first (Notebook → Me → My survivor). Then bring Hudson your parts.</p>' + benchRecipes(); return; }
+  const mine = BENCH.orders.filter(o => o.who === me.name), have = { ...(me.parts || {}) };
+  for (const o of mine) for (const [p, n] of Object.entries(MODS[o.mod].parts)) have[p] = (have[p] || 0) - n;   // parts already set aside
+  h += `<p class="sub"><b>Your parts pouch:</b> ${Object.keys(me.parts || {}).length ? esc(partsTxt(me.parts)) : 'empty. Parts turn up on runs (about one search in twelve). Bring them home.'}</p>`;
+  if (BENCH.err) h += `<p class="sub berr">${esc(BENCH.err)}</p>`;
+  if (mine.length) h += `<p class="sub"><b>On order for tonight:</b> ${mine.map(o => `${esc(MODS[o.mod].name)} for your ${esc(o.weapon.toLowerCase())} <button type="button" class="bbtn" data-cancel="${esc(o.id)}">cancel</button>`).join(' · ')}</p>`;
+  const ws = (me.gear || []).filter(g => g.kind === 'weapon');
+  if (!ws.length) h += '<p class="sub">You\'re not carrying a weapon Hudson can work on yet.</p>';
+  for (const g of ws) {
+    h += `<div class="bw"><h4>${esc(g.name)}${(g.mods || []).length ? ` <small>· ${g.mods.map(m => esc(MODS[m].name.toLowerCase())).join(', ')}</small>` : ''}</h4>`;
+    for (const [k, m] of Object.entries(MODS)) {
+      if (!modFits(k, g)) continue;
+      const on = (g.mods || []).includes(k), ordered = mine.some(o => o.weapon === g.name && o.mod === k);
+      const hasParts = Object.entries(m.parts).every(([p, n]) => (have[p] || 0) >= n), can = !on && !ordered && mine.length < 2 && hasParts;
+      h += `<div class="brow${on ? ' on' : ''}"><div><b>${esc(m.name)}</b> <span>${esc(partsTxt(m.parts))}</span><small>${esc(m.does)}</small></div>`
+        + (on ? '<em>✓ on it</em>' : ordered ? '<em>on order</em>' : (can ? `<button type="button" class="bbtn go" data-w="${esc(g.name)}" data-m="${k}">build it tonight</button>` : `<em class="no">${mine.length >= 2 ? '2 orders today' : 'need parts'}</em>`)) + '</div>';
+    }
+    h += '</div>';
+  }
+  h += `<p class="note">${smith ? esc(smith.name) + ', the camp\'s Weaponsmith,' : 'Hudson'} builds orders overnight. Two orders a day each. Upgrades stay on the weapon, even if you trade it.</p>`;
+  box.innerHTML = h;
+}
+function benchRecipes() { return '<div class="bw">' + Object.values(MODS).map(m => `<div class="brow"><div><b>${esc(m.name)}</b> <span>${esc(partsTxt(m.parts))}</span><small>${esc(m.does)}</small></div></div>`).join('') + '</div>'; }
+$('benchBody').addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b || BENCH.busy) return;
+  BENCH.busy = true; b.disabled = true;
+  try {
+    const body = { survivor: ACCT.me, key: ACCT.key, ...(b.dataset.cancel ? { cancel: b.dataset.cancel } : { weapon: b.dataset.w, mod: b.dataset.m }) };
+    const r = await scavCall('/craft', body);
+    if (r && r.orders) { BENCH.orders = r.orders; BENCH.err = ''; } else BENCH.err = (r && r.error) || 'That didn\'t go through. Try again.';
+  } catch (err) { BENCH.err = 'That didn\'t go through. Try again.'; }
+  BENCH.busy = false; benchRender();
+});
 function govOpen(k) { GOV[k] = true; $(k + 'Ov').hidden = false; if (PLAY.on) PLAY.keys.clear(); ovSync(); setTimeout(() => $(k + 'Close').focus(), 0); }
 function govClose(k) { GOV[k] = false; $(k + 'Ov').hidden = true; ovSync(); }
-for (const k of ['map', 'gen']) {
+for (const k of ['map', 'gen', 'bench']) {
   $(k + 'Close').addEventListener('click', () => govClose(k));
   $(k + 'Ov').addEventListener('pointerdown', ev => { if (ev.target === $(k + 'Ov')) govClose(k); });
   $(k + 'Ov').addEventListener('click', ev => { if (ev.target.closest('.place')) setTimeout(() => govClose(k), 0); });   // tapping a place flies the camera there
 }
 window.addEventListener('keydown', ev => {
-  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : null;
+  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : null;
   if (open) { if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); govClose(open); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); return; }
   if (NB.open && k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); nbClose(); }
 }, true);

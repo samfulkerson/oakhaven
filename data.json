@@ -899,6 +899,7 @@
    "name": "Hudson",
    "ig": "hay_ant_hud",
    "role": "Engineer",
+   "title": "Weaponsmith",
    "bio": "Hudson is an electrician who keeps the lights on, even when the dead come knocking.",
    "joined": 12,
    "day_outings": 2,
@@ -7662,6 +7663,11 @@
    "day": 45,
    "who": "Elias",
    "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.) Moved from Day 42: the horde hits on the night of Day 42."
+  },
+  {
+   "day": 45,
+   "who": "Hudson",
+   "text": "The Weaponsmith update went live on Day 44 (Hudson's idea): Hudson takes over the yard workbench as the camp's Weaponsmith. Parts (duct tape, insulated wire, batteries, springs, oil filters, small fuel canisters) turn up on runs; walk up to the workbench and tap USE to order an upgrade (suppressor, extra rounds, weapon light, wrapped grip, sharpened edge), and Hudson builds it overnight. Show Hudson at the workbench; point people to the Updates tab on the camp board."
   }
  ],
  "gear_log": [

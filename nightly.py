@@ -1111,7 +1111,9 @@ def gear_rank(g):
     return 3                                              # crowbars, clubs, spears, hooks
 def stow(data, who, g, notes, why=""):
     """Into the footlocker; if it's full, the camp's surplus crate takes it."""
-    item = {k: g[k] for k in ("kind", "name", "icon") if k in g}
+    if g.get("kind") == "part":                       # parts go in the parts pouch (they never fill the footlocker)
+        return part_in(data, who, g["name"], notes)
+    item = {k: g[k] for k in ("kind", "name", "icon", "mods") if k in g}
     if len(who.setdefault("locker", [])) < LOCKER:
         who["locker"].append(item); return "footlocker"
     data.setdefault("surplus", []).append({**item, "from": who["name"], "day": data.get("day")})
@@ -1142,11 +1144,11 @@ def gear_in(data, who, g, notes):
     if any(x.get("name") == g.get("name") for x in who.get("gear", []) + who.get("locker", [])):
         return stow(data, who, g, notes, " (a spare)")    # a second of something they have: a spare to trade or give away
     if not s or not have:
-        who.setdefault("gear", []).append({k: g[k] for k in ("kind", "name", "icon") if k in g}); return "carried"
+        who.setdefault("gear", []).append({k: g[k] for k in ("kind", "name", "icon", "mods") if k in g}); return "carried"
     cur = max(have, key=gear_rank)
     if gear_rank(g) > gear_rank(cur) and not cur.get("keep"):
         who["gear"] = [x for x in who["gear"] if x is not cur]
-        who["gear"].append({k: g[k] for k in ("kind", "name", "icon") if k in g})
+        who["gear"].append({k: g[k] for k in ("kind", "name", "icon", "mods") if k in g})
         stow(data, who, cur, notes); return "carried"
     return stow(data, who, g, notes)
 LOOK_KEYS = ("skin", "hair", "jacket", "pants", "long", "bun", "buzz", "hat", "hatc", "glasses", "custom", "jobfit")
@@ -1163,6 +1165,66 @@ def looks_sync(data):
         lk = {k: v for k, v in (s.get("look") or {}).items() if k not in LOOK_KEYS}   # keep Sam's hand-set touches (a beard, a hat on an NPC)
         lk.update({k: v for k, v in pick.items() if k in LOOK_KEYS})
         s["look"] = lk
+# ---- the Weaponsmith (Day 44, Hudson's idea): parts from runs go in each survivor's parts pouch; orders placed at the yard
+# workbench are built overnight by Hudson and go on the weapon for good (g["mods"]). Same list as the scavenging server's MODS.
+PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister"]
+PARTS_MAX = 12
+MODS = {
+    "suppressor": ("Makeshift suppressor", {"Oil filter": 1, "Duct tape": 1}, "gun"),
+    "rounds": ("Extra rounds", {"Springs": 2}, "gun"),
+    "light": ("Weapon light", {"Insulated wire": 1, "Batteries": 1}, "any"),
+    "grip": ("Wrapped grip", {"Duct tape": 1, "Insulated wire": 1}, "hand"),
+    "edge": ("Sharpened edge", {"Small fuel canister": 1, "Duct tape": 1}, "hand"),
+}
+SMITH = "Hudson"
+def part_in(data, who, name, notes):
+    p = who.setdefault("parts", {})
+    if sum(p.values()) >= PARTS_MAX:
+        b = data.setdefault("parts_bin", {}); b[name] = b.get(name, 0) + 1
+        notes.append(f"{who['name']}'s parts pouch is full ({PARTS_MAX}): the {name.lower()} went in the bin by the workbench.")
+        return "bin"
+    p[name] = p.get(name, 0) + 1
+    return "pouch"
+def crafts_settle(data, notes, day):
+    """Orders placed at the workbench today: Hudson builds them tonight, if the parts and the weapon are still there."""
+    try:
+        import requests
+        j = requests.get(f"{SCAV_API}/crafts", timeout=20).json()
+    except Exception as e:
+        log(f"!! crafts unavailable: {e}"); return
+    if j.get("day") != day: return
+    S = {x["name"]: x for x in data.get("survivors", [])}
+    built = []
+    for o in j.get("orders") or []:
+        who, m = S.get(o.get("who")), MODS.get(o.get("mod"))
+        if not who or not m: continue
+        name, need, on = m
+        w = next((g for g in who.get("gear", []) if g.get("kind") == "weapon" and g.get("name") == o.get("weapon")), None)
+        gun = bool(w) and w.get("icon") in ("pistol", "rifle")
+        have = who.get("parts") or {}
+        if not w or (on == "gun" and not gun) or (on == "hand" and gun) or o.get("mod") in (w.get("mods") or []):
+            notes.append(f"Workbench: {who['name']}'s order ({name.lower()} for a {str(o.get('weapon')).lower()}) couldn't be built: the weapon isn't on them anymore, or it already has one."); continue
+        if any(have.get(p, 0) < n for p, n in need.items()):
+            notes.append(f"Workbench: {who['name']}'s {name.lower()} couldn't be built: the parts weren't in their pouch by tonight."); continue
+        for p, n in need.items():
+            have[p] -= n
+            if not have[p]: have.pop(p)
+        w.setdefault("mods", []).append(o["mod"])
+        built.append(f"{name.lower()} for {who['name']}'s {w['name'].lower()}")
+        data["craft_log"] = (data.get("craft_log") or [])[-200:] + [{"day": day, "who": who["name"], "weapon": w["name"], "mod": o["mod"]}]
+    if built:
+        notes.append(f"The workbench: {SMITH}, the camp's Weaponsmith, built " + "; ".join(built) + ". Shout him out in the Reel.")
+def parts_banked(data, runs, notes):
+    S = {x["name"]: x for x in data.get("survivors", [])}
+    got = []
+    for r in runs:
+        who = S.get(r.get("who"))
+        for p in r.get("parts") or []:
+            if p not in PARTS: continue
+            if who is None: notes.append(f"!! GEAR CHECK: a part ({p}) was found by {r.get('who')}, who isn't on the roster."); continue
+            part_in(data, who, p, notes); got.append(f"{who['name']}: {p.lower()}")
+    if got: notes.append("Parts for the workbench, brought home today: " + ", ".join(got) + ".")
+
 def swaps_settle(data, notes, day):
     """Trades agreed on the camp board today go through tonight."""
     try:
@@ -1172,9 +1234,17 @@ def swaps_settle(data, notes, day):
         log(f"!! swaps unavailable: {e}"); return
     S = {x["name"]: x for x in data.get("survivors", [])}
     def take(who, name):
+        if name in PARTS:
+            if (who.get("parts") or {}).get(name, 0) <= 0: return None
+            who["parts"][name] -= 1
+            if not who["parts"][name]: who["parts"].pop(name)
+            return {"kind": "part", "name": name}
         it = next((g for g in who.get("locker", []) if g.get("name") == name), None)
         if it: who["locker"].remove(it)
         return it
+    def put(who, it):
+        if it.get("kind") == "part": part_in(data, who, it["name"], [])
+        else: who.setdefault("locker", []).append(it)
     done = []
     for d in j.get("deals") or []:
         if d.get("day") != day: continue
@@ -1184,7 +1254,7 @@ def swaps_settle(data, notes, day):
             if not it: notes.append(f"!! GEAR CHECK: {a['name']} asked to carry their {str(d.get('ag')).lower()}, but it isn't in their footlocker. Nothing moved."); continue
             sl = gear_slot(it)
             for cur in [x for x in a.get("gear", []) if sl and gear_slot(x) == sl]:
-                a["gear"].remove(cur); a.setdefault("locker", []).append({k: cur[k] for k in ("kind", "name", "icon") if k in cur})
+                a["gear"].remove(cur); a.setdefault("locker", []).append({k: cur[k] for k in ("kind", "name", "icon", "mods") if k in cur})
             a.setdefault("gear", []).append(it)
             notes.append(f"Footlocker: {a['name']} took the {it['name'].lower()} out of their footlocker and carries it now.")
             continue
@@ -1198,10 +1268,10 @@ def swaps_settle(data, notes, day):
         elif d.get("kind") == "swap":
             x, y = take(a, d.get("ag")), take(b, d.get("bg"))
             if not x or not y:                                       # one side's gone: put back what we took
-                if x: a.setdefault("locker", []).append(x)
-                if y: b.setdefault("locker", []).append(y)
+                if x: put(a, x)
+                if y: put(b, y)
                 continue
-            b.setdefault("locker", []).append(x); a.setdefault("locker", []).append(y)
+            put(b, x); put(a, y)
             done.append({"day": day, "kind": "swap", "a": a["name"], "ag": x["name"], "b": b["name"], "bg": y["name"]})
             notes.append(f"Trade: {a['name']} swapped their {x['name'].lower()} to {b['name']} for a {y['name'].lower()}. Name it in the Reel.")
     if done:
@@ -1474,7 +1544,9 @@ def keep_stockpile(data, outings, rng, new_day):
             if n:
                 n.update(found_day=new_day - 1, found_by=r.get("who"), found_with=[], found_at=n.get("dest"))   # the day they actually found it, so it shows on the page tomorrow
                 notes.append(f"Found note: {r.get('who')} found {n.get('what')} at {POI_NAMES.get(n.get('dest'), n.get('dest'))} while scavenging, from {n.get('by')}. It's on the Found Notes page.")
+    parts_banked(data, runs, notes)              # parts for Hudson's workbench
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
+    crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
     looks_sync(data)                             # the camp mirror
     for inc in data.get("income", []):          # the windmill, the milk cows, Mateen's roof garden once it grows...
         if new_day >= inc.get("from_day", 0):
