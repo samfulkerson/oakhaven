@@ -1,0 +1,55 @@
+name: Make sounds
+
+# Makes the game's recorded sounds (studio/sfx/list.json) with ElevenLabs and, if asked, fetches the free
+# Kenney sound packs (CC0). Everything is saved on the "sfx" branch for a listen before any of it goes on the site.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these sounds (comma separated; blank = every one not made yet)"
+        required: false
+        default: ""
+      kenney:
+        description: "Also fetch the free Kenney packs (footsteps, doors, impacts)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sfx
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Get what's already made
+        run: |
+          mkdir -p /tmp/sfx
+          (git fetch -q origin sfx && git archive FETCH_HEAD sfx | tar -x -C /tmp) || true
+      - name: Make the sounds
+        run: python studio/sfx.py /tmp/sfx "${{ inputs.only }}"
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - name: Fetch the Kenney packs
+        if: ${{ inputs.kenney }}
+        run: |
+          mkdir -p /tmp/sfx/kenney && cd /tmp/sfx/kenney
+          for p in impact-sounds rpg-audio; do
+            url=$(curl -sL "https://kenney.nl/assets/$p" | grep -o 'https://kenney.nl/media/pages/assets/[^"]*\.zip' | head -1)
+            echo "$p -> $url"; [ -n "$url" ] && curl -sL "$url" -o "$p.zip" && unzip -oq "$p.zip" -d "$p" && rm "$p.zip"
+          done
+          find . -name '*.ogg' | head -400 > list.txt; wc -l list.txt
+      - name: Save to the sfx branch
+        run: |
+          git config user.name "oakhaven-bot"
+          git config user.email "oakhaven-bot@users.noreply.github.com"
+          git checkout --orphan sfxtmp && git rm -rq --cached . && rm -rf ./* .github 2>/dev/null || true
+          mkdir -p sfx && cp -r /tmp/sfx/* sfx/
+          git add -f sfx && git commit -qm "Sounds" && git push -f origin sfxtmp:sfx
