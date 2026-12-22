@@ -1,26 +1,126 @@
 {
   "note": "Sounds for the game, made with ElevenLabs sound effects. Each entry costs credits once; files already on the sfx branch are skipped.",
   "sounds": [
-    {"name": "groan1", "seconds": 1.6, "text": "Single close zombie groan, raspy dry throat, slow hungry moan, one voice, no music, no background"},
-    {"name": "groan2", "seconds": 1.6, "text": "Zombie moan, wheezing rattling breath rising into a low groan, one voice, close, no background"},
-    {"name": "groan3", "seconds": 1.4, "text": "Short zombie snarl and gurgling growl, one voice, close, no background"},
-    {"name": "groan4", "seconds": 1.8, "text": "Undead groan, long drawn-out moan with a crackling throat, one voice, close, dry, no background"},
-    {"name": "groanbig1", "seconds": 2.0, "text": "Huge heavy zombie brute growl, deep guttural roar, chest rumble, one creature, no background"},
-    {"name": "groanbig2", "seconds": 2.0, "text": "Bloated zombie gurgling deep groan, wet heavy breathing, one creature, no background"},
-    {"name": "scream1", "seconds": 1.5, "text": "Zombie screamer shriek, piercing inhuman scream echoing down a street, horror"},
-    {"name": "scream2", "seconds": 1.5, "text": "Undead woman's raspy shriek, high piercing horror scream, short"},
-    {"name": "lunge", "seconds": 0.7, "text": "Zombie lunging attack, sharp snarl and clothes rustle, quick"},
-    {"name": "horde", "seconds": 8, "loop": true, "text": "Distant crowd of many zombies moaning and shuffling, a horde a block away, ominous, seamless loop"},
-    {"name": "hornwarn", "seconds": 3.0, "text": "Old hand-cranked warning siren winding up and down once, in an empty town, distant echo"},
-    {"name": "shotgun", "seconds": 1.3, "text": "Pump shotgun single gunshot outdoors in a street, powerful boom with echo off buildings, no reload"},
-    {"name": "rifle", "seconds": 1.3, "text": "Hunting rifle single gunshot outdoors, sharp crack with long echo across buildings"},
-    {"name": "pistol", "seconds": 0.9, "text": "Revolver single gunshot outdoors, punchy bang with short street echo"},
-    {"name": "pump", "seconds": 0.6, "text": "Pump shotgun racking the slide, metallic chk-chk, close"},
-    {"name": "stag", "seconds": 2.5, "text": "Elk bugle call echoing through a quiet forest, distant, eerie"},
-    {"name": "rain", "seconds": 12, "loop": true, "text": "Gentle steady rain on rooftops and pavement in a quiet town, soft patter, seamless loop, no thunder"},
-    {"name": "storm", "seconds": 12, "loop": true, "text": "Heavy downpour, rain lashing roofs and gutters overflowing, gusty, seamless loop, no thunder"},
-    {"name": "wind", "seconds": 12, "loop": true, "text": "Cold wind blowing through an empty abandoned town, low howl and gusts, seamless loop"},
-    {"name": "night", "seconds": 12, "loop": true, "text": "Summer night ambience, crickets and distant frogs in an empty town, calm, seamless loop"},
-    {"name": "fire", "seconds": 10, "loop": true, "text": "Small campfire crackling and popping, close, seamless loop"}
+    {
+      "name": "groan1",
+      "seconds": 1.6,
+      "text": "Single close zombie groan, raspy dry throat, slow hungry moan, one voice, no music, no background"
+    },
+    {
+      "name": "groan2",
+      "seconds": 1.6,
+      "text": "Zombie moan, wheezing rattling breath rising into a low groan, one voice, close, no background"
+    },
+    {
+      "name": "groan3",
+      "seconds": 1.4,
+      "text": "Short zombie snarl and gurgling growl, one voice, close, no background"
+    },
+    {
+      "name": "groan4",
+      "seconds": 1.8,
+      "text": "Undead groan, long drawn-out moan with a crackling throat, one voice, close, dry, no background"
+    },
+    {
+      "name": "groanbig1",
+      "seconds": 2.0,
+      "text": "Huge heavy zombie brute growl, deep guttural roar, chest rumble, one creature, no background"
+    },
+    {
+      "name": "groanbig2",
+      "seconds": 2.0,
+      "text": "Bloated zombie gurgling deep groan, wet heavy breathing, one creature, no background"
+    },
+    {
+      "name": "scream1",
+      "seconds": 1.5,
+      "text": "Zombie screamer shriek, piercing inhuman scream echoing down a street, horror"
+    },
+    {
+      "name": "scream2",
+      "seconds": 1.5,
+      "text": "Undead woman's raspy shriek, high piercing horror scream, short"
+    },
+    {
+      "name": "lunge",
+      "seconds": 0.7,
+      "text": "Zombie lunging attack, sharp snarl and clothes rustle, quick"
+    },
+    {
+      "name": "horde",
+      "seconds": 8,
+      "loop": true,
+      "text": "Distant crowd of many zombies moaning and shuffling, a horde a block away, ominous, seamless loop"
+    },
+    {
+      "name": "hornwarn",
+      "seconds": 3.0,
+      "text": "Old hand-cranked warning siren winding up and down once, in an empty town, distant echo"
+    },
+    {
+      "name": "shotgun",
+      "seconds": 1.3,
+      "text": "Pump shotgun single gunshot outdoors in a street, powerful boom with echo off buildings, no reload"
+    },
+    {
+      "name": "rifle",
+      "seconds": 1.3,
+      "text": "Hunting rifle single gunshot outdoors, sharp crack with long echo across buildings"
+    },
+    {
+      "name": "pistol",
+      "seconds": 0.9,
+      "text": "Revolver single gunshot outdoors, punchy bang with short street echo"
+    },
+    {
+      "name": "pump",
+      "seconds": 0.6,
+      "text": "Pump shotgun racking the slide, metallic chk-chk, close"
+    },
+    {
+      "name": "stag",
+      "seconds": 2.5,
+      "text": "Elk bugle call echoing through a quiet forest, distant, eerie"
+    },
+    {
+      "name": "rain",
+      "seconds": 12,
+      "loop": true,
+      "text": "Gentle steady rain on rooftops and pavement in a quiet town, soft patter, seamless loop, no thunder"
+    },
+    {
+      "name": "storm",
+      "seconds": 12,
+      "loop": true,
+      "text": "Heavy downpour, rain lashing roofs and gutters overflowing, gusty, seamless loop, no thunder"
+    },
+    {
+      "name": "wind",
+      "seconds": 12,
+      "loop": true,
+      "text": "Cold wind blowing through an empty abandoned town, low howl and gusts, seamless loop"
+    },
+    {
+      "name": "night",
+      "seconds": 12,
+      "loop": true,
+      "text": "Summer night ambience, crickets and distant frogs in an empty town, calm, seamless loop"
+    },
+    {
+      "name": "fire",
+      "seconds": 10,
+      "loop": true,
+      "text": "Small campfire crackling and popping, close, seamless loop"
+    },
+    {
+      "name": "pistol2",
+      "seconds": 1.0,
+      "text": "9mm handgun single shot fired outdoors, sharp snappy crack with a quick bright report and a short slap-back echo off brick walls, close perspective, no casing, no reload"
+    },
+    {
+      "name": "pistol3",
+      "seconds": 1.0,
+      "text": "Close-range pistol gunshot, loud punchy pop with crisp high-end transient, brief outdoor echo in a city street, single shot only"
+    }
   ]
 }
