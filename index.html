@@ -615,9 +615,25 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(170,20,20,.55));opacity:0;transition:opacity .25s}
 .playui .down{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;color:#ddd;font-family:var(--f-head);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .screen.playing .ctrls{display:none}
-.playui .pinfo{position:absolute;left:50%;top:calc(var(--ptop,46px) + 30px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:94%;pointer-events:none;white-space:nowrap}
-.playui .pinfo span{font-family:var(--f-mono);font-size:11px;color:var(--fg);background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:3px 7px}
-.playui .pinfo span:empty{display:none}
+.playui .bpbtn{position:absolute;left:18px;bottom:152px;display:flex;align-items:center;gap:7px;height:46px;padding:0 12px 0 8px;background:rgba(10,13,15,.85);border:2px solid rgba(224,196,140,.55);border-radius:8px;color:#f6efe0;font-family:var(--f-head);font-weight:700;font-size:15px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.playui .bpbtn img{width:30px;height:30px;image-rendering:pixelated}
+.playui .bpbtn.full{border-color:#ff7a4a;color:#ff9a6a}.playui .bpbtn[aria-expanded="true"]{background:#3a2c1c}
+.playui .bpbtn.bump{animation:bpb .35s ease-out}@keyframes bpb{40%{transform:scale(1.16)}}
+.playui .bpbox{position:absolute;left:18px;bottom:206px;width:min(330px,calc(100% - 36px));max-height:min(400px,calc(100% - 340px));overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:12px;background:rgba(24,19,14,.975);border:2px solid #6e5334;border-radius:10px;color:#f1e8d6;font:600 13px/1.35 var(--f-body);pointer-events:auto;touch-action:pan-y;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.playui .bpbox[hidden]{display:none}
+.bpbox header{all:unset;display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bpbox header b{font:800 16px var(--f-head);letter-spacing:.03em}.bpbox header button{width:36px;height:36px;margin:-6px -6px -6px 0;background:none;border:0;color:#d8c9ae;font-size:18px;cursor:pointer}
+.bpbox h5{margin:12px 0 5px;font:700 12px var(--f-head);letter-spacing:.04em;color:#d9b777}
+.bpbox .bpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.bpbox .bpi{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;padding:5px 3px;box-sizing:border-box;background:rgba(255,240,210,.08);border:1px solid rgba(255,240,210,.2);border-radius:6px;text-align:center;font-size:11px;line-height:1.2}
+.bpbox .bpi img{width:auto;max-width:58px;height:32px;object-fit:contain;image-rendering:pixelated}.bpbox .bpi.gold{border-color:#f0c040;background:rgba(240,192,64,.12)}
+.bpbox .bpi.no{border-style:dashed;background:none;color:#8d806c}
+.bpbox p{margin:9px 0 0;color:#d8ccb6}.bpbox p.warn{color:#ffb08a}
+@media (pointer:fine){.playui .bpbtn{bottom:44px}.playui .bpbox{bottom:98px;max-height:min(440px,calc(100% - 190px))}}
+@media (max-height:480px) and (pointer:coarse){.playui .bpbox{left:150px;bottom:14px;max-height:calc(100% - 100px)}}
+@media (prefers-reduced-motion:reduce){.playui .bpbtn.bump{animation:none}}
+.screen:has(#bpBox:not([hidden])) .nbtab{visibility:hidden}
+@media (max-width:400px){.playui .phud .hp{width:min(120px,24vw)}.playui .phud{gap:6px;max-width:98%}}
+.playui.fishing .bpbtn,.playui.fishing .bpbox{display:none}
 .playui .party{position:absolute;left:10px;top:calc(var(--ptop,46px) + 62px);display:flex;flex-direction:column;gap:4px;pointer-events:auto;font-family:var(--f-mono);font-size:11px;max-width:46%}
 .playui .party:empty{display:none}
 .playui .sneak{position:absolute;right:116px;bottom:100px;width:56px;height:56px;border-radius:50%;background:rgba(40,52,36,.8);border:2px solid rgba(160,200,130,.55);color:#c8e0b0;font-family:var(--f-head);font-weight:700;font-size:10px;letter-spacing:.05em;pointer-events:auto;touch-action:none;cursor:pointer}
@@ -643,7 +659,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .fishbar.hot .fn{background:#ff5a3c}
 .playui .srch{position:absolute;right:34px;bottom:128px;width:64px;height:64px;border-radius:50%;background:rgba(224,180,74,.7);border:2px solid rgba(255,255,255,.35);color:#1a1408;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
 .playui .ptoast{position:absolute;left:50%;top:calc(var(--ptop,46px) + 88px);transform:translateX(-50%);max-width:86%;text-align:center;font-family:var(--f-head);font-weight:600;font-size:13px;line-height:1.35;color:#fff;background:rgba(10,13,15,.88);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}
-@media (max-width:600px){.screen.playing .playui .party{top:calc(192px + env(safe-area-inset-top, 0px))}.screen.playing .playui:has(.party:not(:empty)) .ptoast{top:calc(300px + env(safe-area-inset-top, 0px))}.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .pinfo{top:calc(128px + env(safe-area-inset-top, 0px))}.screen.playing .playui .ptoast{top:calc(188px + env(safe-area-inset-top, 0px))}}
+@media (max-width:600px){.screen.playing .playui .party{top:calc(136px + env(safe-area-inset-top, 0px))}.screen.playing .playui:has(.party:not(:empty)) .ptoast{top:calc(244px + env(safe-area-inset-top, 0px))}.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .ptoast{top:calc(136px + env(safe-area-inset-top, 0px))}}
 .playui .shoot{position:absolute;right:116px;bottom:26px;width:64px;height:64px;border-radius:50%;background:rgba(40,44,48,.75);border:2px solid rgba(240,208,112,.6);color:#f0d070;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.06em;pointer-events:auto;touch-action:none;line-height:1.1}
 .playui .shoot small{display:block;font-size:10px;color:#e6ebed;font-weight:600}
 .playui .shoot:disabled{opacity:.45}
@@ -961,7 +977,8 @@ footer a{color:var(--muted)}
               <div class="lootdim" id="lootDim"></div><div class="lootrev" id="lootRev" hidden aria-live="polite"></div>
               <div class="pstreak" id="pStreak" hidden aria-live="polite"><b id="pStreakN"></b><span id="pStreakT"></span><i><em id="pStreakBar"></em></i></div>
               <div class="stick" id="pStick" aria-label="Move"><b></b></div>
-              <div class="pinfo"><span id="pPerk"></span><span id="pRuns"></span><span id="pCarry"></span></div>
+              <button type="button" class="bpbtn" id="bpBtn" aria-expanded="false" aria-controls="bpBox" aria-label="Backpack"><img id="bpImg" alt=""><b id="bpN"></b></button>
+              <div class="bpbox" id="bpBox" role="dialog" aria-label="Backpack" hidden></div>
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
               <div class="ptoast" id="pToast"></div>
               <button type="button" class="atk" id="pAtk">HIT</button>
@@ -969,7 +986,7 @@ footer a{color:var(--muted)}
               <button type="button" class="sneak" id="pSneak" hidden>SNEAK</button>
               <div class="aimbar" id="pAim" hidden><b>TAKE THE SHOT</b><div class="at"><i class="az"></i><i class="an"></i></div><small class="ak"></small></div>
               <div class="fishkeys" id="pFishKeys" hidden></div>
-              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun · E to search, fish or use · Esc to stop</div>
+              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun · E to search, fish or use · B for your backpack · Esc to stop</div>
               <div class="party" id="pParty"></div>
               <div class="down" id="pDown">Knocked down</div>
               <div class="fishbar" id="pFish" hidden><div class="fl">LINE</div><div class="ft"><i class="fz"></i><i class="fn"></i></div><div class="fl">REELED</div><div class="fp"><i></i></div><div class="fw" id="pFishTxt"></div></div>
@@ -1570,6 +1587,8 @@ const SOLIDS = [], NOCAST = [];      // NOCAST: solid, but drawn with its own sh
 const solid = (b, pad = 0) => SOLIDS.push([b[0] - pad, b[1] - pad, b[2] + pad * 2, b[3] + pad * 2]);
 const inRect = (x, y, [bx, by, bw, bh], pad = 0) => x > bx - pad && x < bx + bw + pad && y > by - pad && y < by + bh + pad;
 const inSolid = (x, y) => SOLIDS.some(r => inRect(x, y, r, 1));
+const WIRES = [];                    // chain-link out in town: nobody walks through it, but you can see and shoot through it
+const inWire = (x, y) => WIRES.some(r => inRect(x, y, r, 1)), inWall = (x, y) => inSolid(x, y) || inWire(x, y);
 const inFence = (x, y) => x > FENCE.x0 && x < FENCE.x1 && y > FENCE.y0 && y < FENCE.y1;
 const LIGHTS = [];        // night lights: [x, y, radius, strength, colour, kind, generator id or null for fire]
 const STREETLIGHTS = [];
@@ -1888,6 +1907,10 @@ function buildBG() {
   P(x, 190, 697, '#9aa0a4', 3, 10); P(x, 189, 696, '#d9b02a', 5, 3);                                     // boom and bucket
   // the east gate stands open; somebody cut the chain
   P(x, 203, 736, '#7a7e80', 1, 1); for (let i = 0; i < 12; i++) P(x, 204 + (i * .7 | 0), 736 + i, i % 2 ? '#7a7e80' : '#55585a'); P(x, 200, 744, '#9aa0a4', 2, 1); P(x, 202, 745, '#9aa0a4', 2, 1);
+  // the south side of the fence, and what you can't walk over: the wire (the way in is the open east gate), and everything standing inside
+  for (let X = 112; X < 204; X++) { P(x, X, 767, (X % 2) ? '#7a7e80' : '#55585a'); if (X % 2) P(x, X, 766, '#a6aaac'); if (X % 8 === 0) P(x, X, 764, '#3e4144', 1, 4); }
+  WIRES.push([112, 689, 92, 4], [136, 684, 43, 8], [111, 689, 3, 79], [202, 689, 3, 47], [202, 753, 3, 15], [112, 764, 92, 4]);
+  for (const b of [[119, 695, 64, 21], [187, 696, 10, 20], [118, 729, 73, 7], [116, 741, 34, 19], [153, 748, 11, 10], [168, 738, 30, 24]]) { solid(b); NOCAST.push(SOLIDS[SOLIDS.length - 1]); }   // transformers, bucket truck, breakers, generator, fuel tank, control hut
   // DANGER HIGH VOLTAGE signs on the fence
   for (const X of [126, 158, 196]) { P(x, X, 692, '#f0eee6', 5, 3); P(x, X, 692, '#b8302a', 5, 1); P(x, X + 2, 693, '#1a1a1a', 1, 2); }
   for (const Y of [712, 752]) { P(x, 111, Y, '#f0eee6', 3, 4); P(x, 111, Y, '#b8302a', 3, 1); }
@@ -4228,7 +4251,7 @@ const epiOn = () => { try { return EPI.on; } catch (e) { return false; } };   //
 // play mode: nothing hurts the twins, and anyone who wanders too close gets chased off. Watch them from a distance.
 const TWIN_NOTICE = 28, TWIN_GIVEUP = 60, TWIN_LUNGE = .34, TWIN_BITE = 4;
 function twinWalk(z, tx, ty, spd) {                  // chasing: they go round buildings, not over them; slide along a wall, never through it
-  const ox = z.x, oy = z.y, wall = (x, y) => inSolid(x, y) || isWater(x, y), hit = (x, y) => wall(x, y) && !wall(ox, oy);
+  const ox = z.x, oy = z.y, wall = (x, y) => inWall(x, y) || isWater(x, y), hit = (x, y) => wall(x, y) && !wall(ox, oy);
   const done = moveToward(z, tx, ty, spd); if (!hit(z.x, z.y)) { z.stuck = 0; return done; }
   const nx = z.x, ny = z.y;
   if (!hit(nx, oy)) { z.y = oy; return false; }
@@ -4462,7 +4485,7 @@ function sfx(name, x, y, opt = {}) {
   }
 }
 // ---- recorded sounds (made with ElevenLabs): loaded once sound is on; until they arrive, the made-in-code versions play instead
-const SMP_FILES = ['shotgun', 'rifle', 'pistol', 'pump', 'rain', 'storm', 'wind', 'night', 'fire', 'shore', 'creek', 'lap', 'step_street', 'step_grass', 'step_wood', 'step_snow', 'step_gravel', 'step_wet'];   // the dead keep their made-in-code voices
+const SMP_FILES = ['shotgun', 'rifle', 'pistol', 'pump', 'rain', 'storm', 'wind', 'night', 'fire', 'shore', 'creek', 'lap', 'pond', 'step_street', 'step_grass', 'step_wood', 'step_snow', 'step_gravel', 'step_wet'];   // the dead keep their made-in-code voices
 const SMP = {}; let smpLoading = false;
 function smpLoad() {
   if (smpLoading || !SND.ac) return; smpLoading = true;
@@ -4551,7 +4574,7 @@ function ambInit() {
   const A = SND.ac, mk2 = (ft, f, q) => { const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = SND.noise; s.loop = true; fl.type = ft; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(SND.out); s.start(); return { g, fl }; };
   SND.amb = { rain: mk2('bandpass', 2200, .5), rainLo: mk2('lowpass', 500, .7), wind: mk2('lowpass', 420, 2.5), fire: mk2('lowpass', 350, .7), loops: {} };
 }
-// ---- water you can hear: waves along the bay, water slapping under the piers and docks (and, softer, at the woods pond), the creek running
+// ---- water you can hear: waves along the bay, water slapping under the piers and docks, ripples at the woods pond, the creek running
 const WET = { shore: [], creek: [] };
 (() => {
   for (let i = 0; i < SHORE.length; i += 7) WET.shore.push([SHORE[i] % W, SHORE[i] / W | 0]);
@@ -4567,9 +4590,9 @@ function wetTick(live, near, w) {
     for (const [X, Y, ww, hh] of PIER_DECK) { const dx = clamp(x, X, X + ww) - x, dy = clamp(y, Y, Y + hh) - y, d = Math.hypot(dx, dy); if (d < dock[0]) dock = [d, dx]; }
     pond = [Math.max(0, Math.hypot((x - 1452) / 36, (y - 1170) / 17) - 1) * 24, 1452 - x];
   }
-  const lap = Math.max(fall(dock[0], 45) * .8, fall(pond[0], 70) * .8), side = d => clamp(d / 110, -.7, .7);
+  const lap = fall(dock[0], 45) * .8, side = d => clamp(d / 110, -.7, .7);
   ambLoop('shore', up * Math.min(1, rough * .95 * (isWater(x, y) ? Math.max(.45, fall(s[0], 130)) : fall(s[0], 130))) * (1 - .35 * fall(dock[0], 45)), side(s[1]));      // out over the water you still hear the bay
-  ambLoop('creek', up * fall(c[0], 80), side(c[1])); ambLoop('lap', up * Math.min(1, rough * lap), side(dock[0] < pond[0] ? dock[1] : pond[1]));
+  ambLoop('creek', up * fall(c[0], 80), side(c[1])); ambLoop('lap', up * Math.min(1, rough * lap), side(dock[1])); ambLoop('pond', up * Math.min(1, rough * .8 * fall(pond[0], 70)), side(pond[1]));      // the pond has its own water: no dock boards creaking
 }
 function ambLoop(n, v, pan) {                                   // a recorded loop, faded to v; starts the first time it's wanted
   const M = SND.amb, A = SND.ac; let L = M.loops[n];
@@ -5051,7 +5074,7 @@ function update() {
     z.moving = false;
     if (z.flash > 0) z.flash--;
     if (z.dying === 1 && !z.vanish) sfx('kill', z.x, z.y, { vol: z.horde && !PLAY.on ? .5 : 1 });
-    if (z.kbT > 0) { z.kbT--; const nx = z.x + z.kb[0] / 4, ny = z.y + z.kb[1] / 4; if (!inSolid(nx, ny)) { z.x = nx; z.y = ny; } }
+    if (z.kbT > 0) { z.kbT--; const nx = z.x + z.kb[0] / 4, ny = z.y + z.kb[1] / 4; if (!inWall(nx, ny)) { z.x = nx; z.y = ny; } }
     if (z.dying === 9 && parts.length < 420 && !z.vanish) for (let i = 0; i < 3; i++) parts.push({ x: z.x + (z.fallDir || 1) * (4 + rand() * 6), y: z.y + (rand() - .5) * 2, vx: (rand() - .5) * .5, vy: -rand() * .2, life: 16, col: '#6a6458' });   // the thud
     if (z.twin != null) { twinStep(z, dark); twinKeepOut(z); continue; }
     if (z.dying) { if (z.ghost) ghostHit(z); z.dying++; continue; }   // a ghost we just dropped: tell whoever runs it
@@ -5112,7 +5135,7 @@ function update() {
         retarget(z);
       }
     }
-    if (inSolid(z.x, z.y) || isWater(z.x, z.y)) { z.x = px; z.y = py; if (++z.stuck > 20) { z.stuck = 0; if (z.free) retarget(z); else nearestStreet(z); } }
+    if (inWall(z.x, z.y) || isWater(z.x, z.y)) { z.x = px; z.y = py; if (++z.stuck > 20) { z.stuck = 0; if (z.free) retarget(z); else nearestStreet(z); } }
     if (z.x < -20 || z.x > W + 20 || z.y < -20 || z.y > H + 20) z.dying = CORPSE + 1;
   }
   for (let i = zombies.length - 1; i >= 0; i--) if (zombies[i].dying > CORPSE) zombies.splice(i, 1);
@@ -6445,6 +6468,7 @@ function playBlocked(x, y, px, py) {
   const F = FENCE, band = x > F.x0 - 3 && x < F.x1 + 3 && y > F.y0 - 2 && y < F.y1 + 3 && !(x > F.x0 + 3 && x < F.x1 - 3 && y > F.y0 + 6 && y < F.y1 - 2);
   if (band && !(x >= GATE.x0 + 1 && x <= GATE.x1 - 1 && y > F.y1 - 8)) return true;   // keep off the wire itself
   for (const r of SOLIDS) if (!(r[0] === FENCE.x0 && r[1] === FENCE.y0) && inRect(x, y, r, 1)) return true;
+  if (inWire(x, y)) return true;
   if (now) for (const [x0, y0, x1, y1] of YARD_BLOCKS) if (x > x0 && x < x1 && y > y0 && y < y1) return true;
   return false;
 }
@@ -6458,7 +6482,7 @@ function startPlay(e) {
   if (playBlocked(e.x, e.y, e.x, e.y)) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }   // anywhere else you couldn't walk out of
   Object.assign(e, { mode: 'player', inside: false, hidden: false, wait: 0, yk: null, fade: 1 });
   Object.assign(PLAY, { on: true, e, hp: PLAY.max, ax: 0, ay: 0, atkCool: 0, down: 0, bleed: 0, revT: null, grace: 0, heal: 0, guard: null, shotCool: 0, loud: null, roundsUsed: 0, gunWarned: false });
-  $('pPerk').dataset.gun = ''; setTimeout(gunHud, 0);
+  PACK.gun = ''; packShut(); setTimeout(gunHud, 0);
   PLAY.keys.clear(); PLAY.started = false; PLAY.mood = undefined; PLAY.dz = 0; PLAY.bigOut = false; playTune(); PLAY.started = true; PLAY.hp = PLAY.max; playHud(); scavReset(); scavStatus(); selected = e; follow = true; setZoom(Math.max(zi, 5), e.x, e.y);
   $('pWho').textContent = e.d.name; $('playUI').hidden = false; $('playBtn').hidden = true; screenEl.classList.add('playing');
   if (matchMedia('(pointer:coarse)').matches && !screenEl.classList.contains('full')) { setFull(true); PLAY.full = true; }
@@ -6517,9 +6541,8 @@ function gunHud() {
   const d = PLAY.e && PLAY.e.d, g = gunOf(d), b = $('pShoot');
   b.hidden = !g; if (!g) return;
   const n = roundsLeft(d); $('pShootN').textContent = `${n} left`; b.disabled = !n;
-  $('pPerk').dataset.gun = `${g.name}: ${n}/${roundsMax(d)} ${g.bow ? 'arrows' : 'rounds'}`; playPerkTxt();
+  PACK.gun = `${g.name}: ${n}/${roundsMax(d)} ${g.bow ? 'arrows' : 'rounds'}`;
 }
-function playPerkTxt() { const el = $('pPerk'); el.textContent = [el.dataset.perk, el.dataset.gun].filter(Boolean).join(' · '); }
 function clearShot(x0, y0, x1, y1) {              // no shooting through walls
   const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
   for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (inSolid(x, y)) return false; }
@@ -6643,7 +6666,8 @@ const PLAY_KEYS = new Set(['e', 'f', 'w', 'a', 's', 'd', 'arrowup', 'arrowdown',
 window.addEventListener('keydown', ev => {
   if (!PLAY.on || ev.target.closest('input,textarea,select')) return;
   const k = ev.key.toLowerCase();
-  if (k === 'escape') { stopPlay(); return; }
+  if (k === 'b' && !ev.repeat && !ev.ctrlKey && !ev.metaKey) { packTog(); return; }
+  if (k === 'escape') { if (PACK.open) packShut(); else stopPlay(); return; }
   if (PLAY_KEYS.has(k)) { ev.preventDefault(); PLAY.keys.add(k); }
   if (k === 'e' && PLAY.bleed) return;
   if (k === 'e') { const pr = !scavNear(PLAY.e) && propNear(PLAY.e); if (pr) { if (!ev.repeat) pr.open(); } else scavTrySearch(); }                  // a quick tap counts too
@@ -6708,7 +6732,7 @@ function playTune() {                               // the role's perk, then the
     if (PLAY.mood !== undefined || mode !== 'day') scavToast(mode === 'horde' ? 'Horde night. They come from every direction out there. Stay near the fence.' : mode === 'night' ? "It's dark. They notice you sooner, move faster, and bite harder." : 'Daylight. The streets are quieter.', 4200);
     PLAY.mood = mode;
   }
-  $('pPerk').dataset.perk = role ? `${role}: ${k.label || 'no special edge'}` : ''; playPerkTxt();
+  PACK.perk = role ? `${role}: ${k.label || 'no special edge'}` : '';
 }
 function playDanger(e) {                            // after dark the dead keep coming; on horde night, a lot of them, and now and then a big one
   if (!isNight() || inFence(e.x, e.y) || e.hidden) return;
@@ -7163,14 +7187,45 @@ const GAME_WT = { deer: 2, boar: 2, 'white stag': 2, turkey: 1 };   // a deer on
 function carryLoad() { const run = SCAV.run; return run ? run.finds.length + (run.parts || []).length + Math.floor((run.stringer || []).length / 2) + Math.floor((run.game || []).reduce((a, g) => a + (GAME_WT[g[2]] || .5), 0)) : 0; }
 const armsFull = () => SCAV.run.finds.length + (SCAV.run.parts || []).length >= scavCarry();
 function carrySlow() { return Math.max(.7, 1 - CARRY_SLOW * carryLoad()); }
+// ---- the backpack: one button with how full your arms are; open it to see everything you've got on you. The town keeps moving while it's open.
+const PACK = { open: false, gun: '', perk: '', html: '', n: 0 };
+const PACK_ART = { rifle: 'Hunting rifle', blade: 'Machete', axe: 'Fire axe', greataxe: 'Fire axe', club: 'Crowbar', hook: 'Boat hook', spear: 'Boat hook', pistol: 'Revolver', vest: 'Kevlar vest', pack: 'Daypack' };
+const packTile = (art, txt, cls = '') => { const a = LOOT_ART[art] || FISH_ART[art] || GAME_ART[art]; return `<div class="bpi ${cls}">${a ? `<img src="${a}" alt="">` : ''}<span>${txt}</span></div>`; };
+function packDraw() {
+  const b = $('bpBtn'), e = PLAY.e; if (!b || !PLAY.on || !e || typeof LOOT_ART === 'undefined') return;
+  const run = SCAV.run, st = SCAV.status, cap = scavCarry(), finds = run ? run.finds : [], parts = (run && run.parts) || [], fish = (run && run.stringer) || [], game = (run && run.game) || [];
+  const used = finds.length + parts.length, all = used + fish.length + game.length + (run && run.gear ? 1 : 0) + (run && run.note ? 1 : 0);
+  const bag = run && run.gear && run.gear.kind === 'pack' ? run.gear : ((e.d.gear || []).filter(g => g.kind === 'pack').sort((x, y) => (PACK_CARRY[y.name] || 4) - (PACK_CARRY[x.name] || 4))[0]);
+  const img = LOOT_ART[bag ? bag.name : 'Daypack'] || LOOT_ART.Daypack; if ($('bpImg').src !== img) $('bpImg').src = img;
+  const txt = used >= cap ? 'FULL' : `${used}/${cap}`; if ($('bpN').textContent !== txt) $('bpN').textContent = txt;
+  b.classList.toggle('full', used >= cap); b.setAttribute('aria-label', `Backpack: ${used} of ${cap} slots full`);
+  if (all > PACK.n) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } PACK.n = all;
+  if (!PACK.open) return;
+  const sum = l => l.reduce((a, f) => a + f[1], 0), slow = Math.round((1 - carrySlow()) * 100), cap1 = t => t[0].toUpperCase() + t.slice(1);
+  let h = `<header><b>${bag ? esc(bag.name) : 'In your arms'}</b><button type="button" data-bpx aria-label="Close">✕</button></header><div class="bpg">`;
+  h += finds.map(([i, a]) => packTile(i, `+${a} ${esc(i.toLowerCase())}`)).join('') + parts.map(p => packTile(p, esc(p))).join('');
+  for (let i = used; i < cap; i++) h += '<div class="bpi no">empty</div>';
+  h += '</div>';
+  if (run && (run.gear || run.note)) h += `<h5>Rare finds</h5><div class="bpg">${run.gear ? packTile(LOOT_ART[run.gear.name] ? run.gear.name : PACK_ART[run.gear.icon], esc(run.gear.name), 'gold') : ''}${run.note ? packTile('note', 'A note', 'gold') : ''}</div>`;
+  if (fish.length) h += `<h5>Fish: ${fish.length}, +${sum(fish)} food</h5><div class="bpg">${fish.map(f => packTile(f[2] || '', f[2] ? `${esc(cap1(f[2]))}${f[3] ? `<br>${f[3]} lb` : ''}` : `Fish<br>+${f[1]} food`)).join('')}</div>`;
+  if (game.length) h += `<h5>Game: ${game.length}, +${sum(game)} food</h5><div class="bpg">${game.map(g => packTile(g[2], `${esc(cap1(g[2]))}<br>${g[3]} lb`)).join('')}</div>`;
+  const wear = (e.d.gear || []).filter(g => g.kind !== 'pack');
+  if (wear.length) h += `<h5>On you</h5><div class="bpg">${wear.map(g => packTile(LOOT_ART[g.name] ? g.name : PACK_ART[g.icon], esc(g.name))).join('')}</div>`;
+  if (slow) h += `<p>The weight is slowing you down ${slow}%.</p>`;
+  if (PACK.gun) h += `<p>${esc(cap1(PACK.gun))}</p>`;
+  if (PACK.perk) h += `<p>${esc(PACK.perk)}</p>`;
+  if (st) h += `<p>Runs left today: ${st.runsLeft} of ${st.runsPerDay || 3}</p>`;
+  if (run && all && !run.counted) h += '<p class="warn">This trip isn\u2019t one of your counted runs, so this haul won\u2019t go to the camp.</p>';
+  if (h !== PACK.html) { const y = $('bpBox').scrollTop; PACK.html = h; $('bpBox').innerHTML = h; $('bpBox').scrollTop = y; }
+}
+function packShut() { PACK.open = false; PACK.html = ''; const b = $('bpBox'); if (b) { b.hidden = true; $('bpBtn').setAttribute('aria-expanded', 'false'); } }
+function packTog() { if (PACK.open) return packShut(); if (!PLAY.on || FISH.on || FISH.idle) return; PACK.open = true; $('bpBox').hidden = false; $('bpBtn').setAttribute('aria-expanded', 'true'); packDraw(); $('bpBox').scrollTop = 0; }
+$('bpBtn').addEventListener('click', ev => { ev.stopPropagation(); packTog(); ev.currentTarget.blur(); });
+$('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) packShut(); });
+for (const n of ['pointerdown', 'wheel', 'touchstart']) $('bpBox').addEventListener(n, ev => ev.stopPropagation(), { passive: true });
+setInterval(() => { if (PLAY.on) packDraw(); }, 400);
 function scavHud() {
-  const st = SCAV.status, run = SCAV.run;
-  $('pRuns').textContent = !st ? '' : `Runs left today: ${st.runsLeft}/${st.runsPerDay || 3}`;
-  const strg = run && run.stringer && run.stringer.length ? `${run.stringer.length} fish (+${run.stringer.reduce((a, f) => a + f[1], 0)} food)` : '';
-  const gm = run && (run.game || []).length ? run.game.map(g => g[2]).join(', ') + ` (+${run.game.reduce((a, g) => a + g[1], 0)} food)` : '';
-  const extra = run ? [strg, gm, run.gear && run.gear.name.toLowerCase(), ...(run.parts || []).map(p => p.toLowerCase()), run.note && 'a note'].filter(Boolean) : [];
-  const slow = Math.round((1 - carrySlow()) * 100);
-  $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') + (slow ? ` · ${slow}% slower` : '') : '';
+  packDraw();
 }
 async function scavStart(run) {                    // ask the camp to open the trip; a slow or dropped connection gets three tries (and another at your next search)
   for (let i = 0; i < 3; i++) {
@@ -7557,7 +7612,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 51, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 52, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8347,7 +8402,7 @@ function fishStep(e, moving, held) {
       const r = F.res, names = FISH_NAMES[s.water], what = r.fish ? `a ${r.fish.lb} lb ${r.fish.species}` : r.item === 'Food' ? names[Math.min(3, r.amt)] : r.item === 'Ammo' ? 'a rusted tackle box with some shells in it' : names[0];
       const run = SCAV.run;
       if (run && r.server && r.item) run.landing = (run.landing || Promise.resolve()).then(() => runCall(run, '/land', {}).then(x => { if (x && x.token) run.token = x.token; if (x && x.daily) setTimeout(() => dayResult(x.daily), 1800); }).catch(() => {}));
-      if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt]);
+      if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt, r.fish && r.fish.species, r.fish && r.fish.lb]);
       else if (run && r.item && r.amt) run.finds.push([r.item, r.amt]);          // the tackle box's shells go in your arms
       SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.fish ? `${r.fish.lb} LB · +${r.amt} FOOD` : r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
       if (r.fish && run) (run.catches = run.catches || []).push(r.fish);
