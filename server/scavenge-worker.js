@@ -99,6 +99,7 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
+const SERVER_V = 47;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -134,6 +135,10 @@ export default {
         const inf = infestPublic(await infest(env, game)), cap = capOf(game);
         return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cache: t.cache || {}, cap, open: cap, full: false,
           picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2, daily: await dayTry(env, 'public', { day: game.day, tz: game.tz, who: game.names.has(who) ? who : '' }) });
+      }
+      if (req.method === 'GET' && path === '/health') {
+        const rooms = {}; for (const n of ['town', 'kills', 'today']) rooms[n] = await env.ROOM.get(env.ROOM.idFromName(n)).fetch('https://room/ver', { headers: { 'X-Ver': '1' } }).then(r => r.json()).then(r => r.v).catch(() => 'old');
+        return json({ worker: SERVER_V, rooms, ok: Object.values(rooms).every(v => v === SERVER_V) });
       }
       if (req.method === 'GET' && path === '/daily') return json(await dayAsk(env, url.searchParams.get('settle') ? 'settle' : 'public', { day: +url.searchParams.get('day') || game.day, tz: game.tz, who: '' }));
       if (req.method === 'GET' && path === '/kills') return json(await killsGet(env, +url.searchParams.get('day') || game.day));
@@ -700,7 +705,7 @@ async function live(req, url, env) {
     const lv = await env.SCAV.get('lv:' + s), l = await verify(await signingKey(env), k);
     if (lv != null && l && l.k === 'l' && l.n === s && l.v === +lv) who = s;
   }
-  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where']) h.delete(x);   // those are the worker's own: nobody outside may send them
+  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where', 'X-Ver']) h.delete(x);   // those are the worker's own: nobody outside may send them
   h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
@@ -714,6 +719,7 @@ export class Room {
     for (const w of this.open()) { const a = w.deserializeAttachment() || {}; if (!a.n) { v++; continue; } if (!seen.has(a.n)) { seen.add(a.n); out.push(a); } }
     return { list: out, visitors: v }; }
   async fetch(req) {
+    if (req.headers.get('X-Ver')) return Response.json({ v: SERVER_V });
     const kq = req.headers.get('X-Kills'); if (kq) return this.kills(kq, req);
     const dq = req.headers.get('X-Daily'); if (dq) return Response.json(await dailyOp(this.ctx.storage, dq, await req.json()));   // only the copy named 'today'
     if (req.headers.get('X-Cast')) { this.cast(await req.json()); return Response.json({ ok: true }); }                            // the town: big moments, from the worker only
