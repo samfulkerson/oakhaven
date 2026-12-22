@@ -7156,18 +7156,24 @@ async function scavLeave() {                       // out the gate: a new run st
     const r = await scavCall('/start', { survivor: PLAY.e.d.name, key: ACCT.key || undefined });
     if (SCAV.run !== run) return;
     if (r.counted) { run.counted = true; run.token = r.token; }
-    else run.why = r.why || 'off';
+    else { run.why = r.why || 'off'; run.token = r.token || null; }   // out of counted runs: a token that only counts toward today's challenges
   } catch (err) { run.why = 'offline'; }
   if (run.why === 'nolink') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `Just exploring: only ${PLAY.e.d.name}'s own survivor link brings finds home. Need yours? DM @surviveoakhaven.`, 5200);
   else if (run.why === 'owned') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `${PLAY.e.d.name} has their own link from Sam, so only they can bring finds home. You can still explore.`, 5200);
-  else if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. You can still explore, but finds won't go to the camp.`, 4500);
+  else if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. Finds won't go to the camp now, but searches and fish still count for today's challenges.`, 5200);
   else if (run.counted) scavToast('Out on a run. Glinting spots can be searched (E / SEARCH). Bring it back to the yard.', 3800);
+}
+async function dayReport(run) {                    // a trip with nothing to bank: tell the server where you looked and what you landed, for today's challenges
+  if (!run.token || (!run.searched.size && !(run.stringer || []).length)) return;
+  if (run.landing) await run.landing;
+  const wait = 21000 - (Date.now() - run.t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  try { const r = await scavCall('/finish', { token: run.token, only: 1 }); if (r) dayResult(r.daily); } catch (err) {}
 }
 async function scavHome() {                        // back in the yard: drop off whatever you carried
   const run = SCAV.run; if (!run) return;
   SCAV.run = null; scavHud();
-  if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) return;   // empty-handed: that didn't use up a run
-  if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
+  if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) { dayReport(run); return; }   // empty-handed: that didn't use up a run, but where you looked still counts today
+  if (!run.counted) { dayReport(run); scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
   if (run.landing) await run.landing;                // the last fish has to be on the stringer before the trip is counted
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
@@ -7215,7 +7221,7 @@ function scavTrySearch() {
 async function scavRoll(p) {                     // what this building turns up (asked while you're inside)
   const run = SCAV.run; run.searched.add(p.id);
   let item = null, amt = 0;
-  if (run.counted) {
+  if (run.token) {
     try {
       const r = await scavCall('/search', { token: run.token, spot: p.id, kind: p.kind });
       if (r.token) run.token = r.token;
@@ -8043,7 +8049,7 @@ function fishLeave() {                                       // walking off the 
 }
 async function fishRoll(s) {                                 // what's on the line: asked the moment it's hooked
   const run = SCAV.run, kind = 'fish_' + s.water;
-  if (run && run.counted) {
+  if (run && run.token) {
     try {
       const r = await scavCall('/search', { token: run.token, spot: s.id + '#' + FISH.cast, kind });
       if (r.token) run.token = r.token;
