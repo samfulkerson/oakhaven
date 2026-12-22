@@ -41,11 +41,13 @@ jobs:
         if: ${{ inputs.kenney }}
         run: |
           mkdir -p /tmp/sfx/kenney && cd /tmp/sfx/kenney
-          for p in impact-sounds rpg-audio; do
-            url=$(curl -sL "https://kenney.nl/assets/$p" | grep -o 'https://kenney.nl/media/pages/assets/[^"]*\.zip' | head -1)
-            echo "$p -> $url"; [ -n "$url" ] && curl -sL "$url" -o "$p.zip" && unzip -oq "$p.zip" -d "$p" && rm "$p.zip"
+          curl -sfL https://github.com/Loppansson/kenney-impact-sounds-for-godot/archive/999dd1684873f8b020a3aa5b26e713da21688924.zip -o impact.zip && unzip -oq impact.zip -d impact && rm impact.zip || echo "impact pack failed"
+          for p in rpg-audio; do
+            url=$(curl -sL "https://kenney.nl/assets/$p" | grep -oE '(https://kenney\.nl)?/media/pages/assets/[^"]+\.zip' | head -1)
+            case "$url" in /*) url="https://kenney.nl$url";; esac
+            echo "$p -> $url"; [ -n "$url" ] && curl -sfL "$url" -o "$p.zip" && unzip -oq "$p.zip" -d "$p" && rm "$p.zip" || echo "$p failed"
           done
-          find . -name '*.ogg' | head -400 > list.txt; wc -l list.txt
+          find . -name '*.ogg' > list.txt; wc -l list.txt
       - name: Save to the sfx branch
         run: |
           git config user.name "oakhaven-bot"
