@@ -1151,6 +1151,7 @@ footer a{color:var(--muted)}
                     <li>Once a building has nothing left, it says <b>PICKED CLEAN</b> over the door. Everything refills at the nightly. Early birds get the spots near camp; later, it pays to go further out.</li></ul>
                     <h4>Footlockers and swaps</h4>
                     <ul><li>Your footlocker holds <b>3 spare items</b>. When it's full, extras go to the camp's surplus crate.</li>
+                    <li>At camp, you can carry something from your footlocker instead of what you have on you. It <b>counts right away</b>, as often as you like, and what you had goes in the footlocker.</li>
                     <li><b>One trade a day.</b> Giving something away uses the giver's trade, not the one who gets it. Posts stay up 7 days, and deals go through at the nightly.</li></ul>
                     <h4>The camp's missions (the daily vote)</h4>
                     <table><tr><th></th><th>Hurt</th><th>Killed</th><th>Squad</th><th>Nights</th></tr>
@@ -6539,7 +6540,7 @@ function roundsSpend(d, w) {
 const roundsLeft = (d, w) => Math.max(0, (ammoKey(d, w) !== d.name ? w.rounds : roundsMax(d)) - roundsUsed(d, w));
 function gunHud() {
   const d = PLAY.e && PLAY.e.d, g = gunOf(d), b = $('pShoot');
-  b.hidden = !g; if (!g) return;
+  b.hidden = !g; if (!g) { PACK.gun = ''; return; }
   const n = roundsLeft(d); $('pShootN').textContent = `${n} left`; b.disabled = !n;
   PACK.gun = `${g.name}: ${n}/${roundsMax(d)} ${g.bow ? 'arrows' : 'rounds'}`;
 }
@@ -7612,7 +7613,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 52, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 53, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -7870,13 +7871,34 @@ async function scavLeftLoad() {
 scavLeftLoad(); setInterval(scavLeftLoad, 120000);
 // ---- swaps: the Swaps sheet on the camp board. Spare gear sits in footlockers; signed-in players post, offer, accept, give.
 // Whatever's agreed goes through at tonight's nightly (and into the Reel).
-const SW = { data: null, err: '', busy: false };
+const SW = { data: null, err: '', ok: '', busy: false };
 const swEsc = v => esc(String(v == null ? '' : v));
 const meD = () => ACCT.me && DATA.survivors.find(d => d.name === ACCT.me);
-async function swLoad() { try { SW.data = await scavCall('/swaps'); SW.err = ''; } catch (e) { SW.err = 'The board is out of reach right now. Try again in a minute.'; } swRender(); }
+// ---- carrying something out of a footlocker counts right away: the server keeps today's changes, every page puts them on, and the
+// nightly writes them into the data. Everything that reads what a survivor carries (weapon, armor, pack, gun, card, sprite) follows.
+const gearSlot = g => g.kind === 'pack' || g.kind === 'armor' || g.kind === 'bow' ? g.kind : g.kind === 'weapon' ? (g.icon === 'rifle' || g.icon === 'pistol' ? 'gun' : 'hand') : null;
+const GEAR0 = new Map();                              // what they had as of last night, for anyone who's changed something today
+function gearSync(uses) {
+  const by = {}; for (const u of uses || []) (by[u.a] = by[u.a] || []).push(u.ag);
+  for (const n of new Set([...Object.keys(by), ...GEAR0.keys()])) {
+    const d = DATA.survivors.find(x => x.name === n); if (!d) continue;
+    if (!GEAR0.has(n)) GEAR0.set(n, [d.gear || [], d.locker || []]);
+    let [g, l] = GEAR0.get(n);
+    for (const ag of by[n] || []) { const it = l.find(x => x.name === ag); if (!it) continue; const sl = gearSlot(it), off = sl ? g.filter(x => gearSlot(x) === sl) : []; l = [...l.filter(x => x !== it), ...off]; g = [...g.filter(x => !off.includes(x)), it]; }
+    if (JSON.stringify([g, l]) === JSON.stringify([d.gear || [], d.locker || []])) continue;
+    d.gear = g; d.locker = l;
+    for (const p of people) if (p.d === d) { const { weapon, armor, shins, pack, ...rest } = p.look; p.look = { ...rest, ...gearLook(d) }; }
+    if (PLAY.on && PLAY.e && PLAY.e.d === d) { gunHud(); scavHud(); }
+    if (n === ACCT.me) benchRender();
+  }
+}
+const gearFrom = r => { if (r && r.day === DATA.day && r.deals) gearSync(r.deals.filter(x => x.kind === 'use' && x.day === DATA.day)); };
+async function swLoad() { try { SW.data = await scavCall('/swaps'); gearFrom(SW.data); SW.err = ''; } catch (e) { SW.err = 'The board is out of reach right now. Try again in a minute.'; } swRender(); }
 async function swDo(act, extra) {
-  if (SW.busy) return; SW.busy = true; SW.err = '';
-  try { const r = await scavCall('/swap/' + act, { survivor: ACCT.me, key: ACCT.key, ...extra }); if (r.error) SW.err = r.error; else SW.data = r; }
+  if (SW.busy) return; SW.ok = ''; SW.act = act;
+  if (act === 'use' && PLAY.on && PLAY.e && PLAY.e.d.name === ACCT.me && !inFence(PLAY.e.x, PLAY.e.y)) { SW.err = 'Your footlocker is back at camp. Get home first, then change your gear.'; return swRender(); }
+  SW.busy = true; SW.err = '';
+  try { const r = await scavCall('/swap/' + act, { survivor: ACCT.me, key: ACCT.key, ...extra }); if (r.error) SW.err = r.error; else { SW.data = r; gearFrom(r); if (act === 'use') SW.ok = `Done. You're carrying the ${extra.give.toLowerCase()} now.`; } }
   catch (e) { SW.err = "Couldn't reach the board. Try again."; }
   SW.busy = false; swRender();
 }
@@ -7885,25 +7907,27 @@ function swRender() {
   const sw = SW.data, me = meD(), gearL = (me && me.locker) || [], pouch = Object.entries((me && me.parts) || {}).flatMap(([p, n]) => Array.from({ length: n }, () => ({ kind: 'part', name: p })));
   const locker = [...gearL, ...pouch];
   if (!sw) { box.innerHTML = `<p class="hand">${SW.err || 'Reading the board…'}</p>`; return; }
-  const promised = new Set(sw.deals.filter(x => x.a === ACCT.me).map(x => x.ag).concat(sw.deals.filter(x => x.b === ACCT.me).map(x => x.bg)));
+  const promised = new Set(sw.deals.filter(x => x.a === ACCT.me && x.kind !== 'use').map(x => x.ag).concat(sw.deals.filter(x => x.b === ACCT.me).map(x => x.bg)));
   const free = locker.filter((g, i, a) => !promised.has(g.name) && a.findIndex(x => x.name === g.name) === i);
   const opts = list => list.map(g => `<option value="${swEsc(g.name)}">${swEsc(g.name)}</option>`).join('');
-  const myDeals = sw.deals.filter(x => x.a === ACCT.me || x.b === ACCT.me);
+  const myDeals = sw.deals.filter(x => x.kind !== 'use' && (x.a === ACCT.me || x.b === ACCT.me));
   const tradedToday = myDeals.some(x => x.kind === 'swap' || (x.kind === 'gift' && x.a === ACCT.me));   // being given something doesn't use up your trade
-  let h = `<p class="hand">Spare gear lives in your footlocker. Post it here, make offers, or give it away. Deals go through tonight, and they'll be in the Reel. One trade a day each.</p>`;
-  if (SW.err) h += `<p class="hand serr">${swEsc(SW.err)}</p>`;
+  let h = `<p class="hand">Spare gear lives in your footlocker. Carry something from it any time you're at camp, and it's in your hands right away. Post spares here, make offers, or give them away. Trades go through tonight, and they'll be in the Reel. One trade a day each.</p>`;
+  if (SW.err && SW.act !== 'use') h += `<p class="hand serr">${swEsc(SW.err)}</p>`;
   if (!ACCT.me) h += `<p class="hand">Sign in with your own link (<b>My survivor</b>) to trade.</p>`;
   else {
+    const worn = ((me && me.gear) || []).filter(g => gearSlot(g)); if (worn.length) h += `<p class="hand"><b>Carrying:</b> ${worn.map(g => swEsc(g.name)).join(' · ')}</p>`;
     h += `<p class="hand"><b>Your footlocker:</b> ${gearL.length ? gearL.map(g => swEsc(g.name) + (promised.has(g.name) ? ' (promised)' : '')).join(' · ') : 'empty for now. When you find an upgrade, the old piece lands here.'}</p>`;
+    if (free.some(g => g.kind !== 'part')) h += `<div class="sform"><b class="hand" style="margin:0">Carry instead:</b><select id="swUse">${opts(free.filter(g => g.kind !== 'part'))}</select><button type="button" class="sbtn go" data-sw="use">carry it now</button></div>`;
+    if (SW.act === 'use' && (SW.ok || SW.err)) h += `<p class="hand ${SW.err ? 'serr' : 'sdeal'}">${SW.err ? swEsc(SW.err) : '✓ ' + swEsc(SW.ok)}</p>`;      // right by the button, so it's on screen
     if (pouch.length) h += `<p class="hand"><b>Your parts pouch:</b> ${swEsc(partsTxt(me.parts))}. Parts trade here too.</p>`;
-    for (const x of myDeals) h += `<p class="hand sdeal">✓ ${x.kind === 'use' ? `Tonight you'll take out the ${swEsc(x.ag)} and carry it. <button type="button" class="sbtn" data-sw="cancel" data-id="${x.id}">undo</button>` : x.kind === 'gift' ? (x.a === ACCT.me ? `Your ${swEsc(x.ag)} goes to ${swEsc(x.b)} tonight.` : `${swEsc(x.a)} is giving you their ${swEsc(x.ag)} tonight.`) : (x.a === ACCT.me ? `Your ${swEsc(x.ag)} for ${swEsc(x.b)}'s ${swEsc(x.bg)}, tonight.` : `Your ${swEsc(x.bg)} for ${swEsc(x.a)}'s ${swEsc(x.ag)}, tonight.`)}</p>`;
+    for (const x of myDeals) h += `<p class="hand sdeal">✓ ${x.kind === 'gift' ? (x.a === ACCT.me ? `Your ${swEsc(x.ag)} goes to ${swEsc(x.b)} tonight.` : `${swEsc(x.a)} is giving you their ${swEsc(x.ag)} tonight.`) : (x.a === ACCT.me ? `Your ${swEsc(x.ag)} for ${swEsc(x.b)}'s ${swEsc(x.bg)}, tonight.` : `Your ${swEsc(x.bg)} for ${swEsc(x.a)}'s ${swEsc(x.ag)}, tonight.`)}</p>`;
     if (free.length && !tradedToday) {
       const mine = sw.posts.find(p => p.who === ACCT.me);
       if (!mine) h += `<div class="sform"><b class="hand" style="margin:0">Post a swap:</b><select id="swGive">${opts(free)}</select><input id="swWant" maxlength="60" placeholder="what you want for it"><button type="button" class="sbtn go" data-sw="post">pin it up</button></div>`;
       const others = DATA.survivors.filter(d => d.status !== 'dead' && d.name !== ACCT.me).map(d => d.name).sort();
       h += `<div class="sform"><b class="hand" style="margin:0">Give:</b><select id="swGiftItem">${opts(free)}</select><span class="hand" style="margin:0">to</span><select id="swGiftTo">${others.map(n => `<option>${swEsc(n)}</option>`).join('')}</select><button type="button" class="sbtn go" data-sw="give">give it</button></div>`;
     }
-    if (free.some(g => g.kind !== 'part')) h += `<div class="sform"><b class="hand" style="margin:0">Carry instead:</b><select id="swUse">${opts(free.filter(g => g.kind !== 'part'))}</select><button type="button" class="sbtn" data-sw="use">swap it in tonight</button></div>`;
     if (tradedToday) h += `<p class="hand">You've made your trade for today.</p>`;
   }
   h += `<h3 style="margin-top:14px">On the board</h3>`;
@@ -8486,7 +8510,7 @@ function scavLive(camp) {
 }
 async function scavLivePoll() {
   if (document.hidden) return;
-  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day > DATA.day) dayGot(r.daily); if (r && r.day === DATA.day) { scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
+  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day > DATA.day) dayGot(r.daily); if (r && r.day === DATA.day) { if (r.uses) gearSync(r.uses); scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
   try {
     const ws = Math.floor((DATA.day - 1) / 7) * 7 + 1, days = [...Array(DATA.day - ws + 1)].map((_, i) => DATA.day - i).filter(d => d >= 31);
     SCAV.week = [ws, ws + 6];

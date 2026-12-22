@@ -1221,7 +1221,7 @@ def crafts_settle(data, notes, day):
             built.append(f"a hunting bow for {who['name']}")
             data["craft_log"] = (data.get("craft_log") or [])[-200:] + [{"day": day, "who": who["name"], "weapon": "", "mod": o["mod"]}]
             continue
-        w = next((g for g in who.get("gear", []) if g.get("kind") == "weapon" and g.get("name") == o.get("weapon")), None)
+        w = next((g for g in who.get("gear", []) + who.get("locker", []) if g.get("kind") == "weapon" and g.get("name") == o.get("weapon")), None)   # they may have put it away since ordering
         gun = bool(w) and w.get("icon") in ("pistol", "rifle")
         have = who.get("parts") or {}
         if not w or (on == "gun" and not gun) or (on == "hand" and gun) or o.get("mod") in (w.get("mods") or []):
