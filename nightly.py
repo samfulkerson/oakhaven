@@ -1247,6 +1247,25 @@ def parts_banked(data, runs, notes):
             part_in(data, who, p, notes); got.append(f"{who['name']}: {p.lower()}")
     if got: notes.append("Parts for the workbench, brought home today: " + ", ".join(got) + ".")
 
+STREAK_SCRAP = [(12, 3), (8, 2), (5, 1)]          # a survivor's best streak of the day -> scrap for the camp
+STREAK_SCRAP_MAX = 6
+
+def streaks_settle(data, notes, day, add):
+    """Kill streaks from play mode (the Kills board): the best of the day gets a note, and 5x or better earns the camp scrap."""
+    try:
+        import requests
+        best = {k: int(v) for k, v in ((requests.get(f"{SCAV_API}/kills", params={"day": day}, timeout=20).json() or {}).get("best") or {}).items() if int(v) >= 3}
+    except Exception as e:
+        log(f"!! kill streaks unavailable: {e}"); return
+    if not best:
+        return
+    scrap = min(STREAK_SCRAP_MAX, sum(next((s for k, s in STREAK_SCRAP if v >= k), 0) for v in best.values()))
+    if scrap:
+        add("Scrap", scrap, "kill streaks")
+    top = sorted(best.items(), key=lambda x: -x[1])[:3]
+    notes.append("Kill streaks: " + ", ".join(f"{w} {v}x" for w, v in top) + (f". The big ones brought in {scrap} scrap." if scrap else "."))
+    data["streak_best"] = {"day": day, "who": top[0][0], "n": top[0][1]}
+
 def swaps_settle(data, notes, day):
     """Trades agreed on the camp board today go through tonight."""
     try:
@@ -1580,6 +1599,7 @@ def keep_stockpile(data, outings, rng, new_day):
     parts_banked(data, runs, notes)              # parts for Hudson's workbench
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
     crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
+    streaks_settle(data, notes, new_day - 1, add)   # the day's kill streaks: a shoutout, and scrap for the big ones
     looks_sync(data)                             # the camp mirror
     for inc in data.get("income", []):          # the windmill, the milk cows, Mateen's roof garden once it grows...
         if new_day >= inc.get("from_day", 0):

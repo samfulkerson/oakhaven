@@ -512,6 +512,21 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .hp{width:120px;height:10px;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
 .playui .pkills{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.04em;color:#e9d9b0;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:2px 6px;white-space:nowrap;text-shadow:0 1px 2px #000}
 .playui .hp i{display:block;height:100%;width:100%;background:#7fbf6a;transition:width .15s}
+.playui .pstreak{position:absolute;right:14px;top:112px;min-width:84px;display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:var(--f-head);text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.8)}
+.playui .pstreak b{font-size:30px;line-height:1;font-weight:800;color:#f0d070;letter-spacing:.02em}
+.playui .pstreak span{font-size:11px;font-weight:800;letter-spacing:.16em;color:#f6efe0;margin-top:2px}
+.playui .pstreak i{display:block;width:70px;height:4px;margin-top:4px;background:rgba(10,13,15,.75);border:1px solid rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.playui .pstreak i em{display:block;height:100%;width:100%;background:#f0d070}
+.playui .pstreak.t2 b{color:#ff9a3c}.playui .pstreak.t2 i em{background:#ff9a3c}
+.playui .pstreak.t3 b{color:#ff5a3c}.playui .pstreak.t3 i em{background:#ff5a3c}
+.playui .pstreak.t4 b{color:#d78aff}.playui .pstreak.t4 i em{background:#d78aff}
+.playui .pstreak.pop b{animation:spop .22s ease-out}
+.playui .pstreak.up span{animation:sup .5s ease-out}
+.playui .pstreak.end{opacity:0;transition:opacity .5s}
+@keyframes spop{0%{transform:scale(1.7)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes sup{0%{transform:scale(1.9);color:#fff}100%{transform:scale(1)}}
+@media (max-width:600px){.playui .pstreak{top:152px;right:8px}}
+@media (prefers-reduced-motion:reduce){.playui .pstreak.pop b,.playui .pstreak.up span{animation:none}}
 .playui .who{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);text-shadow:0 1px 2px #000}
 .playui .pstop{white-space:nowrap;font-family:var(--f-head);font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:rgba(10,13,15,.85);color:var(--fg);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:6px 10px;cursor:pointer}
 .playui .stick{position:absolute;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);pointer-events:auto;touch-action:none}
@@ -861,6 +876,7 @@ footer a{color:var(--muted)}
             <div class="playui" id="playUI" hidden>
               <div class="hurt" id="pHurt"></div>
               <div class="phud"><span class="who" id="pWho"></span><div class="hp" aria-label="Health"><i id="pHp"></i></div><span class="pkills" id="pKills" hidden title="Zombies you have put down today"></span><button type="button" class="pstop" id="pStop">✕ Stop</button></div>
+              <div class="pstreak" id="pStreak" hidden aria-live="polite"><b id="pStreakN"></b><span id="pStreakT"></span><i><em id="pStreakBar"></em></i></div>
               <div class="stick" id="pStick" aria-label="Move"><b></b></div>
               <div class="pinfo"><span id="pPerk"></span><span id="pRuns"></span><span id="pCarry"></span></div>
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
@@ -920,6 +936,12 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · Sound, kill streaks and a rougher fight</h4>
+                    <p class="hand">The game makes noise now, and fights hit harder.</p>
+                    <ul><li><b>Sound.</b> Swings, guns, footsteps on whatever you're walking on, rain, wind, the fire in the yard and the groans of whatever's after you. The <b>Sound</b> button turns it off.</li>
+                    <li><b>Kill streaks.</b> Put them down within a few seconds of each other and the streak climbs: 3x STREAK, 5x RAMPAGE, 8x UNSTOPPABLE, 12x LEGENDARY. Two at once is a DOUBLE.</li>
+                    <li><b>Streaks pay.</b> Your best streak of the day goes on the <b>Kills</b> board, and at the nightly a 5x or better brings the camp scrap (1 for 5x, 2 for 8x, 3 for 12x).</li>
+                    <li><b>Weather and the dead.</b> Snow settles and takes footprints, rain puddles up, and the dead wear what they wore when it happened: scrubs by Mercy, fatigues by the checkpoint.</li></ul>
                     <h4>Day 47 · Hunting in the west woods</h4>
                     <p class="hand">The forest on the west side of the map has game in it now.</p>
                     <ul><li><b>Find tracks.</b> Out on a run in the woods, look for prints on the ground (a <b>?</b> shows when you're close). Tap <b>TRACKS</b> to read them: they tell you what made them and which way it went.</li>
@@ -4320,6 +4342,11 @@ function sfx(name, x, y, opt = {}) {
     case 'bite': sTone(b, 'sine', 900, 1400, .05, .3); sTone(b, 'sine', 900, 1400, .05, .3, .08); break;
     case 'click': sNoise(b, .018, .35, 'highpass', 2600); break;
     case 'catch': [392, 523, 659, 784].forEach((f, i) => sTone(b, 'square', f, f, i === 3 ? .4 : .1, .24, i * .09)); sTone(b, 'triangle', 1568, 1568, .5, .08, .3, .02); if (opt.shiny) [1319, 1568, 2093, 2637].forEach((f, i) => sTone(b, 'sine', f, f, .3, .1, .45 + i * .07)); break;
+    case 'tier': {                                        // a streak earns a name: a quick rising power chord
+      const n = opt.n || 3, root = 220 * Math.pow(2, Math.min(12, [3, 5, 8, 12, 20].indexOf(n) * 3) / 12);
+      [1, 1.5, 2, 2.5, 3].forEach((m, i) => { sTone(b, 'square', root * m, root * m, .14, .16, i * .045); sTone(b, 'sawtooth', root * m * .5, root * m * .5, .22, .08, i * .045); });
+      sTone(b, 'triangle', root * 4, root * 4, .5, .14, .24, .02); sNoise(b, .25, .25, 'highpass', 5000, 9000, 1, .2); break;
+    }
     case 'thunder': {                                     // a crack if it's close, then a long uneven roll that grumbles off into the distance
       const A = SND.ac, t = A.currentTime + (opt.at || .5), near = opt.near != null ? opt.near : Math.random(), dur = 3.2 + Math.random() * 2.2;
       const roll = (cut0, cut1, len, vol, bumps, at = 0) => {
@@ -4382,13 +4409,46 @@ function sfxLoot(res, p) {
   if (res.gear) steps.push(['rare', {}]);
   steps.forEach(([n, o], i) => setTimeout(() => sfx(n, p.x, p.y, o), i * 140 + (n === 'rare' ? 120 : 0)));
 }
-// kills close together climb the scale, and the count pops up over your head
-function sfxCombo() {
-  const now = performance.now(); SND.combo = now - SND.comboT < 3200 ? SND.combo + 1 : 1; SND.comboT = now;
-  const e = PLAY.e, n = SND.combo; if (n < 2 || !e) return;
-  sfx('combo', e.x, e.y, { n });
-  SCAV.floats.push({ x: e.x, y: e.y - 18, s: n >= 8 ? `${n}x UNSTOPPABLE` : n >= 5 ? `${n}x RAMPAGE` : `${n}x`, col: n >= 5 ? '#ff9a3c' : '#f0d070', life: 70 });
+// ---- kill streaks: kills close together build a streak. Each one climbs the scale; the big ones get a name, a sting and a beat of hit-stop.
+// The best streak of the day goes on the Kills board, and the nightly pays the camp a little scrap for the big ones.
+const STREAK_MS = 3500, STREAK_TIERS = [[20, 'ONE-PERSON ARMY', 4], [12, 'LEGENDARY', 4], [8, 'UNSTOPPABLE', 3], [5, 'RAMPAGE', 2], [3, 'STREAK', 1]];
+const STREAK = { n: 0, t: 0, multi: 0, multiT: 0, best: 0, tier: 0 };
+let HITSTOP = 0;
+try { const b = JSON.parse(localStorage.getItem('oak-streak') || 'null'); if (b && b.day === DATA.day) STREAK.best = b.best || 0; } catch (e) {}
+const streakTier = n => STREAK_TIERS.find(([k]) => n >= k) || null;
+function sfxCombo(z) {                                 // a kill by you (called from killAdd)
+  const now = performance.now(), e = PLAY.e;
+  STREAK.n = now - STREAK.t < STREAK_MS ? STREAK.n + 1 : 1; STREAK.t = now;
+  STREAK.multi = now - STREAK.multiT < 120 ? STREAK.multi + 1 : 1; STREAK.multiT = now;     // two or three at once: a shotgun blast, a lucky swing
+  const n = STREAK.n, zx = z ? z.x : e && e.x, zy = z ? z.y : e && e.y;
+  if (zx != null) SCAV.floats.push({ x: zx, y: zy - 14, s: n >= 2 ? `+1 X${n}` : '+1', col: n >= 8 ? '#ff5a3c' : n >= 5 ? '#ff9a3c' : '#f0d070', life: 55 });
+  if (STREAK.multi >= 2 && e) SCAV.floats.push({ x: e.x, y: e.y - 26, s: STREAK.multi >= 3 ? 'TRIPLE!' : 'DOUBLE!', col: '#ffffff', life: 80 });
+  if (n >= 2 && e) sfx('combo', e.x, e.y, { n });
+  const tier = streakTier(n), up = tier && tier[0] === n;
+  if (up) { HITSTOP = n >= 8 ? 7 : 5; SHAKE = Math.max(SHAKE, 5); sfx('tier', null, null, { n }); }
+  streakHud(up);
 }
+function streakHud(up) {
+  const el = $('pStreak'); if (!el) return;
+  const n = STREAK.n, tier = streakTier(n);
+  if (n < 2) { el.hidden = true; return; }
+  el.hidden = false; el.classList.remove('end');
+  $('pStreakN').textContent = `${n}x`; $('pStreakT').textContent = tier ? tier[1] : 'COMBO';
+  el.className = 'pstreak' + (tier ? ' t' + tier[2] : '');
+  void el.offsetWidth; el.classList.add('pop'); if (up) el.classList.add('up');
+}
+function streakTick() {                               // the bar drains; when it empties the streak is over
+  const el = $('pStreak'); if (!el || el.hidden || STREAK.n < 2) return;
+  const left = 1 - (performance.now() - STREAK.t) / STREAK_MS;
+  if (left > 0) { $('pStreakBar').style.width = (left * 100).toFixed(1) + '%'; return; }
+  const n = STREAK.n; STREAK.n = 0; el.classList.add('end'); setTimeout(() => { if (STREAK.n < 2) el.hidden = true; }, 520);
+  if (n >= 3 && PLAY.e) {
+    const best = n > STREAK.best; if (best) { STREAK.best = n; KILLS.best = Math.max(KILLS.best || 0, n); try { localStorage.setItem('oak-streak', JSON.stringify({ day: DATA.day, best: n })); } catch (e) {} }
+    scavToast(best ? `${n}x streak. Your best today!` : `${n}x streak. Best today: ${STREAK.best}x.`, 2600);
+    if (best && n >= 5) { SCAV.floats.push({ x: PLAY.e.x, y: PLAY.e.y - 26, s: 'NEW BEST', col: '#f0d070', life: 110 }); sfx('rare', PLAY.e.x, PLAY.e.y); }
+  }
+}
+setInterval(streakTick, 50);
 // the world around you: rain, wind, crickets at night, the fire in the yard, the dead nearby
 function ambInit() {
   const A = SND.ac, mk2 = (ft, f, q) => { const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = SND.noise; s.loop = true; fl.type = ft; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(SND.out); s.start(); return { g, fl }; };
@@ -4493,7 +4553,7 @@ function melee(from, target, hitChance) {
   if (w && w.px.length) from.swingT = SWING;
   else swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
   const hit = rand() < hitChance; if (hit) zHit(target, from, 1.8);
-  if (hit && --target.hp <= 0) { target.dying = 1; if (typeof killAdd === 'function' && from === PLAY.e) killAdd(); }
+  if (hit && --target.hp <= 0) { target.dying = 1; if (typeof killAdd === 'function' && from === PLAY.e) killAdd(target); }
 }
 function line(c, x0, y0, x1, y1, col) {
   x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
@@ -6367,9 +6427,9 @@ function playShoot() {
   const [mx, my] = muzzle(e);
   shots.push({ x1: mx, y1: my, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!g.bow });
   if (!g.bow) SHAKE = Math.max(SHAKE, g === GUNS.shotgun ? 8 : g === GUNS.rifle ? 6 : 4);
-  if (hit) { zHit(t, e, g === GUNS.shotgun ? 2.6 : 1.4); t.hp -= g === GUNS.pistol || g.bow ? 2 : 3; if (t.hp <= 0) { t.dying = 1; killAdd(); } }
+  if (hit) { zHit(t, e, g === GUNS.shotgun ? 2.6 : 1.4); t.hp -= g === GUNS.pistol || g.bow ? 2 : 3; if (t.hp <= 0) { t.dying = 1; killAdd(t); } }
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
-    shots.push({ x1: mx, y1: my, x2: z.x, y2: z.y - 6, life: 4 }); zHit(z, e, 2); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(); } break;
+    shots.push({ x1: mx, y1: my, x2: z.x, y2: z.y - 6, life: 4 }); zHit(z, e, 2); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(z); } break;
   }
   const sup = modsOn(d, 'gun').has('suppressor'), loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1) * (sup ? .3 : 1));
   PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 3500, reach: loud };
@@ -7944,17 +8004,18 @@ async function scavLivePoll() {
 // and sends the count to the server every so often. The server keeps today's and all-time totals; the board shows the leaders.
 const KILLS = { n: 0, today: null, busy: false, board: null };
 function killMine() { return !!(PLAY.on && PLAY.e && ACCT.key && ACCT.me && ACCT.me === PLAY.e.d.name); }
-function killAdd() { if (!killMine()) return; sfxCombo(); KILLS.n++; if (KILLS.today != null) KILLS.today++; killHud(); }
+function killAdd(z) { if (PLAY.on) sfxCombo(z); if (!killMine()) return; KILLS.n++; if (KILLS.today != null) KILLS.today++; killHud(); }
 function killHud() {
   const el = $('pKills'); if (!el) return;
   const on = killMine(); el.hidden = !on;
   if (on) el.textContent = `🧟 ${KILLS.today != null ? KILLS.today : KILLS.n} today`;
 }
 async function killFlush(keep) {
-  if (!KILLS.n || KILLS.busy || !ACCT.key || !ACCT.me) return;
+  if ((!KILLS.n && !(STREAK.best > (KILLS.sentBest || 0))) || KILLS.busy || !ACCT.key || !ACCT.me) return;
+  KILLS.sentBest = Math.max(KILLS.sentBest || 0, STREAK.best || 0);
   const n = Math.min(KILLS.n, 80); KILLS.busy = true; KILLS.n -= n;
   try {
-    const r = await fetch(SCAV_API + '/kills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ survivor: ACCT.me, key: ACCT.key, n }), keepalive: !!keep }).then(x => x.json());
+    const r = await fetch(SCAV_API + '/kills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ survivor: ACCT.me, key: ACCT.key, n, best: Math.max(KILLS.best || 0, STREAK.best || 0) }), keepalive: !!keep }).then(x => x.json());
     if (r && r.today != null) { KILLS.today = r.today + KILLS.n; killHud(); }
     else if (!(r && r.why === 'owned')) KILLS.n += n;            // the server didn't take them: try again later
   } catch (err) { KILLS.n += n; }
@@ -7974,9 +8035,11 @@ function killSheet() {                             // the Kills sheet on the cam
   const list = l => `<ol class="kl">${l.map(([w, v]) => `<li${w === ACCT.me ? ' class="me"' : ''}><b>${esc(w)}</b><span>${v}</span></li>`).join('')}</ol>`;
   const t = top(K.today, 10), a = top(K.all, 10), camp = Object.values(K.today || {}).reduce((x, v) => x + v, 0), ever = Object.values(K.all || {}).reduce((x, v) => x + v, 0);
   $('cbKillNote').textContent = camp ? `· ${camp} put down today` : '';
+  const bs = top(K.best, 5);
   el.innerHTML = `<h4>Today</h4>` + (t.length ? list(t) : '<p class="hand">Nobody has put one down yet today.</p>')
+    + (bs.length ? `<h4>Best streaks today</h4><ol class="kl">${bs.map(([w, v]) => `<li${w === ACCT.me ? ' class="me"' : ''}><b>${esc(w)}</b><span>${v}x</span></li>`).join('')}</ol>` : '')
     + `<h4>All time</h4>` + (a.length ? list(a) + `<p class="hand">${ever} put down since the count started.</p>` : '<p class="hand">The count starts now.</p>')
-    + `<p class="hand key">Every zombie you drop while playing your own survivor, with your own link, counts. Swings and shots both count. It resets at the nightly; all time doesn't.</p>`;
+    + `<p class="hand key">Every zombie you drop while playing your own survivor, with your own link, counts. Swings and shots both count. Kills within a few seconds of each other build a streak; a 5x or better earns the camp scrap at the nightly. It resets at the nightly; all time doesn't.</p>`;
 }
 setInterval(() => killFlush(), 20000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) killFlush(true); });
@@ -8012,7 +8075,7 @@ function loop(t) {
   if (EPI.manual) return;
   // (Reduce Motion used to cap this at 15 fps, which made the whole map and play mode stutter on phones with that setting on)
   const dt = t - last; last = t; if (EPI.on) epPre();
-  const p0 = performance.now(); update(); const p1 = performance.now(); draw(); shakeTick(); const p2 = performance.now(); if (EPI.on) epPost();
+  const p0 = performance.now(); if (HITSTOP > 0 && !EPI.on) HITSTOP--; else update(); const p1 = performance.now(); draw(); shakeTick(); const p2 = performance.now(); if (EPI.on) epPost();
   if (PERF) perfTick(dt, p1 - p0, p2 - p1);
   if (FX_CAP < Infinity && FX.on && !FX.user && !EPI.on && dt > 0 && dt < 1000 && t > 6000) {   // not while the page is still loading, and never once you've picked FX yourself      // a phone that still can't keep up: switch the lighting effects off
     SLOW.n++; SLOW.sum += dt;
