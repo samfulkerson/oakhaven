@@ -524,6 +524,7 @@ async function live(req, url, env) {
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
 const LIVE_ST = ['town', 'camp', 'look'];
+const LIVE_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
 export class Room {
   constructor(ctx) { this.ctx = ctx; }
   open() { return this.ctx.getWebSockets().filter(w => w.readyState === 1); }
@@ -555,10 +556,18 @@ export class Room {
     return Response.json({ day, today: (await S.get('d:' + day)) || {}, all: (await S.get('all')) || {} });
   }
   webSocketMessage(ws, raw) {
-    const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > 200) return;
+    const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"z"') ? 3200 : 240)) return;   // the shared-zombie updates are the only big ones
     let m; try { m = JSON.parse(raw); } catch (err) { return; }
+    if (m.t) {                       // group runs and shared zombies: passed on to the player(s) it's for, nothing kept
+      if (!LIVE_T.includes(m.t)) return;
+      const to = [...new Set((Array.isArray(m.to) ? m.to : [m.to]).filter(n => typeof n === 'string' && n && n !== a.n))].slice(0, 3);
+      const out = JSON.stringify(m.d !== undefined ? { t: m.t, from: a.n, d: m.d } : { t: m.t, from: a.n, g: typeof m.g === 'string' ? m.g.slice(0, 40) : '' });
+      for (const n of to) for (const w of this.ctx.getWebSockets(n.slice(0, 40))) { try { w.send(out); } catch (err) {} }
+      return;
+    }
     const num = v => Math.max(0, Math.min(4000, Math.round(+v * 10) / 10 || 0));
     a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
+    a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0;   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
     ws.serializeAttachment(a);
     this.cast({ t: 'p', ...a }, ws);
