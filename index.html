@@ -1140,7 +1140,7 @@ footer a{color:var(--muted)}
                     <tr><td>Easy</td><td>6%</td><td>0.5%</td><td>1</td><td>2</td></tr><tr><td>Medium</td><td>12%</td><td>2%</td><td>3</td><td>3</td></tr>
                     <tr><td>Hard</td><td>20%</td><td>5%</td><td>4</td><td>5</td></tr><tr><td>Deadly</td><td>30%</td><td>12%</td><td>6</td><td>7</td></tr></table>
                     <p class="hand">A Medic on the squad halves the chance of dying. A Sharpshooter cuts both by a quarter.</p>
-                  </div>
+                  <p class="hand key">Wave sounds by <a href="https://freesound.org/people/Luftrum/sounds/48412/" target="_blank" rel="noopener">Luftrum</a> (CC BY, cut and filtered). Creek by gluckose, dock water by Falcet, campfire by inchadney.</p></div>
                 </div></div>
                 <div class="hint" id="cbHint">Esc or E to put it down</div>
               </div>
@@ -4462,7 +4462,7 @@ function sfx(name, x, y, opt = {}) {
   }
 }
 // ---- recorded sounds (made with ElevenLabs): loaded once sound is on; until they arrive, the made-in-code versions play instead
-const SMP_FILES = ['shotgun', 'rifle', 'pistol', 'pump', 'rain', 'storm', 'wind', 'night', 'fire', 'step_street', 'step_grass', 'step_wood', 'step_snow', 'step_gravel', 'step_wet'];   // the dead keep their made-in-code voices
+const SMP_FILES = ['shotgun', 'rifle', 'pistol', 'pump', 'rain', 'storm', 'wind', 'night', 'fire', 'shore', 'creek', 'lap', 'step_street', 'step_grass', 'step_wood', 'step_snow', 'step_gravel', 'step_wet'];   // the dead keep their made-in-code voices
 const SMP = {}; let smpLoading = false;
 function smpLoad() {
   if (smpLoading || !SND.ac) return; smpLoading = true;
@@ -4551,10 +4551,30 @@ function ambInit() {
   const A = SND.ac, mk2 = (ft, f, q) => { const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = SND.noise; s.loop = true; fl.type = ft; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(SND.out); s.start(); return { g, fl }; };
   SND.amb = { rain: mk2('bandpass', 2200, .5), rainLo: mk2('lowpass', 500, .7), wind: mk2('lowpass', 420, 2.5), fire: mk2('lowpass', 350, .7), loops: {} };
 }
-function ambLoop(n, v) {                                   // a recorded loop, faded to v; starts the first time it's wanted
+// ---- water you can hear: waves along the bay, water slapping under the piers and docks (and, softer, at the woods pond), the creek running
+const WET = { shore: [], creek: [] };
+(() => {
+  for (let i = 0; i < SHORE.length; i += 7) WET.shore.push([SHORE[i] % W, SHORE[i] / W | 0]);
+  const c = [[150, 0], [126, 70], [162, 150], [112, 250], [144, 340], [150, 432], [118, 520], [158, 580], [146, 626], [134, 656], [104, 684], [94, 704], [92, 740], [96, 780], [76, 880], [120, 960], [100, 1016]];
+  for (let i = 0; i < c.length - 1; i++) for (let t = 0; t < 8; t++) WET.creek.push([c[i][0] + (c[i + 1][0] - c[i][0]) * t / 8, c[i][1] + (c[i + 1][1] - c[i][1]) * t / 8]);
+})();
+const wetNear = (l, x, y) => { let b = [1e9, 0]; for (const p of l) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < b[0]) b = [d, p[0] - x]; } return b; };
+function wetTick(live, near, w) {
+  const [x, y] = sndEar(), up = live ? (near ? 1 : .45) : 0, rough = w === 'storm' ? 1.4 : w === 'wind' ? 1.2 : 1, fall = (d, r) => d < r ? Math.pow(1 - d / r, 1.4) : 0;
+  let s = [1e9, 0], c = s, dock = [1e9, 0], pond = s;
+  if (up) {
+    s = wetNear(WET.shore, x, y); c = wetNear(WET.creek, x, y);
+    for (const [X, Y, ww, hh] of PIER_DECK) { const dx = clamp(x, X, X + ww) - x, dy = clamp(y, Y, Y + hh) - y, d = Math.hypot(dx, dy); if (d < dock[0]) dock = [d, dx]; }
+    pond = [Math.max(0, Math.hypot((x - 1452) / 36, (y - 1170) / 17) - 1) * 24, 1452 - x];
+  }
+  const lap = Math.max(fall(dock[0], 45) * .8, fall(pond[0], 70) * .8), side = d => clamp(d / 110, -.7, .7);
+  ambLoop('shore', up * Math.min(1, rough * .95 * (isWater(x, y) ? Math.max(.45, fall(s[0], 130)) : fall(s[0], 130))) * (1 - .35 * fall(dock[0], 45)), side(s[1]));      // out over the water you still hear the bay
+  ambLoop('creek', up * fall(c[0], 80), side(c[1])); ambLoop('lap', up * Math.min(1, rough * lap), side(dock[0] < pond[0] ? dock[1] : pond[1]));
+}
+function ambLoop(n, v, pan) {                                   // a recorded loop, faded to v; starts the first time it's wanted
   const M = SND.amb, A = SND.ac; let L = M.loops[n];
-  if (!L) { if (!SMP[n] || v <= 0) return false; const s = A.createBufferSource(), g = A.createGain(); s.buffer = SMP[n]; s.loop = true; s.loopStart = .06; s.loopEnd = SMP[n].duration - .06; g.gain.value = 0; s.connect(g); g.connect(SND.out); s.start(A.currentTime, Math.random() * (SMP[n].duration - .2)); L = M.loops[n] = { g }; }
-  L.g.gain.setTargetAtTime(Math.max(0, v), A.currentTime, .8); return true;
+  if (!L) { if (!SMP[n] || v <= 0) return false; const s = A.createBufferSource(), g = A.createGain(); s.buffer = SMP[n]; s.loop = true; s.loopStart = .06; s.loopEnd = SMP[n].duration - .06; g.gain.value = 0; s.connect(g); const p = pan != null && A.createStereoPanner ? A.createStereoPanner() : null; if (p) { g.connect(p); p.connect(SND.out); } else g.connect(SND.out); s.start(A.currentTime, Math.random() * (SMP[n].duration - .2)); L = M.loops[n] = { g, p }; }
+  L.v = v; L.g.gain.setTargetAtTime(Math.max(0, v), A.currentTime, .8); if (L.p) L.p.pan.setTargetAtTime(pan || 0, A.currentTime, .5); return true;
 }
 function ambTick() {
   const A = SND.ac, M = SND.amb; if (!A || !M || A.state !== 'running') return;
@@ -4570,6 +4590,7 @@ function ambTick() {
   const [ex, ey] = sndEar(), fd = Math.hypot(ex - HOME_CENTER[0], ey - HOME_CENTER[1]), fv = live && fd < 150 ? Math.pow(1 - fd / 150, 1.5) : 0;
   set(M.fire, SMP.fire ? 0 : fv * .1); ambLoop('fire', fv * .8);
   if (fv > .05 && !SMP.fire) for (let i = 0; i < 3; i++) if (Math.random() < .45 * fv) { const b = sndBus(null, null, fv); if (b) sNoise(b, .01 + Math.random() * .025, .1 + Math.random() * .25, 'highpass', 1800 + Math.random() * 2500, undefined, 1, Math.random() * .2); }
+  wetTick(live, near, w);
   const crick = live && isNight() && !['rain', 'storm', 'snow'].includes(w);
   ambLoop('night', crick ? (near ? .5 : .3) : 0);
   if (crick && !SMP.night && performance.now() > SND.chirpAt) {   // crickets
@@ -7536,7 +7557,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 50, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 51, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
