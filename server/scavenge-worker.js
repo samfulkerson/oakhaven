@@ -99,7 +99,7 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 47;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 48;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -166,7 +166,8 @@ export default {
         if (lv == null) return json({ counted: false, why: 'nolink' });
         { const l = await verify(key, body.key); if (!l || l.k !== 'l' || l.n !== who || l.v !== +lv) return json({ counted: false, why: 'owned' }); }
         const t = await tally(env, game.day);
-        if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0 });
+        if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0,      // out of counted runs: they can still explore, and it still counts toward today's challenges (x: nothing gets banked)
+          token: await sign(key, { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], x: 1, id: crypto.randomUUID().slice(0, 8) }) });
         const run = { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], id: crypto.randomUUID().slice(0, 8) };
         return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0), full: false });
       }
@@ -201,9 +202,10 @@ export default {
         if (amt && fish) {                                      // a fish is only yours once it's landed: it waits on the line until /land
           const list = item === 'Food' ? (FISH_SPECIES[kind] || [])[amt] : null, sp = list ? fishPick(list) : null;
           catchOf = sp ? { species: sp[0], lb: fishWeight(sp) } : null;
-          if (catchOf && Math.random() < SHINY_P) { catchOf.shiny = 1; catchOf.lb = Math.round(sp[2] * (1.3 + Math.random() * .5) * 10) / 10; amt = SHINY_FOOD; }
+          if (catchOf && !run.x && Math.random() < SHINY_P) { catchOf.shiny = 1; catchOf.lb = Math.round(sp[2] * (1.3 + Math.random() * .5) * 10) / 10; amt = SHINY_FOOD; }
           run.pf = [item, amt, catchOf ? catchOf.species : null, catchOf ? catchOf.lb : null, catchOf && catchOf.shiny ? 1 : 0];
         } else if (amt) run.f.push([item, amt]);
+        if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
         else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P) {
@@ -241,6 +243,10 @@ export default {
       }
       if (path === '/finish') {
         if (Date.now() - run.t0 < MIN_RUN_MS) return json({ error: 'too quick' }, 400);
+        if (run.x || body.only) {                               // explored after the day's runs were used up, or came home empty-handed: nothing to bank, but the places and the fish count for the challenges
+          const dl = await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id, pr: 1, ev: { at: run.s.map(x => x.replace(/^p:/, '')), fish: run.fw || [], nfish: run.nf || 0 } });
+          return json({ counted: false, why: 'explore', daily: dl, credited: {} });
+        }
         const day = game.day, t = await tally(env, day);
         if (t.done.includes(run.id)) return json({ error: 'already counted' }, 400);
         if ((t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', credited: {} });
@@ -263,7 +269,7 @@ export default {
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
         t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}), ...((run.gw || []).length ? { game: run.gw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
-        const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, ev: { runs: 1, at: run.s.map(x => x.replace(/^p:/, '')), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
+        const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, rid: run.id, ev: { runs: 1, at: run.s.map(x => x.replace(/^p:/, '')), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
         return json({ daily: dl, counted: true, credited, cached, bonus: 0, gear, note, parts, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
@@ -455,6 +461,7 @@ async function dailyOp(S, op, q) {
     const e = q.ev || {}, C = await get('c:' + day, {}), c = C[who] = C[who] || { p: {}, done: [] }, u = await get('u:' + who, {}), k = u.k = u.k || {}, done = [];
     const fish = e.fish || [], game = e.game || [], at = e.at || [];
     const add = { kills: e.kills || 0, melee: e.melee || 0, nkills: e.nkills || 0, searches: at.length, runs: e.runs || 0, food: e.food || 0, fish: fish.length, nfish: e.nfish || 0, pond: fish.filter(f => POND.has(f[0])).length, bay: fish.filter(f => !POND.has(f[0])).length };
+    if (q.rid) { c.rids = c.rids || []; if (c.rids.includes(q.rid)) return { ok: true, done: [], part: null, newBadges: [], me: await mine() }; c.rids.push(q.rid); c.rids.splice(0, c.rids.length - 30); }   // a trip only counts once
     let part = null; const paid = [];
     for (const ch of challengesFor(day)) {
       const v = ch.k === 'best' ? Math.max(c.p[ch.id] || 0, e.best || 0) : (c.p[ch.id] || 0) + (ch.k.startsWith('at:') ? (at.includes(ch.k.slice(3)) ? 1 : 0) : add[ch.k] || 0);
@@ -462,6 +469,7 @@ async function dailyOp(S, op, q) {
       if (v >= ch.n && !c.done.includes(ch.id)) { c.done.push(ch.id); done.push(ch.id); paid.push({ who, ...ch.pay, why: 'challenge' }); }
     }
     if (done.length && c.done.length >= 3) { part = c.part = partPick(''); paid.push({ who, part, why: 'all three' }); k.full = (k.full || 0) + 1; say('finished all three of today\u2019s challenges'); if (k.full >= 10) award('dutiful'); }
+    if (q.pr) { if (paid.length) await pay(paid); await S.put({ ['c:' + day]: C, ['u:' + who]: u }); await save(); return { ok: true, done, part, newBadges, news, me: await mine() }; }   // exploring: challenges only, no badges or feed
     k.fish = (k.fish || 0) + fish.length; k.hunt = (k.hunt || 0) + game.length; k.search = (k.search || 0) + at.length;
     if (k.fish >= 25) award('angler'); if (k.hunt >= 10) award('hunter'); if (k.search >= 50) award('scout');
     if ((e.all || 0) >= 100) award('slayer'); if ((e.all || 0) >= 1000) award('reaper');
