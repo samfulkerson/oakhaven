@@ -5837,8 +5837,9 @@ $('wxBtn').addEventListener('click', () => {
 wxButton();
 const windX = () => { const w = wxNow(); return w === 'wind' ? .3 : w === 'storm' ? .4 : 0; };
 const fract = v => v - Math.floor(v);
-// snow lies on the ground as one painted layer, made the first time it snows: drifts against the walls, heavy on the roofs,
-// thin on the streets with tire ruts worn through, none on the water
+// snow lies on the ground as one painted layer, made the first time it snows: a thin cover you can still read the town through, a bit
+// more against the walls and on the roofs, none on the water. Most roads are under it. The camp keeps the busiest ones by the yard
+// dug out, and there's a trodden path along every way the survivors walk (the same routes the crews take on the map).
 let SNOWC = null;
 function snowCanvas() {
   if (SNOWC) return SNOWC;
@@ -5853,21 +5854,34 @@ function snowCanvas() {
   }
   for (const r of SOLIDS) if (!(r[0] === FENCE.x0 && r[1] === FENCE.y0)) for (let y = Math.max(0, r[1]); y < Math.min(H, r[1] + r[3]); y++) for (let X = Math.max(0, r[0]); X < Math.min(W, r[0] + r[2]); X++) M[y * W + X] = 4;
   for (const [bx, by, bw, bh] of CASTERS) { const roof = Math.max(2, bh * .6 | 0); for (let y = Math.max(0, by); y < Math.min(H, by + bh); y++) for (let X = Math.max(0, bx); X < Math.min(W, bx + bw); X++) M[y * W + X] = y - by < roof ? 2 : 3; }
+  // the substation: snow on the gravel, along the tops of the transformers and the generator, on the hut, the truck and the fuel tank
+  const lay = (X0, Y0, w, h, top) => { for (let y = Y0; y < Y0 + h; y++) M.fill(y - Y0 < top ? 2 : 3, y * W + X0, y * W + X0 + w); };
+  for (let y = 694; y < 764; y++) M.fill(0, y * W + 115, y * W + 202);
+  for (const X of [122, 144, 166]) lay(X, 704, 14, 12, 2); lay(118, 729, 73, 7, 1); lay(116, 742, 34, 18, 4); lay(153, 748, 11, 10, 3); lay(168, 738, 30, 24, 12); lay(187, 696, 10, 20, 6);
+  for (const [X0, Y0, w, h] of [[112, 691, 92, 2], [112, 766, 92, 2], [112, 691, 1, 77], [203, 691, 1, 46], [203, 753, 1, 15], [136, 684, 43, 7]]) for (let y = Y0; y < Y0 + h; y++) M.fill(4, y * W + X0, y * W + X0 + w);   // its fence and sign stay clear, so you can see what's in your way
+  // the water tower: snow on the clearing between its legs, not on the tower
+  { const q = BG.getContext('2d').getImageData(152, 886, 46, 82).data; for (let y = 0; y < 82; y++) for (let X = 0; X < 46; X++) { const i = (y * 46 + X) * 4; if (q[i] + q[i + 1] + q[i + 2] < 330 && !(y > 13 && y < 20 && X > 5 && X < 42)) M[(886 + y) * W + 152 + X] = 0; } }
   const G = 24, gw = (W / G | 0) + 2, NZ = Float32Array.from({ length: gw * ((H / G | 0) + 2) }, (_, i) => hash2(i % gw, i / gw | 0, 88));
-  const noise = (x, y) => { const gx = x / G, gy = y / G, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, a = NZ[iy * gw + ix], b = NZ[iy * gw + ix + 1], c = NZ[(iy + 1) * gw + ix], d = NZ[(iy + 1) * gw + ix + 1];
+  const noise = (x, y) => { const gx = x / G, gy = y / G, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, n = NZ.length, o = iy * gw + ix, a = NZ[o % n], b = NZ[(o + 1) % n], c = NZ[(o + gw) % n], d = NZ[(o + gw + 1) % n];      // wraps round: the finer layer runs past the table in the south half
     const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy; };
+  const CLR = new Uint8Array(W * H);               // 1 a trodden path, 2 a road dug out from edge to edge
+  const tread = (ax, ay, bx, by, hw, k) => { for (let y = Math.max(0, Math.min(ay, by) - hw | 0); y <= Math.min(H - 1, Math.max(ay, by) + hw); y++) for (let X = Math.max(0, Math.min(ax, bx) - hw | 0); X <= Math.min(W - 1, Math.max(ax, bx) + hw); X++) {
+    const L2 = (bx - ax) ** 2 + (by - ay) ** 2, t = L2 ? clamp(((X - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2, 0, 1) : 0, d = Math.hypot(X - ax - (bx - ax) * t, y - ay - (by - ay) * t);
+    if (d < hw - 1.6 + hash2(X, y, 90) * 1.6 + Math.sin((X + y) / 11) * .5) CLR[y * W + X] = Math.max(CLR[y * W + X], k); } };
+  for (const r of ROAM) { const d = POIS[r.dest], p = d && d.path; if (!p) continue; const near = d.meters <= 1200; for (let i = 1; i < p.length; i++) { const onRoad = STREETS.some(s => s.axis === 'v' ? p[i][0] === s.c && p[i - 1][0] === s.c : p[i][1] === s.c && p[i - 1][1] === s.c); tread(...p[i - 1], ...p[i], near && onRoad ? 9 : 4.5, near && onRoad ? 2 : 1); } }
+  for (let y = FENCE.y0 + 4; y < FENCE.y1 - 3; y++) for (let X = FENCE.x0 + 4; X < FENCE.x1 - 3; X++) if (noise(X * 1.7, y * 1.7) + (hash2(X, y, 91) - .5) * .3 > .3) CLR[y * W + X] = Math.max(CLR[y * W + X], 1);      // fifty people live in the yard: it's mostly trodden bare
   const [c, x] = mk(W, H), id = x.createImageData(W, H), D = id.data;
   for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
-    const i = y * W + X, m = M[i]; if (m === 4 || m === 3) continue;
+    const i = y * W + X, m = M[i]; if (m === 4 || m === 3 || (CLR[i] && m !== 2)) continue;
     const hs = hash2(X, y, 89), v = noise(X, y) * .7 + noise(X * 2.3 + 500, y * 2.3) * .3;
-    let al = 0, r = 236, g = 242, b = 248;
-    if (m === 2) { al = y > 0 && M[i - W] !== 2 ? 236 : hs > .86 ? 120 : 196; }                                     // roofs: deep, a bright lip
-    else if (m === 5) { al = hs > .75 ? 55 : 18; r = 168; g = 174; b = 184; }                        // the ruts: slush
-    else if (m === 1) { al = v + (hs - .5) * .4 > .5 ? 140 : 90; r = 222; g = 230; b = 238; }     // the road: packed and grey
+    let al = 0, r = 246, g = 250, b = 255;
+    if (m === 2) { al = y > 0 && M[i - W] !== 2 ? 190 : hs > .8 ? 40 : v > .5 ? 120 : 88; }                                     // roofs: deep, a bright lip
+    else if (m === 5) { al = hs > .5 ? 96 : 66; r = 200; g = 207; b = 217; }                         // old tire ruts, filling in
+    else if (m === 1) { al = v + (hs - .5) * .4 > .42 ? 158 : 112; r = 222; g = 230; b = 238; }     // the road: covered over, nobody drives it
     else {
       let drift = 0; for (let k = 1; k <= 4; k++) if (y - k >= 0 && M[i - k * W] === 3) { drift = 5 - k; break; }   // banked up against the walls
       const a = v + (hs - .5) * .34 + drift * .12;
-      al = a > .64 ? 214 : a > .38 ? 156 : hs > .84 ? 80 : 0;
+      al = a > .66 ? 128 : a > .46 ? 78 : hs > .88 ? 44 : 0;
       if (drift) { r = 214; g = 224; b = 238; }                                                      // the drift in the wall's shadow is bluer
     }
     D[i * 4] = r; D[i * 4 + 1] = g; D[i * 4 + 2] = b; D[i * 4 + 3] = al;
@@ -7616,7 +7630,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 54, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 55, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
