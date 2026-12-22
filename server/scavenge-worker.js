@@ -99,7 +99,7 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 48;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 49;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -196,6 +196,7 @@ export default {
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
         run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
+        const dl = fish ? null : await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':' + spot, pr: 1, ev: { at: [spot.replace(/^p:/, '')] } });   // today's challenges: a search counts the moment it's done
         const picked = fish ? 0 : Math.min(1, ((t.picked || {})[spot] || 0) / PICK_CLEAN);   // how picked over this spot is today
         const [item, lo, hi] = Math.random() < picked ? ['none', 0, 0] : roll(LOOT[kind]); let amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
         let catchOf = null;
@@ -205,7 +206,7 @@ export default {
           if (catchOf && !run.x && Math.random() < SHINY_P) { catchOf.shiny = 1; catchOf.lb = Math.round(sp[2] * (1.3 + Math.random() * .5) * 10) / 10; amt = SHINY_FOOD; }
           run.pf = [item, amt, catchOf ? catchOf.species : null, catchOf ? catchOf.lb : null, catchOf && catchOf.shiny ? 1 : 0];
         } else if (amt) run.f.push([item, amt]);
-        if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, daily: dl, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
         else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P) {
@@ -225,7 +226,7 @@ export default {
           }
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
-        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, fish: catchOf, infest: inf, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, fish: catchOf, infest: inf, daily: dl, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
       if (path === '/land' && body.hunt) {                       // the animal is down and dressed: it comes home with you
         if (!run.ph || (run.hk || 0) >= HUNT_BAG) return json({ token: body.token });
@@ -239,12 +240,13 @@ export default {
         const [item, amt, species, lb, shiny] = run.pf; run.pf = null;
         run.f.push([item, amt]); if (item === 'Food') { run.fk = (run.fk || 0) + 1; if (nightNow(game.tz)) run.nf = (run.nf || 0) + 1; }   // only fish go on the stringer: a tackle box's shells go in your arms
         if (species) (run.fw = run.fw || []).push(shiny ? [species, lb, 1] : [species, lb]);
-        return json({ landed: true, token: await sign(key, run) });
+        const dl = species ? await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':fish' + run.fw.length, pr: 1, ev: { fish: [[species, lb]], nfish: nightNow(game.tz) ? 1 : 0 } }) : null;
+        return json({ daily: dl, landed: true, token: await sign(key, run) });
       }
       if (path === '/finish') {
         if (Date.now() - run.t0 < MIN_RUN_MS) return json({ error: 'too quick' }, 400);
         if (run.x || body.only) {                               // explored after the day's runs were used up, or came home empty-handed: nothing to bank, but the places and the fish count for the challenges
-          const dl = await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id, pr: 1, ev: { at: run.s.map(x => x.replace(/^p:/, '')), fish: run.fw || [], nfish: run.nf || 0 } });
+          const dl = await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id, pr: 1, ev: {} });   // searches and fish were counted as they happened
           return json({ counted: false, why: 'explore', daily: dl, credited: {} });
         }
         const day = game.day, t = await tally(env, day);
@@ -397,12 +399,12 @@ const LOGIN = [{ item: 'Food', amt: 1 }, { item: 'Water', amt: 2 }, { item: 'Scr
 const CH_PAY = { fight: { item: 'Ammo', amt: 3 }, search: { item: 'Food', amt: 2 }, wild: { item: 'Water', amt: 2 } };
 const CH_PLACES = { pharmacy: 'the pharmacy', diner: 'Rosie\u2019s Diner', gas: 'the gas station', market: 'Fresh Market', hardware: 'the hardware store', gunshop: 'Gun & Pawn', firestation: 'Fire Station 3', storage: 'the U-Store-It units', maple: 'Maple Court', harbor: 'the Harbor Master', cold: 'Cold Storage', port: 'the Pier 9 warehouse', mall: 'Oakhaven Mall', freight: 'the freight yard' };
 const CH_FIGHT = [['melee', 10, 'Put down 10 with a hand weapon'], ['kills', 25, 'Put down 25 of the dead'], ['best', 5, 'Hit a 5x kill streak'], ['nkills', 10, 'Put down 10 after dark'], ['kills', 15, 'Put down 15 of the dead'], ['best', 8, 'Hit an 8x kill streak']];
-const CH_SEARCH = [['searches', 5, 'Search 5 buildings and get home'], ['runs', 2, 'Make it home from 2 runs'], ['food', 4, 'Carry home 4 food']];
+const CH_SEARCH = [['searches', 5, 'Search 5 buildings'], ['runs', 2, 'Make it home from 2 runs'], ['food', 4, 'Carry home 4 food']];
 const CH_WILD = [['fish', 3, 'Land 3 fish'], ['nfish', 1, 'Catch a fish at night'], ['pond', 2, 'Land 2 fish at the pond'], ['bay', 2, 'Land 2 fish off the piers'], ['fish', 2, 'Land 2 fish']];
 function challengesFor(day) {
   const pick = (l, s) => l[Math.floor(hashN(s + ':' + day) * l.length)], out = [];
   const [fk, fn, ft] = pick(CH_FIGHT, 'fight'); out.push({ id: 'fight', k: fk, n: fn, t: ft });
-  if (hashN('where:' + day) < .6) { const p = pick(Object.keys(CH_PLACES), 'place'); out.push({ id: 'search', k: 'at:' + p, n: 1, t: `Search ${CH_PLACES[p]} and get home` }); }
+  if (hashN('where:' + day) < .6) { const p = pick(Object.keys(CH_PLACES), 'place'); out.push({ id: 'search', k: 'at:' + p, n: 1, t: `Search ${CH_PLACES[p]}` }); }
   else { const [k, n, t] = pick(CH_SEARCH, 'search'); out.push({ id: 'search', k, n, t }); }
   const [wk, wn, wt] = pick(fk === 'nkills' ? CH_WILD.filter(c => c[0] !== 'nfish') : CH_WILD, 'wild'); out.push({ id: 'wild', k: wk, n: wn, t: wt });
   return out.map(c => ({ ...c, pay: CH_PAY[c.id] }));
@@ -460,11 +462,12 @@ async function dailyOp(S, op, q) {
   if (op === 'event') {                           // a run came home, or a batch of kills came in
     const e = q.ev || {}, C = await get('c:' + day, {}), c = C[who] = C[who] || { p: {}, done: [] }, u = await get('u:' + who, {}), k = u.k = u.k || {}, done = [];
     const fish = e.fish || [], game = e.game || [], at = e.at || [];
-    const add = { kills: e.kills || 0, melee: e.melee || 0, nkills: e.nkills || 0, searches: at.length, runs: e.runs || 0, food: e.food || 0, fish: fish.length, nfish: e.nfish || 0, pond: fish.filter(f => POND.has(f[0])).length, bay: fish.filter(f => !POND.has(f[0])).length };
-    if (q.rid) { c.rids = c.rids || []; if (c.rids.includes(q.rid)) return { ok: true, done: [], part: null, newBadges: [], me: await mine() }; c.rids.push(q.rid); c.rids.splice(0, c.rids.length - 30); }   // a trip only counts once
+    const live = q.pr;                            // a search or a fish, as it happens; when the run gets home they only go toward badges and the feed
+    const add = { kills: e.kills || 0, melee: e.melee || 0, nkills: e.nkills || 0, searches: live ? at.length : 0, runs: e.runs || 0, food: e.food || 0, fish: live ? fish.length : 0, nfish: live ? e.nfish || 0 : 0, pond: live ? fish.filter(f => POND.has(f[0])).length : 0, bay: live ? fish.filter(f => !POND.has(f[0])).length : 0 };
+    if (q.rid) { c.rids = c.rids || []; if (c.rids.includes(q.rid)) return { ok: true, done: [], part: null, newBadges: [], me: await mine() }; c.rids.push(q.rid); c.rids.splice(0, Math.max(0, c.rids.length - 120)); }   // a trip only counts once
     let part = null; const paid = [];
     for (const ch of challengesFor(day)) {
-      const v = ch.k === 'best' ? Math.max(c.p[ch.id] || 0, e.best || 0) : (c.p[ch.id] || 0) + (ch.k.startsWith('at:') ? (at.includes(ch.k.slice(3)) ? 1 : 0) : add[ch.k] || 0);
+      const v = ch.k === 'best' ? Math.max(c.p[ch.id] || 0, e.best || 0) : (c.p[ch.id] || 0) + (ch.k.startsWith('at:') ? (live && at.includes(ch.k.slice(3)) ? 1 : 0) : add[ch.k] || 0);
       c.p[ch.id] = Math.min(ch.n, v);
       if (v >= ch.n && !c.done.includes(ch.id)) { c.done.push(ch.id); done.push(ch.id); paid.push({ who, ...ch.pay, why: 'challenge' }); }
     }
