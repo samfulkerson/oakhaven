@@ -4241,7 +4241,7 @@ function sndInit() {
     const ac = new AC(), comp = ac.createDynamicsCompressor(), m = ac.createGain();
     comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .2; m.gain.value = 1.2; m.connect(comp); comp.connect(ac.destination);
     const n = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    SND.ac = ac; SND.out = m; SND.noise = n; ambInit();
+    SND.ac = ac; SND.out = m; SND.noise = n; ambInit(); smpLoad();
   } catch (e) { SND.ac = null; }
 }
 ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { if (!SND.on) return; sndInit(); if (SND.ac && SND.ac.state === 'suspended') SND.ac.resume(); }, { capture: true, passive: true }));
@@ -4276,6 +4276,8 @@ function sfx(name, x, y, opt = {}) {
   const now = performance.now(), gap = SFX_GAP[name] || 0; if (gap && now - (SND.last[name] || 0) < gap) return; 
   const b = sndBus(x, y, opt.vol || 1, opt.reach || (/gun|pistol|rifle|shotgun/.test(name) ? 420 : 230)); if (!b) return; SND.last[name] = now;
   const v = 1 + (Math.random() - .5) * .14;               // no two the same
+  { const f = SMP_FOR[name];                                                            // a recording when we have one
+    if (f && smpPlay(b, f(), SMP_VOL[name] || .7, v)) { if (name === 'shotgun') smpPlay(b, 'pump', .55, v, .5); return; } }   // the shotgun racks the next one in
   switch (name) {
     case 'swing': {                                       // a swoosh: the air swells as the blade comes through, then falls away
       const A = SND.ac, t = A.currentTime, d = .26 * v, s = A.createBufferSource(), fl = A.createBiquadFilter(), f2 = A.createBiquadFilter(), g = A.createGain();
@@ -4336,6 +4338,40 @@ function sfx(name, x, y, opt = {}) {
     }
   }
 }
+// ---- recorded sounds (made with ElevenLabs): loaded once sound is on; until they arrive, the made-in-code versions play instead
+const SMP_FILES = ['shotgun', 'rifle', 'pistol', 'pump', 'rain', 'storm', 'wind', 'night', 'fire', 'step_street', 'step_grass', 'step_wood', 'step_snow', 'step_gravel', 'step_wet'];   // the dead keep their made-in-code voices
+const SMP = {}; let smpLoading = false;
+function smpLoad() {
+  if (smpLoading || !SND.ac) return; smpLoading = true;
+  for (const n of SMP_FILES) fetch('sfx/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => SND.ac.decodeAudioData(b, ok, no))).then(buf => { SMP[n] = buf; }).catch(() => {});
+}
+function smpPlay(dst, n, vol = 1, rate = 1, at = 0) {
+  const buf = SMP[n]; if (!buf) return false;
+  const A = SND.ac, s = A.createBufferSource(), g = A.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = vol;
+  s.connect(g); g.connect(dst); s.start(A.currentTime + at); return true;
+}
+const SMP_FOR = { pistol: () => 'pistol', rifle: () => 'rifle', shotgun: () => 'shotgun', npcgun: () => Math.random() < .5 ? 'rifle' : 'pistol' };
+const SMP_VOL = { pistol: .8, rifle: .85, shotgun: .95, npcgun: .45 };
+// footsteps: each recording holds a few steps; we play one at a time, picked at random, on whatever you're walking on
+const STEP_AT = {"street": [0, 0.304, 0.698, 1.077, 1.811, 2.165, 2.469, 3.118, 3.467], "grass": [0.459, 0.978, 1.571, 2.1, 2.684, 3.228], "wood": [0.319, 0.793, 1.427, 2.599, 3.183], "snow": [0.06, 0.529, 1.003, 1.95, 2.559, 3.372], "gravel": [1.327, 2.679, 3.093, 3.537], "wet": [0.085, 0.624, 1.267, 1.756, 2.08, 2.439, 2.863, 3.233]};
+function stepSurface(x, y) {
+  const w = wxNow(), wet = w === 'rain' || w === 'storm';
+  if (inHouse(x, y) || (isWater(x - 5, y) && isWater(x + 5, y)) || (isWater(x, y - 5) && isWater(x, y + 5))) return 'wood';   // indoors, or out on a pier
+  if (w === 'snow') return 'snow';
+  for (const s of STREETS) {
+    const hw = s.wide ? 14 : 8, o = s.axis === 'v' ? x - s.c : y - s.c, t = s.axis === 'v' ? y : x;
+    if (Math.abs(o) <= hw && t >= s.a0 - 8 && t <= s.a1 + 8) return x < 208 && !s.wide && y < 1000 ? 'gravel' : wet ? 'wet' : 'street';
+  }
+  return 'grass';
+}
+function sfxStep(e) {
+  const now = performance.now(), gap = PLAY.sneak ? 560 : 330 / Math.max(.6, Math.min(1.4, ((PLAY.T && PLAY.T.spd) || 1) * carrySlow()));
+  if (now - (SND.stepT || 0) < gap) return; SND.stepT = now;
+  const surf = stepSurface(e.x, e.y), buf = SMP['step_' + surf], b = buf && sndBus(null, null, PLAY.sneak ? .25 : .55); if (!b) return;
+  const at = STEP_AT[surf], off = at[Math.random() * at.length | 0], A = SND.ac, s = A.createBufferSource(), g = A.createGain(), t = A.currentTime, d = .3;
+  s.buffer = buf; s.playbackRate.value = .94 + Math.random() * .12; g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + d - .07); g.gain.linearRampToValueAtTime(.0001, t + d);
+  s.connect(g); g.connect(b); s.start(t, off, d);
+}
 // a found pile comes out one thing at a time
 function sfxLoot(res, p) {
   const steps = [];
@@ -4356,26 +4392,37 @@ function sfxCombo() {
 // the world around you: rain, wind, crickets at night, the fire in the yard, the dead nearby
 function ambInit() {
   const A = SND.ac, mk2 = (ft, f, q) => { const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = SND.noise; s.loop = true; fl.type = ft; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(SND.out); s.start(); return { g, fl }; };
-  SND.amb = { rain: mk2('bandpass', 2200, .5), rainLo: mk2('lowpass', 500, .7), wind: mk2('lowpass', 420, 2.5), fire: mk2('lowpass', 350, .7) };
+  SND.amb = { rain: mk2('bandpass', 2200, .5), rainLo: mk2('lowpass', 500, .7), wind: mk2('lowpass', 420, 2.5), fire: mk2('lowpass', 350, .7), loops: {} };
+}
+function ambLoop(n, v) {                                   // a recorded loop, faded to v; starts the first time it's wanted
+  const M = SND.amb, A = SND.ac; let L = M.loops[n];
+  if (!L) { if (!SMP[n] || v <= 0) return false; const s = A.createBufferSource(), g = A.createGain(); s.buffer = SMP[n]; s.loop = true; s.loopStart = .06; s.loopEnd = SMP[n].duration - .06; g.gain.value = 0; s.connect(g); g.connect(SND.out); s.start(A.currentTime, Math.random() * (SMP[n].duration - .2)); L = M.loops[n] = { g }; }
+  L.g.gain.setTargetAtTime(Math.max(0, v), A.currentTime, .8); return true;
 }
 function ambTick() {
   const A = SND.ac, M = SND.amb; if (!A || !M || A.state !== 'running') return;
   const live = SND.on && !(typeof EPI !== 'undefined' && EPI.on), w = live ? wxNow() : 'off', t = A.currentTime, set = (n, v) => n.g.gain.setTargetAtTime(v, t, .6);
   const near = PLAY.on || vw() < 500;                          // zoomed way out, the weather is quieter
-  set(M.rain, w === 'storm' ? .2 : w === 'rain' ? .065 : 0); set(M.rainLo, w === 'storm' ? .22 : w === 'rain' ? .05 : 0);
+  const near0 = PLAY.on || vw() < 500, rec = !!SMP.rain;
+  ambLoop('rain', w === 'rain' ? .55 * (near0 ? 1 : .6) : 0); ambLoop('storm', w === 'storm' ? .7 * (near0 ? 1 : .6) : 0);
+  ambLoop('wind', (w === 'wind' ? .7 : w === 'storm' ? .35 : w === 'snow' ? .4 : w === 'fog' ? .15 : 0) * (near0 ? 1 : .6));
+  set(M.rain, rec ? 0 : w === 'storm' ? .2 : w === 'rain' ? .065 : 0); set(M.rainLo, rec ? 0 : w === 'storm' ? .22 : w === 'rain' ? .05 : 0);
   M.rain.fl.frequency.setTargetAtTime(w === 'storm' ? 2200 : 1500, t, .5);   // plain rain: quieter and gentler, a patter more than a roar
-  set(M.wind, (w === 'wind' ? .16 : w === 'storm' ? .14 : w === 'snow' ? .07 : w === 'fog' ? .03 : 0) * (near ? 1 : .6));
+  set(M.wind, (SMP.wind ? 0 : 1) * (w === 'wind' ? .16 : w === 'storm' ? .14 : w === 'snow' ? .07 : w === 'fog' ? .03 : 0) * (near ? 1 : .6));
   if (w !== 'off') M.wind.fl.frequency.setTargetAtTime(300 + 260 * (1 + Math.sin(t * .7) * Math.sin(t * .23)), t, .3);
   const [ex, ey] = sndEar(), fd = Math.hypot(ex - HOME_CENTER[0], ey - HOME_CENTER[1]), fv = live && fd < 150 ? Math.pow(1 - fd / 150, 1.5) : 0;
-  set(M.fire, fv * .1);
-  if (fv > .05) for (let i = 0; i < 3; i++) if (Math.random() < .45 * fv) { const b = sndBus(null, null, fv); if (b) sNoise(b, .01 + Math.random() * .025, .1 + Math.random() * .25, 'highpass', 1800 + Math.random() * 2500, undefined, 1, Math.random() * .2); }
-  if (live && isNight() && !['rain', 'storm', 'snow'].includes(w) && performance.now() > SND.chirpAt) {   // crickets
+  set(M.fire, SMP.fire ? 0 : fv * .1); ambLoop('fire', fv * .8);
+  if (fv > .05 && !SMP.fire) for (let i = 0; i < 3; i++) if (Math.random() < .45 * fv) { const b = sndBus(null, null, fv); if (b) sNoise(b, .01 + Math.random() * .025, .1 + Math.random() * .25, 'highpass', 1800 + Math.random() * 2500, undefined, 1, Math.random() * .2); }
+  const crick = live && isNight() && !['rain', 'storm', 'snow'].includes(w);
+  ambLoop('night', crick ? (near ? .5 : .3) : 0);
+  if (crick && !SMP.night && performance.now() > SND.chirpAt) {   // crickets
     SND.chirpAt = performance.now() + 250 + Math.random() * 700; const b = sndBus(null, null, near ? 1 : .5);
     if (b) { const f = 4000 + Math.random() * 900; for (let k = 0; k < 3; k++) sTone(b, 'sine', f, f, .025, .025, k * .045, .003); }
   }
   if (live && PLAY.on && PLAY.e && performance.now() > SND.groanAt) {   // the dead that are after you let you know it
     let z = null, bd = 90; for (const q of zombies) { if (q.dying || q.vanish || q.twin != null || q.fade === 0) continue; const d = Math.hypot(q.x - PLAY.e.x, q.y - PLAY.e.y); if (d < bd) { bd = d; z = q; } }
-    if (z) { SND.groanAt = performance.now() + 1400 + Math.random() * 2600; sfx('groan', z.x, z.y, { big: z.brute || z.ztype === 'bloater', reach: 120 }); }
+    if (z) { SND.groanAt = performance.now() + 1400 + Math.random() * 2600;
+      sfx('groan', z.x, z.y, { big: z.brute || z.ztype === 'bloater', reach: 120 }); }
   }
 }
 setInterval(ambTick, 220);
@@ -6384,7 +6431,7 @@ function playStep() {
     if (!playBlocked(nx, e.y, px, py)) e.x = nx;     // one axis at a time, so you slide along walls instead of sticking
     if (!playBlocked(e.x, ny, e.x, py)) e.y = ny;
     if (Math.abs(vx) > .1) e.flip = vx < 0;
-    const moved = Math.hypot(e.x - px, e.y - py); if (moved > .05) { e.moving = true; e.step += moved; }
+    const moved = Math.hypot(e.x - px, e.y - py); if (moved > .05) { e.moving = true; e.step += moved; sfxStep(e); }
   }
   huntStep(e, m > .15 && !SCAV.srch && !FISH.on);
   if (K.has(' ') && !FISH.on && !HUNT.aim && !(PLAY.noSwing > performance.now())) playSwing();
