@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 45,
+ "day": 46,
  "followers": 133,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 45. Two days of food, two days of water, and the horde reaches the fence on Day 49. Where do we send the crews?",
+  "q": "Day 46. Food and water are down to two days, and the horde reaches our fence on Day 49. Where do we send the runners?",
   "opts": [
    [
-    "CABIN",
+    "HARBOR",
     0,
-    "Medium risk, and we've been here before. Familiar ground, but nothing is guaranteed.",
-    "hunter",
-    "🏕"
+    "Medium risk, visited before. Familiar ground, but nothing is promised out there.",
+    "harbor",
+    "⛵"
    ],
    [
-    "HOSPITAL",
+    "FAIR",
     0,
-    "Hard run. Power first, then the lab gear upstairs. The basement is the gamble.",
-    "hospital",
-    "🏥"
+    "Medium risk, visited before. Food and water are short, so any haul would help.",
+    "fair",
+    "🎡"
    ],
    [
-    "FIRE STATION",
+    "PHARMACY",
     0,
-    "Easy run with Frost. The rusted valves may not give up the water they hold.",
-    "firestation",
-    "🚒"
+    "Easy run, visited before. Medicine sits at 50, and it's the lightest trip out.",
+    "pharmacy",
+    "💊"
    ]
   ],
-  "how": "Comment CABIN, HOSPITAL or FIRE STATION (or its emoji) on the Day 45 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment HARBOR, FAIR or PHARMACY (or its emoji) on the Day 46 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -55,6 +55,11 @@
      "kind": "armor",
      "name": "Plate carrier",
      "icon": "vest"
+    },
+    {
+     "kind": "pack",
+     "name": "Daypack",
+     "icon": "pack"
     }
    ],
    "look": {
@@ -362,8 +367,8 @@
     },
     {
      "kind": "weapon",
-     "name": "Fire axe",
-     "icon": "axe"
+     "name": "Greataxe",
+     "icon": "greataxe"
     }
    ],
    "outings": 6,
@@ -380,13 +385,13 @@
     },
     {
      "kind": "weapon",
-     "name": "Greataxe",
+     "name": "Dottie's greataxe",
      "icon": "greataxe"
     },
     {
      "kind": "weapon",
-     "name": "Dottie's greataxe",
-     "icon": "greataxe"
+     "name": "Fire axe",
+     "icon": "axe"
     }
    ]
   },
@@ -553,7 +558,7 @@
    "bio": "Quinn is a hunter with a shotgun and a head full of survival knowledge, and the zombies have started avoiding the woods.",
    "joined": 7,
    "day_outings": 4,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "armor",
@@ -569,7 +574,7 @@
    "bio": "Elder keeps the old engines running and the grumbling loud, a wrench in one hand and a sigh in the other.",
    "joined": 8,
    "day_outings": 3,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "weapon",
@@ -585,7 +590,7 @@
    "role": "Guard",
    "bio": "Shawn comes from a military background, so he'll be the one organizing the perimeter and barking orders at the zombies.",
    "joined": 9,
-   "day_outings": 6,
+   "day_outings": 7,
    "gear": [
     {
      "kind": "weapon",
@@ -722,7 +727,7 @@
    "bio": "Joseph is a military medic who stays calm while everyone else panics.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 3
+   "outings": 4
   },
   {
    "name": "Jeff",
@@ -838,6 +843,9 @@
     "hatc": "#3f5466",
     "glasses": 1,
     "jobfit": 1
+   },
+   "parts": {
+    "Batteries": 2
    }
   },
   {
@@ -900,7 +908,7 @@
    "title": "Weaponsmith",
    "bio": "Hudson is an electrician who keeps the lights on, even when the dead come knocking.",
    "joined": 12,
-   "day_outings": 2,
+   "day_outings": 3,
    "outings": 4,
    "gear": [
     {
@@ -912,6 +920,11 @@
      "kind": "weapon",
      "name": "Crowbar",
      "icon": "club"
+    },
+    {
+     "kind": "armor",
+     "name": "Kevlar vest",
+     "icon": "vest"
     }
    ],
    "locker": [
@@ -959,7 +972,7 @@
    "role": "Engineer",
    "bio": "Johnny is an engineer who can fix almost anything, including the apocalypse.",
    "joined": 12,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 3
   },
   {
@@ -1126,7 +1139,7 @@
    "bio": "John was a riot-control cop before the fall. He knows how to move a crowd, even a dead one.",
    "joined": 16,
    "day_outings": 8,
-   "outings": 1,
+   "outings": 2,
    "gear": [
     {
      "kind": "armor",
@@ -1252,7 +1265,7 @@
    "role": "Gunsmith",
    "bio": "Casey shows up with a toolkit and a steady hand, ready to keep everyone's guns running.",
    "joined": 37,
-   "day_outings": 8
+   "day_outings": 9
   },
   {
    "name": "John Oakhaven",
@@ -1260,7 +1273,7 @@
    "role": "Unemployed",
    "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up.",
    "joined": 40,
-   "day_outings": 5,
+   "day_outings": 6,
    "look": {
     "custom": 1,
     "skin": "#d9a679",
@@ -1290,7 +1303,7 @@
     "glasses": 1,
     "jobfit": 1
    },
-   "day_outings": 4,
+   "day_outings": 5,
    "gear": [
     {
      "kind": "pack",
@@ -1693,7 +1706,10 @@
    "pin": true,
    "days": 2,
    "squad": [
-    "Elder"
+    "Elder",
+    "Joseph",
+    "Quinn",
+    "Officer John"
    ],
    "fates": [
     {
@@ -1702,7 +1718,9 @@
      "outcome": "dead",
      "cause": "stayed in the basement at Mercy Hospital to keep the generator running so the squad could get the lab gear out"
     }
-   ]
+   ],
+   "days_done": 1,
+   "status": "active"
   },
   {
    "poi": "police",
@@ -2482,31 +2500,31 @@
  "stock": [
   [
    "Food",
-   151,
+   150,
    200,
    "rations"
   ],
   [
    "Water",
-   138,
+   142,
    200,
    "rations"
   ],
   [
    "Fuel",
-   89,
+   87,
    200,
    "L"
   ],
   [
    "Ammo",
-   217,
+   222,
    500,
    "rds"
   ],
   [
    "Medicine",
-   49,
+   50,
    50,
    "doses"
   ],
@@ -2518,7 +2536,7 @@
   ],
   [
    "Barricades",
-   85,
+   98,
    100,
    "%"
   ]
@@ -6632,16 +6650,104 @@
     "dee",
     "bev-wallet"
    ]
+  },
+  {
+   "day": 45,
+   "vote": {
+    "question": "Day 45. Two days of food, two days of water, and the horde reaches the fence on Day 49. Where do we send the crews?",
+    "results": {
+     "HOSPITAL": 5
+    },
+    "winner": "HOSPITAL",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DhNrqwozutL/"
+   },
+   "outings": [
+    {
+     "target": "Mercy Hospital",
+     "key": "hospital",
+     "first": true,
+     "kind": "mission",
+     "difficulty": "hard",
+     "squad": [
+      "Elder",
+      "Joseph",
+      "Quinn",
+      "Officer John"
+     ],
+     "results": [
+      {
+       "name": "Elder",
+       "ig": "themortimer",
+       "outcome": "ok"
+      },
+      {
+       "name": "Joseph",
+       "ig": "chamra_universal",
+       "outcome": "ok"
+      },
+      {
+       "name": "Quinn",
+       "ig": "qlyle50",
+       "outcome": "ok"
+      },
+      {
+       "name": "Officer John",
+       "ig": "randommeyhem2",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": "active"
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Food": -1,
+    "Water": 4,
+    "Ammo": 5,
+    "Scrap": 0,
+    "Medicine": 1,
+    "Fuel": -2,
+    "Barricades": 13
+   },
+   "camp": [
+    "Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water; Victoria stretched every meal: +6 food.",
+    "Rain catchers: 51 of us, barrels on every roof and gutter: +13 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "Scavenging: 12 runs out on foot by followers playing as their survivors brought in +20 ammo, +10 water, +9 scrap, +15 food, +3 medicine. Busiest out there: Albin Parson, Hudson, Steve.",
+    "The Cache: runs brought in more than the stockpile takes in a day, so 99 food, 7 ammo, 14 water went into the Cache outside the fence.",
+    "In the Cache now: 267 food, 40 water, 5 medicine, 11 ammo. (Build projects can be paid from it.)",
+    "Top scavenger today: Hudson, +66 brought home. Name them in the Reel.",
+    "Fishing: 45 fish landed and carried home. Biggest today: Albin Parson's 36.1 lb striper.",
+    "Albin Parson's footlocker is full: the fire axe went into the camp's surplus crate (a spare).",
+    "Rare find: Albin Parson found a fire axe scavenging at town. Their footlocker was full: it's in the camp's surplus crate.",
+    "Rare find: Hudson found a kevlar vest scavenging at Army checkpoint. They carry it now.",
+    "Rare find: Sam found a daypack scavenging at 4-H show barn. They carry it now.",
+    "Parts for the workbench, brought home today: Steve: batteries, Steve: batteries.",
+    "Footlocker: Asa took the greataxe out of their footlocker and carries it now."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "John Oakhaven & David Martinez → Hollow Creek greenhouse (08:40): +2 food",
+    "Casey & Shawn → Hollow Creek greenhouse (10:15): nothing",
+    "Johnny & Hudson → Rosie’s Diner (11:50): +1 water"
+   ],
+   "notes": null
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": 5,
-  "Water": 16,
-  "Ammo": 22,
-  "Scrap": -1,
+  "Food": -1,
+  "Water": 4,
+  "Ammo": 5,
+  "Scrap": 0,
+  "Medicine": 1,
   "Fuel": -2,
-  "Medicine": -1,
   "Barricades": 13
  },
  "schedule": [],
@@ -6950,15 +7056,15 @@
   125
  ],
  "undead": {
-  "count": 28548,
+  "count": 28533,
   "last": {
-   "day": 44,
-   "killed": 8,
-   "turned": 2,
+   "day": 45,
+   "killed": 18,
+   "turned": 3,
    "arrived": 0
   }
  },
- "last_run": 1797850024,
+ "last_run": 1797936932,
  "horde": {
   "day": 49,
   "week": 7,
@@ -7063,7 +7169,7 @@
   ]
  },
  "weather": {
-  "day": 45,
+  "day": 46,
   "kind": "clear"
  },
  "intel": {
@@ -7741,7 +7847,7 @@
  ],
  "story_queue": [
   {
-   "day": 46,
+   "day": 47,
    "who": "Elias",
    "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.) Moved from Day 42: the horde hits on the night of Day 42."
   }
@@ -7795,53 +7901,85 @@
    "name": "Daypack",
    "at": "gas",
    "went": "carried"
+  },
+  {
+   "day": 45,
+   "who": "Albin Parson",
+   "name": "Fire axe",
+   "at": "fish:pond#8",
+   "went": "surplus"
+  },
+  {
+   "day": 45,
+   "who": "Hudson",
+   "name": "Kevlar vest",
+   "at": "checkpoint",
+   "went": "carried"
+  },
+  {
+   "day": 45,
+   "who": "Sam",
+   "name": "Daypack",
+   "at": "showbarn",
+   "went": "carried"
   }
  ],
  "cache": {
-  "Food": 168,
-  "Water": 26,
+  "Food": 267,
+  "Water": 40,
   "Medicine": 5,
-  "Ammo": 4
+  "Ammo": 11
  },
+ "surplus": [
+  {
+   "kind": "weapon",
+   "name": "Fire axe",
+   "icon": "axe",
+   "from": "Albin Parson",
+   "day": 45
+  }
+ ],
  "day_runs": {
-  "day": 45,
+  "day": 46,
   "runs": [
    {
     "time": "08:40",
-    "dest": "greenhouse",
+    "dest": "ranger",
     "crew": [
      "John Oakhaven",
      "David Martinez"
     ],
     "find": {
-     "Food": 2
+     "Water": 2
     },
     "event": "ok",
-    "line": "John Oakhaven: Found 2 cans of soup behind the counter. Heading home."
+    "line": "John Oakhaven: Found 2 containers of rainwater worth boiling. Heading home."
    },
    {
-    "time": "10:15",
-    "dest": "greenhouse",
+    "time": "13:30",
+    "dest": "ranger",
     "crew": [
      "Casey",
-     "Shawn"
-    ],
-    "find": {},
-    "event": "ok",
-    "line": "Casey: Picked clean. Nothing worth carrying. Heading home."
-   },
-   {
-    "time": "11:50",
-    "dest": "diner",
-    "crew": [
-     "Johnny",
-     "Hudson"
+     "Amnic0re"
     ],
     "find": {
-     "Water": 1
+     "Food": 1
     },
     "event": "ok",
-    "line": "Johnny: Found 1 cases of bottled water in a stockroom. Heading home."
+    "line": "Casey: Found 1 cans of soup behind the counter. Heading home."
+   },
+   {
+    "time": "15:05",
+    "dest": "funhouse",
+    "crew": [
+     "Jaylozy",
+     "Kim"
+    ],
+    "find": {
+     "Scrap": 1
+    },
+    "event": "ok",
+    "line": "Jaylozy: Found 1 armfuls of planks and bolts. Heading home."
    }
   ]
  }

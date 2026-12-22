@@ -1,43 +1,26 @@
-# Oakhaven: Day 44 recap
+# Oakhaven: Day 45 recap
 
-**Vote:** MARKET 4. Winner: MARKET.
-**Run: Fresh Market** (easy), squad: Carl
+**Vote:** HOSPITAL 5. Winner: HOSPITAL.
+**Mission: Mercy Hospital** (hard), squad: Elder, Joseph, Quinn, Officer John — mission active
 - Everyone came back in one piece.
-**Small runs today:** John Oakhaven & David Martinez → Pharmacy (08:40): +2 food · Casey & Artemis → Hollow Creek greenhouse (10:15): +1 water · Gabe & Tanny → Maple Court (13:30): +1 food
-**Found a note:** Carl found a note on the back of a price label, stuck to register 3 at Fresh Market, written by Dee. Full text on the Found Notes page. For the Reel, end on a line or two of it:
-> Mom,
-> 
-> If you come here looking for me, I went with the bus to the high school. They said there's food and a doctor.
-> 
-> Wear your good shoes, not the slippers. It's a long walk.
-> 
-> I waited till four. I'm sorry I couldn't wait longer.
-> I love you. I'll leave a note at the high school too.
-> 
-> —Dee
-**Tied to a found note (Hal):** John Oakhaven's crew, at the Pharmacy. Shown under the note on the Found Notes page. Photo for the Reel: scrapbook/echoes/bev-wallet.jpg (stamp it DAY 44 12:40 with photos/camera.py). For the Reel, a quiet beat:
-> A walker came at them outside the pharmacy. When it went down, a wallet fell out of its coat pocket.
-> 
-> Inside: a driver's license for Beverly Ann Hollis, Hollow Creek Road. A photo of a man in a tan work shirt holding a calf. A grocery list in her handwriting: coffee, flour, call Marlene.
-> 
-> She was trying to get home for supper Friday. She almost made it to the truck.
-**Back on their feet:** John
-**Undead in Oakhaven:** 28,548 (−8 killed, +2 newly turned)
-**Stockpile:** Food 151 (+3 small runs, +23 Fresh Market, +4 foraging the block, +4 snares and hunting, +3 the farm plots, +1 foraging the block, covering for John, +6 Victoria's cooking, +6 the pile the dead were guarding at Fresh Market, +4 followers' scavenging runs, -51 eaten, +2 Rosie’s freezer generator) · Water 138 (+1 small runs, +12 Fresh Market, +12 pipe taps and filters, +13 rain catchers, +10 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, +5 the water still, -51 drunk) · Ammo 217 (-2 Fresh Market run, +4 the pile the dead were guarding at Fresh Market, +20 followers' scavenging runs) · Scrap 99 (+8 followers' scavenging runs, -3 fence repairs, -3 fence repairs, -3 fence repairs) · Fuel 89 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, -2 Radio tower generator, +8 Gas station standby) · Medicine 49 (-1 John's injury) · Barricades 85 (-2 the dead at the fence (the floodlight keeps them back), +5 Francis rebuilt a section, +5 Weston rebuilt a section, +5 Amnic0re rebuilt a section)
-**Supplies left:** food for 2 days, water for 2 days, 217 rounds, fence at 85%
-**Camp:** The Weaponsmith update went live on Day 44 (Hudson's idea): Hudson takes over the yard workbench as the camp's Weaponsmith. Parts (duct tape, insulated wire, batteries, springs, oil filters, small fuel canisters) turn up on runs; walk up to the workbench and tap USE to order an upgrade (suppressor, extra rounds, weapon light, wrapped grip, sharpened edge), and Hudson builds it overnight. Show Hudson at the workbench; point people to the Updates tab on the camp board.
-**Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water; John Oakhaven (foraging the block, covering for John): +1 food; Victoria stretched every meal: +6 food.
+**Small runs today:** John Oakhaven & David Martinez → Hollow Creek greenhouse (08:40): +2 food · Casey & Shawn → Hollow Creek greenhouse (10:15): nothing · Johnny & Hudson → Rosie’s Diner (11:50): +1 water
+**Undead in Oakhaven:** 28,533 (−18 killed, +3 newly turned)
+**Stockpile:** Food 150 (+2 small runs, +5 foraging the block, +4 snares and hunting, +3 the farm plots, +6 Victoria's cooking, +15 followers' scavenging runs, +2 Mateen's roof garden, +3 Greenhouse salvage, +4 Millbrook trade, +2 Victoria's bread from the Millbrook grain, +2 Stray cattle, -51 eaten, +2 Rosie’s freezer generator) · Water 142 (+1 small runs, +12 pipe taps and filters, +13 rain catchers, +10 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, +5 the water still, -51 drunk) · Ammo 222 (-15 Mercy Hospital run, +20 followers' scavenging runs) · Scrap 99 (+9 followers' scavenging runs, -3 fence repairs, -3 fence repairs, -3 fence repairs) · Medicine 50 (+1 followers' scavenging runs) · Fuel 87 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, -2 Radio tower generator, +8 Gas station standby) · Barricades 98 (-2 the dead at the fence (the floodlight keeps them back), +5 Francis rebuilt a section, +5 Weston rebuilt a section, +5 Amnic0re rebuilt a section)
+**Supplies left:** food for 2 days, water for 2 days, 222 rounds, fence at 98%
+**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water; Victoria stretched every meal: +6 food.
 **Camp:** Rain catchers: 51 of us, barrels on every roof and gutter: +13 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).
-**Camp:** INFESTATION at Fresh Market: players had already found it, so the crew knew what was waiting. They fought through and cleared it out: the pile the dead were sitting on came home (+6 food, +4 ammo).
-**Camp:** Scavenging: 12 runs out on foot by followers playing as their survivors brought in +15 food, +20 ammo, +10 water, +8 scrap, +3 medicine. Busiest out there: Albin Parson, Hudson, Steve.
-**Camp:** The Cache: runs brought in more than the stockpile takes in a day, so 100 food, 14 water, 4 medicine, 4 ammo went into the Cache outside the fence.
-**Camp:** In the Cache now: 168 food, 26 water, 5 medicine, 4 ammo. (Build projects can be paid from it.)
-**Camp:** Top scavenger today: Hudson, +59 brought home. Name them in the Reel.
-**Camp:** Fishing: 45 fish landed and carried home. Biggest today: Albin Parson's 56.9 lb black drum.
-**Camp:** Rare find: Albin Parson found a boat hook scavenging at Freight yard. It went in their footlocker (they've got better, or it's a spare to trade).
-**Camp:** Rare find: Steve found a daypack scavenging at Gas station. They carry it now.
-**Camp:** Footlocker: Asa took the fire axe out of their footlocker and carries it now.
-**Horde:** reaches the fence in 4 days (Day 49).
+**Camp:** Scavenging: 12 runs out on foot by followers playing as their survivors brought in +20 ammo, +10 water, +9 scrap, +15 food, +3 medicine. Busiest out there: Albin Parson, Hudson, Steve.
+**Camp:** The Cache: runs brought in more than the stockpile takes in a day, so 99 food, 7 ammo, 14 water went into the Cache outside the fence.
+**Camp:** In the Cache now: 267 food, 40 water, 5 medicine, 11 ammo. (Build projects can be paid from it.)
+**Camp:** Top scavenger today: Hudson, +66 brought home. Name them in the Reel.
+**Camp:** Fishing: 45 fish landed and carried home. Biggest today: Albin Parson's 36.1 lb striper.
+**Camp:** Albin Parson's footlocker is full: the fire axe went into the camp's surplus crate (a spare).
+**Camp:** Rare find: Albin Parson found a fire axe scavenging at town. Their footlocker was full: it's in the camp's surplus crate.
+**Camp:** Rare find: Hudson found a kevlar vest scavenging at Army checkpoint. They carry it now.
+**Camp:** Rare find: Sam found a daypack scavenging at 4-H show barn. They carry it now.
+**Camp:** Parts for the workbench, brought home today: Steve: batteries, Steve: batteries.
+**Camp:** Footlocker: Asa took the greataxe out of their footlocker and carries it now.
+**Horde:** reaches the fence in 3 days (Day 49).
 **New survivors (0):** none
-**Followers:** 133  |  **Tomorrow is Day 45**
-**Tomorrow's vote:** Day 45. Two days of food, two days of water, and the horde reaches the fence on Day 49. Where do we send the crews? 🏕 CABIN (Medium risk, and we've been here before. Familiar ground, but nothing is guaranteed.) / 🏥 HOSPITAL (Hard run. Power first, then the lab gear upstairs. The basement is the gamble.) / 🚒 FIRE STATION (Easy run with Frost. The rusted valves may not give up the water they hold.)
+**Followers:** 133  |  **Tomorrow is Day 46**
+**Tomorrow's vote:** Day 46. Food and water are down to two days, and the horde reaches our fence on Day 49. Where do we send the runners? ⛵ HARBOR (Medium risk, visited before. Familiar ground, but nothing is promised out there.) / 🎡 FAIR (Medium risk, visited before. Food and water are short, so any haul would help.) / 💊 PHARMACY (Easy run, visited before. Medicine sits at 50, and it's the lightest trip out.)
