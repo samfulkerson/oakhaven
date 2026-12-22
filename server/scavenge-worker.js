@@ -351,7 +351,7 @@ const LOOK_OK = {
 // ---- zombie kills: the player's own game counts them and sends them in batches. Only a survivor's own link counts.
 // The totals live in their own copy of the Room (named 'kills'), whose storage takes one change at a time, so no batch is lost.
 // The game reports the number, so it's for bragging rights: a batch is capped, and so is a day.
-const KILLS_PER_POST = 80, KILLS_PER_DAY = 1500;
+const KILLS_PER_POST = 80, KILLS_PER_DAY = 1500, STREAK_MAX = 60;
 const killsRoom = env => env.ROOM.get(env.ROOM.idFromName('kills'));
 // ---- the workbench: orders for Hudson, one day's worth at a time (the nightly builds them and clears the list)
 async function craftsLoad(env, game) {
@@ -398,8 +398,8 @@ async function killsAdd(body, env, key, game) {
   if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
   const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
   if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ counted: false, why: 'owned' }];
-  const n = Math.max(0, Math.min(KILLS_PER_POST, Math.round(+body.n) || 0));
-  const r = await killsRoom(env).fetch('https://room/kills', { method: 'POST', headers: { 'X-Kills': 'add' }, body: JSON.stringify({ who, n, day: game.day }) });
+  const n = Math.max(0, Math.min(KILLS_PER_POST, Math.round(+body.n) || 0)), best = Math.max(0, Math.min(STREAK_MAX, Math.round(+body.best) || 0));   // best: their longest kill streak today
+  const r = await killsRoom(env).fetch('https://room/kills', { method: 'POST', headers: { 'X-Kills': 'add' }, body: JSON.stringify({ who, n, best, day: game.day }) });
   return [await r.json()];
 }
 
@@ -578,13 +578,17 @@ export class Room {
   async kills(kq, req) {                         // only the copy named 'kills' is asked this
     const S = this.ctx.storage;
     if (kq === 'add') {
-      const { who, n, day } = await req.json();
+      const { who, n, day, best } = await req.json();
       const d = (await S.get('d:' + day)) || {}, got = Math.max(0, Math.min(n, KILLS_PER_DAY - (d[who] || 0)));
       if (got) { d[who] = (d[who] || 0) + got; const all = (await S.get('all')) || {}; all[who] = (all[who] || 0) + got; await S.put({ ['d:' + day]: d, all }); }
+      if (best > 0) {                              // a streak can't be longer than the kills they've reported today (plus this batch's)
+        const b = (await S.get('b:' + day)) || {}, cap = Math.min(best, (d[who] || 0) + 3);
+        if (cap > (b[who] || 0)) { b[who] = cap; await S.put('b:' + day, b); }
+      }
       return Response.json({ ok: true, today: d[who] || 0 });
     }
     const day = +new URL(req.url).searchParams.get('day') || 0;
-    return Response.json({ day, today: (await S.get('d:' + day)) || {}, all: (await S.get('all')) || {} });
+    return Response.json({ day, today: (await S.get('d:' + day)) || {}, all: (await S.get('all')) || {}, best: (await S.get('b:' + day)) || {} });
   }
   webSocketMessage(ws, raw) {
     const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"z"') ? 3200 : 240)) return;   // the shared-zombie updates are the only big ones
