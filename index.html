@@ -528,6 +528,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 @keyframes sup{0%{transform:scale(1.9);color:#fff}100%{transform:scale(1)}}
 @media (max-width:600px){.playui .pstreak{top:152px;right:8px}}
 /* ---- every day: the Today sheet, the pills over the map, the feed, the banners, badges */
+.verpill{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:14;font-family:var(--f-head);font-weight:700;font-size:13px;color:#fff;background:#2f7a2a;border:2px solid #0d1a0b;border-radius:4px;padding:8px 14px;cursor:pointer;white-space:nowrap}.verpill[hidden]{display:none}
 .dstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 4px}
 .dbox{font:inherit;color:#2a241c;background:#efe6cf;border:2px solid #c9b88f;border-radius:5px;padding:5px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
 .dbox small{font:700 10px/1 var(--f-mono);color:#7a6a4a}.dbox img{width:32px;height:32px;image-rendering:pixelated}.dbox span{font:700 10.5px/1.1 var(--f-head)}
@@ -951,6 +952,7 @@ footer a{color:var(--muted)}
           <div class="screen">
             <canvas id="world" aria-label="Pixel-art map of a ruined city: a forest with a ranger station to the west, an airport with a crashed plane to the north, a container port and cargo ship on the bay to the east, and Sam's fenced laundromat in the middle of the street grid."></canvas>
             <button type="button" class="playbtn" id="playBtn" hidden>▶ Play as <span></span></button>
+            <button type="button" class="verpill" id="verPill" hidden>New version is out. Tap to refresh.</button>
             <div class="dpills"><button type="button" id="dropPill" hidden></button><button type="button" id="dayPill" hidden></button></div>
             <div class="feedbox" id="feedBox" aria-live="polite"></div><div class="goldban" id="goldBan" aria-live="polite"></div>
             <div class="playui" id="playUI" hidden>
@@ -7163,17 +7165,11 @@ async function scavLeave() {                       // out the gate: a new run st
   else if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. Finds won't go to the camp now, but searches and fish still count for today's challenges.`, 5200);
   else if (run.counted) scavToast('Out on a run. Glinting spots can be searched (E / SEARCH). Bring it back to the yard.', 3800);
 }
-async function dayReport(run) {                    // a trip with nothing to bank: tell the server where you looked and what you landed, for today's challenges
-  if (!run.token || (!run.searched.size && !(run.stringer || []).length)) return;
-  if (run.landing) await run.landing;
-  const wait = 21000 - (Date.now() - run.t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  try { const r = await scavCall('/finish', { token: run.token, only: 1 }); if (r) dayResult(r.daily); } catch (err) {}
-}
 async function scavHome() {                        // back in the yard: drop off whatever you carried
   const run = SCAV.run; if (!run) return;
   SCAV.run = null; scavHud();
-  if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) { dayReport(run); return; }   // empty-handed: that didn't use up a run, but where you looked still counts today
-  if (!run.counted) { dayReport(run); scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
+  if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) return;   // empty-handed: that didn't use up a run
+  if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
   if (run.landing) await run.landing;                // the last fish has to be on the stringer before the trip is counted
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
@@ -7226,6 +7222,7 @@ async function scavRoll(p) {                     // what this building turns up 
       const r = await scavCall('/search', { token: run.token, spot: p.id, kind: p.kind });
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
+      if (r.daily) dayResult(r.daily);                                       // today's challenges move the moment you've searched it (the banner waits for the cards)
       return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, infest: r.infest || null, picked: r.picked || 0 };
     } catch (err) {}
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
@@ -7424,7 +7421,7 @@ function daySheet() {
     : `<p class="dropn">Nothing yet. One crate comes down each day, some time between 10 AM and 9 PM camp time. Watch for red smoke.</p>`;
   el.innerHTML = `<h4>Showing up${me && me.streak ? ` <em>${me.streak}-day streak</em>` : ''}</h4><div class="dstrip">${boxes}</div><div id="dayPrize"></div>
     ${me ? `<p class="hand key">${me.claimed ? 'Got today\u2019s. The next one opens after the nightly.' : 'Tap today\u2019s box.'} Miss a game day and the streak starts over.</p>` : '<p class="hand key">Rewards and challenges need your own survivor link. DM @surviveoakhaven for yours.</p>'}
-    <h4>Today's three</h4><ul class="dch">${chs}</ul><p class="hand key">${me && me.full ? `All three done. ${typeof me.full === 'string' ? esc(me.full) + ' goes in your parts pouch at the nightly.' : ''}` : 'Finish all three and a part for Hudson\u2019s workbench is yours. Finds count once you\u2019re back in the yard.'}</p>
+    <h4>Today's three</h4><ul class="dch">${chs}</ul><p class="hand key">${me && me.full ? `All three done. ${typeof me.full === 'string' ? esc(me.full) + ' goes in your parts pouch at the nightly.' : ''}` : 'Finish all three and a part for Hudson\u2019s workbench is yours. Searches and fish count right away, even when you\u2019re out of runs.'}</p>
     <h4>Supply drop</h4>${drop}
     <h4>Big moments</h4>${DAILY.feed.length ? `<ul class="dfeed">${DAILY.feed.slice(0, 12).map(f => `<li${f.b ? ' class="g"' : ''}><span>${feedTxt(f)}</span><small>${ago(f.at)}</small></li>`).join('')}</ul>` : '<p class="hand">Quiet so far.</p>'}`;
   const c = $('dayClaim'); if (c) c.onclick = dayClaim;
@@ -7494,6 +7491,14 @@ async function dropOpen() {
   dayBadges(r.newBadges);
 }
 bdgFill();
+// a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
+const PAGE_V = 49, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+async function newVersion() {
+  if (EPI.on || !SITE_LIVE || document.hidden) return;
+  try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V); } catch (e) {}
+}
+$('verPill').addEventListener('click', async () => { try { await fetch(location.pathname, { cache: 'reload' }); await fetch(location.href, { cache: 'reload' }); } catch (e) {} location.reload(); });
+setTimeout(newVersion, 4000); setInterval(newVersion, 120000); document.addEventListener('visibilitychange', newVersion);
 setInterval(() => { if (DAILY.on && !document.hidden && CB.open && CB.sheet === 'today') daySheet(); }, 60000);
 
 function scavShow(p, res) {
@@ -8275,7 +8280,7 @@ function fishStep(e, moving, held) {
     if (F.prog >= 1 && F.res) {
       const r = F.res, names = FISH_NAMES[s.water], what = r.fish ? `a ${r.fish.lb} lb ${r.fish.species}` : r.item === 'Food' ? names[Math.min(3, r.amt)] : r.item === 'Ammo' ? 'a rusted tackle box with some shells in it' : names[0];
       const run = SCAV.run;
-      if (run && r.server && r.item) run.landing = (run.landing || Promise.resolve()).then(() => scavCall('/land', { token: run.token }).then(x => { if (x && x.token) run.token = x.token; }).catch(() => {}));
+      if (run && r.server && r.item) run.landing = (run.landing || Promise.resolve()).then(() => scavCall('/land', { token: run.token }).then(x => { if (x && x.token) run.token = x.token; if (x && x.daily) setTimeout(() => dayResult(x.daily), 1800); }).catch(() => {}));
       if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt]);
       else if (run && r.item && r.amt) run.finds.push([r.item, r.amt]);          // the tackle box's shells go in your arms
       SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.fish ? `${r.fish.lb} LB · +${r.amt} FOOD` : r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
