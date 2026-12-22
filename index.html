@@ -910,7 +910,7 @@ footer a{color:var(--muted)}
                     <p class="hand">Built from what you all told us when we asked how scavenging should work. Thanks to Connor, Hudson, Asa, Larry, David, Albin, Javier and Felipe.</p>
                     <ul><li><b>Every run counts.</b> No more "the camp's full": whatever you carry home through the gate is banked and credited to you, morning or midnight. (Hudson, David, Javier, Connor, Asa)</li>
                     <li><b>The Cache.</b> The stockpile still takes the same amount a day, but anything past it now goes into a stash outside the fence instead of being wasted. At the nightly, the Cache tops the stockpile up on slow days, and build projects can be paid from it. (Hudson, Larry)</li>
-                    <li><b>Buildings get picked over.</b> Every search at a building, by anyone, makes the next one there a little worse, until it's picked clean. Levels show over the doors and refill every night. Go further out for the good stuff. (Asa, Larry)</li>
+                    <li><b>Buildings get picked over.</b> Every search at a building, by anyone, makes the next one there a little worse, until it's picked clean. PICKED CLEAN shows over the door, and everything refills every night. Go further out for the good stuff. (Asa, Larry)</li>
                     <li><b>Gone:</b> the 6am / noon / 5pm / 10pm opening times, and the first-run-only rule. You don't need them anymore.</li>
                     <li><b>Unchanged:</b> 3 runs a day, carry limits, packs, rare finds, notes, fishing, footlockers and trades.</li>
                     <li>See the <b>Info</b> tab for all the numbers.</li></ul>
@@ -975,7 +975,7 @@ footer a{color:var(--muted)}
                     <li>At the nightly, the Cache <b>tops the stockpile up</b> to a full day's worth of anything the runs came up short on. Build projects can be paid from it too.</li></ul>
                     <h4>Picked-over buildings</h4>
                     <ul><li>Every search at a building, by anyone, makes the next one there a little likelier to turn up nothing. After <b>10 searches</b> in a day it's <b>picked clean</b>.</li>
-                    <li>Buildings that have been hit show it over the door (<b>40% PICKED</b>, <b>PICKED CLEAN</b>). Everything refills at the nightly. Early birds get the spots near camp; later, it pays to go further out.</li></ul>
+                    <li>Once a building has nothing left, it says <b>PICKED CLEAN</b> over the door. Everything refills at the nightly. Early birds get the spots near camp; later, it pays to go further out.</li></ul>
                     <h4>Footlockers and swaps</h4>
                     <ul><li>Your footlocker holds <b>3 spare items</b>. When it's full, extras go to the camp's surplus crate.</li>
                     <li><b>One trade a day.</b> Giving something away uses the giver's trade, not the one who gets it. Posts stay up 7 days, and deals go through at the nightly.</li></ul>
@@ -6437,7 +6437,7 @@ async function scavRoll(p) {                     // what this building turns up 
 function scavShow(p, res) {
   const run = SCAV.run; if (!run) return;
   if (res.item && res.amt) run.finds.push([res.item, res.amt]);
-  SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : res.picked >= 100 ? 'PICKED CLEAN' : res.picked >= 50 ? 'PICKED OVER' : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
+  SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : res.picked >= 100 ? 'PICKED CLEAN' : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
   if (res.part) {                                  // a part for Hudson's workbench: it takes a slot in your arms
     (run.parts = run.parts || []).push(res.part);
     SCAV.floats.push({ x: p.x, y: p.y - (res.gear ? 46 : 36), s: `PART: ${res.part.toUpperCase()}`, col: '#9ad8ff', life: 170 });
@@ -7108,9 +7108,9 @@ function drawScav(inView) {
   }
   const pk = (SCAV.status && SCAV.status.picked) || {}, inf = new Set(((SCAV.status && SCAV.status.infest && SCAV.status.infest.found) || []).map(x => x.p));
   for (const [id, lv] of Object.entries(pk)) {      // Scavenging v2: how picked over each building is today (it refills at the nightly)
-    const d = POIS[id]; if (!d || !d.door || lv < 30 || inf.has(id) || !inView(d.door[0], d.door[1], 30)) continue;
-    const s = lv >= 100 ? 'PICKED CLEAN' : lv + '% PICKED', w = s.length * 4 - 1, [dx, dy] = d.door;
-    P(f, dx - Math.round(w / 2) - 1, dy - 20, 'rgba(0,0,0,.7)', w + 2, 7); text(f, s, dx - Math.round(w / 2), dy - 19, lv >= 100 ? '#d0d0d0' : lv >= 60 ? '#f0a850' : '#f0e0b0');
+    const d = POIS[id]; if (!d || !d.door || lv < 100 || inf.has(id) || !inView(d.door[0], d.door[1], 30)) continue;
+    const s = 'PICKED CLEAN', w = s.length * 4 - 1, [dx, dy] = d.door;
+    P(f, dx - Math.round(w / 2) - 1, dy - 20, 'rgba(0,0,0,.7)', w + 2, 7); text(f, s, dx - Math.round(w / 2), dy - 19, '#d0d0d0');
   }
   for (let i = SCAV.floats.length - 1; i >= 0; i--) {
     const fl = SCAV.floats[i]; fl.life--; fl.y -= .08;
