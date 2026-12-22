@@ -6720,8 +6720,8 @@ function scavSpots() {                           // only the places the camp has
   return (SCAV.spots = out.filter(p => !inFence(p.x, p.y)));
 }
 async function scavCall(path, body) {
-  const r = await fetch(SCAV_API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
-  return r.json();
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);      // a call that hangs on a weak signal gives up, so nobody's stuck inside a building
+  try { const r = await fetch(SCAV_API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); return await r.json(); } finally { clearTimeout(t); }
 }
 // ---- personal links: Sam DMs each survivor their own link (?k=...). Opening it signs this device in as them, for good.
 const ACCT = { key: null, me: null, fresh: false, dead: false };
@@ -7151,18 +7151,28 @@ function scavHud() {
   const slow = Math.round((1 - carrySlow()) * 100);
   $('pCarry').textContent = run && (run.finds.length || extra.length) ? 'Carrying ' + [scavList(run.finds), ...extra].filter(Boolean).join(' · ') + (slow ? ` · ${slow}% slower` : '') : '';
 }
+async function scavStart(run) {                    // ask the camp to open the trip; a slow or dropped connection gets three tries (and another at your next search)
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await scavCall('/start', { survivor: run.who, key: ACCT.key || undefined }); if (r.error) throw new Error(r.error);
+      run.t0 = Date.now(); if (r.counted) { run.counted = true; run.token = r.token; run.why = ''; }
+      else { run.why = r.why || 'off'; run.token = r.token || null; }   // out of counted runs: a token that only counts toward today's challenges
+      return;
+    } catch (err) { run.why = 'offline'; if (i < 2) await nap(900 * (i + 1)); }
+  }
+}
+async function runReady(run) {                     // before a search, a cast or a track: is the trip open yet?
+  if (run.starting) await run.starting;
+  if (!run.token && run.why === 'offline') { run.starting = scavStart(run); await run.starting; if (!run.token && run.why === 'offline') scavToast('No connection to the camp right now, so this isn\u2019t counting yet.', 4200); }
+}
 async function scavLeave() {                       // out the gate: a new run starts (counted, if there's a run and room left today)
   if (SCAV.run) return;
-  const run = SCAV.run = { counted: false, token: null, searched: new Set(), finds: [], tries: 0, why: '', t0: Date.now() };
-  try {
-    const r = await scavCall('/start', { survivor: PLAY.e.d.name, key: ACCT.key || undefined });
-    if (SCAV.run !== run) return;
-    if (r.counted) { run.counted = true; run.token = r.token; }
-    else { run.why = r.why || 'off'; run.token = r.token || null; }   // out of counted runs: a token that only counts toward today's challenges
-  } catch (err) { run.why = 'offline'; }
+  const run = SCAV.run = { counted: false, token: null, searched: new Set(), finds: [], tries: 0, why: '', t0: Date.now(), who: PLAY.e.d.name };
+  run.starting = scavStart(run); await run.starting; if (SCAV.run !== run || !PLAY.e) return;
   if (run.why === 'nolink') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `Just exploring: only ${PLAY.e.d.name}'s own survivor link brings finds home. Need yours? DM @surviveoakhaven.`, 5200);
   else if (run.why === 'owned') scavToast(ACCT.me && ACCT.me !== PLAY.e.d.name ? `That's not your survivor, so this run won't count. Play as ${ACCT.me} to bring finds home.` : `${PLAY.e.d.name} has their own link from Sam, so only they can bring finds home. You can still explore.`, 5200);
   else if (run.why === 'runs') scavToast(`${PLAY.e.d.name} has made all 3 counted runs today. Finds won't go to the camp now, but searches and fish still count for today's challenges.`, 5200);
+  else if (run.why === 'offline') scavToast('Can\u2019t reach the camp. It will try again at your next search.', 4200);
   else if (run.counted) scavToast('Out on a run. Glinting spots can be searched (E / SEARCH). Bring it back to the yard.', 3800);
 }
 async function scavHome() {                        // back in the yard: drop off whatever you carried
@@ -7170,11 +7180,16 @@ async function scavHome() {                        // back in the yard: drop off
   SCAV.run = null; scavHud();
   if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) return;   // empty-handed: that didn't use up a run
   if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
-  if (run.landing) await run.landing;                // the last fish has to be on the stringer before the trip is counted
+  if (run.q) await run.q; if (run.landing) await run.landing;                // the last fish has to be on the stringer before the trip is counted
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
   try {
-    const r = await scavCall('/finish', { token: run.token });
+    let r = null;
+    for (let i = 0; !r; i++) {                      // no signal at the gate: hold on to the haul and keep trying (about 10 minutes)
+      try { r = await scavCall('/finish', { token: run.token }); if (r.error === 'server' || /busy/.test(r.error || '')) r = i < 12 ? null : r; } catch (err) { if (i >= 12) throw err; }
+      if (!r) { if (i === 1) scavToast('Weak signal. Your haul is safe: still trying to hand it in, so keep this page open.', 5200); await nap(Math.min(60000, 1500 * 2 ** i)); }
+    }
+    if (r.error === 'already counted') { scavToast('Home safe. Your haul is in.'); scavLivePoll(); scavHud(); return; }
     if (r.daily) setTimeout(() => dayResult(r.daily), 900);
     if (r.counted) {
       const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
@@ -7214,12 +7229,39 @@ function scavTrySearch() {
   if (SCAV.run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
   SCAV.srch = { p, phase: 'in', t0: performance.now(), res: null }; PLAY.reach = Math.round(PLAY.T.reach * 1.9);
 }
+// every search, catch and kill in the woods goes through here, one at a time: a trip the server has let go (out over 3 hours) starts again,
+// a dropped connection is tried again, and if it still can't get through you're told. It never quietly stops counting.
+const nap = ms => new Promise(z => setTimeout(z, ms));
+function runCall(run, path, body) { const p = (run.q || Promise.resolve()).then(() => runCallNow(run, path, body)); run.q = p.catch(() => {}); return p; }
+async function runCallNow(run, path, body) {
+  let why = '';
+  for (let i = 0; i < 4; i++) {
+    let r = null; try { r = await scavCall(path, { token: run.token, ...body }); } catch (err) { why = 'net'; if (i < 3) await nap(1000 * (i + 1)); continue; }
+    if (r && !r.error) { if (r.token) run.token = r.token; return r; }
+    why = (r && r.error) || 'server';
+    if (why === 'too fast') { await nap(2600); continue; }
+    if (why === 'server' || /busy/.test(why)) { await nap(1000 * (i + 1)); continue; }
+    if (/expired/.test(why)) {
+      let s = null; try { s = await scavCall('/start', { survivor: run.who, key: ACCT.key || undefined }); } catch (err) { continue; }
+      if (!s.token) break;
+      const had = run.counted && (run.finds.length || run.gear || run.note || (run.parts || []).length || (run.stringer || []).length || (run.game || []).length);
+      Object.assign(run, { token: s.token, counted: !!s.counted, why: s.why || '', t0: Date.now() });
+      if (had) { Object.assign(run, { finds: [], gear: null, note: null, parts: [], stringer: [], game: [] }); scavHud(); }
+      scavToast(had ? 'You were out over 3 hours and lost what you were carrying. Counting again from here.' : 'Long trip. Counting again from here.', 4200);
+      if (path === '/land') return null;                    // the fish was on the old trip's line
+      continue;
+    }
+    break;
+  }
+  scavToast(why === 'net' ? 'No connection to the camp, so that one didn\u2019t count. Try again in a minute.' : 'The camp didn\u2019t get that one, so it didn\u2019t count. Try again.', 5200);
+  return null;
+}
 async function scavRoll(p) {                     // what this building turns up (asked while you're inside)
   const run = SCAV.run; run.searched.add(p.id);
-  let item = null, amt = 0;
+  let item = null, amt = 0; await runReady(run);
   if (run.token) {
     try {
-      const r = await scavCall('/search', { token: run.token, spot: p.id, kind: p.kind });
+      const r = await runCall(run, '/search', { spot: p.id, kind: p.kind }); if (!r) { run.searched.delete(p.id); return { item: null, amt: 0, picked: 0 }; }
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
       if (r.daily) dayResult(r.daily);                                       // today's challenges move the moment you've searched it (the banner waits for the cards)
@@ -7363,6 +7405,7 @@ const bdgFill = () => document.querySelectorAll('[data-bdgs]').forEach(el => { c
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.bdg'); if (!b) return; ev.stopPropagation(); const d = BDG[b.dataset.b], t = b.parentNode.querySelector('.bdgt'); if (t) t.textContent = `${d[0]}: ${d[1]}`; }, true);
 // ---- what the server says
 function dayGot(D) {                                   // arrives with every status check
+  if (D && D.day > DATA.day) { DAILY.stale = D.day; newVersion(); }     // left open since yesterday: this page is showing an old day
   if (!D || D.day !== DATA.day || EPI.on) return;
   const was = DAILY.drop, fresh = !DAILY.on; DAILY.on = true;
   Object.assign(DAILY, { drop: D.drop, ch: D.ch || [], login: D.login || [], badges: D.badges || {} }); if (D.me || !ACCT.me) DAILY.me = D.me;
@@ -7422,6 +7465,7 @@ function daySheet() {
   el.innerHTML = `<h4>Showing up${me && me.streak ? ` <em>${me.streak}-day streak</em>` : ''}</h4><div class="dstrip">${boxes}</div><div id="dayPrize"></div>
     ${me ? `<p class="hand key">${me.claimed ? 'Got today\u2019s. The next one opens after the nightly.' : 'Tap today\u2019s box.'} Miss a game day and the streak starts over.</p>` : '<p class="hand key">Rewards and challenges need your own survivor link. DM @surviveoakhaven for yours.</p>'}
     <h4>Today's three</h4><ul class="dch">${chs}</ul><p class="hand key">${me && me.full ? `All three done. ${typeof me.full === 'string' ? esc(me.full) + ' goes in your parts pouch at the nightly.' : ''}` : 'Finish all three and a part for Hudson\u2019s workbench is yours. Searches and fish count right away, even when you\u2019re out of runs.'}</p>
+    ${me ? `<p class="hand key">${me.last ? `Last thing the camp heard from you: ${esc(me.last.s)}, ${new Date(me.last.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` : 'The camp hasn\u2019t heard of a search or a fish from you yet today.'}</p>` : ''}
     <h4>Supply drop</h4>${drop}
     <h4>Big moments</h4>${DAILY.feed.length ? `<ul class="dfeed">${DAILY.feed.slice(0, 12).map(f => `<li${f.b ? ' class="g"' : ''}><span>${feedTxt(f)}</span><small>${ago(f.at)}</small></li>`).join('')}</ul>` : '<p class="hand">Quiet so far.</p>'}`;
   const c = $('dayClaim'); if (c) c.onclick = dayClaim;
@@ -7492,10 +7536,10 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 49, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 50, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
-  try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V); } catch (e) {}
+  try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
 }
 $('verPill').addEventListener('click', async () => { try { await fetch(location.pathname, { cache: 'reload' }); await fetch(location.href, { cache: 'reload' }); } catch (e) {} location.reload(); });
 setTimeout(newVersion, 4000); setInterval(newVersion, 120000); document.addEventListener('visibilitychange', newVersion);
@@ -7526,6 +7570,7 @@ function scavShow(p, res) {
 function scavStep(e, moving) {
   const inside = inFence(e.x, e.y);
   if (PLAY.wasIn !== undefined && inside !== PLAY.wasIn) inside ? scavHome() : scavLeave();
+  else if (PLAY.wasIn === undefined && !inside) scavLeave();      // took over somebody who's already out in town: that's a trip too
   PLAY.wasIn = inside;
   const S = SCAV.srch;
   if (S) {
@@ -8053,10 +8098,10 @@ function fishLeave() {                                       // walking off the 
   setTimeout(() => { if (!FISH.on && !FISH.idle && !SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
 }
 async function fishRoll(s) {                                 // what's on the line: asked the moment it's hooked
-  const run = SCAV.run, kind = 'fish_' + s.water;
+  const run = SCAV.run, kind = 'fish_' + s.water; if (run) await runReady(run);
   if (run && run.token) {
     try {
-      const r = await scavCall('/search', { token: run.token, spot: s.id + '#' + FISH.cast, kind });
+      const r = await runCall(run, '/search', { spot: s.id + '#' + FISH.cast, kind }); if (!r) return { item: null, amt: 0 };      // never a pretend fish: you've been told it didn't get through
       if (r.token) run.token = r.token;
       if (r.full) return { full: r.why || 'casts', item: null, amt: 0 };   // the camp's ledger says this trip can't take any more: never hand out a fake boot for it
       if (!r.error) return { item: r.item, amt: r.amt || 0, gear: r.gear || null, note: r.note || null, fish: r.fish || null, server: true };
@@ -8105,9 +8150,9 @@ async function huntRead() {                                 // TRACKS: what left
   if ((run.game || []).length >= HUNT_BAG) { scavToast(`You can carry ${HUNT_BAG} animals a trip. Take them home first.`); return; }
   if ((run.reads || 0) >= HUNT_READS) { scavToast("You've read all the sign you can this trip. Head home."); return; }
   HUNT.busy = true; HUNT.read.add(t.id); run.reads = (run.reads || 0) + 1;
-  let g = null, ok = false;
+  let g = null, ok = false; await runReady(run);
   if (run.counted) {
-    try { const r = await scavCall('/search', { token: run.token, spot: t.id, kind: 'hunt' }); if (r.token) run.token = r.token; if (r.full) { HUNT.busy = false; scavToast(r.why === 'bag' ? `You can carry ${HUNT_BAG} animals a trip. Take them home first.` : "You've read all the sign you can this trip. Head home."); return; } if (!r.error) { g = r.game; ok = true; } } catch (err) {}
+    try { const r = await runCall(run, '/search', { spot: t.id, kind: 'hunt' }); if (!r) { HUNT.busy = false; HUNT.read.delete(t.id); run.reads--; return; } if (r.token) run.token = r.token; if (r.full) { HUNT.busy = false; scavToast(r.why === 'bag' ? `You can carry ${HUNT_BAG} animals a trip. Take them home first.` : "You've read all the sign you can this trip. Head home."); return; } if (!r.error) { g = r.game; ok = true; } } catch (err) {}
   }
   if (!ok) g = huntPick();
   HUNT.busy = false;
@@ -8124,7 +8169,7 @@ async function huntRead() {                                 // TRACKS: what left
 function huntDress() {                                      // DRESS: it comes home with you
   const a = HUNT.a, run = SCAV.run, e = PLAY.e; if (!a || a.state !== 'dead' || !run) return;
   HUNT.a = null;
-  if (a.server && run.token) run.landing = (run.landing || Promise.resolve()).then(() => scavCall('/land', { token: run.token, hunt: 1 }).then(x => { if (x && x.token) run.token = x.token; }).catch(() => {}));
+  if (a.server && run.token) run.landing = (run.landing || Promise.resolve()).then(() => runCall(run, '/land', { hunt: 1 }).then(x => { if (x && x.token) run.token = x.token; }).catch(() => {}));
   (run.game = run.game || []).push(['Food', a.g.food, a.g.species, a.g.lb]);
   SCAV.floats.push({ x: e.x, y: e.y - 16, s: `${a.g.lb} LB · +${a.g.food} FOOD`, col: '#d8c89a', life: 160 });
   huntCard(a.g); scavHud();
@@ -8280,7 +8325,7 @@ function fishStep(e, moving, held) {
     if (F.prog >= 1 && F.res) {
       const r = F.res, names = FISH_NAMES[s.water], what = r.fish ? `a ${r.fish.lb} lb ${r.fish.species}` : r.item === 'Food' ? names[Math.min(3, r.amt)] : r.item === 'Ammo' ? 'a rusted tackle box with some shells in it' : names[0];
       const run = SCAV.run;
-      if (run && r.server && r.item) run.landing = (run.landing || Promise.resolve()).then(() => scavCall('/land', { token: run.token }).then(x => { if (x && x.token) run.token = x.token; if (x && x.daily) setTimeout(() => dayResult(x.daily), 1800); }).catch(() => {}));
+      if (run && r.server && r.item) run.landing = (run.landing || Promise.resolve()).then(() => runCall(run, '/land', {}).then(x => { if (x && x.token) run.token = x.token; if (x && x.daily) setTimeout(() => dayResult(x.daily), 1800); }).catch(() => {}));
       if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt]);
       else if (run && r.item && r.amt) run.finds.push([r.item, r.amt]);          // the tackle box's shells go in your arms
       SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.fish ? `${r.fish.lb} LB · +${r.amt} FOOD` : r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
@@ -8365,7 +8410,7 @@ function scavLive(camp) {
 }
 async function scavLivePoll() {
   if (document.hidden) return;
-  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day === DATA.day) { scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
+  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day > DATA.day) dayGot(r.daily); if (r && r.day === DATA.day) { scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
   try {
     const ws = Math.floor((DATA.day - 1) / 7) * 7 + 1, days = [...Array(DATA.day - ws + 1)].map((_, i) => DATA.day - i).filter(d => d >= 31);
     SCAV.week = [ws, ws + 6];
