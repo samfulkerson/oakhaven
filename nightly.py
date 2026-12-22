@@ -1266,6 +1266,42 @@ def streaks_settle(data, notes, day, add):
     notes.append("Kill streaks: " + ", ".join(f"{w} {v}x" for w, v in top) + (f". The big ones brought in {scrap} scrap." if scrap else "."))
     data["streak_best"] = {"day": day, "who": top[0][0], "n": top[0][1]}
 
+def daily_settle(data, notes, day):
+    """Login rewards, daily challenges and the supply crate (the server keeps the list): camp items go in the Cache,
+    parts and gear go to whoever earned them. Badges are copied onto the site's own data so they never get lost."""
+    try:
+        import requests
+        r = requests.get(f"{SCAV_API}/daily", params={"day": day, "settle": 1}, timeout=20); r.raise_for_status(); j = r.json()
+    except Exception as e:
+        log(f"!! daily rewards unavailable: {e}")
+        notes.append("!! DAILY REWARDS NOT PAID (the server didn't answer). Tell Claude before the next nightly.")
+        return
+    S = {x["name"]: x for x in data.get("survivors", [])}
+    camp, parts, crate = {}, {}, None
+    for w in j.get("rewards") or []:
+        who = S.get(w.get("who"))
+        if w.get("item"):
+            CACHE_IN[w["item"]] = CACHE_IN.get(w["item"], 0) + int(w.get("amt") or 0); camp[w["item"]] = camp.get(w["item"], 0) + int(w.get("amt") or 0)
+        if w.get("why") == "supply drop": crate = w.get("who")
+        if not who or who.get("status") == "dead": continue
+        if w.get("part"):
+            part_in(data, who, w["part"], notes); parts.setdefault(who["name"], []).append(w["part"].lower())
+        if w.get("gear"):
+            went = gear_in(data, who, w["gear"], notes)
+            notes.append(f"Supply crate: {who['name']} pulled a {w['gear']['name'].lower()} out of it. " + ("They carry it now." if went == "carried" else f"It went to their {went}."))
+    if crate: notes.append(f"Supply drop: {crate} got to the crate first.")
+    if j.get("full"): notes.append("All three daily challenges: " + ", ".join(j["full"]) + ".")
+    if camp: notes.append("Daily rewards for the Cache: " + ", ".join(f"+{a} {i.lower()}" for i, a in camp.items()) + ".")
+    if parts: notes.append("Parts earned: " + "; ".join(f"{w} ({', '.join(p)})" for w, p in parts.items()) + ".")
+    names = {"regular": "Regular", "lifer": "Lifer", "slayer": "Slayer", "reaper": "Reaper", "rampage": "Legend", "angler": "Angler", "trophy": "Trophy Catch",
+             "shiny": "Shiny", "hunter": "Hunter", "stag": "White Stag", "scout": "Scavenger", "crate": "First There", "dutiful": "Dutiful"}
+    new = [f"{w} ({names.get(b, b)})" for w, m in (j.get("badges") or {}).items() for b, d in m.items() if d == day]
+    if new: notes.append("New badges: " + ", ".join(new) + ".")
+    for w, m in (j.get("badges") or {}).items():
+        if w in S: S[w]["badges"] = m
+    for f in j.get("feed") or []:
+        if f.get("b"): notes.append(f"Big moment: {f['who']} {f['s']}.")
+
 def swaps_settle(data, notes, day):
     """Trades agreed on the camp board today go through tonight."""
     try:
@@ -1518,6 +1554,7 @@ def keep_stockpile(data, outings, rng, new_day):
                      + ", ".join(f"+{a} {i.lower()}" for i, a in got.items()) + (f". Busiest out there: {top}." if top else "."))
     # Scavenging v2: what came in past the day's amount went to the Cache outside the fence. The Cache tops the stockpile up to
     # a full day's worth of each item on slower days, so the camp grows at a steady pace however busy it gets.
+    daily_settle(data, notes, new_day - 1)       # login rewards, challenges and the supply crate: camp items join tonight's Cache
     cache = data.setdefault("cache", {})
     for item, amt in CACHE_IN.items():
         cache[item] = cache.get(item, 0) + amt

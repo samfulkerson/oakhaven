@@ -513,6 +513,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .pkills{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.04em;color:#e9d9b0;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:2px 6px;white-space:nowrap;text-shadow:0 1px 2px #000}
 .playui .hp i{display:block;height:100%;width:100%;background:#7fbf6a;transition:width .15s}
 .playui .pstreak{position:absolute;right:14px;top:112px;min-width:84px;display:flex;flex-direction:column;align-items:center;pointer-events:none;font-family:var(--f-head);text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.8)}
+.playui .pstreak[hidden],.lootrev[hidden]{display:none}
 .playui .pstreak b{font-size:30px;line-height:1;font-weight:800;color:#f0d070;letter-spacing:.02em}
 .playui .pstreak span{font-size:11px;font-weight:800;letter-spacing:.16em;color:#f6efe0;margin-top:2px}
 .playui .pstreak i{display:block;width:70px;height:4px;margin-top:4px;background:rgba(10,13,15,.75);border:1px solid rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
@@ -526,6 +527,83 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 @keyframes spop{0%{transform:scale(1.7)}60%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes sup{0%{transform:scale(1.9);color:#fff}100%{transform:scale(1)}}
 @media (max-width:600px){.playui .pstreak{top:152px;right:8px}}
+/* ---- every day: the Today sheet, the pills over the map, the feed, the banners, badges */
+.dstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 4px}
+.dbox{font:inherit;color:#2a241c;background:#efe6cf;border:2px solid #c9b88f;border-radius:5px;padding:5px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
+.dbox small{font:700 10px/1 var(--f-mono);color:#7a6a4a}.dbox img{width:32px;height:32px;image-rendering:pixelated}.dbox span{font:700 10.5px/1.1 var(--f-head)}
+.dbox.big{border-color:#d9a520;background:#f8e7ae}.dbox.got{opacity:.6;background:#d5dcc0;border-color:#8fa060}.dbox.got span::before{content:"\2713 "}
+.dbox.now{cursor:pointer;border-color:#d8402f;background:#fff6dc;animation:dnow 1.1s ease-in-out infinite}.dbox.now span{color:#fff;background:#c8361f;border-radius:3px;padding:3px 6px}
+.dbox.shake{animation:tease .12s linear infinite}
+@keyframes dnow{50%{box-shadow:0 0 0 4px rgba(216,64,47,.28);transform:translateY(-2px)}}
+#dayPrize{display:flex;justify-content:center;perspective:700px}#dayPrize .lcard{margin:10px 0 12px;width:80px;height:108px;scale:1.1}
+#dayPrize .lcard .lfr{line-height:1}#dayPrize .lcard .lfr b,#dayPrize .lcard .lfr span,#dayPrize .lcard .lfr i{line-height:1.1!important;text-shadow:none}#dayPrize .lcard .lfr img{width:38px;height:38px}#dayPrize .lcard .lfr b{color:#f6efe0}#dayPrize .lcard .lfr span{color:#e9dfc8;font:700 8.5px/1.1 var(--f-head)}#dayPrize .lcard .lfr i{font:800 7.5px/1.1 var(--f-head);color:var(--rc)}
+.dbox span,.dbox small{line-height:1.15!important}
+.dch,.dfeed{list-style:none;margin:6px 0;padding:0}.dch li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(90,70,40,.35)}
+.dch li>div{flex:1;min-width:0}.dch li>span{text-align:right;font:700 13px/1.2 var(--f-mono);white-space:nowrap}.dch small{display:block;font-size:11px;opacity:.75}
+.dch .ck{width:18px;height:18px;border:2px solid #6a5a3a;border-radius:3px;flex:none;display:grid;place-items:center;font-style:normal}.dch .ok .ck{background:#5f8a35;border-color:#5f8a35}.dch .ok .ck::after{content:"\2713";color:#fff;font-weight:800;font-size:13px}
+.dch .bar{height:6px;background:rgba(60,45,25,.22);border-radius:3px;margin-top:5px;overflow:hidden}.dch .bar em{display:block;height:100%;background:#c8862a}.dch .ok .bar em{background:#5f8a35}
+.dfeed li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted rgba(90,70,40,.3)}.dfeed .g{background:linear-gradient(90deg,rgba(240,192,64,.45),transparent);padding-left:6px}.dfeed small{font-family:var(--f-mono);opacity:.7}
+.dropn.hot{background:rgba(216,64,47,.14);border-left:4px solid #d8402f;padding:8px 10px}.dlink{font:700 13px var(--f-head);background:#c8361f;color:#fff;border:0;border-radius:3px;padding:5px 9px;cursor:pointer}
+#dayBody h4 em{font-style:normal;color:#b5331d}
+.tickets .dot{position:absolute;right:-5px;top:-5px;width:13px;height:13px;border-radius:50%;background:#e0301c;border:2px solid #fff}.tickets .dot[hidden]{display:none}
+.dpills{position:absolute;left:10px;bottom:56px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:70%}
+.dpills button{font-family:var(--f-head);font-weight:700;font-size:13px;color:#1a1410;background:#f0c040;border:2px solid #1a1410;border-radius:4px;padding:8px 12px;cursor:pointer;text-align:left}.dpills #dropPill{background:#d8402f;color:#fff}.dpills button[hidden]{display:none}
+.screen.playing .dpills{display:none}
+.feedbox{position:absolute;left:10px;bottom:146px;z-index:5;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-width:min(300px,62%)}
+.feedbox div{font:600 12px/1.3 var(--f-body);color:#eee4cf;background:rgba(10,13,15,.82);border-left:3px solid #f0c040;border-radius:3px;padding:5px 9px;animation:fin .35s ease-out;transition:opacity .45s,transform .45s}.feedbox div.out{opacity:0;transform:translateX(-14px)}.feedbox b{color:#f0c040}
+@keyframes fin{from{opacity:0;transform:translateX(-24px)}}
+.goldban{position:absolute;left:0;right:0;top:30%;z-index:12;pointer-events:none;overflow:hidden;clip-path:inset(0 50% 0 50%);opacity:0;transition:clip-path .45s cubic-bezier(.2,.9,.2,1),opacity .3s}
+.goldban.on{clip-path:inset(0 0 0 0);opacity:1}
+.goldban .gb-in{display:flex;align-items:center;justify-content:center;gap:14px;padding:13px 16px;text-align:center;background:#1c1710;border-top:3px solid #6fd05a;border-bottom:3px solid #6fd05a;position:relative}
+.goldban.gold .gb-in{background:linear-gradient(90deg,#6b4a08,#d9a520 22%,#ffe68a 50%,#d9a520 78%,#6b4a08);border-color:#fff3c0}
+.goldban.gold .gb-in::after{content:"";position:absolute;top:0;bottom:0;width:90px;left:-120px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent)}.goldban.gold.on .gb-in::after{animation:gshine 1.5s .35s ease-out}
+@keyframes gshine{to{left:110%}}
+.goldban img{width:52px;height:52px;image-rendering:pixelated;flex:none}
+.goldban i,.goldban b,.goldban span{display:block;font-style:normal;font-family:var(--f-head)}.goldban i{font-weight:800;font-size:13px;letter-spacing:.06em;color:#8fe07a}.goldban b{font-weight:800;font-size:21px;line-height:1.15;color:#f6efe0}.goldban span{font-weight:600;font-size:13px;color:#d8cdb4}
+.goldban.gold i{color:#3a2604;font-size:21px;font-weight:900}.goldban.gold b{color:#1c1204;font-size:19px}.goldban.gold span{color:#3a2604}
+.bdgs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.bdgs:empty{display:none}.bdg{padding:0;border:0;background:none;cursor:pointer;line-height:0}.bdg img{width:26px;height:26px;image-rendering:pixelated}.bdgt{font-size:12px;opacity:.85}
+@media (max-width:600px){.dstrip{grid-template-columns:repeat(4,1fr)}.goldban.gold i{font-size:17px}.goldban b{font-size:18px}.feedbox{bottom:210px}.dpills{bottom:128px}.screen:not(.playing) .feedbox{bottom:214px}}
+@media (prefers-reduced-motion:reduce){.dbox.now,.dbox.shake{animation:none}.goldban{transition:opacity .3s}.goldban.gold.on .gb-in::after{animation:none}}
+/* ---- the loot reveal: what a search turned up comes out as cards, face down, flipped one at a time, the best last */
+.lootdim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 62%,rgba(0,0,0,.15) 0,rgba(0,0,0,.78) 70%);opacity:0;transition:opacity .45s}
+.lootdim.on{opacity:1}
+.lootrev{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:max-content;max-width:min(560px,calc(100% - 24px));pointer-events:auto;perspective:700px;cursor:pointer}
+.lootrev.out{opacity:0;transition:opacity .4s}
+.lootrev.under{opacity:.12;transition:opacity .25s}
+.lcard{--rc:#9a9a9a;width:74px;height:100px;position:relative;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.3,1.4,.6,1);animation:lin .28s ease-out backwards}
+.lcard.flip{transform:rotateY(180deg)}
+.lcard.flip.big{transform:rotateY(180deg) translateY(-26px) scale(1.4)}
+.lcard .lbk,.lcard .lfr{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid var(--rc)}
+.lcard .lbk{background:repeating-linear-gradient(45deg,#1e1a15 0 6px,#26211b 6px 12px);box-shadow:0 0 10px var(--rc),inset 0 0 12px rgba(0,0,0,.8)}
+.lcard .lbk::after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-head);font-weight:800;font-size:30px;color:var(--rc);opacity:.85}
+.lcard.tease .lbk{animation:tease .12s linear infinite;box-shadow:0 0 26px 6px var(--rc),inset 0 0 12px rgba(0,0,0,.8)}
+.lcard .lfr{transform:rotateY(180deg);background:linear-gradient(#2a251e,#15120e);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;box-shadow:0 0 14px var(--rc)}
+.lcard .lfr img{width:48px;height:48px;image-rendering:pixelated}
+.lcard .lfr b{font-family:var(--f-head);font-weight:800;font-size:15px;color:#f6efe0;line-height:1;margin-top:2px;text-shadow:0 1px 0 #000}
+.lcard .lfr span{font-family:var(--f-head);font-weight:700;font-size:8.5px;letter-spacing:.06em;color:#e9dfc8;text-align:center;line-height:1.1;padding:2px 4px 0;text-transform:uppercase}
+.lcard .lfr i{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-style:normal;font-family:var(--f-head);font-weight:800;font-size:7.5px;letter-spacing:.14em;color:var(--rc)}
+.lcard.r-1 .lfr{opacity:.8}
+.lcard.r3,.lcard.r4{z-index:2}
+@keyframes lin{from{transform:translateY(40px) scale(.6);opacity:0}}
+@keyframes tease{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px) rotate(-2deg)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-1px) rotate(2deg)}}
+.lcard.pop{animation:lpop .35s ease-out}
+@keyframes lpop{0%{scale:1}35%{scale:1.18}100%{scale:1}}
+.lcard .lsp{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:var(--rc);box-shadow:0 0 6px var(--rc);pointer-events:none;opacity:0}
+.lwalk{--rc:#c86bff;position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;z-index:9}
+.lwalk>*{grid-area:1/1}
+.lwalk .lrays{width:520px;height:520px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--rc) 0deg 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 66%);opacity:0;mix-blend-mode:screen}
+.lwalk .lglow{width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,var(--rc) 0,transparent 68%);opacity:0;mix-blend-mode:screen}
+.lwalk .lring{width:120px;height:120px;border-radius:50%;border:4px solid var(--rc);box-shadow:0 0 18px var(--rc);opacity:0}
+.lwalk .lbig{perspective:900px}
+.lwalk .lbig .lcard{animation:none;transform-style:preserve-3d;width:74px;height:100px;scale:2.3}
+.lwalk .lbig .lcard .lbk{box-shadow:0 0 30px 8px var(--rc),inset 0 0 12px rgba(0,0,0,.8)}
+.lwalk .lbanner{align-self:end;margin-bottom:12%;font-family:var(--f-head);font-weight:900;font-size:34px;letter-spacing:.18em;color:var(--rc);text-shadow:0 3px 0 #000,0 0 18px var(--rc);opacity:0}
+.lwalk .lnm{align-self:end;margin-bottom:calc(12% - 30px);font-family:var(--f-head);font-weight:800;font-size:15px;letter-spacing:.08em;color:#f6efe0;text-shadow:0 2px 0 #000;opacity:0;text-transform:uppercase}
+.lwalk .wsp{width:6px;height:6px;background:var(--rc);box-shadow:0 0 8px var(--rc);opacity:0}
+.lwalk.r4 .wsp:nth-child(3n){background:#fff6d0}
+@media (max-width:600px){.lwalk .lrays{width:380px;height:380px}.lwalk .lbig .lcard{scale:1.9}.lwalk .lbanner{font-size:26px}}
+@media (max-width:600px){.lootrev{bottom:150px;gap:7px}.lcard{width:62px;height:86px}.lcard .lfr img{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){.lcard{transition:none;animation:none}.lcard.tease .lbk{animation:none}}
 @media (prefers-reduced-motion:reduce){.playui .pstreak.pop b,.playui .pstreak.up span{animation:none}}
 .playui .who{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);text-shadow:0 1px 2px #000}
 .playui .pstop{white-space:nowrap;font-family:var(--f-head);font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:rgba(10,13,15,.85);color:var(--fg);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:6px 10px;cursor:pointer}
@@ -873,9 +951,12 @@ footer a{color:var(--muted)}
           <div class="screen">
             <canvas id="world" aria-label="Pixel-art map of a ruined city: a forest with a ranger station to the west, an airport with a crashed plane to the north, a container port and cargo ship on the bay to the east, and Sam's fenced laundromat in the middle of the street grid."></canvas>
             <button type="button" class="playbtn" id="playBtn" hidden>▶ Play as <span></span></button>
+            <div class="dpills"><button type="button" id="dropPill" hidden></button><button type="button" id="dayPill" hidden></button></div>
+            <div class="feedbox" id="feedBox" aria-live="polite"></div><div class="goldban" id="goldBan" aria-live="polite"></div>
             <div class="playui" id="playUI" hidden>
               <div class="hurt" id="pHurt"></div>
               <div class="phud"><span class="who" id="pWho"></span><div class="hp" aria-label="Health"><i id="pHp"></i></div><span class="pkills" id="pKills" hidden title="Zombies you have put down today"></span><button type="button" class="pstop" id="pStop">✕ Stop</button></div>
+              <div class="lootdim" id="lootDim"></div><div class="lootrev" id="lootRev" hidden aria-live="polite"></div>
               <div class="pstreak" id="pStreak" hidden aria-live="polite"><b id="pStreakN"></b><span id="pStreakT"></span><i><em id="pStreakBar"></em></i></div>
               <div class="stick" id="pStick" aria-label="Move"><b></b></div>
               <div class="pinfo"><span id="pPerk"></span><span id="pRuns"></span><span id="pCarry"></span></div>
@@ -919,6 +1000,7 @@ footer a{color:var(--muted)}
               <div class="frame">
                 <div class="top"><div class="label"><div class="title" id="cbTitle">CAMP BOARD<small>Read it before you head out.</small></div></div><button type="button" class="x" id="cbClose"><i class="tk"></i>✕ put it down</button></div>
                 <div class="tickets" role="tablist" aria-label="Sheets on the board">
+                  <button type="button" role="tab" class="sun" data-sheet="today" style="--r:-2deg"><i class="tk"></i>Today<i class="dot" id="dayDot" hidden></i></button>
                   <button type="button" role="tab" class="sticky" data-sheet="vote" style="--r:-3deg"><i class="tk"></i>Today's vote</button>
                   <button type="button" role="tab" class="card" data-sheet="stock" style="--r:2deg"><i class="tk b"></i>Stockpile</button>
                   <button type="button" role="tab" class="kraft" data-sheet="field" style="--r:-1.5deg"><i class="tk g"></i>Out there</button>
@@ -930,12 +1012,21 @@ footer a{color:var(--muted)}
                 </div>
                 <div class="paper"><i class="tk l w"></i><i class="tk r"></i>
                 <div class="sheet" id="cbSheet" role="tabpanel">
+                  <div data-sheet="today" hidden class="info"><h3>Today <small>· new every day</small></h3><div id="dayBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="vote"><h3>Today's vote <small id="cbVoteClose"></small></h3></div>
                   <div data-sheet="stock" hidden><h3>Stockpile <small id="cbStockNote"></small></h3></div>
                   <div data-sheet="field" hidden><h3>Out there <small id="cbFieldNote"></small></h3></div>
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · Something new every day</h4>
+                    <p class="hand">There's a <b>Today</b> note on this board now. Check it when you get here.</p>
+                    <ul><li><b>Showing up.</b> A reward every game day, starting with a can of beans. The seventh day in a row is a rare part. Miss a game day and it starts over.</li>
+                    <li><b>Today's three.</b> Three challenges, the same for everyone. Each one feeds the camp, and finishing all three earns you a part for Hudson's workbench.</li>
+                    <li><b>Supply drops.</b> One crate a day comes down somewhere in town between 10 AM and 9 PM. Red smoke marks it, and a red arrow points the way while you play. First one there opens it: supplies for the camp, two parts for you, and sometimes a weapon or a vest.</li>
+                    <li><b>Big moments.</b> When somebody lands a monster fish or breaks a record, everyone hears about it. Firsts go across the whole screen.</li>
+                    <li><b>Badges.</b> Thirteen to earn. They show on your card in the notebook: tap one to see what it's for.</li>
+                    <li><b>Opening up what you find.</b> Searches turn over like cards now, best one last. Purple and gold are the ones you want.</li></ul>
                     <h4>Day 47 · Sound, kill streaks and a rougher fight</h4>
                     <p class="hand">The game makes noise now, and fights hit harder.</p>
                     <ul><li><b>Sound.</b> Swings, guns, footsteps on whatever you're walking on, rain, wind, the fire in the yard and the groans of whatever's after you. The <b>Sound</b> button turns it off.</li>
@@ -4342,6 +4433,9 @@ function sfx(name, x, y, opt = {}) {
     case 'bite': sTone(b, 'sine', 900, 1400, .05, .3); sTone(b, 'sine', 900, 1400, .05, .3, .08); break;
     case 'click': sNoise(b, .018, .35, 'highpass', 2600); break;
     case 'catch': [392, 523, 659, 784].forEach((f, i) => sTone(b, 'square', f, f, i === 3 ? .4 : .1, .24, i * .09)); sTone(b, 'triangle', 1568, 1568, .5, .08, .3, .02); if (opt.shiny) [1319, 1568, 2093, 2637].forEach((f, i) => sTone(b, 'sine', f, f, .3, .1, .45 + i * .07)); break;
+    case 'flip': sNoise(b, .07, .35, 'bandpass', 1800, 4200, 1.2); break;
+    case 'riser': { const d = 1.1; sNoise(b, d, .5, 'bandpass', 300, 5000, 2, 0, d * .9); sTone(b, 'sawtooth', 110, opt.gold ? 440 : 330, d, .12, 0, d * .9); sTone(b, 'sine', 220, opt.gold ? 880 : 660, d, .12, 0, d * .9); break; }
+    case 'walkout': { const r = opt.gold ? 392 : 330; sTone(b, 'sine', 55, 40, .9, 1, 0, .005); sNoise(b, .6, .5, 'lowpass', 900, 120, 1); [1, 1.25, 1.5, 2].forEach((m, i) => sTone(b, 'triangle', r * m, r * m, 1.2, .14, .02 + i * .03, .01)); if (opt.gold) [2.5, 3, 4].forEach((m, i) => sTone(b, 'sine', r * m, r * m, .8, .07, .35 + i * .09)); break; }
     case 'tier': {                                        // a streak earns a name: a quick rising power chord
       const n = opt.n || 3, root = 220 * Math.pow(2, Math.min(12, [3, 5, 8, 12, 20].indexOf(n) * 3) / 12);
       [1, 1.5, 2, 2.5, 3].forEach((m, i) => { sTone(b, 'square', root * m, root * m, .14, .16, i * .045); sTone(b, 'sawtooth', root * m * .5, root * m * .5, .22, .08, i * .045); });
@@ -4442,6 +4536,7 @@ function streakTick() {                               // the bar drains; when it
   const left = 1 - (performance.now() - STREAK.t) / STREAK_MS;
   if (left > 0) { $('pStreakBar').style.width = (left * 100).toFixed(1) + '%'; return; }
   const n = STREAK.n; STREAK.n = 0; el.classList.add('end'); setTimeout(() => { if (STREAK.n < 2) el.hidden = true; }, 520);
+  if (n >= 5) setTimeout(() => killFlush(), 100);
   if (n >= 3 && PLAY.e) {
     const best = n > STREAK.best; if (best) { STREAK.best = n; KILLS.best = Math.max(KILLS.best || 0, n); try { localStorage.setItem('oak-streak', JSON.stringify({ day: DATA.day, best: n })); } catch (e) {} }
     scavToast(best ? `${n}x streak. Your best today!` : `${n}x streak. Best today: ${STREAK.best}x.`, 2600);
@@ -4553,7 +4648,7 @@ function melee(from, target, hitChance) {
   if (w && w.px.length) from.swingT = SWING;
   else swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
   const hit = rand() < hitChance; if (hit) zHit(target, from, 1.8);
-  if (hit && --target.hp <= 0) { target.dying = 1; if (typeof killAdd === 'function' && from === PLAY.e) killAdd(target); }
+  if (hit && --target.hp <= 0) { target.dying = 1; if (typeof killAdd === 'function' && from === PLAY.e) killAdd(target, true); }
 }
 function line(c, x0, y0, x1, y1, col) {
   x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
@@ -5350,7 +5445,7 @@ function draw() {
     P(f, gx + 2, gy + 7, 'rgba(0,0,0,.2)', 4, 1); P(f, gx, gy, '#f0f0ea', 2, 1); P(f, gx - 1, gy - up, '#e0e0da'); P(f, gx + 2, gy - up, '#e0e0da'); P(f, gx - 2, gy - 1 + up * 2, '#bcbcb4'); P(f, gx + 3, gy - 1 + up * 2, '#bcbcb4');
   }
   // a door stands open while someone goes in or comes out: a dark gap in the shopfront
-  huntDraw(f, inView);   // tracks in the woods, and the animal you're after
+  dropDraw(inView); huntDraw(f, inView);   // tracks in the woods, and the animal you're after
   for (const k of OPEN_DOORS.keys()) { const [dx, dy] = k.split(',').map(Number); if (inView(dx, dy)) { P(f, dx - 3, dy - 7, '#0b0907', 7, 7); P(f, dx - 3, dy - 7, '#2a2420', 7, 1); P(f, dx + 4, dy - 7, '#5a4a3a', 1, 7); } }
   // actors
   const actors = [];
@@ -5389,7 +5484,9 @@ function draw() {
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
   liveTags(performance.now() / 1000, inView);   // other players, live: names over their heads
   grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
-  if (PLAY.on) { drawScav(inView); drawFish(inView); }   // the weapon on top, so a blow is never hidden behind the one it lands on
+  if (PLAY.on) { drawScav(inView); drawFish(inView); }
+  dropSmoke(inView);
+    // the weapon on top, so a blow is never hidden behind the one it lands on
   drawCrows(inView);
   for (const p of parts) if (inView(p.x, p.y)) { f.globalAlpha = Math.min(1, p.life / 40) * .7; P(f, Math.round(p.x), Math.round(p.y), p.col); }
   f.globalAlpha = 1;
@@ -6170,7 +6267,7 @@ function cardOf(d) {
   return `<article class="card${dead ? ' fallen' : ''}${pickedName === d.name ? ' sel' : ''}" data-name="${esc(d.name)}" tabindex="0" aria-label="${esc(d.name)}: show on the map">
     <canvas width="${GW}" height="${GH}" data-portrait="${esc(d.name)}"${dead ? ' style="filter:grayscale(1) brightness(.7)"' : ''}></canvas><div>
     <h3>${dead ? '\u2020 ' : ''}${esc(d.name)}${d.status === 'injured' ? '<span class="tag">Hurt</span>' : d.status === 'away' ? '<span class="tag">Away</span>' : onMission(d) ? '<span class="tag">On mission</span>' : ''}</h3>${d.ig ? `<div class="ig">@${esc(d.ig)}</div>` : '<div class="ig">Story character</div>'}<p>${esc(d.bio)}</p>
-    <div class="meta">${meta}</div>${gearLine(d)}${(d.buddies || []).length ? `<div class="meta gear">Buddy: ${d.buddies.map(n => `<button type="button" class="namebtn" data-name="${esc(n)}">${esc(n)}</button>`).join(' · ')} <span title="On the same outing, buddies cover each other: fewer injuries for both">(they cover each other)</span></div>` : ''}${d.ig && d.status !== 'dead' ? `<div class="meta gear"><a class="namebtn" href="cards/invite-${esc(d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}.jpg" target="_blank" rel="noopener" title="Share it: a friend who joins with you brings a full pack and becomes your buddy">Invite card</a></div>` : ''}${(d.gear || []).length ? `<div class="meta gear">Carries: ${d.gear.map(g => esc(g.name)).join(' · ')}</div>` : ''}${(d.locker || []).length && d.status !== 'dead' ? `<div class="meta gear">Footlocker: ${d.locker.map(g => esc(g.name)).join(' · ')} <span title="Spare gear. Trade it on the Swaps sheet of the camp board.">(tradeable)</span></div>` : ''}
+    <div class="bdgs" data-bdgs="${esc(d.name)}">${bdgRow(d.name)}</div><div class="meta">${meta}</div>${gearLine(d)}${(d.buddies || []).length ? `<div class="meta gear">Buddy: ${d.buddies.map(n => `<button type="button" class="namebtn" data-name="${esc(n)}">${esc(n)}</button>`).join(' · ')} <span title="On the same outing, buddies cover each other: fewer injuries for both">(they cover each other)</span></div>` : ''}${d.ig && d.status !== 'dead' ? `<div class="meta gear"><a class="namebtn" href="cards/invite-${esc(d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}.jpg" target="_blank" rel="noopener" title="Share it: a friend who joins with you brings a full pack and becomes your buddy">Invite card</a></div>` : ''}${(d.gear || []).length ? `<div class="meta gear">Carries: ${d.gear.map(g => esc(g.name)).join(' · ')}</div>` : ''}${(d.locker || []).length && d.status !== 'dead' ? `<div class="meta gear">Footlocker: ${d.locker.map(g => esc(g.name)).join(' · ')} <span title="Spare gear. Trade it on the Swaps sheet of the camp board.">(tradeable)</span></div>` : ''}
     <div class="now"><b>Right now</b><span class="nowtxt">${esc(whereOf(d))}</span></div>${storyOf(d)}${shareBtn(d)}</div></article>`;
 }
 function renderRoster(q = '') {
@@ -6644,7 +6741,7 @@ function acctTop() {
 async function acctRefresh() {
   if (!ACCT.key) return acctTop();
   let r = null; try { r = await scavCall('/link', { key: ACCT.key }); } catch (err) {}
-  if (r && r.survivor && r.ok) ACCT.me = r.survivor;
+  if (r && r.survivor && r.ok) { ACCT.me = r.survivor; setTimeout(dayPoll, 300); }
   else if (r) { ACCT.dead = !!r.survivor; ACCT.key = null; ACCT.me = null; try { localStorage.removeItem('oak-key'); } catch (err) {}
     const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   acctTop();
@@ -6709,6 +6806,7 @@ function liveGot(m) {
   else if (m.t === 'bye') liveLeave(m.n);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
   else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
+  else if (m.t === 'feed') { if (Array.isArray(m.l)) feedGot(m.l, false); return; }
   else if (GRP_T.includes(m.t)) grpGot(m);
   liveBox(); if (m.t !== 'p') grpUI();
 }
@@ -6996,7 +7094,7 @@ setInterval(() => {
   grpUI(); if (GRP.id && PLAY.on && !NET.ws) grpLeave(true);
   if (GRP.id && !grpMates().length) { GRP.alone = GRP.alone || Date.now(); if (Date.now() - GRP.alone > 30000 && !Object.keys(GRP.sentTo).length) grpLeave(true); } else GRP.alone = 0;   // everyone else left: the group goes quietly
 }, 400);
-function scavReset() { if (FISH.on || FISH.idle) fishEnd('', 0, true); if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
+function scavReset() { lootEnd(true); if (FISH.on || FISH.idle) fishEnd('', 0, true); if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
 // ---- infestations (the server keeps where; see the worker): searching one lets them out. Around one, they keep coming.
 function infestBurst(p, first) {
   const [dx, dy] = p.door, n = first ? 12 : 6;
@@ -7075,6 +7173,7 @@ async function scavHome() {                        // back in the yard: drop off
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
   try {
     const r = await scavCall('/finish', { token: run.token });
+    if (r.daily) setTimeout(() => dayResult(r.daily), 900);
     if (r.counted) {
       const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
       const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} keeps the ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} go${r.parts.length > 1 ? '' : 'es'} in your parts pouch tonight` : '', r.note ? 'the note goes up on Found Notes tomorrow' : ''].filter(Boolean).join(', and ');
@@ -7126,30 +7225,291 @@ async function scavRoll(p) {                     // what this building turns up 
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt };
 }
+// ---- the loot reveal (Day 47): a search's finds come out as face-down cards. Each back glows its rarity before it turns;
+// they flip one at a time, worst first; gear gets a walkout: the map dims, a beam goes up from the door, the card comes up big.
+const LOOT_ART = {"Food": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAApUlEQVR4XmNgGAWjYBQMMGAkxn4+Hq7/xKhDB5++fCNoPkEFIMt3HThGjv0Mbg5WBB3BRJbJVAQsxJh16coVYpTBwYMHD4hWPzRCQGxWF9E+AoEHbmFEqx8aIYAMHKY54fXdgax9eOXRwYCHwKgDBjwEiCqIkAGpiYwQGBoh8CqtjJBHUMFQKoqHRhRcuHCBtCggAQx4CBBsEYEALZtko2AUDDgAAAP8IeDKp4cjAAAAAElFTkSuQmCC", "Water": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA00lEQVR4XmNgGAUDDBjJtZ+Ph+s/st5PX76RZRZZmkCWKyYvQ3H7/blRZDmCidwQoBYYcAeQHAWg4N945RnWAPDXkSI5GgY8BAbcASRHAQigZ0EYICcrkuQAXBajA1IcQrQDQJY37rlHVO6rd1Ei2hFEpQFky8N1hMAYHwA5lNjQIsoBtASjDmAhNngXLD8BVhre6gWmYXxKwWgUjIYA0YkwIdICJb2h89FB/VzikudoFAx4CBCdBmBg5ZV3xEUukWDAQ4Ck9gCRngIDUholo2BAAQB0ozeHfcFu5QAAAABJRU5ErkJggg==", "Ammo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsElEQVR4XmNgGAWjYIABIzH28/Fw/Yep+/TlGyOpfHx2EHQAyLKaOAW4GS2LHjCQygc5GpcjmHBJ0AuwEGORvQVqCJDKxwcGPARGHTC4QwA5v9MK4AwBkOU5EToMIIwMyOHj8wjOAgLmAGqAKSuu4CyMBjwN4C2IHjz7Qo0AGNwFEVFFMQjU1aWRFBpNTbOIUj/gaWDUAUSnAWLjlFQwGgV424TUqozwtQlHwSgYcAAAxsdGBv3UMEkAAAAASUVORK5CYII=", "Medicine": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAsklEQVR4XmNgGAWjYKQDRnICgI+H6z82fZ++fCPZPJI1gCzv6ZuA1d0lRQUkO4KJnBCgJmDBZRiuYCYESI0erFEAMuTj56+E7CIJ8PNyY42ewRsFL5/eJsmH5AKcaYAQuBEagqJEY/UaQlqwggGPggF3AElRgB7syABZjpToGPAQGHUASWkAOW5HsyG1AM4ouHDhAn47qmtQ5AmqxwEGPBfgbBGR2x7ABchpro2CUTAyAADgCi/UGRPsxAAAAABJRU5ErkJggg==", "Scrap": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABMUlEQVR4XmNgGAWjYBSMglEwCigEfDxc/ykxgokSzSDLfYIiwDQMk2oeI6kaYABmOQwoKCiAmVP6Ohg+fflGtLlkhwDIki3rVsAd8ODBA7L8QpQDcAUvNkfkFFWQlC4IOgBkOchQfAbDgh8EQCFBiiMIOgAZoBsMcxwIoDuCWIDXAcgWwADMEdiyH7IjYLmDkEPwplaQJbMWLCNkBsOlS5dQ1CAnSFBCxZcrWHCZjs33hIDCmx2Q6OCBqDzwRYOQFtLSAD4AsxwZOPDcIJggsYYAsu/Rg5cQWHAAUh4kOEAKJkIAZxSgAz8/P6xmbdq0iZAd4FCY0tfxH1tawMgF5MQ9MgD5HOb7ByIecClcZQPWXEBuDdcTZwC3sGTRBYyQwRYCRFcaxABkh5NSIY2CkQ0AaZp5ncpLLxIAAAAASUVORK5CYII=", "Duct tape": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABAklEQVR4Xu2WMQ7CMAxFATEhhDgFM+fp1KmHYmLiPMycAiHEWuRKlqJQ+/unlIU8qUMVpf/n10m8WFQq/86SDWC33fTWnMfzRX8vPEGFT+eL6blrm2GMMRIyIOKecA5jBBpgxVPECEpj5dXAFHFBUvNqRjANTBWP4iaAOB72w+OBUliPTUarz0X1/Xq7I88f0Al4K7bGNAVZWF4TownMQbqNu7bpdXdQCXirL4UyMAeUgZIiQ/ysBvR4zu8K8yj2tqJVC1ZC3pFclMA3f4VZA7JN0thKQRcSVYQsSNy9jLRYSlOIiAuwHxAi3VBKVDxsQEFGmE5ICSWQYzUZqPupVMZ4AzzKcufI0pzyAAAAAElFTkSuQmCC", "Insulated wire": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABqElEQVR4Xu1WMUpDQRCNYiVimV6wVWy8Rg4Q0nkPC++RTjyA17AR0wbsLUXSRl7gfV7GmdlZfqz0QfiQ3Z33ZmZ3ZiaTv46j3gCcn51uszOfX5sum+XNJH57nKaarxcfu/WqkKaAKrFFVUgqAOTWYxqO4O3PohEKsOQkvrh7Csnfl/NhTYXgbCTCFeCRZ8QWFFIR8UNAhVw9VViR2AcRXRFQATioRkn8fHXppmG2Wu/+t2fKd6BFHhErKIJoPceTSiGC50puSQCu44v1FjExCMi8tx56xmer9VAhdd1WTnu2GQH1PvPMEwXyl/ubPQduH163uve4koLfRDMCYwBP4bHa6E7BWLQu48FTgLzz4rVaN9AlAE8sM4o17OE+FCQV450NBbDqwYh9954hkltQBEoyfvbsIAC5Ysfzhg6KUA8ZbkuOvdXmlaZAowBoJCiEX8JGiw0pQtoNo2akpdcSe82LEfW64sHasdeKgYwcKA8kQDWvowYSIpsHIyEeMdA1kCg8ETToIRpgywOJhzFjeasMh3cgE6IXy0JH9gp5lwCbGk9klfQfim+vWTfdmWJECwAAAABJRU5ErkJggg==", "Batteries": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjklEQVR4XmNgGAWjYKQDRmIDgI+H6z9M7acv37DqI0YNOiDKASCDe/omwPWWFBVgOIIYNdgAE1ZRJIDsK1zixKjBBfCGAMjg01MUcGo2zXkAliOkBleUgQDBEKA1GHXAaAiwEEpkgV2EVDAQpQYXGI2C0RAYDYHREBgNAYJNMlytHRCANTSIUTMKRsGgBQDNky5rd+U+MwAAAABJRU5ErkJggg==", "Springs": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA0UlEQVR4Xu2WMQqCMQyFqziJeJQexMnJsziIg/yDZ3Fy8iA9ioirEiESav3fowT+Jd/UISSvzUvblIJgYmZM/fVq+WLiau6PJ8wPA6T44XTuqZ+G4x6KmHdldmTB5Mo5M2EfdtvNN9alBULtgcv1RgkSMUgEPAEpLgXtzuy6hhWnUCZESf8JQrsXoABtARLRwqUFiuexW+AJqAcsY2IsTAugCVuMtYMVR5swxrDlgZoYw547gjZhjGGMYYyhfkpLKT8XkAeTf0rhc9yaAhbmOQ7edU+HFl1uJLMAAAAASUVORK5CYII=", "Oil filter": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAqElEQVR4XmNgGAUjHTCSGwB8PFz/kfV++vKNLLPI0gSyvKdvAorbS4oKyHIEE7khQC3AQoxB6MGNC5ATLQSjAGSooHEaMe7EAO/PziIYLQMeBQPuAKLSgICCAZlRQFjbgIfAgDuAqChABjtbrfCGq3v1Mbzy6GDAQ2DUASSnAVLjmBAYjYLRECAqEX54cIFQWiIbjEYBwRYRCBDbJEMH5LaUR8EooCsAABXxJJwXEAU6AAAAAElFTkSuQmCC", "Small fuel canister": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAv0lEQVR4XmNgGAWjYIABI7Xt5+Ph+g8z89OXbwTNJ6iAFACyXEZOAa7lyaMHBB3BRIoFtAAD7gAWQr5CjlNaALwOAFm+SVeFJHuzPv4hST3BEAABBUUZvIY+uP8ELj+Nn4XB7/IdMJ+YXECTNEBKqOHNhuREATIAhQShUKBJCMAAKCQIJWKi0gAIPPj4iajEpcDPR5Q6GKBpCBADRh0wGgJE5wJSUzexYDQKRkNgwEOAYKOUUGVCCBCqDUfBKAAA1x8qvuETgPoAAAAASUVORK5CYII=", "note": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAtklEQVR4XmNgGAWjYIABIyH7+Xi4/hNSgw18+vKNoNkggFcRyPJbl3eRYz+Dmq4bUY5gIst0IsCuzbOICj2aOQAEiHEEzaIAGeCLDpqGADGAhRhFMFCUXYZXed/ULrzy2ABJDiDHAkJgeEUBMiA2tEajgKQQIJQLRqOAHEDVKCA25SMDkhxAjgWEwGhBNOBRQJIDFnmnYURp3NZZhKIZLyDJAZRahg0QbLmS2ypGBsS2kEfByAQA1uM4pYWTB14AAAAASUVORK5CYII=", "Crowbar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA80lEQVR4Xu2WQQoCMQxFq7gS8QQuFNx6lTmsV5ntgC48gYhb5Q9EgiZt06Yb6YNhuhjI/7/JtCF0Ov/GdrN+wRPetI6x9AwABc+n4+dN65iQRQsBEsM4hfvj+VPPLQFyvz/sTJ5cBPDi18ttFgDHeFKsUh/kwp3zuIdxmptSih9UCyD3gNxztMJE1RZo0aeKcqoEAC36XIoFfEevjVmKIgFS9KWYBUjzXuoemAVw0PU1xc0CPKM3j6HHyEkUb0Ft9KYEWkSfLaBV9IR6FmiXCK/oowL4X46QDhoPTE3o7R5kHcd0sbCccrmod0LeAy0KdzrEG23JmQZeTfjsAAAAAElFTkSuQmCC", "Machete": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABFklEQVR4Xu2WMQ7CMAxFAyNCiBMwoYqBAyAmJoYegkNwPCYmTsCAEFMHBiaEKlaQB1dpmjiJ48DSN7d9zvdXFaV6ev7MIId/Mh598Luv+k06xAcA+eF4as613azJIYY5ElgU8+azMIyeiInoACCq7g91ud6CzyU2gEv+kxWg3MQnB5IT0OUx0SPJAyCmPOT0yQlw967DTsAlj4U1gKt0QGj07A5QpYuVJ3WA03gbUSug9s45fVQCOeTBA0g1nrUCqvGc1puQHQD5cjZV5aqwlo6796AfEcqR/a5svSghd3bAlLuGkKCzApccOFdPkb3rtO6EPjlcMOEZ30Uzhs6l1DYEnFxSSpYQRBg1xp5LTgJJULfZHim+EOqxxGWQnasAAAAASUVORK5CYII=", "Fire axe": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABFElEQVR4XmNgGAUDDBipZT8fD9d/mFmfvnwj2lyiFeIDIMs36arAlfhdvoOhHJejWPCaTCZAdgwM+F2+Aw4hdIcwkWkHCgAZis3XyODUhWtgjBxVIEAVB1AC6OIAicWbwG40M9CiTRSAgnX3NAeyAoLiEEC2nDNThmRHUOwAdEAoMaIDihyAK+hBjkB2yItYP5whQ9VywDXrAEoig+V9ULmALQGCANkOwOV7ZAArdEAOwVUSklUUY7Mc3ffEAorSAAyQazlZJSExQU8KoDgEKPE9ySFAbd+T5ABqJjxkQHYUUBr0MECUA2gR9CQ5AB1Qy/dEpQFa+p4oB9DS9wQdgO57agY9RWmAmoBgZURuh2MUDBkAADCmgmwkQMUUAAAAAElFTkSuQmCC", "Boat hook": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA6ElEQVR4Xu2WPQoCMRCFo6WIx/E4llaWlpaWllZi5XH2NCJiqzwhEGdnzc+8QZD9umyR9+28ZNkQRn7MxCt/MZ89071v94ea5SKA8MPx9PFu281alZiyJ6CFAwjJqQCqwFB4RJOgCqBnjDoFa/kshSogJzDUu4sAwnerZbh25/f+JeGAdguiANhfut6JjwdQXkeKQC78G+YzkIa3YBKQ4droc5gEUlrCTR8iS+/ma2jt3STA6N0kwOi9WYDVe5MAs/dqAXbv1QLs3qsEPHovFvDqvUjAs/ciAc/eswLevRcBCe03euTveAHqCJVEEEc6dwAAAABJRU5ErkJggg==", "Kevlar vest": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAzUlEQVR4Xu2WXQrCMAzHq/gkQ3IEvYD3P4cXsA8eoMjwVckgWma+5jbGMD/oU7Lmn6TNmlIQrIlDs3/i4jRrNo2NpwAU9HQ+du7XS0739vH+Fu21jah9JEwB9eY1tQiPz08CpI0JFIFQ9hz9avXZidIcaIG9bL2OHKWUbo1hlIApCAHuQwjQfFWc+s/bWleHxBZYV3Aq4gxEBWavAI5r6ReOzC7AwjUHrJmf842NAwBW/JVUQMrkMwntTCUWPwOLC1DfhNr1GYLncRr8Ly+pQkmQscaHagAAAABJRU5ErkJggg==", "Revolver": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA8klEQVR4XmNgGAWjYBQMR8DHw/UfhInxGxMxikgBIIt9giIYQJgYR7DgM5wYAygFOB0AsrxnyiyKzN+ybgVB/XhD4MC+fQQNoBRQPQ2QCvCGAC7w4cMHnHICAgIkuYGRnERo4+TB8ODODbhWBRUNOPvIvh1w9qcv3/CaDwJ4QwCbAdhyBsgxyI4gxmIYGPA0QLYDkH2MzAYBUsoPgnGEDkCGg9IAMlD8g0gPMLD40AOiooLkXACK3yP7dqCU84p2ChgOJRaQHALIABQasVgsJ9b3IEB2GqAWGHUA2SFAjfgfTQMgQHE2RM8NpNQDo2AUgAAAgqpJXG216B8AAAAASUVORK5CYII=", "Hunting rifle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABIklEQVR4Xu2WPQrCQBBGo6QS8QQiqUVCihQeQiysxDN4As/hIawsxIOEEMTCImcQsRKUb2HCZrM/JmtMsw9sAu6b+WY2xPMcDofjj4yGgzd+vLL3Dz9JF6s1052PB+/+eDK332YBoliGVQJinCLUMQ/fPWhcAOTjSSDtKornlecQA4qeaHUEJJWJCasEcIgqZp3U6hboFksVs46vR6AT57dr4RBnbMI4AhJvl1N2Vu6HxZn8jGdhxJ5naVKrCGUCopgIXqm3P11KMzZdRx2lBPiDqGMZKECMGv9tkkKRAA7ARqPDJqCgLE3YzaizB31e9q0c6chih7iOHJR2AAtmKkKcvy2VHVDN/tdiwvgeaEusBLPdbWL24WBzvazoTOxwdMEHn/iIchLxVK8AAAAASUVORK5CYII=", "Daypack": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAvElEQVR4XmNgGAWjYIABI6n28/Fw/cen59OXbySZSZJikOUBChJ43bzhwQuSHMFEaghQG7AQYyChYEcHMPXERAfBKAAZlqOnArfjyacveN0sw8cDl59y6Q5BR+B1ALrl5ABCjhjwNIDTAdTwPQiAog9fGiIqERKKd1wAOT3gAgMeBUSFADE+IRcMjRAAAVLTAbGhNuAhMOqA0RAY8BAgqiACAWKzFalgwENgwB1AsEFCapBiA8Q0zUbByAUATTkvhWt7ToAAAAAASUVORK5CYII=", "Hiking pack": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAvElEQVR4XmNgGAWjYIABI6n28/Fw/cen59OXbySZSZJikOWKlmF43Xz/+CqSHMFEaghQG7AQYyChYEcHMPXERAfBKAAZZuhXALfjw+tneN0sICoFlz+/aQJBR+B1ALrl5ABCjhjwNIDTAdTwPQiAog9fGiIqERKKd1wAOT3gAgMeBUSFADE+IRcMjRAAAVLTAbGhNuAhMOqA0RAY8BAgqiACAWKzFalgwENgwB1AsEFCapBiA8Q0zUbByAUAlRwv+SdUmIoAAAAASUVORK5CYII=", "Military rucksack": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAvElEQVR4XmNgGAWjYIABI6n28/Fw/cen59OXbySZSZJikOV61nJ43Xzp6COSHMFEaghQG7AQYyChYEcHMPXERAfBKAAZZu+nBbfj/dsveN0sKMwDlz+46RpBR+B1ALrl5ABCjhjwNIDTAdTwPQiAog9fGiIqERKKd1wAOT3gAgMeBUSFADE+IRcMjRAAAVLTAbGhNuAhMOqA0RAY8BAgqiACAWKzFalgwENgwB1AsEFCapBiA8Q0zUbByAUAeSgva/BKvFYAAAAASUVORK5CYII="};
+const LOOT_RAR = [['COMMON', '#a8a8a0'], ['UNCOMMON', '#6fd05a'], ['RARE', '#4aa8ff'], ['EPIC', '#c86bff'], ['LEGENDARY', '#f0c040']];
+const LOOT_GOLD = ['Hunting rifle', 'Revolver', 'Kevlar vest', 'Military rucksack'];
+const LOOT = { on: false, cards: [], timers: [], later: [], walk: null };
+function lootToast(msg, ms) { if (LOOT.on) LOOT.later.push([msg, ms]); else scavToast(msg, ms); }
+function lootCards(res) {
+  if (res.cards) return res.cards.sort((a, b) => a.rar - b.rar);      // a supply crate brings its own
+  const c = [];
+  if (res.item && res.amt) c.push({ art: res.item, big: '+' + res.amt, name: res.item, rar: res.amt >= 4 ? 1 : 0 });
+  if (res.part) c.push({ art: res.part, big: '', name: res.part, rar: 1, tag: 'PART' });
+  if (res.note) c.push({ art: 'note', big: '', name: 'A note', rar: 2 });
+  if (res.gear) c.push({ art: res.gear.name, big: '', name: res.gear.name, rar: LOOT_GOLD.includes(res.gear.name) ? 4 : 3 });
+  if (!c.length) c.push({ art: null, big: '', name: res.picked >= 100 ? 'Picked clean' : 'Nothing here', rar: -1 });
+  return c.sort((a, b) => a.rar - b.rar);
+}
+const lootCardHtml = (c, i) => {
+  const r = LOOT_RAR[Math.max(0, c.rar)], art = c.art && LOOT_ART[c.art];
+  return `<div class="lcard r${c.rar}" style="--rc:${c.rar < 0 ? '#5a5650' : r[1]};animation-delay:${i * 90}ms"><div class="lbk"></div><div class="lfr">${art ? `<img src="${art}" alt="">` : '<div style="height:48px"></div>'}<b>${esc(c.big)}</b><span>${esc(c.name)}</span>${c.rar >= 0 ? `<i>${c.tag || r[0]}</i>` : ''}</div></div>`;
+};
+function lootBurst(card, n, dist) {                          // sparks off a card as it turns
+  for (let k = 0; k < n; k++) {
+    const sp = document.createElement('i'); sp.className = 'lsp'; card.appendChild(sp);
+    const a = k / n * Math.PI * 2 + Math.random() * .4, d = dist * (.7 + Math.random() * .5);
+    sp.animate([{ opacity: 1, transform: 'translate(0,0) scale(1.4)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.4)` }], { duration: 520 + Math.random() * 200, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+  }
+}
+// the big moment for EPIC and LEGENDARY: the card flies to the middle of the screen spinning, light rays turn behind it,
+// a ring and a spray of sparks go off as it lands face up, and the rarity slams in underneath
+function lootWalk(c, slot, done) {
+  const ui = $('playUI'), r = LOOT_RAR[c.rar], gold = c.rar === 4, box = document.createElement('div');
+  box.className = 'lwalk r' + c.rar; box.style.setProperty('--rc', r[1]);
+  box.innerHTML = `<div class="lrays"></div><div class="lglow"></div><div class="lring"></div>${'<i class="wsp"></i>'.repeat(gold ? 26 : 18)}<div class="lbig">${lootCardHtml(c, 0)}</div><div class="lbanner">${r[0]}</div><div class="lnm">${esc(c.name)}</div>`;
+  ui.appendChild(box); LOOT.walk = box; $('lootRev').classList.add('under');   // the row steps back while the big card has the stage
+  const big = box.querySelector('.lcard'), E = 'cubic-bezier(.2,.8,.2,1)', LAND = 950;
+  big.animate([{ transform: 'translateY(170px) rotateY(0deg) scale(.25)' }, { transform: 'translateY(-10px) rotateY(500deg) scale(1.12)', offset: .8 }, { transform: 'translateY(0) rotateY(540deg) scale(1)' }], { duration: LAND, easing: E, fill: 'forwards' });   // no opacity on the card itself: it would flatten the 3D and show the back
+  box.querySelector('.lbig').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+  box.querySelector('.lrays').animate([{ opacity: 0, transform: 'rotate(0deg) scale(.4)' }, { opacity: gold ? .95 : .75, transform: 'rotate(40deg) scale(1)', offset: .25 }, { opacity: gold ? .8 : .6, transform: 'rotate(200deg) scale(1.05)' }], { duration: 3200, fill: 'forwards' });
+  box.querySelector('.lglow').animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.3)', offset: .3 }, { opacity: .7, transform: 'scale(1)' }], { duration: 1400, delay: LAND - 300, fill: 'forwards' });
+  box.querySelector('.lring').animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: `scale(${gold ? 5 : 4})` }], { duration: 700, delay: LAND - 60, easing: 'ease-out', fill: 'forwards' });
+  box.querySelectorAll('.wsp').forEach((sp, k, all) => {
+    const a = k / all.length * Math.PI * 2 + Math.random() * .3, d = (gold ? 230 : 180) * (.6 + Math.random() * .6);
+    sp.animate([{ opacity: 1, transform: 'translate(0,0) rotate(0deg)' }, { opacity: 1, offset: .6 }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 40}px) rotate(${Math.random() * 360}deg)` }], { duration: 900 + Math.random() * 400, delay: LAND - 40, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+  });
+  box.querySelector('.lbanner').animate([{ opacity: 0, transform: 'scale(3)' }, { opacity: 1, transform: 'scale(.9)', offset: .7 }, { opacity: 1, transform: 'scale(1)' }], { duration: 380, delay: LAND + 120, easing: 'ease-in', fill: 'forwards' });
+  box.querySelector('.lnm').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, delay: LAND + 420, fill: 'forwards' });
+  LOOT.timers.push(setTimeout(() => { const e = PLAY.e || {}; sfx('rare', e.x, e.y); sfx('walkout', null, null, { gold }); SHAKE = Math.max(SHAKE, gold ? 9 : 6); HITSTOP = 4; }, LAND - 60));
+  LOOT.timers.push(setTimeout(() => {                         // back down into its place in the row
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
+    $('lootRev').classList.remove('under'); slot.style.visibility = ''; slot.classList.add('flip', 'pop'); lootBurst(slot, 10, 46);
+    setTimeout(() => { box.remove(); if (LOOT.walk === box) LOOT.walk = null; done && done(); }, 340);
+  }, LAND + 2100));
+}
+function lootReveal(res, p) {
+  lootEnd(true);
+  const el = $('lootRev'); if (!el) return;
+  const cards = lootCards(res), fast = !!res.infest;          // an infestation coming at the door: no ceremony
+  LOOT.on = true; LOOT.cards = cards; LOOT.later = [];
+  el.innerHTML = cards.map(lootCardHtml).join('');
+  el.hidden = false; el.classList.remove('out');
+  const els = [...el.children]; let t = fast ? 120 : 380 + cards.length * 90, endAt = 0;
+  els.forEach((card, i) => {
+    const c = cards[i], last = i === cards.length - 1, walk = !fast && last && c.rar >= 3;
+    if (walk) {                                              // the build-up: the card shakes and glows, the map dims, the sound swells
+      LOOT.timers.push(setTimeout(() => { card.classList.add('tease'); $('lootDim').classList.add('on'); sfx('riser', null, null, { gold: c.rar === 4 }); }, t));
+      t += 1100;
+      LOOT.timers.push(setTimeout(() => { card.classList.remove('tease'); card.style.visibility = 'hidden'; lootWalk(c, card); }, t));
+      endAt = t + 950 + 2100 + 900;
+      return;
+    }
+    LOOT.timers.push(setTimeout(() => {
+      card.classList.remove('tease'); card.classList.add('flip', 'pop');
+      const e = PLAY.e || p;
+      if (c.rar >= 1) lootBurst(card, c.rar === 2 ? 12 : 8, c.rar === 2 ? 44 : 34);
+      if (c.rar < 0) sfx('nothing', e.x, e.y); else if (c.rar === 2) sfx('paper', e.x, e.y); else if (c.rar === 1) sfx('part', e.x, e.y); else sfx('pop', e.x, e.y, { f: 523 * Math.pow(2, i / 6) });
+      sfx('flip', e.x, e.y);
+    }, t));
+    t += fast ? 150 : 430;
+    endAt = t + (fast ? 900 : 1300);
+  });
+  LOOT.timers.push(setTimeout(() => lootEnd(), endAt));
+}
+function lootSkip() {                                        // a tap: turn everything over now
+  if (!LOOT.on) return;
+  const els = [...$('lootRev').children]; if (els.every(c => c.classList.contains('flip'))) return lootEnd();
+  LOOT.timers.forEach(clearTimeout); LOOT.timers = [];
+  if (LOOT.walk) { LOOT.walk.remove(); LOOT.walk = null; } $('lootRev').classList.remove('under');
+  els.forEach(c => { c.classList.remove('tease'); c.style.visibility = ''; c.classList.add('flip'); });
+  if (LOOT.cards.some(c => c.rar >= 3)) sfx('rare'); else sfx('pop');
+  LOOT.timers.push(setTimeout(() => lootEnd(), 1400));
+}
+function lootEnd(now) {
+  LOOT.timers.forEach(clearTimeout); LOOT.timers = []; if (LOOT.walk) { LOOT.walk.remove(); LOOT.walk = null; }
+  const el = $('lootRev'), d = $('lootDim'); if (d) d.classList.remove('on');
+  if (el && !el.hidden) { if (now) { el.hidden = true; el.innerHTML = ''; } else { el.classList.add('out'); setTimeout(() => { if (!LOOT.on) { el.hidden = true; el.innerHTML = ''; } }, 420); } }
+  const later = LOOT.later; LOOT.on = false; LOOT.later = [];
+  later.forEach(([m, ms], i) => setTimeout(() => scavToast(m, ms), i * 200));
+}
+$('lootRev').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); lootSkip(); });
+// ---- every day (Day 47): the login reward and its streak, three challenges, the supply drop, the feed of big moments, gold
+// banners, and badges. The server decides all of it; this shows it. Never in a Reel.
+var DAILY = { me: null, drop: null, ch: [], login: [], feed: [], badges: {}, on: false, ids: new Set(), fallT: 0, q: [], busy: false, lines: [] };
+const BDG = {
+  regular: ['Regular', 'Showed up 7 days in a row', 2, ['.r.....r.', 'rrrrrrrrr', 'rrrrrrrrr', 'wwwwwwwww', 'wgwgwgwgw', 'wwwwwwwww', 'wgwgwgwrw', 'wwwwwwwww', '.........']],
+  lifer: ['Lifer', 'Showed up 30 days in a row', 3, ['..yyyyy..', '.y.....y.', 'y...w...y', 'y...w...y', 'y...www.y', 'y.......y', '.y.....y.', '..yyyyy..', '.........']],
+  slayer: ['Slayer', 'Put down 100 of the dead', 1, ['.........', '..wwwww..', '.wwwwwww.', '.wkkwkkw.', '.wkkwkkw.', '.wwwkwww.', '..wwwww..', '..wkwkw..', '.........']],
+  reaper: ['Reaper', 'Put down 1,000 of the dead', 3, ['...wwwww.', '..ww..bww', '.ww...b.w', '......b..', '.....b...', '.....b...', '....b....', '....b....', '...b.....']],
+  rampage: ['Legend', 'Hit a 12x kill streak', 3, ['....r....', '...rr....', '..rro.r..', '.rroo.rr.', '.rooyorr.', 'rrooyyorr', 'rooyyyoor', '.rooyyor.', '..rrrrr..']],
+  angler: ['Angler', 'Landed 25 fish', 1, ['.........', '....bb...', '..bbbbb.b', '.bkbbbbbb', 'bbbbbbbb.', '.bcccbbbb', '..ccccc.b', '....bb...', '.........']],
+  trophy: ['Trophy Catch', 'Landed a trophy-size fish', 2, ['.yyyyyyy.', 'yyyyyyyyy', 'y.yyyyy.y', 'yyyyyyyyy', '..yyyyy..', '...yyy...', '....y....', '...yyy...', '..ooooo..']],
+  shiny: ['Shiny', 'Landed a shiny fish (1 in 500)', 3, ['....c....', '....c....', '...ccc...', '..cwwwc..', 'cccwwwccc', '..cwwwc..', '...ccc...', '....c....', '....c....']],
+  hunter: ['Hunter', 'Brought home 10 animals', 2, ['...o.o...', '..oo.oo..', 'o.oo.oo.o', 'oo.....oo', 'oo.ooo.oo', '..ooooo..', '.ooooooo.', '.ooooooo.', '..oo.oo..']],
+  stag: ['White Stag', 'Brought down the white stag', 3, ['w.w...w.w', 'w.w...w.w', '.ww...ww.', '..ww.ww..', '...www...', '..wkwkw..', '...www...', '...www...', '....k....']],
+  scout: ['Scavenger', 'Searched 50 buildings', 1, ['..ggg....', '.g.c.g...', 'g.ccc.g..', 'g.ccc.g..', '.g.c.g...', '..gggo...', '.....oo..', '......oo.', '.......o.']],
+  crate: ['First There', 'Got to a supply crate first', 2, ['..rrrrr..', '.rrwwwrr.', 'rrrwwwrrr', 'g..g.g..g', '.g.g.g.g.', '..ooooo..', '..obobo..', '..ooooo..', '..obobo..']],
+  dutiful: ['Dutiful', 'Finished all three challenges 10 times', 2, ['.........', '........n', '.......nn', '......nn.', 'n....nn..', 'nn..nn...', '.nnnn....', '..nn.....', '.........']] };
+const BDG_COL = { r: '#d8402f', w: '#f2ece0', g: '#8f9498', y: '#f0c040', k: '#1a1612', o: '#c97a2a', b: '#8a6038', c: '#5fc8e8', n: '#6fd05a' }, BDG_RING = ['', '#b0763c', '#b9c2c8', '#f0c040'], BDG_IMG = {};
+BDG.angler[3] = BDG.angler[3].map(r => r.replace(/c/g, 'w').replace(/b/g, 'c'));
+function bdgImg(id) {
+  if (BDG_IMG[id]) return BDG_IMG[id]; const b = BDG[id]; if (!b) return '';
+  const [c, x] = mk(13, 13); P(x, 1, 0, BDG_RING[b[2]], 11, 13); P(x, 0, 1, BDG_RING[b[2]], 13, 11); P(x, 1, 1, '#231d17', 11, 11);
+  b[3].forEach((r, y) => [...r].forEach((k, X) => { if (BDG_COL[k]) P(x, X + 2, y + 2, BDG_COL[k]); }));
+  return (BDG_IMG[id] = c.toDataURL());
+}
+const bdgOf = name => { const d = DATA.survivors.find(s => s.name === name) || {}; return { ...(d.badges || {}), ...(DAILY.badges[name] || {}) }; };
+function bdgRow(name) {
+  if (!DAILY) return '';                               // the first roster is drawn before this part of the page has loaded
+  const l = Object.keys(bdgOf(name)).filter(k => BDG[k]).sort((a, b) => BDG[b][2] - BDG[a][2]);
+  return l.map(k => `<button type="button" class="bdg" data-b="${k}" title="${esc(BDG[k][0])}: ${esc(BDG[k][1])}" aria-label="${esc(BDG[k][0])}: ${esc(BDG[k][1])}"><img src="${bdgImg(k)}" alt=""></button>`).join('') + (l.length ? '<span class="bdgt" aria-live="polite"></span>' : '');
+}
+const bdgFill = () => document.querySelectorAll('[data-bdgs]').forEach(el => { const h = bdgRow(el.dataset.bdgs); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.bdg'); if (!b) return; ev.stopPropagation(); const d = BDG[b.dataset.b], t = b.parentNode.querySelector('.bdgt'); if (t) t.textContent = `${d[0]}: ${d[1]}`; }, true);
+// ---- what the server says
+function dayGot(D) {                                   // arrives with every status check
+  if (!D || D.day !== DATA.day || EPI.on) return;
+  const was = DAILY.drop, fresh = !DAILY.on; DAILY.on = true;
+  Object.assign(DAILY, { drop: D.drop, ch: D.ch || [], login: D.login || [], badges: D.badges || {} }); if (D.me || !ACCT.me) DAILY.me = D.me;
+  if (D.drop && D.drop.state === 'down' && was && was.state === 'wait') DAILY.fallT = performance.now();      // you were here to see it come down
+  feedGot(D.feed || [], fresh); bdgFill(); daySheet(); dayPills();
+}
+async function dayPoll() { try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r) dayGot(r.daily); } catch (err) {} }
+function dayResult(R) {                                // your own run or kills just moved something along
+  if (!R || !R.me) return; DAILY.me = R.me;
+  for (const id of R.done || []) { const c = DAILY.ch.find(x => x.id === id); if (c) banner({ k: 'ok', top: 'CHALLENGE DONE', big: c.t, sub: `+${c.pay.amt} ${c.pay.item.toLowerCase()} for the camp`, snd: 'part' }); }
+  if (R.part && (R.done || []).length) banner({ k: 'ok', top: 'ALL THREE DONE', big: R.part, sub: 'A part for your pouch. It\u2019s yours at the nightly.', img: LOOT_ART[R.part], snd: 'rare' });
+  dayBadges(R.newBadges); daySheet(); dayPills();
+}
+function dayBadges(l) { for (const id of l || []) if (BDG[id]) { if (ACCT.me) (DAILY.badges[ACCT.me] = DAILY.badges[ACCT.me] || {})[id] = DATA.day; banner({ k: 'gold', top: 'BADGE EARNED', big: BDG[id][0], sub: BDG[id][1], img: bdgImg(id), snd: 'rare' }); } bdgFill(); }
+// ---- the feed: other people's big moments slide in at the side; the really big ones cross the whole screen in gold
+function feedGot(list, fresh) {
+  let seen = 0; try { seen = +localStorage.getItem('oak-feed') || 0; } catch (e) {}
+  const now = Date.now(), add = list.filter(f => !DAILY.ids.has(f.id)); if (!add.length) return;
+  add.forEach(f => DAILY.ids.add(f.id));
+  DAILY.feed = [...add, ...DAILY.feed].sort((a, b) => b.at - a.at).slice(0, 20);
+  const gold = add.filter(f => f.b && f.at > seen && now - f.at < 864e5).sort((a, b) => a.at - b.at).slice(-2);     // missed one while you were away? you still see it, once
+  gold.forEach(f => banner({ k: 'gold', top: f.b, big: f.who, sub: f.s, snd: 'walkout', gold: 1 }));
+  if (!fresh) add.filter(f => !f.b && f.who !== ACCT.me).slice(0, 4).reverse().forEach(feedLine);
+  if (!fresh && add.some(f => f.id[0] === 'd')) dayPoll();      // the crate: go and find out where
+  try { localStorage.setItem('oak-feed', String(Math.max(seen, ...add.map(f => f.at)))); } catch (e) {}
+  daySheet();
+}
+const feedTxt = f => (f.who ? `<b>${esc(f.who)}</b> ` : '') + esc(f.s);
+function feedLine(f) {
+  const el = $('feedBox'); if (!el || EPI.on) return;
+  const d = document.createElement('div'); d.innerHTML = feedTxt(f); el.appendChild(d); while (el.children.length > 3) el.firstChild.remove();
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 500); }, 6500);
+}
+function banner(b) { if (EPI.on) return; DAILY.q.push(b); bannerNext(); }
+function bannerNext() {
+  if (DAILY.busy || !DAILY.q.length) return;
+  if (LOOT.on) { setTimeout(bannerNext, 600); return; }        // one show at a time
+  const b = DAILY.q.shift(), el = $('goldBan'); DAILY.busy = true;
+  el.className = 'goldban ' + b.k; el.innerHTML = `<div class="gb-in">${b.img ? `<img src="${b.img}" alt="">` : ''}<div><i>${esc(b.top)}</i><b>${esc(b.big)}</b><span>${esc(b.sub)}</span></div></div>`;
+  void el.offsetWidth; el.classList.add('on'); sfx(b.snd, null, null, { gold: b.gold });
+  setTimeout(() => { el.classList.remove('on'); setTimeout(() => { DAILY.busy = false; bannerNext(); }, 450); }, b.k === 'gold' ? 4200 : 3000);
+}
+// ---- the Today sheet on the camp board
+const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'now' : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`; };
+const LOGIN_TXT = ['Can of beans', '2 water', '2 scrap', '4 rounds', 'A part', 'Medicine', 'Rare part'], LOGIN_ART = ['Food', 'Water', 'Scrap', 'Ammo', 'Duct tape', 'Medicine', 'Springs'];
+function daySheet() {
+  const el = $('dayBody'); if (!el || DAILY.claiming) return;
+  if (!DAILY.on) { el.innerHTML = '<p class="hand">Reading the board\u2026</p>'; return; }
+  const me = DAILY.me, at = me ? (me.next - 1) % 7 : 0, D = DAILY.drop || {};
+  const boxes = LOGIN_TXT.map((t, i) => { const got = me && (i < at || (i === at && me.claimed)), now = me && i === at && !me.claimed;
+    return `<${now ? 'button type="button" id="dayClaim"' : 'div'} class="dbox${got ? ' got' : ''}${now ? ' now' : ''}${i === 6 ? ' big' : ''}"><small>Day ${me ? me.next - at + i : i + 1}</small><img src="${LOOT_ART[LOGIN_ART[i]]}" alt=""><span>${now ? 'CLAIM' : t}</span></${now ? 'button' : 'div'}>`; }).join('');
+  const chs = DAILY.ch.map(c => { const v = me ? me.prog[c.id] || 0 : 0, ok = me && me.done.includes(c.id);
+    return `<li class="${ok ? 'ok' : ''}"><i class="ck"></i><div><b>${esc(c.t)}</b><div class="bar"><em style="width:${Math.round((ok ? 1 : v / c.n) * 100)}%"></em></div></div><span>${ok ? 'Done' : `${v}/${c.n}`}<small>+${c.pay.amt} ${esc(c.pay.item.toLowerCase())}</small></span></li>`; }).join('');
+  const drop = D.state === 'down' ? `<p class="dropn hot"><b>A crate is down near ${esc(D.near)}.</b> Look for the red smoke. First one there gets it. <button type="button" class="dlink" id="dayFly">Show me</button></p>`
+    : D.state === 'open' ? `<p class="dropn"><b>${esc(D.by)}</b> got to today's crate first, near ${esc(D.near)}. Another one comes down tomorrow.</p>`
+    : `<p class="dropn">Nothing yet. One crate comes down each day, some time between 10 AM and 9 PM camp time. Watch for red smoke.</p>`;
+  el.innerHTML = `<h4>Showing up${me && me.streak ? ` <em>${me.streak}-day streak</em>` : ''}</h4><div class="dstrip">${boxes}</div><div id="dayPrize"></div>
+    ${me ? `<p class="hand key">${me.claimed ? 'Got today\u2019s. The next one opens after the nightly.' : 'Tap today\u2019s box.'} Miss a game day and the streak starts over.</p>` : '<p class="hand key">Rewards and challenges need your own survivor link. DM @surviveoakhaven for yours.</p>'}
+    <h4>Today's three</h4><ul class="dch">${chs}</ul><p class="hand key">${me && me.full ? `All three done. ${typeof me.full === 'string' ? esc(me.full) + ' goes in your parts pouch at the nightly.' : ''}` : 'Finish all three and a part for Hudson\u2019s workbench is yours. Finds count once you\u2019re back in the yard.'}</p>
+    <h4>Supply drop</h4>${drop}
+    <h4>Big moments</h4>${DAILY.feed.length ? `<ul class="dfeed">${DAILY.feed.slice(0, 12).map(f => `<li${f.b ? ' class="g"' : ''}><span>${feedTxt(f)}</span><small>${ago(f.at)}</small></li>`).join('')}</ul>` : '<p class="hand">Quiet so far.</p>'}`;
+  const c = $('dayClaim'); if (c) c.onclick = dayClaim;
+  const fl = $('dayFly'); if (fl) fl.onclick = () => { closeBoard(); dropFly(); };
+}
+async function dayClaim() {
+  const b = $('dayClaim'); if (!b || DAILY.claiming || !ACCT.key) return; DAILY.claiming = true; b.disabled = true;
+  sfx('riser', null, null, {}); b.classList.add('shake');
+  let r = null; try { r = await scavCall('/checkin', { survivor: ACCT.me, key: ACCT.key }); } catch (err) {}
+  await new Promise(z => setTimeout(z, 700));
+  if (!r || r.error) { DAILY.claiming = false; if (r && r.me) DAILY.me = r.me; daySheet(); dayPills(); const p = $('dayPrize'); if (p) p.innerHTML = `<p class="hand">${esc((r && r.error) || 'Couldn\u2019t reach the camp. Try again in a minute.')}</p>`; return; }
+  const g = r.got, rare = g.part ? (r.streak % 7 === 0 ? 3 : 1) : r.streak % 7 === 6 ? 2 : 0;
+  $('dayPrize').innerHTML = lootCardHtml({ art: g.part || g.item, big: g.amt ? '+' + g.amt : '', name: g.part || (r.streak % 7 === 1 ? 'Beans' : g.item), rar: rare, tag: g.part ? 'YOURS' : 'FOR CAMP' }, 0);
+  const card = $('dayPrize').firstChild; b.classList.remove('shake', 'now'); b.classList.add('got'); b.querySelector('span').textContent = LOGIN_TXT[(r.streak - 1) % 7];
+  setTimeout(() => { card.classList.add('flip', 'pop'); lootBurst(card, rare >= 3 ? 20 : 12, 60); sfx('flip'); sfx(rare >= 3 ? 'rare' : 'part'); }, 380);
+  setTimeout(() => { DAILY.claiming = false; DAILY.me = r.me; daySheet(); dayPills(); dayBadges(r.newBadges); }, 3000);
+}
+// ---- the two buttons over the map: today's reward, and a crate on the ground
+function dayPills() {
+  const a = $('dayPill'), b = $('dropPill'), dot = $('dayDot'), due = !!(ACCT.me && DAILY.me && !DAILY.me.claimed);
+  if (a) { a.hidden = !due || EPI.on; if (due) a.textContent = `Day ${DAILY.me.next} reward`; } if (dot) dot.hidden = !due;
+  const D = DAILY.drop, down = !!(D && D.state === 'down'); if (b) { b.hidden = !down || EPI.on; if (down) b.textContent = `Supply crate near ${D.near}`; }
+}
+function dropFly() { const D = DAILY.drop; if (!D || D.x == null || PLAY.on) return; selected = null; follow = false; setZoom(Math.max(0, ZOOMS.length - 2), D.x, D.y); centerOn(D.x, D.y); }
+$('dayPill').addEventListener('click', () => openBoard('today'));
+$('dropPill').addEventListener('click', () => { if (PLAY.on) scavToast(`Follow the red arrow: ${DAILY.drop.near}.`); else dropFly(); });
+// ---- the crate itself: a parachute on the way down, then red smoke until somebody opens it
+const dropDown = () => !EPI.on && DAILY.drop && DAILY.drop.state === 'down' ? DAILY.drop : null;
+const dropNear = e => { const D = dropDown(); return !!D && !DAILY.opening && dropFall() >= 1 && Math.hypot(e.x - D.x, e.y - D.y) < 15; };
+const dropFall = () => DAILY.fallT ? Math.min(1, (performance.now() - DAILY.fallT) / 7000) : 1;
+function dropDraw(inView) {
+  const D = dropDown(); if (!D || !inView(D.x, D.y, 130)) return;
+  const k = dropFall(), x = D.x, y = Math.round(D.y - (1 - k) * 120), sway = k < 1 ? Math.round(Math.sin(k * 16) * 3) : 0, X = x + sway;
+  P(f, x - 6, D.y + 1, `rgba(0,0,0,${(.15 + .25 * k).toFixed(2)})`, 13, 2);
+  P(f, X - 7, y - 10, '#1a1410', 15, 12); P(f, X - 6, y - 9, '#5d6b3a', 13, 10); P(f, X - 6, y - 9, '#7d8c50', 13, 2); P(f, X - 6, y - 5, '#46512b', 13, 1); P(f, X - 1, y - 9, '#c9b98a', 3, 10); P(f, X - 6, y - 1, '#39431f', 13, 2);
+  P(f, X - 5, y - 4, '#e9e2cc', 3, 1); P(f, X + 3, y - 4, '#e9e2cc', 3, 1);
+  if (k < 1) {                                          // the chute
+    for (let i = -10; i <= 10; i++) { const h = Math.round(Math.sqrt(100 - i * i) * .8); P(f, X + i, y - 26 - h, (i + 20) % 6 < 3 ? '#d8402f' : '#efe6d2', 1, h + 1); }
+    for (let j = 0; j < 14; j++) { P(f, X - 10 + Math.round(j * .4), y - 25 + j, '#cfc6b0'); P(f, X + 10 - Math.round(j * .4), y - 25 + j, '#cfc6b0'); }
+  } else {                                              // cords and silk on the ground beside it
+    P(f, x + 8, D.y - 2, '#d8402f', 7, 3); P(f, x + 10, D.y - 3, '#efe6d2', 4, 2); P(f, x + 13, D.y, '#d8402f', 4, 2);
+  }
+}
+function dropSmoke(inView) {                            // over the people: the smoke, and the arrow that points the way while you play
+  const D = dropDown(); if (!D) return;
+  const t = performance.now() / 1000;
+  if (dropFall() >= 1 && inView(D.x, D.y, 130)) for (let i = 0; i < 26; i++) {
+    const k = fract(t * .16 + i / 26), w = 2 + Math.round(k * 7), sx = D.x - 9 + Math.round(Math.sin(i * 2.4 + t * .7) * (1 + k * 7) + k * 10), sy = Math.round(D.y - 3 - k * 74);
+    P(f, sx - (w >> 1), sy - (w >> 1), k < .25 ? `rgba(255,96,66,${(.85 - k).toFixed(2)})` : `rgba(206,62,50,${(.7 * (1 - k)).toFixed(2)})`, w, w);
+  }
+  if (PLAY.on && PLAY.e && !PLAY.e.hidden && !PLAY.down) {
+    const e = PLAY.e, dx = D.x - e.x, dy = D.y - e.y, d = Math.hypot(dx, dy); if (d < 70) return;
+    const ux = dx / d, uy = dy / d, r = 23 + Math.sin(t * 5) * 1.5, ax = e.x + ux * r, ay = e.y - 6 + uy * r;
+    for (let j = 0; j < 7; j++) for (let s = -j; s <= j; s++) P(f, Math.round(ax - ux * j - uy * s * .8), Math.round(ay - uy * j + ux * s * .8), j === 6 || Math.abs(s) === j ? '#3a0f0a' : '#ff5a3c');
+  }
+}
+async function dropOpen() {
+  const D = dropDown(), e = PLAY.e; if (!D || !e || DAILY.opening) return;
+  if (!(ACCT.key && ACCT.me && ACCT.me === e.d.name)) { scavToast('Only your own survivor can open it. DM @surviveoakhaven for your link.', 3600); return; }
+  DAILY.opening = true; scavToast('Prying it open\u2026', 1800); sfx('hit', e.x, e.y); setTimeout(() => sfx('hit', e.x, e.y), 450); setTimeout(() => sfx('kill', e.x, e.y), 950);
+  PLAY.loud = { x: D.x, y: D.y, until: performance.now() + 4000, reach: 110 }; PLAY.noise = { x: D.x, y: D.y }; PLAY.reach = Math.max(PLAY.reach, 110);
+  let r = null; const w = new Promise(z => setTimeout(z, 1100)); try { r = await scavCall('/drop', { survivor: ACCT.me, key: ACCT.key }); } catch (err) {} await w; DAILY.opening = false;
+  if (r && r.drop) { DAILY.drop = r.drop; dayPills(); daySheet(); }
+  if (!r || !r.ok) { scavToast((r && r.error) || 'Couldn\u2019t reach the camp. Try again.', 3600); return; }
+  lootReveal({ cards: [...r.items.map(([item, amt]) => ({ art: item, big: '+' + amt, name: item, rar: item === 'Medicine' ? 2 : amt >= 4 ? 1 : 0, tag: 'FOR CAMP' })), ...r.parts.map(p => ({ art: p, big: '', name: p, rar: 2, tag: 'YOURS' })), ...(r.gear ? [{ art: r.gear.name, big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, D);
+  lootToast(`You got there first. The supplies go to the Cache, and ${r.gear ? `the ${r.gear.name.toLowerCase()} and the parts are` : 'the parts are'} yours at the nightly.`, 5200);
+  dayBadges(r.newBadges);
+}
+bdgFill();
+setInterval(() => { if (DAILY.on && !document.hidden && CB.open && CB.sheet === 'today') daySheet(); }, 60000);
+
 function scavShow(p, res) {
   const run = SCAV.run; if (!run) return;
   if (res.item && res.amt) run.finds.push([res.item, res.amt]);
-  sfxLoot(res, p);
-  SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : res.picked >= 100 ? 'PICKED CLEAN' : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
+  lootReveal(res, p);
   if (res.part) {                                  // a part for Hudson's workbench: it takes a slot in your arms
     (run.parts = run.parts || []).push(res.part);
-    SCAV.floats.push({ x: p.x, y: p.y - (res.gear ? 46 : 36), s: `PART: ${res.part.toUpperCase()}`, col: '#9ad8ff', life: 170 });
-    if (!PLAY.partTold) { PLAY.partTold = true; scavToast(`A part for Hudson's workbench: ${res.part.toLowerCase()}. It takes a slot in your arms. Get it home and it goes in your parts pouch.`, 4600); }
+    if (!PLAY.partTold) { PLAY.partTold = true; lootToast(`A part for Hudson's workbench: ${res.part.toLowerCase()}. It takes a slot in your arms. Get it home and it goes in your parts pouch.`, 4600); }
   }
   if (res.gear) {                                  // a rare find: real gear for this survivor, once it's home
     run.gear = res.gear;
-    SCAV.floats.push({ x: p.x, y: p.y - 26, s: `RARE: ${res.gear.name.toUpperCase()}`, col: '#ff9a3c', life: 170 });
     if (res.gear.kind === 'pack') { const pe = PLAY.e; if (pe) pe.look = { ...pe.look, pack: Math.max(pe.look.pack || 0, res.gear.carry || 4) }; }
-    scavToast(res.gear.kind === 'pack' ? `Found a ${res.gear.name.toLowerCase()}! You can carry ${res.gear.carry || 4} finds now. Get it home and it's ${PLAY.e.d.name}'s for good.`
+    lootToast(res.gear.kind === 'pack' ? `Found a ${res.gear.name.toLowerCase()}! You can carry ${res.gear.carry || 4} finds now. Get it home and it's ${PLAY.e.d.name}'s for good.`
       : `Rare find: a ${res.gear.name.toLowerCase()}! Get it home and it goes on ${PLAY.e.d.name}'s card for good.`, 4800);
   }
   if (res.infest) infestBurst(p, res.infest === 'found');
   if (res.note) {                                  // one of the townspeople's notes
     run.note = res.note;
-    SCAV.floats.push({ x: p.x, y: p.y - (res.gear ? 36 : 26), s: 'FOUND A NOTE', col: '#cfe3ff', life: 170 });
-    scavToast(`You found ${res.note.what}. Get it home and it goes up on the Found Notes page tomorrow, with your name on it.`, 5200);
+    lootToast(`You found ${res.note.what}. Get it home and it goes up on the Found Notes page tomorrow, with your name on it.`, 5200);
   }
-  if (armsFull()) scavToast(scavFullMsg());   // empty-handed searches don't fill your arms
+  if (armsFull()) lootToast(scavFullMsg());   // empty-handed searches don't fill your arms
   scavHud();
 }
 function scavStep(e, moving) {
@@ -7166,9 +7526,11 @@ function scavStep(e, moving) {
         scavRoll(S.p).then(r => { S.res = r; });
       }
     } else if (S.phase === 'search') {
-      if (performance.now() - S.t0 > PLAY.T.search && S.res) { e.hidden = false; e.x = dx; e.y = dy + 1; S.phase = 'out'; }
+      const el = performance.now() - S.t0;
+      if (S.res && !S.shown && el > PLAY.T.search * .35) { S.shown = true; scavShow(S.p, S.res); }   // the finds come out as cards while they're still inside
+      if (S.shown && el > PLAY.T.search && (!LOOT.on || S.res.infest)) { e.hidden = false; e.x = dx; e.y = dy + 1; S.phase = 'out'; }
     } else if (moveToward(e, S.p.x, S.p.y + 2, .55)) {   // back out the door, into whatever heard you
-      SCAV.srch = null; scavShow(S.p, S.res);
+      SCAV.srch = null; if (!S.shown) scavShow(S.p, S.res);
       setTimeout(() => { if (!SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
     }
   }
@@ -7207,6 +7569,7 @@ function cbSheet(key) {
   document.querySelectorAll('#cboard .tickets button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sheet === key)));
   document.querySelectorAll('#cbSheet > [data-sheet]').forEach(d => d.hidden = d.dataset.sheet !== key);
   $('cbSheet').scrollTop = 0; CB.sheet = key;
+  if (key === 'today') { daySheet(); dayPoll(); }
   if (key === 'swaps' && typeof swLoad === 'function') swLoad();
   if (key === 'kills' && typeof killLoad === 'function') killLoad();
   if (key === 'stock' && typeof scavLeftLoad === 'function') scavLeftLoad();
@@ -7230,6 +7593,7 @@ const PROPS = [
   { k: 'map', lbl: 'LOOK', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - 424, e.y - 474) < 7, open: () => govOpen('map') },
   { k: 'mirror', lbl: 'LOOK', near: e => inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - MIRROR_AT[0], e.y - (MIRROR_AT[1] + 2)) < 8, open: () => lookOpen() },
   { k: 'gen', lbl: 'CHECK', near: e => inFence(e.x, e.y) && Math.hypot(e.x - 404, e.y - 497) < 9, open: () => govOpen('gen') },
+  { k: 'crate', lbl: 'OPEN', near: e => dropNear(e), open: () => dropOpen() },
   { k: 'tracks', lbl: 'TRACKS', near: e => !!huntTrackNear(e), open: () => huntRead() },
   { k: 'dress', lbl: 'DRESS', near: e => huntBodyNear(e), open: () => huntDress() },
   { k: 'bench', lbl: 'USE', near: e => hasFeature('workshop') && inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - 442, e.y - 510) < 11, open: () => benchOpen() }];
@@ -7990,7 +8354,7 @@ function scavLive(camp) {
 }
 async function scavLivePoll() {
   if (document.hidden) return;
-  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day === DATA.day) { scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; } } catch (err) {}
+  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day === DATA.day) { scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
   try {
     const ws = Math.floor((DATA.day - 1) / 7) * 7 + 1, days = [...Array(DATA.day - ws + 1)].map((_, i) => DATA.day - i).filter(d => d >= 31);
     SCAV.week = [ws, ws + 6];
@@ -8004,21 +8368,25 @@ async function scavLivePoll() {
 // and sends the count to the server every so often. The server keeps today's and all-time totals; the board shows the leaders.
 const KILLS = { n: 0, today: null, busy: false, board: null };
 function killMine() { return !!(PLAY.on && PLAY.e && ACCT.key && ACCT.me && ACCT.me === PLAY.e.d.name); }
-function killAdd(z) { if (PLAY.on) sfxCombo(z); if (!killMine()) return; KILLS.n++; if (KILLS.today != null) KILLS.today++; killHud(); }
+function killAdd(z, hand) { if (PLAY.on) sfxCombo(z); if (!killMine()) return; KILLS.n++; if (hand) KILLS.m = (KILLS.m || 0) + 1; killDaily(); if (KILLS.today != null) KILLS.today++; killHud(); }
 function killHud() {
   const el = $('pKills'); if (!el) return;
   const on = killMine(); el.hidden = !on;
   if (on) el.textContent = `🧟 ${KILLS.today != null ? KILLS.today : KILLS.n} today`;
 }
+function killDaily() {                              // the kill that finishes today's fight challenge goes in right away, so you hear about it
+  const c = DAILY.ch[0], me = DAILY.me; if (!c || !me || me.done.includes('fight') || c.k === 'best') return;
+  if ((me.prog.fight || 0) + (c.k === 'melee' ? KILLS.m || 0 : c.k === 'nkills' && !isNight() ? 0 : KILLS.n) >= c.n) setTimeout(() => killFlush(), 50);
+}
 async function killFlush(keep) {
   if ((!KILLS.n && !(STREAK.best > (KILLS.sentBest || 0))) || KILLS.busy || !ACCT.key || !ACCT.me) return;
   KILLS.sentBest = Math.max(KILLS.sentBest || 0, STREAK.best || 0);
-  const n = Math.min(KILLS.n, 80); KILLS.busy = true; KILLS.n -= n;
+  const n = Math.min(KILLS.n, 80), hm = Math.min(KILLS.m || 0, n); KILLS.busy = true; KILLS.n -= n; KILLS.m = (KILLS.m || 0) - hm;
   try {
-    const r = await fetch(SCAV_API + '/kills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ survivor: ACCT.me, key: ACCT.key, n, best: Math.max(KILLS.best || 0, STREAK.best || 0) }), keepalive: !!keep }).then(x => x.json());
-    if (r && r.today != null) { KILLS.today = r.today + KILLS.n; killHud(); }
-    else if (!(r && r.why === 'owned')) KILLS.n += n;            // the server didn't take them: try again later
-  } catch (err) { KILLS.n += n; }
+    const r = await fetch(SCAV_API + '/kills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ survivor: ACCT.me, key: ACCT.key, n, melee: hm, best: Math.max(KILLS.best || 0, STREAK.best || 0) }), keepalive: !!keep }).then(x => x.json());
+    if (r && r.today != null) { KILLS.today = r.today + KILLS.n; killHud(); dayResult(r.daily); }
+    else if (!(r && r.why === 'owned')) { KILLS.n += n; KILLS.m += hm; }           // the server didn't take them: try again later
+  } catch (err) { KILLS.n += n; KILLS.m += hm; }
   KILLS.busy = false;
 }
 async function killLoad() {
