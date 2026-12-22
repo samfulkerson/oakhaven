@@ -5522,6 +5522,13 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   if (PERF) PERF.t0 = performance.now();
   const A = layer('alb', VW, VH); A.x.clearRect(0, 0, VW, VH); A.x.drawImage(F, 0, 0, VW, VH, 0, 0, VW, VH);
   const M = layer('mask', VW, VH); M.x.clearRect(0, 0, VW, VH); M.x.drawImage(MASK, VX, VY, VW, VH, 0, 0, VW, VH);
+  M.x.globalCompositeOperation = 'destination-out'; M.x.setTransform(1, 0, 0, 1, -VX, -VY);   // anyone over the water (out on a pier or a dock) isn't water: the ripples stay under them
+  for (const a of [...people, ...zombies]) {
+    if (a.hidden || a.dying || !inView(a.x, a.y, 20) || !isWater(Math.round(a.x), Math.round(a.y) - 4) && !isWater(Math.round(a.x), Math.round(a.y) + 2)) continue;
+    const sc = a.brute ? BRUTE_SC : 1, img = sprite(a.look, poseOf(a)), w = Math.round(GW * sc), hh = Math.round(GH * sc);
+    M.x.save(); M.x.translate(Math.round(a.x), Math.round(a.y)); if (a.flip) M.x.scale(-1, 1); M.x.drawImage(img, 0, 0, img.width, img.height, -Math.floor(w / 2) - 1, -hh, w + 2, hh + 2); M.x.restore();
+  }
+  M.x.globalCompositeOperation = 'source-over'; M.x.setTransform(1, 0, 0, 1, 0, 0);
   if (PERF) PERF.st.a += performance.now() - PERF.t0, PERF.t0 = performance.now();
   // emissive
   const E = layer('emit', VW, VH); E.x.setTransform(1, 0, 0, 1, 0, 0); E.x.clearRect(0, 0, VW, VH); E.x.setTransform(1, 0, 0, 1, -VX, -VY); drawEmissive(E.x, dark, inView, 'all');
