@@ -121,6 +121,36 @@
       "name": "pistol3",
       "seconds": 1.0,
       "text": "Close-range pistol gunshot, loud punchy pop with crisp high-end transient, brief outdoor echo in a city street, single shot only"
+    },
+    {
+      "name": "step_street",
+      "seconds": 4.0,
+      "text": "One person walking at a steady pace, boots on an asphalt street, about 7 separate distinct footsteps with clear gaps between them, close and dry, no background, no music, no voice"
+    },
+    {
+      "name": "step_grass",
+      "seconds": 4.0,
+      "text": "One person walking at a steady pace, boots on soft grass and dirt, about 7 separate distinct footsteps with clear gaps between them, close and dry, no background, no music, no voice"
+    },
+    {
+      "name": "step_wood",
+      "seconds": 4.0,
+      "text": "One person walking at a steady pace, boots on old wooden floorboards and a wooden dock, about 7 separate distinct footsteps with clear gaps between them, close and dry, no background, no music, no voice"
+    },
+    {
+      "name": "step_snow",
+      "seconds": 4.0,
+      "text": "One person walking at a steady pace, boots crunching in fresh snow, about 7 separate distinct footsteps with clear gaps between them, close and dry, no background, no music, no voice"
+    },
+    {
+      "name": "step_gravel",
+      "seconds": 4.0,
+      "text": "One person walking at a steady pace, boots on a loose gravel road, about 7 separate distinct footsteps with clear gaps between them, close and dry, no background, no music, no voice"
+    },
+    {
+      "name": "step_wet",
+      "seconds": 4.0,
+      "text": "One person walking at a steady pace, boots splashing on a wet street with shallow puddles, about 7 separate distinct footsteps with clear gaps between them, close and dry, no background, no music, no voice"
     }
   ]
 }
