@@ -3587,7 +3587,39 @@ const HAIR = ['#2a1d14', '#5a3a22', '#141210', '#a8743a', '#7d7d7d', '#7a3a22'];
 const JACKET = ['#5b6b3a', '#6e4a33', '#3f5466', '#7a3b33', '#55525a', '#8a7a4a', '#3d4a3c', '#6a5a7a'];
 const PANTS = ['#2f3540', '#3a3328', '#47402f', '#2b2b2b', '#3b3f2c'];
 const ZSKIN = ['#7d9268', '#6f8a6a', '#8b9a74'];
-const ZCLOTH = ['#4a4a44', '#53473c', '#3c4652', '#4d3b36', '#5a6a7a', '#3a4a3a'];
+const ZCLOTH = ['#4a4a44', '#53473c', '#3c4652', '#4d3b36', '#5a6a7a', '#3a4a3a', '#6a4a5a', '#7a6a3a', '#6a3a34', '#5a6a4a', '#8a8070', '#3a3a5a', '#7a5a3a', '#4a5a6a'];   // faded street clothes
+// what they were wearing when it happened: the dead near a place often worked there
+const ZOUT = { scrubs: { j: '#4f8a86', p: '#4f8a86' }, coat: { j: '#d6d4ca', p: '#3a3f4a' }, army: { j: '#4d5a34', p: '#4a5236', h: '#3c4728' },
+  fire: { j: '#3a3226', p: '#3a3226', h: '#c9a22a', s: '#d9c84a' }, cop: { j: '#26324a', p: '#26324a', h: '#1c2232', b: '#d9b84a' },
+  inmate: { j: '#c8662a', p: '#c8662a' }, farm: { j: '#7a2e26', p: '#3f5a7a', o: 1 }, chef: { j: '#d8d3c8', p: '#2b2b2b' } };
+const ZOUT_AT = [['hospital', ['scrubs', 'coat', 'scrubs']], ['checkpoint', ['army']], ['surplus', ['army']], ['fort', ['army']], ['fortwall', ['army']],
+  ['firestation', ['fire']], ['police', ['cop']], ['prison', ['inmate']], ['farm', ['farm']], ['diner', ['chef']]];
+function zOutfit(z) {                                  // set once, from where they first turn up
+  const L = z.look; if (!L || z.ztype || L.out != null) return;
+  L.out = '';
+  if (L.orl == null || L.orl > .62) return;
+  let best = null, bd = 130;
+  for (const [k, outs] of ZOUT_AT) { const q = POIS[k]; if (!q || !q.door) continue; const d = Math.hypot(q.door[0] - z.x, q.door[1] - z.y); if (d < bd) { bd = d; best = outs; } }
+  if (best) L.out = best[Math.min(best.length - 1, L.orl / .62 * best.length | 0)];
+}
+// torn clothes, skin showing through; now and then an arm gone at the shoulder
+function zDress(g, look, v) {
+  const at = (c, r) => (g[r + OY] || [])[c + OX], put = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; };
+  const O = ZOUT[look.out], J = O ? O.j : look.jacket, Pn = O ? O.p : look.pants, back = v === 'n' || v === 'ne';
+  if (O && O.s) for (let c = 0; c <= 6; c++) if (at(c, 7) === J) put(c, 7, O.s);                 // the reflective stripe on a turnout coat
+  if (O && O.b && !back && at(2, 5) === J) put(2, 5, O.b);                                       // a badge
+  if (O && O.o) { for (let r = 6; r <= 7; r++) for (let c = 2; c <= 4; c++) if (at(c, r) === J) put(c, r, Pn); if (at(2, 5) === J) put(2, 5, Pn); if (at(4, 5) === J) put(4, 5, Pn); }   // overalls
+  if (look.arm) { let first = true; for (let r = 5; r <= 6; r++) for (let c = 4; c <= 7; c++) if (at(c, r) === look.skin) { if (first && r === 5 && c === 4) { put(c, r, '#4a1a14'); first = false; } else put(c, r, null); } }
+  if (look.tear) {
+    const cells = [];
+    for (let r = 5; r <= 10; r++) for (let c = 0; c <= 6; c++) { const k = at(c, r); if (k === J || k === Pn) cells.push([c, r, k]); }
+    const n = Math.min(cells.length, 2 + look.tear % 3);
+    for (let i = 0; i < n; i++) {
+      const [c, r, k] = cells[hash2(look.tear, i, 41) * cells.length | 0];
+      put(c, r, i === 0 ? look.skin : i === 1 && look.tear % 4 === 0 ? '#3a1414' : i % 2 ? darken(k) : look.skin);
+    }
+  }
+}
 // kinds of dead, unlocked as the story reaches them (data.json "zombie_types"); walkers use the random looks above
 // each type's picture; `w` holds the rows that change on the second step of its walk, so its legs move
 const ZT = {
@@ -3618,7 +3650,8 @@ function gearLook(d) {
 }
 function lookFor(seed, role, zombie) {
   const r = rngOf(strHash(seed));
-  if (zombie) return { zombie: 1, skin: pick(r, ZSKIN), hair: pick(r, ['#2a2520', '#4a3a2a', '#5f5a50']), jacket: pick(r, ZCLOTH), pants: pick(r, PANTS) };
+  if (zombie) { const L = { zombie: 1, skin: pick(r, ZSKIN), hair: pick(r, ['#2a2520', '#4a3a2a', '#5f5a50']), jacket: pick(r, ZCLOTH), pants: pick(r, PANTS) };
+    L.tear = r() < .65 ? 1 + (r() * 997 | 0) : 0; L.arm = r() < .14 ? 1 : 0; L.orl = r(); return L; }
   return { skin: pick(r, SKIN), hair: pick(r, HAIR), jacket: pick(r, JACKET), pants: pick(r, PANTS), role: role || '' };
 }
 const ROLE_AS = { EMT: 'Medic' };     // roles that look and work like another: an EMT is a medic in the field
@@ -3647,7 +3680,7 @@ function lookExtras(g, look, v, hair, skin) {
   }
 }
 function spriteFront(look, pose) {   // the front picture; sprite() below turns it to face the way they're going
-  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.buzz ? 'bz' : '', look.hat || '', look.hatc || '', look.glasses ? 'gl' : '', look.custom ? (look.jobfit ? 'jf' : 'cu') : '', look.weapon || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.px ? JSON.stringify(look.px) : '', pose].join('|');
+  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.buzz ? 'bz' : '', look.hat || '', look.hatc || '', look.glasses ? 'gl' : '', look.custom ? (look.jobfit ? 'jf' : 'cu') : '', look.weapon || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.px ? JSON.stringify(look.px) : '', look.tear || '', look.arm || '', look.out || '', pose].join('|');
   if (CACHE.has(key)) return CACHE.get(key);
   const g = Array.from({ length: GH }, () => Array(GW).fill(null));
   const set = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; };
@@ -3656,7 +3689,8 @@ function spriteFront(look, pose) {   // the front picture; sprite() below turns 
   if (role === 'Medic' || role === 'Chef') jacket = '#d8d3c8';
   if (role === 'Scout') { jacket = '#4d5a34'; hair = '#4d5a34'; }
   if (role === 'Decoy') jacket = '#c0392e';                    // a red track jacket you can see from three blocks away
-  const map = { h: hair, s: look.skin, e: '#1a1412', j: jacket, p: look.pants, b: '#231c16', g: look.skin, r: '#3a1010' };
+  const zo = look.zombie && !look.ztype && ZOUT[look.out]; if (zo) { jacket = zo.j; if (zo.h) hair = zo.h; }
+  const map = { h: hair, s: look.skin, e: '#1a1412', j: jacket, p: zo ? zo.p : look.pants, b: '#231c16', g: look.skin, r: '#3a1010' };
   if (look.ztype && ZT[look.ztype]) { const t = ZT[look.ztype]; (pose === 'w1' && t.w ? t.g.map((row, y) => t.w[y] || row) : t.g).forEach((row, y) => [...row].forEach((ch, X) => { if (ch !== '.') g[y][X] = t.c[ch]; })); }
   else (look.zombie ? ZOMB : HUMAN).concat(LEGS[pose] || LEGS.stand).forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') set(c, r, map[ch]); }));
   if (look.long && !look.zombie) for (let r = 2; r <= 5; r++) { set(1, r, hair); set(6, r, hair); }
@@ -3693,6 +3727,7 @@ function spriteFront(look, pose) {   // the front picture; sprite() below turns 
   if (role === 'Engineer') { set(2, 3, '#8fd0e0'); set(4, 3, '#8fd0e0'); set(1, 2, '#2a2a2a'); set(5, 2, '#2a2a2a'); }
   if (!look.zombie) lookExtras(g, HAT_JOBS.includes(role) ? { ...look, hat: '' } : look, 's', hair, look.skin);   // their own choices; a job's hat wins
   if (look.px) for (const [c, r, col] of look.px) set(c, r, col);       // hand-placed pixels for one-off characters (an NPC's glasses, buttons)
+  if (look.zombie && !look.ztype) zDress(g, look, 's');
   const out = g.map(r => r.slice());
   for (let y = 0; y < GH; y++) for (let X = 0; X < GW; X++) if (!g[y][X]) {
     if ((g[y - 1] && g[y - 1][X]) || (g[y + 1] && g[y + 1][X]) || g[y][X - 1] || g[y][X + 1]) out[y][X] = '#0e0c0a';
@@ -3781,10 +3816,11 @@ function sprite(look, pose) {
   if (role === 'Medic' || role === 'Chef') jacket = '#d8d3c8';
   if (role === 'Scout') { jacket = '#4d5a34'; hair = '#4d5a34'; }
   if (role === 'Decoy') jacket = '#c0392e';
-  const map = { h: hair, s: look.skin, e: '#1a1412', j: jacket, p: look.pants, b: '#231c16', g: look.skin, r: '#3a1010' };
+  const zo = look.zombie && !look.ztype && ZOUT[look.out]; if (zo) { jacket = zo.j; if (zo.h) hair = zo.h; }
+  const map = { h: hair, s: look.skin, e: '#1a1412', j: jacket, p: zo ? zo.p : look.pants, b: '#231c16', g: look.skin, r: '#3a1010' };
   const legs = side ? SIDE_LEGS : LEGS;
   VIEWS[v][look.zombie ? 'z' : 'h'].concat(legs[p] || legs.stand).forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') raw(c, r, map[ch]); }));
-  if (look.zombie) return finish();
+  if (look.zombie) { zDress(g, look, v); return finish(); }
   const hand = (c, r, col) => raw(back ? 6 - c : c, r, col);     // from behind, the right hand is on the left of the picture
   if (look.long) for (let r = 2; r <= 5; r++) { raw(1, r, hair); if (!side) raw(6, r, hair); if (back) for (let c = 1; c <= 5; c++) raw(c, r, hair); }
   if (look.bun) { raw(2, -1, hair); raw(3, -1, hair); raw(4, -1, hair); }
@@ -4047,7 +4083,7 @@ function spawnZombie(brute, nearOk, edge) {
       z.street = q; z.free = null; if (q.axis === 'h') { z.x = end; z.y = q.c + j; } else { z.y = end; z.x = q.c + j; }
     }
   }
-  retarget(z); zombies.push(z);
+  zOutfit(z); retarget(z); zombies.push(z);
 }
 // ------------------------------------------------------------------ the twins: Scott and Ryan Tedeschi, Oakhaven's first dead (data.json "twins").
 // By day they walk the east side, where it started. After dark they come down to the fence and stand at the front of the dead.
@@ -4166,10 +4202,40 @@ function muzzle(e) {
   if (v === 'se') return [e.x + 3 * s, e.y - 5];
   return [e.x + 3 * s, e.y - 7];
 }
+// a hit lands: a white flash, a shove back from whoever hit them, a little spatter; they fall away from the blow
+const WHITE = new WeakMap();
+function whiteOf(img) { let w = WHITE.get(img); if (!w) { const [c, x] = mk(img.width, img.height); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, img.width, img.height); WHITE.set(img, w = c); } return w; }
+function zHit(z, from, kb = 1.6) {
+  if (!z || z.kind !== 'z') return; z.flash = 6;
+  const dx = from ? z.x - from.x : (z.flip ? 1 : -1), dy = from ? z.y - from.y : 0, m = Math.hypot(dx, dy) || 1;
+  if (!z.brute && !z.ghost) { z.kb = [dx / m * kb, dy / m * kb]; z.kbT = 4; }
+  z.fallDir = dx < 0 ? -1 : 1;
+  if (parts.length < 420) for (let i = 0; i < 3; i++) parts.push({ x: z.x, y: z.y - 5 - rand() * 4, vx: dx / m * (.25 + rand() * .45) + (rand() - .5) * .3, vy: (rand() - .7) * .4, life: 12 + rand() * 10 | 0, col: rand() < .6 ? '#4a1a14' : '#2e2a24' });
+}
+let SHAKE = 0;                                         // a gunshot kicks the view for a few frames
+function shakeTick() {
+  const c = FX.gl && FX.gl.glc;
+  if (SHAKE > 0 && !EPI.on && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    const a = Math.min(4, SHAKE * .55), t = `translate(${((rand() - .5) * a).toFixed(1)}px,${((rand() - .5) * a).toFixed(1)}px)`;
+    view.style.transform = t; if (c) c.style.transform = t; SHAKE--; view.dataset.sh = 1;
+  } else if (view.dataset.sh) { SHAKE = 0; view.style.transform = ''; if (c) c.style.transform = ''; delete view.dataset.sh; }
+}
+// how the dead go down: over backwards, face first, knees first, or a stagger and spin; it plays over the first frames of `dying`
+function drawFall(img, z, sc, alpha) {
+  const w = Math.round(GW * sc), hh = Math.round(GH * sc), d = z.dying, st = z.fallS != null ? z.fallS : (z.fallS = ((z.rid != null ? z.rid : z.id) * 7 + 3) % 4);
+  const dir = z.fallDir || ((z.rid != null ? z.rid : z.id) & 1 ? 1 : -1), sm = t => t * t * (3 - 2 * t);
+  let ang, sq = 1, flip = z.flip;
+  if (st === 2) { sq = 1 - .35 * sm(Math.min(1, d / 6)); ang = dir * Math.PI / 2 * sm(Math.max(0, Math.min(1, (d - 5) / 8))); }   // the knees go, then over
+  else if (st === 3) { const t = Math.min(1, d / 14); ang = dir * Math.PI / 2 * (sm(t) + Math.sin(t * Math.PI) * .18); }            // staggers past it and settles back
+  else { ang = dir * Math.PI / 2 * sm(Math.min(1, d / 9)); if (st === 1) flip = dir > 0; else flip = dir < 0; }
+  f.save(); f.globalAlpha = alpha; f.translate(Math.round(z.x), Math.round(z.y)); f.rotate(ang); if (flip) f.scale(-1, 1);
+  f.drawImage(img, -Math.floor(w / 2), -Math.round(hh * sq) + 1, w, Math.round(hh * sq)); f.restore();
+}
 function shoot(from, target, hitChance) {
   faceToward(from, target.x, target.y);
   const hit = rand() < hitChance, ty = target.y - (target.brute ? Math.round(6 * BRUTE_SC) : 6), [mx, my] = muzzle(from);
   shots.push({ x1: mx, y1: my, x2: target.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5 });
+  if (hit) zHit(target, from, 1.2);
   if (hit && --target.hp <= 0) target.dying = 1;
 }
 // the small groups out on the map save the camp's few rounds: they fight up close with whatever they carry
@@ -4231,7 +4297,8 @@ function melee(from, target, hitChance) {
   const w = from.look && !from.look.zombie && weaponPix(from.look);
   if (w && w.px.length) from.swingT = SWING;
   else swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
-  if (rand() < hitChance && --target.hp <= 0) { target.dying = 1; if (typeof killAdd === 'function' && from === PLAY.e) killAdd(); }
+  const hit = rand() < hitChance; if (hit) zHit(target, from, 1.8);
+  if (hit && --target.hp <= 0) { target.dying = 1; if (typeof killAdd === 'function' && from === PLAY.e) killAdd(); }
 }
 function line(c, x0, y0, x1, y1, col) {
   x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
@@ -4609,6 +4676,9 @@ function update() {
   }
   for (const z of zombies) {
     z.moving = false;
+    if (z.flash > 0) z.flash--;
+    if (z.kbT > 0) { z.kbT--; const nx = z.x + z.kb[0] / 4, ny = z.y + z.kb[1] / 4; if (!inSolid(nx, ny)) { z.x = nx; z.y = ny; } }
+    if (z.dying === 9 && parts.length < 420 && !z.vanish) for (let i = 0; i < 3; i++) parts.push({ x: z.x + (z.fallDir || 1) * (4 + rand() * 6), y: z.y + (rand() - .5) * 2, vx: (rand() - .5) * .5, vy: -rand() * .2, life: 16, col: '#6a6458' });   // the thud
     if (z.twin != null) { twinStep(z, dark); twinKeepOut(z); continue; }
     if (z.dying) { if (z.ghost) ghostHit(z); z.dying++; continue; }   // a ghost we just dropped: tell whoever runs it
     if (z.vanish) { z.fade = Math.max(0, (z.fade == null ? 1 : z.fade) - .06); if (z.fade <= 0) z.dying = CORPSE + 1; continue; }   // giving way to a shared one
@@ -5049,8 +5119,8 @@ function draw() {
     if (a.kind === 'board') { drawBoard(); continue; }
     if (a.kind === 'z' && a.ztype === 'crawler') { drawCrawler(a); continue; }
     if (a.kind === 'z') {
-      const img = sprite(a.look, a.dying ? 'stand' : poseOf(a));
-      if (a.dying) drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667), true);   // bodies lie where they fell, then fade
+      let img = sprite(a.look, a.dying ? 'stand' : poseOf(a)); if (a.flash > 2) img = whiteOf(img);
+      if (a.dying) drawFall(img, a, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667));   // bodies go down, lie where they fell, then fade
       else drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.fade == null ? 1 : a.fade);   // a.fade: going in through a doorway
     } else {
       if (a.lying) { drawSprite(sprite(a.look, 'stand'), a.x, a.y, a.flip, 1, 1, true); continue; }   // down, waiting for a teammate
@@ -5364,23 +5434,96 @@ $('wxBtn').addEventListener('click', () => {
 wxButton();
 const windX = () => { const w = wxNow(); return w === 'wind' ? .3 : w === 'storm' ? .4 : 0; };
 const fract = v => v - Math.floor(v);
-// puddles collect along the streets when it rains
-const PUDDLES = STREETS.flatMap((st, k) => Array.from({ length: Math.max(2, (st.a1 - st.a0) / 110 | 0) }, (_, i) => {
-  const a = st.a0 + 20 + hash2(k, i, 61) * (st.a1 - st.a0 - 40) | 0, o = (hash2(k, i, 62) - .5) * 14 | 0;
-  return st.axis === 'v' ? [st.c + o, a] : [a, st.c + o];
+// snow lies on the ground as one painted layer, made the first time it snows: drifts against the walls, heavy on the roofs,
+// thin on the streets with tire ruts worn through, none on the water
+let SNOWC = null;
+function snowCanvas() {
+  if (SNOWC) return SNOWC;
+  const M = new Uint8Array(W * H);                 // 0 ground, 1 street, 2 roof, 3 wall, 4 other solid or water, 5 rut
+  for (let i = 0; i < W * H; i++) if (WATER[i] === 1) M[i] = 4;
+  for (const s of STREETS) {
+    const hw = s.wide ? 14 : 8, [x0, x1, y0, y1] = s.axis === 'v' ? [s.c - hw, s.c + hw, s.a0 - 8, s.a1 + 8] : [s.a0 - 8, s.a1 + 8, s.c - hw, s.c + hw];
+    for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) for (let X = Math.max(0, x0); X < Math.min(W, x1); X++) {
+      const o = s.axis === 'v' ? X - s.c : y - s.c, t = s.axis === 'v' ? y : X, wob = hash2(t >> 4, s.c, 7) > .5 ? 1 : 0;
+      M[y * W + X] = !s.wide && [-6, -2, 2, 6].includes(o - wob) ? 5 : 1;
+    }
+  }
+  for (const r of SOLIDS) if (!(r[0] === FENCE.x0 && r[1] === FENCE.y0)) for (let y = Math.max(0, r[1]); y < Math.min(H, r[1] + r[3]); y++) for (let X = Math.max(0, r[0]); X < Math.min(W, r[0] + r[2]); X++) M[y * W + X] = 4;
+  for (const [bx, by, bw, bh] of CASTERS) { const roof = Math.max(2, bh * .6 | 0); for (let y = Math.max(0, by); y < Math.min(H, by + bh); y++) for (let X = Math.max(0, bx); X < Math.min(W, bx + bw); X++) M[y * W + X] = y - by < roof ? 2 : 3; }
+  const G = 24, gw = (W / G | 0) + 2, NZ = Float32Array.from({ length: gw * ((H / G | 0) + 2) }, (_, i) => hash2(i % gw, i / gw | 0, 88));
+  const noise = (x, y) => { const gx = x / G, gy = y / G, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, a = NZ[iy * gw + ix], b = NZ[iy * gw + ix + 1], c = NZ[(iy + 1) * gw + ix], d = NZ[(iy + 1) * gw + ix + 1];
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy; };
+  const [c, x] = mk(W, H), id = x.createImageData(W, H), D = id.data;
+  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
+    const i = y * W + X, m = M[i]; if (m === 4 || m === 3) continue;
+    const hs = hash2(X, y, 89), v = noise(X, y) * .7 + noise(X * 2.3 + 500, y * 2.3) * .3;
+    let al = 0, r = 236, g = 242, b = 248;
+    if (m === 2) { al = y > 0 && M[i - W] !== 2 ? 236 : hs > .86 ? 120 : 196; }                                     // roofs: deep, a bright lip
+    else if (m === 5) { al = hs > .75 ? 55 : 18; r = 168; g = 174; b = 184; }                        // the ruts: slush
+    else if (m === 1) { al = v + (hs - .5) * .4 > .5 ? 140 : 90; r = 222; g = 230; b = 238; }     // the road: packed and grey
+    else {
+      let drift = 0; for (let k = 1; k <= 4; k++) if (y - k >= 0 && M[i - k * W] === 3) { drift = 5 - k; break; }   // banked up against the walls
+      const a = v + (hs - .5) * .34 + drift * .12;
+      al = a > .64 ? 214 : a > .38 ? 156 : hs > .84 ? 80 : 0;
+      if (drift) { r = 214; g = 224; b = 238; }                                                      // the drift in the wall's shadow is bluer
+    }
+    D[i * 4] = r; D[i * 4 + 1] = g; D[i * 4 + 2] = b; D[i * 4 + 3] = al;
+  }
+  x.putImageData(id, 0, 0); return SNOWC = c;
+}
+// footprints in the snow: survivors leave neat prints, the dead drag their feet
+const PRINTS = []; let printI = 0;
+const walkers = () => dog ? [...people, dog, ...zombies] : [...people, ...zombies];
+function printStep() {
+  for (const a of walkers()) {
+    if (typeof a.step !== 'number' || !a.moving || a.hidden || a.dying || a.lying || a.fade === 0) continue;
+    const k = a.step / 3.2 | 0; if (a._fp === k) continue;
+    const dx = a.x - (a._fx == null ? a.x : a._fx), dy = a.y - (a._fy == null ? a.y : a._fy), m = Math.hypot(dx, dy) || 1, side = k & 1 ? 1 : -1;
+    a._fp = k; a._fx = a.x; a._fy = a.y;
+    if (m > 12) continue;                             // a jump (a door, a respawn), not a step
+    PRINTS[printI++ % 900] = { x: Math.round(a.x - dy / m * side), y: Math.round(a.y + dx / m * side), dx: Math.round(dx / m), dy: Math.round(dy / m), t: frame, z: a.kind === 'z', dog: a.kind === 'dog' };
+  }
+}
+// puddles grow along the streets when it rains, each its own shape
+const PUDDLES = STREETS.flatMap((st, k) => Array.from({ length: Math.max(2, (st.a1 - st.a0) / 90 | 0) }, (_, i) => {
+  const a = st.a0 + 20 + hash2(k, i, 61) * (st.a1 - st.a0 - 40) | 0, o = (hash2(k, i, 62) - .5) * 14 | 0, w = 5 + hash2(k, i, 63) * 7 | 0;
+  return st.axis === 'v' ? [st.c + o, a, w] : [a, st.c + o, w];
 }));
-// in the world, under the people: puddles, snow on the roofs, leaves on the wind
+// in the world, under the people: puddles, snow on the ground, leaves on the wind
 function drawWeatherGround(inView, VX, VY, VW, VH) {
   const w = wxNow();
-  if (w === 'rain' || w === 'storm') for (const [px, py] of PUDDLES) {
-    if (!inView(px, py)) continue;
-    P(f, px - 3, py, 'rgba(52,70,88,.55)', 7, 2); P(f, px - 2, py - 1, 'rgba(52,70,88,.55)', 5, 1); P(f, px - 2, py + 2, 'rgba(52,70,88,.55)', 4, 1);
-    if ((frame + px * 13) % 23 < 4) P(f, px - 2 + ((frame >> 2) + px) % 5, py + ((frame >> 3) + py) % 2, 'rgba(170,200,220,.7)');   // a drop lands
+  if (w === 'rain' || w === 'storm') {
+    const storm = w === 'storm';
+    for (const [bx, by, bw, bh] of CASTERS) if (inView(bx + bw / 2, by + bh / 2, Math.max(bw, bh))) { P(f, bx, by, 'rgba(170,190,215,.22)', bw, 1); P(f, bx, by + Math.max(2, bh * .6 | 0) - 1, 'rgba(10,14,20,.25)', bw, 1); }   // wet roofs: a sheen on the ridge, the gutter dark
+    for (const [px, py, pw] of PUDDLES) {
+      if (!inView(px, py, 12)) continue;
+      const h = pw > 8 ? 3 : 2, x0 = px - (pw >> 1);
+      P(f, x0 + 1, py - 1, 'rgba(46,62,80,.6)', pw - 2, 1); P(f, x0, py, 'rgba(46,62,80,.62)', pw, h); P(f, x0 + 1, py + h, 'rgba(46,62,80,.6)', pw - 2, 1);
+      P(f, x0 + 1, py, 'rgba(150,176,204,.32)', Math.max(2, pw >> 1), 1);              // the sky in it
+      for (let j = 0; j < (storm ? 2 : 1); j++) {                                       // drops opening rings across the surface
+        const ph = (frame / 26 + hash2(px, py + j, 64)) % 1, cx = x0 + 1 + (hash2(px, Math.floor(frame / 26 + hash2(px, py + j, 64)) + j, 65) * (pw - 2) | 0), r = 1 + ph * 2.6 | 0, col = `rgba(190,212,232,${(.8 * (1 - ph)).toFixed(2)})`;
+        P(f, cx - r, py + 1, col); P(f, cx + r, py + 1, col); if (r > 1) { P(f, cx, py + 1 - (r >> 1), col); P(f, cx, py + 1 + (r >> 1), col); }
+      }
+    }
+    const n = Math.round(VW * VH / (storm ? 1800 : 2800));                              // rain hitting the ground: small splashes everywhere
+    for (let i = 0; i < n; i++) {
+      const sl = Math.floor(frame / 3) + i, x = VX + hash2(i, sl, 66) * VW | 0, y = VY + hash2(i, sl, 67) * VH | 0;
+      if (isWater(x, y)) continue;
+      P(f, x, y, 'rgba(196,214,232,.55)'); if (hash2(i, sl, 68) > .6) { P(f, x - 1, y - 1, 'rgba(196,214,232,.35)'); P(f, x + 1, y - 1, 'rgba(196,214,232,.35)'); }
+    }
+    if (frame % 7 === 0 && parts.length < 400) for (const a of walkers()) if (a.moving && !a.hidden && !a.dying && inView(a.x, a.y)) parts.push({ x: a.x + (rand() - .5) * 3, y: a.y, vx: (rand() - .5) * .5, vy: -.25, life: 8, col: '#a8bed4' });   // splashing feet
   }
   if (w === 'snow') {
-    for (const [bx, by, bw, bh] of CASTERS) if (inView(bx + bw / 2, by + bh / 2, Math.max(bw, bh))) { P(f, bx, by, 'rgba(236,242,248,.42)', bw, Math.max(2, bh * .6 | 0)); P(f, bx, by, 'rgba(246,250,252,.7)', bw, 1); }
-    for (let gy = VY - VY % 6; gy < VY + VH; gy += 6) for (let gx = VX - VX % 6; gx < VX + VW; gx += 6) { const n = hash2(gx, gy, 71); if (n > .45) P(f, gx + (n * 40 | 0) % 6, gy + (n * 70 | 0) % 6, 'rgba(236,242,248,.55)', n > .8 ? 3 : 2, n > .9 ? 2 : 1); }   // drifts on the ground
-  }
+    const S = snowCanvas(), x0 = Math.max(0, VX | 0), y0 = Math.max(0, VY | 0), x1 = Math.min(W, Math.ceil(VX + VW)), y1 = Math.min(H, Math.ceil(VY + VH));
+    if (x1 > x0 && y1 > y0) f.drawImage(S, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    printStep();
+    for (const q of PRINTS) {
+      if (!q || !inView(q.x, q.y, 4)) continue;
+      const age = frame - q.t; if (age > 3600 || age < 0) continue;
+      const al = (q.z ? .5 : .42) * (1 - age / 3600), col = q.z ? `rgba(118,128,146,${al.toFixed(2)})` : `rgba(128,142,166,${al.toFixed(2)})`;
+      P(f, q.x, q.y, col); if (q.z) P(f, q.x - q.dx, q.y - q.dy, col); else if (!q.dog) P(f, q.x + q.dx, q.y + q.dy, `rgba(128,142,166,${(al * .6).toFixed(2)})`);
+    }
+  } else if (PRINTS.length) { PRINTS.length = 0; printI = 0; }
   if (windX() && frame % 3 === 0 && parts.length < 400) parts.push({ x: VX - 2, y: VY + rand() * VH, vx: 1.3 + rand() * 1.2, vy: (rand() - .35) * .5, life: 240, col: ['#8a6a2a', '#a8742a', '#6b4a2a', '#c9a24a', '#8a8e80'][rand() * 5 | 0] });
 }
 // over everything, in screen pixels: rain, snow, fog, the flash of lightning
@@ -5394,7 +5537,7 @@ function drawWeatherSky(scale, h) {
     const storm = w === 'storm', k = Wc / 1080, slant = storm ? .26 : .1;
     c.fillStyle = `rgba(24,34,52,${storm ? .22 : .13})`; c.fillRect(0, 0, Wc, Hc);
     c.lineCap = 'round';
-    for (const [n, alpha, len, speed, width] of storm ? [[150, .2, 85, 1.2, 1.1], [110, .34, 120, 1.7, 1.8]] : [[110, .16, 72, 1.0, 1.0], [70, .28, 100, 1.45, 1.6]]) {
+    for (const [n, alpha, len, speed, width] of storm ? [[210, .24, 85, 1.2, 1.1], [150, .42, 120, 1.7, 1.8]] : [[160, .2, 72, 1.0, 1.0], [100, .36, 100, 1.45, 1.6]]) {
       const L = len * k, count = Math.round(n * Wc * Hc / (1080 * 1920)), span = Hc + L;
       c.strokeStyle = `rgba(206,220,238,${alpha})`; c.lineWidth = Math.max(1, width * k); c.beginPath();
       for (let i = 0; i < count; i++) {
@@ -6025,9 +6168,10 @@ function playShoot() {
   const ty = t.y - (t.brute ? Math.round(6 * BRUTE_SC) : 6);
   const [mx, my] = muzzle(e);
   shots.push({ x1: mx, y1: my, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!g.bow });
-  if (hit) { t.hp -= g === GUNS.pistol || g.bow ? 2 : 3; if (t.hp <= 0) { t.dying = 1; killAdd(); } }
+  if (!g.bow) SHAKE = Math.max(SHAKE, g === GUNS.shotgun ? 8 : g === GUNS.rifle ? 6 : 4);
+  if (hit) { zHit(t, e, g === GUNS.shotgun ? 2.6 : 1.4); t.hp -= g === GUNS.pistol || g.bow ? 2 : 3; if (t.hp <= 0) { t.dying = 1; killAdd(); } }
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
-    shots.push({ x1: mx, y1: my, x2: z.x, y2: z.y - 6, life: 4 }); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(); } break;
+    shots.push({ x1: mx, y1: my, x2: z.x, y2: z.y - 6, life: 4 }); zHit(z, e, 2); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(); } break;
   }
   const sup = modsOn(d, 'gun').has('suppressor'), loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1) * (sup ? .3 : 1));
   PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 3500, reach: loud };
@@ -6525,7 +6669,7 @@ setInterval(() => {
 function shareGot(m) {
   if (m.t === 'zh' || m.t === 'zk') {             // a hit from someone else on one we run
     if (SHARE.mode !== 'host' || !m.d || typeof m.d !== 'object') return; const z = zombies.find(q => q.id === +m.d.i && !q.ghost); if (!z || z.dying) return;
-    if (m.t === 'zk') z.dying = 1; else if ((z.hp -= Math.max(0, Math.min(5, +m.d.h || 0))) <= 0) z.dying = 1;
+    z.flash = 6; if (m.t === 'zk') z.dying = 1; else if ((z.hp -= Math.max(0, Math.min(5, +m.d.h || 0))) <= 0) z.dying = 1;
     return;
   }
   if (SHARE.mode !== 'guest' || m.from !== SHARE.host || !Array.isArray(m.d)) return;
@@ -6539,7 +6683,7 @@ function shareGot(m) {
       const zt = SHARE_ZT[t] || '';
       z = { kind: 'z', id: zId++, rid: id, ghost: true, fade: 0, wait: 0, state: 'chase', spd: zt === 'runner' ? .16 : zt === 'bloater' || zt === 'crawler' ? .035 : .09, step: 0, flip: !!fl, hp, brute: !!b, dying: 0, bang: 60, stuck: 0, x: x / 10, y: y / 10, look: lookFor('z' + (id + 1) + (b ? 'b' : ''), '', true) };
       if (zt) { z.ztype = zt; z.look.ztype = zt; }
-      SHARE.ghosts.set(id, z); zombies.push(z);
+      zOutfit(z); SHARE.ghosts.set(id, z); zombies.push(z);
     }
     ghostHit(z); if (z.dying) continue;
     z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl;
@@ -7667,7 +7811,7 @@ function loop(t) {
   if (EPI.manual) return;
   // (Reduce Motion used to cap this at 15 fps, which made the whole map and play mode stutter on phones with that setting on)
   const dt = t - last; last = t; if (EPI.on) epPre();
-  const p0 = performance.now(); update(); const p1 = performance.now(); draw(); const p2 = performance.now(); if (EPI.on) epPost();
+  const p0 = performance.now(); update(); const p1 = performance.now(); draw(); shakeTick(); const p2 = performance.now(); if (EPI.on) epPost();
   if (PERF) perfTick(dt, p1 - p0, p2 - p1);
   if (FX_CAP < Infinity && FX.on && !FX.user && !EPI.on && dt > 0 && dt < 1000 && t > 6000) {   // not while the page is still loading, and never once you've picked FX yourself      // a phone that still can't keep up: switch the lighting effects off
     SLOW.n++; SLOW.sum += dt;
