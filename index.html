@@ -1299,6 +1299,17 @@ const rngOf = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^
 const hash2 = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const rand = Math.random;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// weapon parts and upgrades (the Weaponsmith): up here so survivor cards can name them while the page is still loading
+const PARTS_LIST = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister'];
+const MODS = {
+  suppressor: { name: 'Makeshift suppressor', parts: { 'Oil filter': 1, 'Duct tape': 1 }, on: 'gun', does: "Your shots don't pull the dead in from blocks away." },
+  rounds:     { name: 'Extra rounds', parts: { 'Springs': 2 }, on: 'gun', does: '+2 rounds a day for this gun.' },
+  light:      { name: 'Weapon light', parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any', does: "After dark, the dead don't notice you any sooner than in daylight." },
+  grip:       { name: 'Wrapped grip', parts: { 'Duct tape': 1, 'Insulated wire': 1 }, on: 'hand', does: 'Faster swings with this weapon.' },
+  edge:       { name: 'Sharpened edge', parts: { 'Small fuel canister': 1, 'Duct tape': 1 }, on: 'hand', does: 'Misses less.' },
+};
+const isGunG = g => !!g && (g.icon === 'pistol' || g.icon === 'rifle');
+const modFits = (m, g) => MODS[m].on === 'any' || (MODS[m].on === 'gun') === isGunG(g);
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });   // off-screen: kept in main memory so the lighting pass can read it without a slow GPU round trip (phones)
   x.imageSmoothingEnabled = false; return [c, x]; };
 const P = (x, X, Y, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
@@ -5919,21 +5930,11 @@ function stopPlay() {
 function playHud() { $('pHp').style.width = Math.max(0, PLAY.hp / PLAY.max * 100) + '%'; $('pHp').style.background = PLAY.hp > 6 ? '#7fbf6a' : PLAY.hp > 3 ? '#e0b44a' : '#d65a3c'; }
 // ---- the Weaponsmith (Day 44, Hudson's idea): parts turn up on runs and go in your parts pouch; at Hudson's workbench in the yard you
 // order an upgrade for a weapon you carry, and he builds it overnight. Upgrades live on the weapon (g.mods) and change how you play.
-const PARTS_LIST = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister'];
-const MODS = {
-  suppressor: { name: 'Makeshift suppressor', parts: { 'Oil filter': 1, 'Duct tape': 1 }, on: 'gun', does: "Your shots don't pull the dead in from blocks away." },
-  rounds:     { name: 'Extra rounds', parts: { 'Springs': 2 }, on: 'gun', does: '+2 rounds a day for this gun.' },
-  light:      { name: 'Weapon light', parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any', does: "After dark, the dead don't notice you any sooner than in daylight." },
-  grip:       { name: 'Wrapped grip', parts: { 'Duct tape': 1, 'Insulated wire': 1 }, on: 'hand', does: 'Faster swings with this weapon.' },
-  edge:       { name: 'Sharpened edge', parts: { 'Small fuel canister': 1, 'Duct tape': 1 }, on: 'hand', does: 'Misses less.' },
-};
-const isGunG = g => !!g && (g.icon === 'pistol' || g.icon === 'rifle');
-const modFits = (m, g) => MODS[m].on === 'any' || (MODS[m].on === 'gun') === isGunG(g);
 function modsOn(d, kind) {                          // the upgrades on a survivor's gun ('gun'), hand weapon ('hand') or any weapon
   const ws = ((d && d.gear) || []).filter(g => g.kind === 'weapon' && (kind === 'any' || (kind === 'gun') === isGunG(g)));
   return new Set(ws.flatMap(g => g.mods || []));
 }
-const partsTxt = o => Object.entries(o).map(([p, n]) => `${n > 1 ? n + ' ' : ''}${p.toLowerCase()}`).join(' + ');
+function partsTxt(o) { return Object.entries(o).map(([p, n]) => `${n > 1 ? n + ' ' : ''}${p.toLowerCase()}`).join(' + '); }   // a function, so it works before this line runs (cards draw on load)
 // ---- guns: anyone with a gun on their card carries their own rounds, separate from the camp's stockpile. They refill every morning.
 // A gunshot is loud: it pulls the dead in from a wide circle around you for a few seconds, more of them at night.
 const GUNS = {
@@ -7480,6 +7481,14 @@ requestAnimationFrame(loop);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const EPISODES = {
+  day46: {
+    title: "Day 46 · Group runs", dur: 80.4, audioOffset: 1.0, weather: [[0, "clear"], [80.4, "clear"]],
+    hook: { from: 3.8, lines: ["MERCY HOSPITAL.", "A HARD RUN.", "TWO NIGHTS."] },
+    cam: [[0, 560, 255, 200], [3.74, 560, 255, 170], [9.21, 560, 252, 140], [16.03, 560, 250, 120], [20.99, 560, 246, 110], [21.49, 430, 560, 120], [35.76, 432, 566, 104], [36.36, 428, 548, 110], [42.21, 428, 540, 100], [42.61, 934, 850, 110], [46.43, 934, 846, 96], [46.83, 438, 506, 100], [49.78, 438, 508, 92], [49.88, 440, 600, 260], [54.03, 440, 610, 300], [54.53, 424, 505, 170], [66.71, 424, 500, 230], [67.31, 900, 600, 1100], [80.4, 900, 600, 1040]],
+    hour: [[0, 18.3], [20.89, 18.5], [21.49, 18.5], [21.59, 10.5], [35.46, 10.8], [36.36, 10.8], [36.46, 15.2], [49.78, 15.8], [54.53, 15.8], [54.63, 16.8], [66.41, 17.2], [67.31, 17.2], [67.41, 19.3], [80.4, 19.3]],
+    events: [[0, "away", ["Elder", "Joseph", "Quinn", "Officer John", "Kim", "Weston", "Hudson", "Albin Parson", "Steve", "Francis", "Amnic0re"]], [0, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy"]], [2.44, "run", "Elder", "hospital", {"near": 150, "hold": 99}], [2.99, "run", "Joseph", "hospital", {"near": 150, "hold": 99}], [3.54, "run", "Quinn", "hospital", {"near": 150, "hold": 99}], [4.09, "run", "Officer John", "hospital", {"near": 150, "hold": 99}], [21.19, "walk", "Kim", [[424, 494], [426, 520], [426, 553], [432, 566], [436, 574]]], [21.49, "walk", "Weston", [[424, 494], [426, 520], [426, 553], [420, 566], [424, 575]]], [22.39, "mob", [[0.0, [[505.5307230580995, 588.3999103355362], [446.77240365548465, 576.3174400825131]]], [0.35, [[479.141568134584, 590.2514765443764], [446.6746097114721, 577.3663942637207]]], [0.7, [[471.2872555942507, 583.1030987242647], [441.4016831863167, 575.9011042166762]]], [1.05, [[503.7259835096803, 584.1662588773568], [453.3908004008713, 572.3332321342517]]], [1.4, [[508.71586373843724, 596.9523092225264], [436.8584289249729, 577.6923666928906]]], [1.75, [[489.14977531444384, 584.4977782333759], [444.3121702716695, 566.891836863123]]]], 0.3], [35.26, "away", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Jack", "Carl", "Javier", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Ben", "Frost", "Jeff", "Spenz", "Marco", "Bob", "John", "Vic", "Larry", "Opeta Teo", "Johnny", "Kathryn", "Caleb", "Mikhail", "Connor", "Percival", "Krys", "Felipe", "Casey", "John Oakhaven", "David Martinez", "Kim", "Weston"]], [34.86, "walk", "Hudson", [[426, 660], [426, 600], [426, 570], [426, 553], [426, 540], [430, 528]]], [42.11, "walk", "Albin Parson", [[931, 884], [932, 862], [932, 846]]], [46.53, "walk", "Steve", [[424, 494], [430, 503], [437, 509], [440, 512]]], [54.33, "stand", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Jack", "Carl", "Javier", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Ben", "Frost", "Jeff", "Spenz", "Marco", "Bob", "John", "Vic", "Larry", "Opeta Teo", "Johnny", "Kathryn", "Caleb", "Mikhail", "Connor", "Percival", "Krys", "Felipe", "Casey", "John Oakhaven", "David Martinez"]], [54.23, "walk", "Francis", [[424, 494], [400, 500], [394, 512]]], [54.53, "walk", "Weston", [[424, 494], [450, 500], [454, 512]]], [54.83, "walk", "Amnic0re", [[424, 494], [410, 505], [404, 516]]], [67.11, "settle", ["Sam", "Jaylozy", "Tanny", "Seth", "Gary Finklestein", "Adam", "Asa", "Gabe", "Mateen", "Jeremy", "Victoria", "Jack", "Carl", "Javier", "Shawn", "Ryan", "Officer Reyes", "Toast", "Artemis", "Ben", "Frost", "Jeff", "Spenz", "Marco", "Bob", "John", "Vic", "Larry", "Opeta Teo", "Johnny", "Kathryn", "Caleb", "Mikhail", "Connor", "Percival", "Krys", "Felipe", "Casey", "John Oakhaven", "David Martinez", "Hudson", "Steve", "Francis", "Weston", "Amnic0re"]], [0, "calm", [470, 540, 640, 640]], [0, "calm", [500, 180, 640, 300]], [0, "calm", [880, 780, 1000, 900]], [0, "calm", [380, 470, 470, 560]]],
+    captions: [[1.0, 3.99, "title", "OAKHAVEN", "DAY 46"], [4.04, 9.31, "capTop", "MERCY HOSPITAL · HARD"], [9.56, 16.33, "capTop", "ELDER · THE GENERATOR"], [16.52, 21.19, "capTop", "NIGHT 1 OF 2"], [21.59, 24.54, "capTop", "NEW: GROUP RUNS"], [24.71, 29.87, "capTop", "SAME DEAD, SAME PLACE"], [29.95, 31.8, "capTop", "TAP \"RUN WITH\""], [31.87, 36.06, "capTop", "10 SECONDS TO REVIVE"], [36.46, 38.32, "capTop", "TOP: HUDSON · +66"], [38.37, 42.41, "capTop", "+ KEVLAR VEST"], [42.71, 46.63, "capTop", "ALBIN · 36.1 LB STRIPER"], [46.93, 50.04, "capTop", "BATTERIES → WORKBENCH"], [50.09, 54.23, "capTop", "THE CACHE: 267 FOOD"], [54.63, 59.53, "capTop", "FENCE 98%"], [59.58, 62.4, "capTop", "FOOD 2 DAYS · WATER 2"], [62.49, 64.54, "capTop", "222 ROUNDS"], [64.67, 66.91, "capTop", "HORDE: DAY 49"], [67.31, 75.68, "vote", "WHERE DO THE RUNNERS GO?", ["HARBOR", "FAIR", "PHARMACY"]], [75.73, 80.4, "card", "YOU DECIDE", "COMMENT YOUR NAME + JOB TO MOVE IN"]]
+  },
   day45: {
     title: "Day 45 · The Weaponsmith", dur: 94.3, audioOffset: 1.0, weather: [[0, "clear"], [94.3, "clear"]],
     hook: { from: 3.9, lines: ["THE MARKET,", "FULL OF DEAD.", "CARL, ALONE."] },
