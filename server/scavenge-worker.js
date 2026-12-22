@@ -357,10 +357,10 @@ const LOOK_OK = {
   hat: ['beanie', 'cap', 'bandana']
 };
 // ---- something new every day (Day 47): the login reward, three challenges, a supply drop, the feed of big moments, and badges.
-// It all lives in its own copy of the Room (named 'daily'), which handles one request at a time: a crate can only be opened once.
+// It all lives in its own copy of the Room (named 'today'), which handles one request at a time: a crate can only be opened once.
 // Anything the camp earns goes to the Cache, so it can't unbalance the stockpile; parts and gear go to the finder. The nightly
 // hands it all out (GET /daily?settle=1&day=N).
-const dailyRoom = env => env.ROOM.get(env.ROOM.idFromName('daily'));
+const dailyRoom = env => env.ROOM.get(env.ROOM.idFromName('today'));
 async function dayAsk(env, op, body) {
   const r = await (await dailyRoom(env).fetch('https://room/daily', { method: 'POST', headers: { 'X-Daily': op }, body: JSON.stringify({ now: Date.now(), ...body }) })).json();
   if (r.news && r.news.length) {                  // a big moment: everyone on the site right now hears about it
@@ -715,7 +715,7 @@ export class Room {
     return { list: out, visitors: v }; }
   async fetch(req) {
     const kq = req.headers.get('X-Kills'); if (kq) return this.kills(kq, req);
-    const dq = req.headers.get('X-Daily'); if (dq) return Response.json(await dailyOp(this.ctx.storage, dq, await req.json()));   // only the copy named 'daily'
+    const dq = req.headers.get('X-Daily'); if (dq) return Response.json(await dailyOp(this.ctx.storage, dq, await req.json()));   // only the copy named 'today'
     if (req.headers.get('X-Cast')) { this.cast(await req.json()); return Response.json({ ok: true }); }                            // the town: big moments, from the worker only
     const wq = req.headers.get('X-Where'); if (wq) { const w = this.ctx.getWebSockets(decodeURIComponent(wq))[0], a = w && w.deserializeAttachment(); return Response.json({ at: a && a.st !== 'look' && a.x ? [a.x, a.y] : null }); }
     const who = req.headers.get('X-Who') || '';
