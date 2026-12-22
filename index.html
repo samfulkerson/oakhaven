@@ -524,6 +524,15 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .pinfo{position:absolute;left:50%;top:calc(var(--ptop,46px) + 30px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:94%;pointer-events:none;white-space:nowrap}
 .playui .pinfo span{font-family:var(--f-mono);font-size:11px;color:var(--fg);background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:3px 7px}
 .playui .pinfo span:empty{display:none}
+.playui .party{position:absolute;left:10px;top:calc(var(--ptop,46px) + 62px);display:flex;flex-direction:column;gap:4px;pointer-events:auto;font-family:var(--f-mono);font-size:11px;max-width:46%}
+.playui .party:empty{display:none}
+.playui .party .pg{background:rgba(10,13,15,.82);border:1px solid rgba(90,209,106,.45);border-radius:4px;padding:4px 7px;color:var(--fg)}
+.playui .party .pg b{color:#5ad16a;font-weight:700;letter-spacing:.04em}
+.playui .party .pg p{margin:2px 0 0;white-space:nowrap}.playui .party .pg p.dn{color:#ff6a50}
+.playui .party button{font:inherit;font-weight:700;border-radius:3px;border:1px solid rgba(255,255,255,.25);background:rgba(90,209,106,.85);color:#0b140c;padding:4px 8px;cursor:pointer;text-align:left}
+.playui .party button.x{background:rgba(10,13,15,.82);color:#cfd6da;margin-left:4px}
+.playui .party .inv{background:rgba(10,13,15,.9);border:1px solid #5ad16a;border-radius:4px;padding:5px 7px;color:var(--fg)}
+.livebox .lb-list p button.runw{margin-left:8px;font:inherit;font-size:10px;font-weight:700;border-radius:3px;border:0;background:#5ad16a;color:#0b140c;padding:2px 6px;cursor:pointer}
 .playui .fishbar{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(260px,70%);background:rgba(10,12,14,.78);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 10px 9px;font:600 10px/1 var(--f-mono,monospace);letter-spacing:.12em;color:#cfd6d8;pointer-events:none}
 .playui .fishbar .fl{margin:2px 0 4px}
 .playui .fishbar .ft,.playui .fishbar .fp{position:relative;height:10px;background:#1a2024;border-radius:5px;overflow:hidden;margin-bottom:6px}
@@ -534,7 +543,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .fishbar.hot .fn{background:#ff5a3c}
 .playui .srch{position:absolute;right:34px;bottom:128px;width:64px;height:64px;border-radius:50%;background:rgba(224,180,74,.7);border:2px solid rgba(255,255,255,.35);color:#1a1408;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
 .playui .ptoast{position:absolute;left:50%;top:calc(var(--ptop,46px) + 88px);transform:translateX(-50%);max-width:86%;text-align:center;font-family:var(--f-head);font-weight:600;font-size:13px;line-height:1.35;color:#fff;background:rgba(10,13,15,.88);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}
-@media (max-width:600px){.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .pinfo{top:calc(128px + env(safe-area-inset-top, 0px))}.screen.playing .playui .ptoast{top:calc(188px + env(safe-area-inset-top, 0px))}}
+@media (max-width:600px){.screen.playing .playui .party{top:calc(192px + env(safe-area-inset-top, 0px))}.screen.playing .playui:has(.party:not(:empty)) .ptoast{top:calc(300px + env(safe-area-inset-top, 0px))}.screen.playing .playui .phud{top:calc(96px + env(safe-area-inset-top, 0px))}.screen.playing .playui .pinfo{top:calc(128px + env(safe-area-inset-top, 0px))}.screen.playing .playui .ptoast{top:calc(188px + env(safe-area-inset-top, 0px))}}
 .playui .shoot{position:absolute;right:116px;bottom:26px;width:64px;height:64px;border-radius:50%;background:rgba(40,44,48,.75);border:2px solid rgba(240,208,112,.6);color:#f0d070;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.06em;pointer-events:auto;touch-action:none;line-height:1.1}
 .playui .shoot small{display:block;font-size:10px;color:#e6ebed;font-weight:600}
 .playui .shoot:disabled{opacity:.45}
@@ -853,6 +862,7 @@ footer a{color:var(--muted)}
               <button type="button" class="shoot" id="pShoot" hidden>SHOOT<small id="pShootN"></small></button>
               <div class="fishkeys" id="pFishKeys" hidden></div>
               <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun · E to search, fish or use · Esc to stop</div>
+              <div class="party" id="pParty"></div>
               <div class="down" id="pDown">Knocked down</div>
               <div class="fishbar" id="pFish" hidden><div class="fl">LINE</div><div class="ft"><i class="fz"></i><i class="fn"></i></div><div class="fl">REELED</div><div class="fp"><i></i></div><div class="fw" id="pFishTxt"></div></div>
             </div>
@@ -900,6 +910,13 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 45 · Group runs and shared zombies</h4>
+                    <p class="hand">Out in town with someone else who's online? Run together.</p>
+                    <ul><li><b>The same dead.</b> Whenever you're out in town near another player, you both see the same zombies, in the same places. Fight them together; a kill counts for whoever lands it, on the Kills tab.</li>
+                    <li><b>Make a group.</b> Walk up to another player and tap <b>RUN WITH</b>, or tap <b>Run with</b> next to their name in the online list. They get a JOIN button. Up to 4 per group.</li>
+                    <li><b>Your own runs, your own finds.</b> Everyone still uses their own runs and banks what they carry. Nothing is split.</li>
+                    <li><b>Find each other.</b> Your group shows top left while you play, and arrows at the edge of the screen point to teammates you can't see.</li>
+                    <li><b>Revive.</b> Go down with a teammate out in town and you don't black out right away: you lie there for 10 seconds. If a teammate stands over you for 2 seconds, you're back up with everything you were carrying. Nobody comes, and it's the usual: you drop it all and wake up in the yard.</li></ul>
                     <h4>Day 44 · The Weaponsmith</h4>
                     <p class="hand">Hudson's idea, and now his job: Hudson is the camp's Weaponsmith.</p>
                     <ul><li><b>Parts.</b> Searches can turn up parts: duct tape, insulated wire, batteries, springs, oil filters and small fuel canisters. They take a slot in your arms; get them home and they go in your parts pouch.</li>
@@ -952,7 +969,8 @@ footer a{color:var(--muted)}
                     <h4>Staying alive out there</h4>
                     <ul><li>You have <b>10 health</b> (Guards 15, Engineers and Builders 12). A bite lands 70% of the time and takes 1; a big one, or any bite on horde night, takes 2.</li>
                     <li><b>At night</b> the dead notice you from further away, move faster, and bite more often (+15%). On <b>horde night</b> they come from every direction, and now and then something big.</li>
-                    <li>Go down and you wake up in the yard, and <b>you drop everything you were carrying</b>, rare finds too. Back in camp you heal on your own.</li></ul>
+                    <li>Go down and you wake up in the yard, and <b>you drop everything you were carrying</b>, rare finds too. Back in camp you heal on your own.</li>
+                    <li><b>Run with a group</b> (walk up to another player and tap RUN WITH) and a teammate has 10 seconds to stand over you and get you up, with everything still on you.</li></ul>
                     <h4>Your job's edge when you play</h4>
                     <ul class="cols"><li>Scout: 30% faster</li><li>Decoy: 20% faster, noticed sooner</li><li>Guard: 15 health</li><li>Sharpshooter: longer reach, quicker swings</li><li>Gunsmith, Mechanic: never miss</li><li>Scavenger: faster searches</li><li>Engineer, Builder: 12 health, heal fast at camp</li><li>Medic, EMT: heal out there</li><li>Radio Operator: noticed later</li><li>Farmer, Chef: bitten less</li></ul>
                     <h4>Parts and Hudson's workbench</h4>
@@ -4029,7 +4047,7 @@ function twinWalk(z, tx, ty, spd) {                  // chasing: they go round b
   z.x = ox; z.y = oy; z.stuck = (z.stuck || 0) + 1; return false;
 }
 function twinHunt(z) {
-  const e = PLAY.on && !PLAY.down && !PLAY.e.hidden ? PLAY.e : null;
+  const e = PLAY.on && !PLAY.down && !PLAY.bleed && !PLAY.e.hidden ? PLAY.e : null;
   const d = e ? Math.hypot(e.x - z.x, e.y - z.y) : 1e9;
   if (z.hunt ? d > TWIN_GIVEUP : d > TWIN_NOTICE) {
     if (z.hunt) { z.hunt = false; const r = TWIN_ROUTE.map((p, i) => [Math.hypot(p[0] - z.x, p[1] - z.y), i]).sort((a, b) => a[0] - b[0])[0][1];
@@ -4533,7 +4551,7 @@ function update() {
   stepLookout();
   playStep();
   const outside = runnersOutside();
-  const chasers = !PLAY.on || PLAY.down ? outside : PLAY.noise ? [...outside, PLAY.noise, ...(PLAY.e.hidden ? [] : [PLAY.e])] : !PLAY.e.hidden && !inFence(PLAY.e.x, PLAY.e.y) ? [...outside, PLAY.e] : outside;   // the dead come for whoever you're playing, and for the noise of a search
+  const chasers = shareChasers(!PLAY.on || PLAY.down || PLAY.bleed ? outside : PLAY.noise ? [...outside, PLAY.noise, ...(PLAY.e.hidden ? [] : [PLAY.e])] : !PLAY.e.hidden && !inFence(PLAY.e.x, PLAY.e.y) ? [...outside, PLAY.e] : outside);   // the dead come for whoever you're playing, and for the noise of a search
   for (const m of outside) {
     if (--m.cool > 0) continue;
     const z = zombies.find(z => !z.dying && z !== EPI_BRUTE && z.hp !== Infinity && Math.abs(z.x - m.x) < 11 && Math.hypot(z.x - m.x, z.y - m.y) < 11);   // a scripted brute is fought by the script's own blows
@@ -4553,7 +4571,9 @@ function update() {
   for (const z of zombies) {
     z.moving = false;
     if (z.twin != null) { twinStep(z, dark); twinKeepOut(z); continue; }
-    if (z.dying) { z.dying++; continue; }
+    if (z.dying) { if (z.ghost) ghostHit(z); z.dying++; continue; }   // a ghost we just dropped: tell whoever runs it
+    if (z.vanish) { z.fade = Math.max(0, (z.fade == null ? 1 : z.fade) - .06); if (z.fade <= 0) z.dying = CORPSE + 1; continue; }   // giving way to a shared one
+    if (z.ghost) { ghostStep(z); continue; }         // someone else's game is running this one (shared zombies, below)
     if (z.horde) {
       if (z.intoDoor != null) {                        // a mob point [x, y, 0, 0, 'poiKey'] at a door: they file inside and fade into the dark doorway
         const d = POIS[z.intoDoor]; if (d) { moveToward(z, d.door[0], d.door[1] - 3, z.spd); openDoor(d, 20); }
@@ -4575,12 +4595,12 @@ function update() {
     const gz = z.guardUntil && PLAY.guard && performance.now() < z.guardUntil ? PLAY.guard : null;   // guarding a twin someone just hit
     if (gz) {
       const e = PLAY.e, tw = gz.t;
-      if (PLAY.on && !PLAY.down && !e.hidden && Math.hypot(e.x - tw.x, e.y - tw.y) < gz.line) target = e;      // inside the line: they come for you
+      if (PLAY.on && !PLAY.down && !PLAY.bleed && !e.hidden && Math.hypot(e.x - tw.x, e.y - tw.y) < gz.line) target = e;      // inside the line: they come for you
       else if (Math.hypot(z.x - tw.x, z.y - tw.y) > 14) target = { x: tw.x, y: tw.y, guard: 1 };              // past it: they stop, and drift back to him
     }
-    else if (z !== EPI_BRUTE) for (const m of chasers) { const dd = Math.hypot(m.x - z.x, m.y - z.y); if (dd < (m === PLAY.e || m === PLAY.noise ? PLAY.reach : 50) && dd < td) { td = dd; target = m; } }   // searching is noisy: they hear you from further off
+    else if (z !== EPI_BRUTE) for (const m of chasers) { const dd = Math.hypot(m.x - z.x, m.y - z.y); if (dd < (m === PLAY.e || m === PLAY.noise ? PLAY.reach : m.mode === 'remote' ? 70 : 50) && dd < td) { td = dd; target = m; } }   // searching is noisy: they hear you from further off
     const nearHome = !z.free && Math.abs(z.x - HOME_CENTER[0]) + Math.abs(z.y - HOME_CENTER[1]) < 340;
-    if (target) { moveToward(z, target.x, target.y, z.spd * (gz && target === PLAY.e ? PLAY.T.chase * 1.3 : target === PLAY.e || target === PLAY.noise ? PLAY.T.chase : 1.6)); z.state = 'chase'; }
+    if (target) { moveToward(z, target.x, target.y, z.spd * (gz && target === PLAY.e ? PLAY.T.chase * 1.3 : target === PLAY.e || target === PLAY.noise || target.mode === 'remote' ? PLAY.T.chase : 1.6)); z.state = 'chase'; }
     else if (gz) z.state = 'guard';
     else if (dark > .45 && nearHome) {
       if (inRect(z.x, z.y, HOME_ZONE)) {
@@ -4987,6 +5007,7 @@ function draw() {
       if (a.dying) drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667), true);   // bodies lie where they fell, then fade
       else drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.fade == null ? 1 : a.fade);   // a.fade: going in through a doorway
     } else {
+      if (a.lying) { drawSprite(sprite(a.look, 'stand'), a.x, a.y, a.flip, 1, 1, true); continue; }   // down, waiting for a teammate
       const spin = (a.spinUntil > frame && !a.moving) || (a.look.role === 'Decoy' && !a.moving && runWait < 1e8 && (frame + (a.x | 0) * 7) % 540 < 40);   // now and then the decoy throws a quick spin, just to stay loose
       if (FISH.on && PLAY.on && a === PLAY.e) drawSprite(sprite(bareLook(a.look), 'stand'), a.x, a.y, a.flip, 1, 1);
       else if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade) * dimF(a)); swingers.push(a); }
@@ -4995,6 +5016,7 @@ function draw() {
   }
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
   liveTags(performance.now() / 1000, inView);   // other players, live: names over their heads
+  grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
   if (PLAY.on) { drawScav(inView); drawFish(inView); }   // the weapon on top, so a blow is never hidden behind the one it lands on
   drawCrows(inView);
   for (const p of parts) if (inView(p.x, p.y)) { f.globalAlpha = Math.min(1, p.life / 40) * .7; P(f, Math.round(p.x), Math.round(p.y), p.col); }
@@ -5844,7 +5866,7 @@ function startPlay(e) {
   else if (e.mode === 'watch') { e.x = LOOK_UP[0][0]; e.y = LOOK_UP[0][1]; }   // up the lookout tower: climb down to the foot of the ladder first
   if (playBlocked(e.x, e.y, e.x, e.y)) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }   // anywhere else you couldn't walk out of
   Object.assign(e, { mode: 'player', inside: false, hidden: false, wait: 0, yk: null, fade: 1 });
-  Object.assign(PLAY, { on: true, e, hp: PLAY.max, ax: 0, ay: 0, atkCool: 0, down: 0, heal: 0, guard: null, shotCool: 0, loud: null, roundsUsed: 0, gunWarned: false });
+  Object.assign(PLAY, { on: true, e, hp: PLAY.max, ax: 0, ay: 0, atkCool: 0, down: 0, bleed: 0, revT: null, grace: 0, heal: 0, guard: null, shotCool: 0, loud: null, roundsUsed: 0, gunWarned: false });
   $('pPerk').dataset.gun = ''; setTimeout(gunHud, 0);
   PLAY.keys.clear(); PLAY.started = false; PLAY.mood = undefined; PLAY.dz = 0; PLAY.bigOut = false; playTune(); PLAY.started = true; PLAY.hp = PLAY.max; playHud(); scavReset(); scavStatus(); selected = e; follow = true; setZoom(Math.max(zi, 5), e.x, e.y);
   $('pWho').textContent = e.d.name; $('playUI').hidden = false; $('playBtn').hidden = true; screenEl.classList.add('playing');
@@ -5857,6 +5879,7 @@ function stopPlay() {
   if (FISH.on || FISH.idle) fishEnd('', 0, true);
   if (!PLAY.on) return;
   const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset(); killFlush(); killHud();
+  if (PLAY.bleed) { PLAY.bleed = 0; scavDropped(); } e.lying = false; grpLeave(true);
   if (e.mode === 'player') {                       // hand them back: in the yard they just carry on; out in town they head home (off screen)
     e.mode = PLAY.saved && PLAY.saved.mode !== 'player' && PLAY.saved.mode !== 'run' ? PLAY.saved.mode : 'wander';
     if (e.mode === 'wander') { e.wait = 60; [e.tx, e.ty] = yardSpot(); if (inHouse(e.x, e.y) || inDoorway(e.x, e.y)) { e.inside = true; e.hidden = true; e.ix = e.x; e.iy = Math.min(e.y, INSIDE_HOME.y + 20); e.x = HOME.door[0]; e.y = HOME.door[1] + 1; }
@@ -5918,14 +5941,14 @@ function clearShot(x0, y0, x1, y1) {              // no shooting through walls
   return true;
 }
 function playShoot() {
-  if (!PLAY.on || PLAY.down || !PLAY.e) return;
+  if (!PLAY.on || PLAY.down || PLAY.bleed || !PLAY.e) return;
   const e = PLAY.e, d = e.d, g = gunOf(d);
   if (!g || FISH.on || FISH.idle || SCAV.srch || e.hidden || (PLAY.shotCool || 0) > 0) return;
   if (inSolid(e.x, e.y)) { scavToast('Not in here. Get outside first.', 1800); return; }
   if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
   let t = null, td = g.range, twin = false;
   for (const z of zombies) {
-    if (z.dying) continue;
+    if (z.dying || z.vanish) continue;
     const dd = Math.hypot(z.x - e.x, z.y - e.y); if (dd >= td) continue;
     if (z.twin != null || z.hp === Infinity) { twin = true; continue; }
     if (z === EPI_BRUTE || !clearShot(e.x, e.y - 6, z.x, z.y - 6)) continue;
@@ -5959,10 +5982,10 @@ function protectTwin(tw) {
   scavToast(n ? `The cut closes before you can pull back. And every one of them on the street is coming for you. Run.` : 'The cut closes before you can pull back. He doesn\'t even turn around.', 3600);
 }
 function playSwing() {
-  if (!PLAY.on || PLAY.down || PLAY.atkCool > 0) return;
+  if (!PLAY.on || PLAY.down || PLAY.bleed || PLAY.atkCool > 0) return;
   const e = PLAY.e; PLAY.atkCool = PLAY.T.cd;
   let t = null, td = PLAY.T.atkReach;
-  for (const z of zombies) if (!z.dying && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (d < 6 || (z.x < e.x) === !!e.flip)) { td = d; t = z; } }
+  for (const z of zombies) if (!z.dying && !z.vanish && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (d < 6 || (z.x < e.x) === !!e.flip)) { td = d; t = z; } }
   let tw = null;
   if (!t) for (const z of zombies) if (z.twin != null && !z.dying) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < PLAY.T.atkReach && (d < 6 || (z.x < e.x) === !!e.flip)) tw = z; }
   if (t) melee(e, t, PLAY.T.hit);
@@ -5980,6 +6003,12 @@ function playStep() {
   if (PLAY.shotCool > 0) PLAY.shotCool--;
   infestStep();
   if (PLAY.loud && performance.now() > PLAY.loud.until) { PLAY.loud = null; if (!SCAV.srch && !FISH.on && !FISH.idle) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }
+  if (PLAY.bleed) {                                 // down in a group: ten seconds for a teammate to get you up
+    const left = GRP_BLEED - (performance.now() - PLAY.bleed);
+    const d = $('pDown'), sec = Math.max(0, Math.ceil(left / 1000)); if (d.dataset.s !== String(sec)) { d.dataset.s = sec; d.textContent = `Down · ${sec}`; }
+    if (left <= 0 || !grpHelp()) { PLAY.bleed = 0; e.lying = false; d.textContent = 'Knocked down'; d.dataset.s = ''; PLAY.down = 1; d.style.opacity = .92; scavDropped(); }
+    return;
+  }
   if (PLAY.down) {                                  // knocked down: black out, wake up in the yard
     if (++PLAY.down === 70) { e.x = HOME.door[0]; e.y = HOME.door[1] + 6; PLAY.hp = PLAY.max; playHud(); }
     if (PLAY.down > 110) { PLAY.down = 0; $('pDown').style.opacity = 0; }
@@ -6006,12 +6035,14 @@ function playStep() {
   // the dead bite whoever they reach; the twins hit far harder than anything else out there
   let hit = false;
   for (const z of zombies) {
-    if (e.hidden || z.dying || Math.hypot(z.x - e.x, z.y - e.y) > (z.twin != null ? 7 : 6)) continue;
+    if (e.hidden || z.dying || z.vanish || PLAY.grace > performance.now() || Math.hypot(z.x - e.x, z.y - e.y) > (z.twin != null ? 7 : 6)) continue;
     if (z.twin != null) { if (!(PLAY.twinBite > 0)) { PLAY.twinBite = 60; if (rand() < .9) { PLAY.hp -= TWIN_BITE; hit = true; } } continue; }   // one bite a second between the two of them
     if ((z.bite = (z.bite || 0) - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } }
   }
   if (hit) { playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
+  if (PLAY.hp <= 0 && grpHelp() && !inFence(e.x, e.y)) { PLAY.bleed = performance.now(); e.lying = true; PLAY.keys.clear(); $('pDown').style.opacity = .6; scavToast('You\u2019re down. Hang on: a teammate has 10 seconds to get you up.', 4000); return; }   // a teammate is out here: wait for them
   if (PLAY.hp <= 0) { PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; }
+  grpReviveStep(e);
   scavStep(e, m > .15);
   if (PLAY.hp < PLAY.max && ((inFence(e.x, e.y) && ++PLAY.heal % PLAY.T.yardHeal === 0) || (PLAY.T.fieldHeal && !inFence(e.x, e.y) && ++PLAY.heal % PLAY.T.fieldHeal === 0))) { PLAY.hp++; playHud(); }   // safe in the yard you mend (medics patch themselves up anywhere)
   playDanger(e);
@@ -6026,6 +6057,7 @@ window.addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase();
   if (k === 'escape') { stopPlay(); return; }
   if (PLAY_KEYS.has(k)) { ev.preventDefault(); PLAY.keys.add(k); }
+  if (k === 'e' && PLAY.bleed) return;
   if (k === 'e') { const pr = !scavNear(PLAY.e) && propNear(PLAY.e); if (pr) { if (!ev.repeat) pr.open(); } else scavTrySearch(); }                  // a quick tap counts too
   if (k === 'f' && !ev.repeat) playShoot();
   if (k === ' ' && FISH.on && !ev.repeat) fishTap();   // Space sets the hook on a bite (and is too early before one)
@@ -6204,19 +6236,20 @@ function liveDrop() { const w = NET.ws; NET.ws = null; if (w) try { w.close(); }
 function liveGot(m) {
   if (EPI.on) return;
   if (m.t === 'all') { liveClear(); for (const a of m.list) if (a.n !== NET.as) livePut(a); NET.visitors = m.visitors; }
-  else if (m.t === 'p') { if (m.n !== NET.as) livePut(m); }
+  else if (m.t === 'p') { if (m.n !== NET.as) { const was = (NET.others.get(m.n) || {}).dn; livePut(m); if (PLAY.on && GRP.id && m.g === GRP.id && m.dn && !was) scavToast(`${m.n.split(' ')[0]} is down! Stand over them to get them up.`, 3400); } }
   else if (m.t === 'bye') liveLeave(m.n);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
-  liveBox();
+  else if (GRP_T.includes(m.t)) grpGot(m);
+  liveBox(); grpUI();
 }
 // their survivor on your map: the same person who wanders the yard, handed over to the network while they play
 function livePut(a) {
-  const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, at: Date.now() }); NET.others.set(a.n, o);
+  const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
   const e = people.find(p => p.d && p.d.name === a.n);
   if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
   if (a.st === 'look' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
   if (e.mode !== 'remote') { e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
-  e.rx = a.x; e.ry = a.y; e.hidden = !!a.h;
+  e.rx = a.x; e.ry = a.y; e.hidden = !!a.h; e.lying = !!a.dn;
   if (a.ts) {                      // keep a short trail of where they've been, stamped with their own clock (see liveStep)
     const now = performance.now(), lag = now - a.ts;
     e.rOff = e.rOff == null || lag < e.rOff ? lag : e.rOff + .5;   // the quickest any update has taken; eases up slowly if the network slows
@@ -6228,7 +6261,7 @@ function livePut(a) {
 }
 function liveLeave(n) { NET.others.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
 function liveRelease(e) {          // they stopped playing: back to their own life (in the yard they carry on; out in town they head home, off screen)
-  const sv = e.liveSaved || {}; e.liveSaved = null;
+  const sv = e.liveSaved || {}; e.liveSaved = null; e.lying = false;
   e.mode = sv.mode && sv.mode !== 'remote' && sv.mode !== 'player' ? sv.mode : 'wander'; e.wait = 60; e.hidden = false;
   if (e.mode === 'wander') { [e.tx, e.ty] = yardSpot(); if (!inFence(e.x, e.y) || inHouse(e.x, e.y)) { e.inside = true; e.hidden = true; e.x = HOME.door[0]; e.y = HOME.door[1] + 1; } }
   else { e.inside = !!sv.inside; e.hidden = !!sv.hidden; }
@@ -6278,10 +6311,10 @@ setInterval(() => {
   if (NET.ws && NET.as !== liveWant()) { liveDrop(); liveConnect(); return; }    // just signed in (or out): rejoin as the right person
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
   const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
-  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town' } : { x: 0, y: 0, h: 0, st: 'look' };
+  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
   m.ts = Math.round(performance.now());
   const was = NET.sent, now = Date.now();
-  const moved = !was || was.st !== m.st || was.h !== m.h || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
+  const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
   m.still = !!was && m.x === was.x && m.y === was.y;
   if (moved || now - NET.sentAt > 15000) { try { ws.send(JSON.stringify(m)); NET.sent = m; NET.sentAt = now; } catch (err) {} }
 }, 125);
@@ -6295,6 +6328,7 @@ function liveBox() {
   let b = $('liveBox');
   if (!b) { b = document.createElement('div'); b.id = 'liveBox'; b.className = 'livebox'; $('clock').after(b);
     b.addEventListener('click', ev => { const nm = ev.target.closest('[data-live]');
+      const rw = ev.target.closest('[data-runw]'); if (rw) { grpInvite(rw.dataset.runw); return; }
       if (nm) { const e = people.find(p => p.d && p.d.name === nm.dataset.live); if (e && !e.hidden && (e.mode === 'remote' || PLAY.e === e)) { setZoom(Math.max(zi, 4), e.x, e.y); centerOn(e.x, e.y); } return; }
       b.classList.toggle('open'); }); }
   const me = NET.as && NET.ws ? [{ n: NET.as, st: PLAY.on && PLAY.e && PLAY.e.d.name === NET.as ? (inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town') : 'look', you: 1 }] : [];
@@ -6302,17 +6336,195 @@ function liveBox() {
   const n = list.length, v = NET.visitors;
   b.hidden = !NET.on || (!NET.ws && !NET.gone);
   b.innerHTML = `<button type="button" class="lb-pill"><i></i>${n} online${v ? ` <span>+${v} watching</span>` : ''}</button>
-    <div class="lb-list">${NET.gone ? '<p>You\u2019re playing on another device.</p>' : ''}${list.map(o => `<p data-live="${esc(o.n)}"><b>${esc(o.n)}${o.you ? ' (you)' : ''}</b><span class="st-${o.st}">${LIVE_WHERE[o.st]}</span></p>`).join('') || '<p>Nobody else is on right now.</p>'}${v ? `<p class="lb-v">${v} visitor${v === 1 ? '' : 's'} watching</p>` : ''}</div>`;
+    <div class="lb-list">${NET.gone ? '<p>You\u2019re playing on another device.</p>' : ''}${list.map(o => `<p data-live="${esc(o.n)}"><b>${esc(o.n)}${o.you ? ' (you)' : ''}</b><span class="st-${o.st}">${LIVE_WHERE[o.st]}</span>${grpCanAsk(o) ? `<button type="button" class="runw" data-runw="${esc(o.n)}">Run with</button>` : GRP.id && o.g === GRP.id ? ' · your group' : ''}</p>`).join('') || '<p>Nobody else is on right now.</p>'}${v ? `<p class="lb-v">${v} visitor${v === 1 ? '' : 's'} watching</p>` : ''}</div>`;
 }
 const LIVE_ORDER = { town: 0, camp: 1, look: 2 }, LIVE_WHERE = { town: 'out in town', camp: 'in camp', look: 'looking around' };
 setInterval(() => { if ($('liveBox') && $('liveBox').classList.contains('open')) liveBox(); }, 2000);
 setTimeout(liveConnect, 1500);
+
+// ---- group runs (live multiplayer, phase 2): run with other players who are online. Everyone keeps their own runs and finds;
+// a group shows in a little party list, with arrows to teammates off screen. Go down with a teammate out there and you lie
+// there ten seconds: they stand over you for two and you're back up, still carrying everything. The worker only relays.
+const GRP = { id: '', inv: null, sentTo: {} }, GRP_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk'], GRP_MAX = 4, GRP_BLEED = 10000, GRP_REV = 2000;
+function grpSend(t, to, g, d) { const ws = NET.ws; if (!ws || ws.readyState !== 1) return false; try { ws.send(JSON.stringify(d === undefined ? { t, to, g: g || '' } : { t, to, d })); return true; } catch (err) { return false; } }
+function grpMates() { return GRP.id ? [...NET.others.values()].filter(o => o.g === GRP.id && o.st !== 'look') : []; }
+function grpSize(g) { return [...NET.others.values()].filter(o => o.g === g && o.st !== 'look').length + (GRP.id === g ? 1 : 0); }
+function grpHelp() { return grpMates().some(o => o.st === 'town' && !o.dn && !o.h); }   // a teammate out in town who could get to you
+function grpCanAsk(o) { return PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && o.st !== 'look' && !(GRP.id && o.g === GRP.id) && !o.g && grpSize(GRP.id || NET.as) < GRP_MAX; }
+function grpInvite(n) {
+  const o = NET.others.get(n); if (!o || !grpCanAsk(o)) return;
+  if ((GRP.sentTo[n] || 0) > Date.now() - 20000) { scavToast(`Asked ${n.split(' ')[0]} already. Give them a second.`, 2200); return; }
+  if (grpSend('inv', n, GRP.id || NET.as)) { GRP.sentTo[n] = Date.now(); scavToast(`Asked ${n.split(' ')[0]} to run with you.`, 2400); }
+}
+function grpGot(m) {
+  if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }
+  if (!PLAY.on || !PLAY.e || PLAY.e.d.name !== NET.as) { if (m.t === 'inv') grpSend('no', m.from); return; }
+  const first = m.from.split(' ')[0];
+  if (m.t === 'inv') { if (GRP.id && GRP.id === m.g) return; GRP.inv = { from: m.from, g: m.g, at: Date.now() }; }
+  else if (m.t === 'acc') { if (!GRP.sentTo[m.from]) return; delete GRP.sentTo[m.from]; if (!GRP.id) GRP.id = m.g || NET.as; scavToast(`${first} is running with you.`, 2600); }
+  else if (m.t === 'no') { if (GRP.sentTo[m.from]) { delete GRP.sentTo[m.from]; scavToast(`${first} can't run right now.`, 2400); } }
+  else if (m.t === 'rev') {
+    if (!PLAY.bleed) return; const o = NET.others.get(m.from); if (!o || o.g !== GRP.id) return;
+    PLAY.bleed = 0; PLAY.e.lying = false; PLAY.hp = Math.min(PLAY.max, 3); PLAY.grace = performance.now() + 2500;   // a moment to get your feet under you playHud(); const d = $('pDown'); d.style.opacity = 0; d.textContent = 'Knocked down'; d.dataset.s = '';
+    scavToast(`${first} got you up. Everything you were carrying is still on you.`, 3400);
+  }
+}
+function grpJoin() {
+  const v = GRP.inv; GRP.inv = null; if (!v) return;
+  if (grpSize(v.g) >= GRP_MAX) { scavToast('That group is full (4 max).', 2400); grpSend('no', v.from); return; }
+  GRP.id = v.g; grpSend('acc', v.from, v.g); scavToast(`You're running with ${v.from.split(' ')[0]}. Your runs and finds stay your own.`, 3200);
+}
+function grpLeave(quiet) { if (!GRP.id && !GRP.inv) return; GRP.id = ''; GRP.inv = null; GRP.sentTo = {}; if (!quiet) scavToast('You left the group.', 1800); grpUI(); }
+// stand over a downed teammate for two seconds to get them up
+function grpReviveStep(e) {
+  let best = null; for (const o of grpMates()) if (o.dn && Math.hypot(o.x - e.x, o.y - e.y) < 10) { best = o; break; }
+  if (!best || e.hidden) { PLAY.revT = null; return; }
+  if (!PLAY.revT || PLAY.revT.n !== best.n) PLAY.revT = { n: best.n, t0: performance.now(), sent: false };
+  if (!PLAY.revT.sent && performance.now() - PLAY.revT.t0 >= GRP_REV) { PLAY.revT.sent = grpSend('rev', best.n); if (PLAY.revT.sent) { scavToast(`You got ${best.n.split(' ')[0]} back up.`, 2400); best.dn = 0; } }
+}
+function grpDraw(VX, VY, VW, VH, inView) {
+  if (!PLAY.on || !GRP.id) return;
+  const t = performance.now();
+  for (const o of grpMates()) {
+    const e = people.find(p => p.d && p.d.name === o.n); if (!e || e.mode !== 'remote' || e.hidden) continue;
+    if (inView(e.x, e.y, -4)) {
+      if (o.dn) {                                    // a ring over them that fills while you stand there
+        const k = PLAY.revT && PLAY.revT.n === o.n && !PLAY.revT.sent ? Math.min(1, (t - PLAY.revT.t0) / GRP_REV) : 0;
+        f.lineWidth = 1.5; f.strokeStyle = 'rgba(0,0,0,.6)'; f.beginPath(); f.arc(e.x, e.y - 8, 6, 0, 6.283); f.stroke();
+        f.strokeStyle = (t / 300 | 0) % 2 ? '#ff6a50' : '#ffb0a0'; f.beginPath(); f.arc(e.x, e.y - 8, 6, -1.571, -1.571 + 6.283 * Math.max(.04, k)); f.stroke();
+        const w = textW('REVIVE'); P(f, Math.round(e.x - w / 2) - 1, Math.round(e.y) - 32, 'rgba(0,0,0,.7)', w + 2, 7); text(f, 'REVIVE', Math.round(e.x - w / 2), Math.round(e.y) - 31, '#ff8a70');
+      }
+      continue;
+    }
+    // off screen: an arrow at the edge pointing their way, with their initial
+    const mx = VW * .06, mt = VH * .17, mb = VH * .12;          // clear of the HUD at the top and the hints at the bottom
+    const cx = VX + VW / 2, cy = VY + mt + (VH - mt - mb) / 2, dx = e.x - cx, dy = e.y - cy;
+    const k = Math.min((VW / 2 - mx) / Math.max(.01, Math.abs(dx)), ((VH - mt - mb) / 2) / Math.max(.01, Math.abs(dy)));
+    const ax = cx + dx * k, ay = cy + dy * k, an = Math.atan2(dy, dx);
+    f.save(); f.translate(ax, ay); f.rotate(an); f.scale(1.5, 1.5); f.fillStyle = 'rgba(0,0,0,.6)'; f.beginPath(); f.moveTo(5, 0); f.lineTo(-4, -4.5); f.lineTo(-4, 4.5); f.fill();
+    f.fillStyle = o.dn ? '#ff6a50' : '#5ad16a'; f.beginPath(); f.moveTo(4, 0); f.lineTo(-3, -3.5); f.lineTo(-3, 3.5); f.fill(); f.restore();
+    const nm = o.n[0].toUpperCase(), bx = Math.round(ax - dx / Math.hypot(dx, dy) * 8 - 2), by = Math.round(ay - dy / Math.hypot(dx, dy) * 8 - 3);
+    P(f, bx - 1, by - 1, 'rgba(0,0,0,.65)', 6, 7); text(f, nm, bx, by, o.dn ? '#ff8a70' : '#e8f4ff');
+  }
+}
+
+// ---- shared zombies (live multiplayer, phase 3): when you're out in town near other players, you all see the same dead.
+// One of you (first by name) runs them and sends where they are a few times a second; everyone else draws those ("ghosts")
+// in place of their own. A hit on a ghost goes to whoever runs it, and the kill counts for whoever landed it. If that player
+// leaves, the next one takes over the ghosts where they stand, so nothing vanishes. Twins, the horde and the story stay local.
+var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map() };   // var: the frame loop asks before this line has run
+const SHARE_R = 150, SHARE_HZ = 150, SHARE_MAX = 40;
+const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute'];
+function shareMe() { return PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
+function shareNear(e) { return [...NET.others.values()].filter(o => o.st === 'town' && Math.hypot(o.x - e.x, o.y - e.y) < SHARE_R); }
+function shareChasers(list) {                     // running them: they come for the other players out here too
+  if (!SHARE || SHARE.mode !== 'host' || !PLAY.e) return list;
+  const out = [...list]; for (const o of shareNear(PLAY.e)) { if (o.dn || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e && e.mode === 'remote' && !e.hidden) out.push(e); }
+  return out;
+}
+function shareable(z) { return !z.ghost && !z.dying && !z.vanish && z.twin == null && !z.horde && z !== EPI_BRUTE && z.hp !== Infinity && !z.own; }
+function shareAdopt() {                           // the ghosts become ours to run, right where they stand
+  for (const z of SHARE.ghosts.values()) { z.ghost = false; z.fade = 1; if (!z.dying) { z.state = 'roam'; z.free = null; nearestStreet(z); } }
+  SHARE.ghosts.clear(); SHARE.pend.clear();
+}
+function shareEnd() { if (SHARE.ghosts.size) shareAdopt(); SHARE.mode = ''; SHARE.host = ''; SHARE.last = 0; }
+setInterval(() => {
+  const me = shareMe(); if (!me) { shareEnd(); return; }
+  const near = shareNear(me); if (!near.length) { shareEnd(); return; }
+  const host = [NET.as, ...near.map(o => o.n)].sort()[0];
+  if (host === NET.as) {
+    if (SHARE.mode !== 'host' && SHARE.ghosts.size) shareAdopt();     // the last one running them left: we take over
+    SHARE.mode = 'host'; SHARE.host = NET.as;
+    const pts = [me, ...near], list = [];
+    for (const z of zombies) if (shareable(z) || (z.dying && z.dying < 30 && !z.ghost && z.twin == null && !z.horde)) {
+      let d = 1e9; for (const q of pts) d = Math.min(d, Math.hypot(q.x - z.x, q.y - z.y)); if (d < SHARE_R + 40) list.push([d, z]);
+    }
+    list.sort((a, b) => a[0] - b[0]);
+    const d = list.slice(0, SHARE_MAX).map(([, z]) => [z.id, Math.round(z.x * 10), Math.round(z.y * 10), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(0, z.hp), z.flip ? 1 : 0, z.dying ? 1 : 0]);
+    grpSend('z', near.map(o => o.n).slice(0, 3), '', d);
+  } else {
+    if (SHARE.mode === 'guest' && SHARE.host !== host) { if (SHARE.ghosts.size) shareAdopt(); SHARE.last = 0; }
+    if (SHARE.mode !== 'guest') SHARE.last = 0;
+    SHARE.mode = 'guest'; SHARE.host = host;
+    if (SHARE.last && performance.now() - SHARE.last > 1500 && SHARE.ghosts.size) shareAdopt();   // nothing from them for a while
+    if (SHARE.last && performance.now() - SHARE.last < 1500)        // only once theirs are actually coming in: ours fade out and give way
+      for (const z of zombies) if (shareable(z) && !z.vanish && Math.hypot(z.x - me.x, z.y - me.y) < SHARE_R) z.vanish = 1;
+  }
+}, SHARE_HZ);
+function shareGot(m) {
+  if (m.t === 'zh' || m.t === 'zk') {             // a hit from someone else on one we run
+    if (SHARE.mode !== 'host' || !m.d || typeof m.d !== 'object') return; const z = zombies.find(q => q.id === +m.d.i && !q.ghost); if (!z || z.dying) return;
+    if (m.t === 'zk') z.dying = 1; else if ((z.hp -= Math.max(0, Math.min(5, +m.d.h || 0))) <= 0) z.dying = 1;
+    return;
+  }
+  if (SHARE.mode !== 'guest' || m.from !== SHARE.host || !Array.isArray(m.d)) return;
+  SHARE.last = performance.now();
+  const seen = new Set(), now = performance.now();
+  for (const r of m.d) {
+    if (!Array.isArray(r) || r.length < 8 || !r.slice(0, 6).every(Number.isFinite)) continue;
+    const [id, x, y, t, b, hp, fl, dy] = r; seen.add(id); let z = SHARE.ghosts.get(id);
+    if (!z) {
+      if (dy) continue;
+      const zt = SHARE_ZT[t] || '';
+      z = { kind: 'z', id: zId++, rid: id, ghost: true, fade: 0, wait: 0, state: 'chase', spd: zt === 'runner' ? .16 : zt === 'bloater' || zt === 'crawler' ? .035 : .09, step: 0, flip: !!fl, hp, brute: !!b, dying: 0, bang: 60, stuck: 0, x: x / 10, y: y / 10, look: lookFor('z' + (id + 1) + (b ? 'b' : ''), '', true) };
+      if (zt) { z.ztype = zt; z.look.ztype = zt; }
+      SHARE.ghosts.set(id, z); zombies.push(z);
+    }
+    ghostHit(z); if (z.dying) continue;
+    z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl;
+    const p = SHARE.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0;
+    z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;
+    if (dy) z.dying = 1;
+  }
+  for (const [id, z] of SHARE.ghosts) if (!seen.has(id)) { if (!z.dying) z.dying = CORPSE + 1; SHARE.ghosts.delete(id); }   // walked off out of everyone's sight
+}
+function ghostHit(z) {                            // tell whoever runs it about a hit we landed (before anything overwrites it)
+  if (z.lastHp == null || !(z.hp < z.lastHp)) return;
+  const h = z.lastHp - z.hp, p = SHARE.pend.get(z.rid) || { h: 0 }; p.h += h; p.at = performance.now(); SHARE.pend.set(z.rid, p);
+  grpSend(z.hp <= 0 ? 'zk' : 'zh', SHARE.host, '', { i: z.rid, h }); z.lastHp = z.hp;
+}
+function ghostStep(z) {                           // glide to where it is in their game
+  ghostHit(z);
+  if (z.fade < 1) z.fade = Math.min(1, z.fade + .08);   // new ones fade in
+  if (z.rx == null) return;
+  const dx = z.rx - z.x, dy = z.ry - z.y, d = Math.hypot(dx, dy);
+  if (d > 30) { z.x = z.rx; z.y = z.ry; return; }
+  if (d > .05) moveToward(z, z.rx, z.ry, Math.max(z.spd * 1.2, d * .18)); else z.flip = z.rflip;
+}
+// the party list (top left while you play): your group, a "Run with" for whoever's standing next to you, and invites
+function grpUI() {
+  const b = $('pParty'); if (!b) return;
+  if (!PLAY.on || !PLAY.e) { if (b.innerHTML) b.innerHTML = ''; return; }
+  if (GRP.inv && Date.now() - GRP.inv.at > 25000) { grpSend('no', GRP.inv.from); GRP.inv = null; }
+  let h = '';
+  if (GRP.inv) h += `<div class="inv">${esc(GRP.inv.from.split(' ')[0])} wants to run with you<br><button type="button" data-g="join">JOIN</button><button type="button" class="x" data-g="decline">No thanks</button></div>`;
+  const mates = grpMates();
+  if (GRP.id) h += `<div class="pg"><b>YOUR GROUP</b>${mates.map(o => `<p class="${o.dn ? 'dn' : ''}">${esc(o.n.split(' ')[0])} · ${o.dn ? 'DOWN' : LIVE_WHERE[o.st]}</p>`).join('') || '<p>Waiting for them…</p>'}<button type="button" class="x" data-g="leave" style="margin:4px 0 0">Leave group</button></div>`;
+  if (!PLAY.bleed && !GRP.inv && NET.as === PLAY.e.d.name) {
+    let near = null, bd = 28; for (const o of NET.others.values()) { const dd = Math.hypot(o.x - PLAY.e.x, o.y - PLAY.e.y); if (dd < bd && grpCanAsk(o)) { bd = dd; near = o; } }
+    if (near) h += `<button type="button" data-runw="${esc(near.n)}">RUN WITH ${esc(near.n.split(' ')[0].toUpperCase())}</button>`;
+  }
+  if (b.innerHTML !== h) b.innerHTML = h;
+}
+$('pParty').addEventListener('pointerdown', ev => {
+  const g = ev.target.closest('[data-g]'), rw = ev.target.closest('[data-runw]'); if (!g && !rw) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if (rw) grpInvite(rw.dataset.runw);
+  else if (g.dataset.g === 'join') grpJoin();
+  else if (g.dataset.g === 'decline') { if (GRP.inv) grpSend('no', GRP.inv.from); GRP.inv = null; }
+  else if (g.dataset.g === 'leave') grpLeave();
+  grpUI();
+});
+setInterval(() => {
+  grpUI(); if (GRP.id && PLAY.on && !NET.ws) grpLeave(true);
+  if (GRP.id && !grpMates().length) { GRP.alone = GRP.alone || Date.now(); if (Date.now() - GRP.alone > 30000 && !Object.keys(GRP.sentTo).length) grpLeave(true); } else GRP.alone = 0;   // everyone else left: the group goes quietly
+}, 400);
 function scavReset() { if (FISH.on || FISH.idle) fishEnd('', 0, true); if (SCAV.srch && PLAY.e) PLAY.e.hidden = false; PLAY.noise = null; SCAV.run = null; SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.wasIn = undefined; scavHud(); }
 // ---- infestations (the server keeps where; see the worker): searching one lets them out. Around one, they keep coming.
 function infestBurst(p, first) {
   const [dx, dy] = p.door, n = first ? 12 : 6;
   for (let i = 0; i < n; i++) {
-    spawnZombie(false, true); const z = zombies[zombies.length - 1];
+    spawnZombie(false, true); const z = zombies[zombies.length - 1]; z.own = true;   // yours: not handed to a shared game
     if (i < (first ? 3 : 1)) { z.ztype = z.look.ztype = 'runner'; z.spd = .14 + rand() * .06; }
     z.x = dx + (rand() - .5) * 14; z.y = dy + 3 + rand() * 8; z.free = null; z.street = null; z.state = 'chase';
   }
@@ -6415,7 +6627,7 @@ function scavNear(e) {
 function scavCarry() { const run = SCAV.run; return Math.max(carryOf(PLAY.e && PLAY.e.d), run && run.gear && run.gear.kind === 'pack' ? run.gear.carry || 4 : 0); }
 function scavFullMsg() { const n = scavCarry(); return n > 3 ? `Your pack's full (${n} finds). Take it back to the yard.` : 'Your arms are full. Take it back to the yard.'; }
 function scavTrySearch() {
-  if (!PLAY.on || PLAY.down || SCAV.srch || !SCAV.run) return;
+  if (!PLAY.on || PLAY.down || PLAY.bleed || SCAV.srch || !SCAV.run) return;
   const p = scavNear(PLAY.e); if (!p) return;
   if (armsFull()) { scavToast(scavFullMsg()); return; }
   if (SCAV.run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
@@ -7203,7 +7415,7 @@ function scavBoard() {
   el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
 scavBoard(); scavLivePoll(); setInterval(scavLivePoll, 90000);
-$('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (PLAY.on && propNear(PLAY.e) && !scavNear(PLAY.e)) propNear(PLAY.e).open(); else if (PLAY.on && fishNear(PLAY.e) && !scavNear(PLAY.e)) fishStart(); else scavTrySearch(); });
+$('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (PLAY.bleed) return; if (PLAY.on && propNear(PLAY.e) && !scavNear(PLAY.e)) propNear(PLAY.e).open(); else if (PLAY.on && fishNear(PLAY.e) && !scavNear(PLAY.e)) fishStart(); else scavTrySearch(); });
 function loop(t) {
   requestAnimationFrame(loop);
   if (EPI.manual) return;
