@@ -4511,13 +4511,16 @@ function stepSurface(x, y) {
   }
   return 'grass';
 }
+// quiet and soft: something you notice under everything else, not over it. Each ground is levelled so none stands out.
+const STEP_VOL = { street: .19, grass: .14, wood: .14, snow: .13, gravel: .18, wet: .18 };
 function sfxStep(e) {
   const now = performance.now(), gap = PLAY.sneak ? 560 : 330 / Math.max(.6, Math.min(1.4, ((PLAY.T && PLAY.T.spd) || 1) * carrySlow()));
   if (now - (SND.stepT || 0) < gap) return; SND.stepT = now;
-  const surf = stepSurface(e.x, e.y), buf = SMP['step_' + surf], b = buf && sndBus(null, null, PLAY.sneak ? .25 : .55); if (!b) return;
-  const at = STEP_AT[surf], off = at[Math.random() * at.length | 0], A = SND.ac, s = A.createBufferSource(), g = A.createGain(), t = A.currentTime, d = .3;
-  s.buffer = buf; s.playbackRate.value = .94 + Math.random() * .12; g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + d - .07); g.gain.linearRampToValueAtTime(.0001, t + d);
-  s.connect(g); g.connect(b); s.start(t, off, d);
+  const surf = stepSurface(e.x, e.y), buf = SMP['step_' + surf], b = buf && sndBus(null, null, STEP_VOL[surf] * (PLAY.sneak ? .5 : 1) * (.8 + Math.random() * .3)); if (!b) return;
+  const at = STEP_AT[surf], off = at[Math.random() * at.length | 0], A = SND.ac, s = A.createBufferSource(), g = A.createGain(), f = A.createBiquadFilter(), t = A.currentTime, d = .3;
+  f.type = 'lowpass'; f.frequency.value = 1900; f.Q.value = -3;      // takes the click off the heel
+  s.buffer = buf; s.playbackRate.value = .94 + Math.random() * .12; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(1, t + .014); g.gain.setValueAtTime(1, t + d - .07); g.gain.linearRampToValueAtTime(.0001, t + d);
+  s.connect(f); f.connect(g); g.connect(b); s.start(t, off, d);
 }
 // a found pile comes out one thing at a time
 function sfxLoot(res, p) {
@@ -7613,7 +7616,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 53, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 54, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
