@@ -133,8 +133,9 @@ export default {
         const who = url.searchParams.get('s') || '', t = await tally(env, game.day);
         const inf = infestPublic(await infest(env, game)), cap = capOf(game);
         return json({ infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cache: t.cache || {}, cap, open: cap, full: false,
-          picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2 });
+          picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2, daily: await dayTry(env, 'public', { day: game.day, tz: game.tz, who: game.names.has(who) ? who : '' }) });
       }
+      if (req.method === 'GET' && path === '/daily') return json(await dayAsk(env, url.searchParams.get('settle') ? 'settle' : 'public', { day: +url.searchParams.get('day') || game.day, tz: game.tz, who: '' }));
       if (req.method === 'GET' && path === '/kills') return json(await killsGet(env, +url.searchParams.get('day') || game.day));
       if (req.method === 'GET' && path === '/live') return live(req, url, env);   // the town, live: who's on and where (see Room below)
       if (req.method === 'GET' && path === '/crafts') return json(await craftsGet(env, game));
@@ -146,6 +147,12 @@ export default {
       if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
       if (path === '/look') return json(...await lookSave(body, env, key, game));
       if (path === '/kills') return json(...await killsAdd(body, env, key, game));
+      if (path === '/checkin' || path === '/drop') {               // the day's login reward; the supply crate (first one there)
+        const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
+        let at = null;
+        if (path === '/drop') { const w = await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/where', { headers: { 'X-Where': encodeURIComponent(who) } })).json(); at = w.at; }   // where the live map has them
+        const r = await dayAsk(env, path.slice(1), { day: game.day, tz: game.tz, who, at }); return json(r);
+      }
       if (path === '/craft') return json(...await craftAct(body, env, key, game));
       if (path === '/start') {
         const who = String(body.survivor || '');
@@ -223,7 +230,7 @@ export default {
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
         const [item, amt, species, lb, shiny] = run.pf; run.pf = null;
-        run.f.push([item, amt]); if (item === 'Food') run.fk = (run.fk || 0) + 1;   // only fish go on the stringer: a tackle box's shells go in your arms
+        run.f.push([item, amt]); if (item === 'Food') { run.fk = (run.fk || 0) + 1; if (nightNow(game.tz)) run.nf = (run.nf || 0) + 1; }   // only fish go on the stringer: a tackle box's shells go in your arms
         if (species) (run.fw = run.fw || []).push(shiny ? [species, lb, 1] : [species, lb]);
         return json({ landed: true, token: await sign(key, run) });
       }
@@ -251,7 +258,8 @@ export default {
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
         t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}), ...((run.gw || []).length ? { game: run.gw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
-        return json({ counted: true, credited, cached, bonus: 0, gear, note, parts, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
+        const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, ev: { runs: 1, at: run.s.map(x => x.replace(/^p:/, '')), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
+        return json({ daily: dl, counted: true, credited, cached, bonus: 0, gear, note, parts, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
@@ -348,6 +356,142 @@ const LOOK_OK = {
   hatc: ['#7a3b33', '#3f5466', '#2a2a2e', '#c9a24a', '#3d4a3c', '#d8d3c8', '#c0392e'],
   hat: ['beanie', 'cap', 'bandana']
 };
+// ---- something new every day (Day 47): the login reward, three challenges, a supply drop, the feed of big moments, and badges.
+// It all lives in its own copy of the Room (named 'daily'), which handles one request at a time: a crate can only be opened once.
+// Anything the camp earns goes to the Cache, so it can't unbalance the stockpile; parts and gear go to the finder. The nightly
+// hands it all out (GET /daily?settle=1&day=N).
+const dailyRoom = env => env.ROOM.get(env.ROOM.idFromName('daily'));
+async function dayAsk(env, op, body) {
+  const r = await (await dailyRoom(env).fetch('https://room/daily', { method: 'POST', headers: { 'X-Daily': op }, body: JSON.stringify({ now: Date.now(), ...body }) })).json();
+  if (r.news && r.news.length) {                  // a big moment: everyone on the site right now hears about it
+    try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'feed', l: r.news }) }); } catch (err) {}
+  }
+  delete r.news; return r;
+}
+const dayTry = (...a) => dayAsk(...a).catch(() => null);   // never let any of this stop a haul or a kill from counting
+async function ownLink(body, env, key, game) {
+  const who = String(body.survivor || ''); if (!game.names.has(who)) return null;
+  const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
+  return lv != null && l && l.k === 'l' && l.n === who && l.v === +lv ? who : null;
+}
+function localTime(now, tz) {                     // the camp's own clock: { date: '2026-12-22', min: minutes since midnight }
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'America/Chicago', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
+}
+const nightNow = tz => { const m = localTime(Date.now(), tz).min; return m >= 1200 || m < 330; };   // the same night the map has: 8 PM to 5:30 AM
+// seven days of rewards, then around again (the streak itself keeps counting). Miss a game day and it starts over.
+const RARE_PARTS = ['Springs', 'Oil filter', 'Small fuel canister'];
+const LOGIN = [{ item: 'Food', amt: 1 }, { item: 'Water', amt: 2 }, { item: 'Scrap', amt: 2 }, { item: 'Ammo', amt: 4 }, { part: 'any' }, { item: 'Medicine', amt: 1 }, { part: 'rare' }];
+// the day's three: one fight, one search, one on the water. The same for everyone, picked by the day number.
+const CH_PAY = { fight: { item: 'Ammo', amt: 3 }, search: { item: 'Food', amt: 2 }, wild: { item: 'Water', amt: 2 } };
+const CH_PLACES = { pharmacy: 'the pharmacy', diner: 'Rosie\u2019s Diner', gas: 'the gas station', market: 'Fresh Market', hardware: 'the hardware store', gunshop: 'Gun & Pawn', firestation: 'Fire Station 3', storage: 'the U-Store-It units', maple: 'Maple Court', harbor: 'the Harbor Master', cold: 'Cold Storage', port: 'the Pier 9 warehouse', mall: 'Oakhaven Mall', freight: 'the freight yard' };
+const CH_FIGHT = [['melee', 10, 'Put down 10 with a hand weapon'], ['kills', 25, 'Put down 25 of the dead'], ['best', 5, 'Hit a 5x kill streak'], ['nkills', 10, 'Put down 10 after dark'], ['kills', 15, 'Put down 15 of the dead'], ['best', 8, 'Hit an 8x kill streak']];
+const CH_SEARCH = [['searches', 5, 'Search 5 buildings and get home'], ['runs', 2, 'Make it home from 2 runs'], ['food', 4, 'Carry home 4 food']];
+const CH_WILD = [['fish', 3, 'Land 3 fish'], ['nfish', 1, 'Catch a fish at night'], ['pond', 2, 'Land 2 fish at the pond'], ['bay', 2, 'Land 2 fish off the piers'], ['fish', 2, 'Land 2 fish']];
+function challengesFor(day) {
+  const pick = (l, s) => l[Math.floor(hashN(s + ':' + day) * l.length)], out = [];
+  const [fk, fn, ft] = pick(CH_FIGHT, 'fight'); out.push({ id: 'fight', k: fk, n: fn, t: ft });
+  if (hashN('where:' + day) < .6) { const p = pick(Object.keys(CH_PLACES), 'place'); out.push({ id: 'search', k: 'at:' + p, n: 1, t: `Search ${CH_PLACES[p]} and get home` }); }
+  else { const [k, n, t] = pick(CH_SEARCH, 'search'); out.push({ id: 'search', k, n, t }); }
+  const [wk, wn, wt] = pick(fk === 'nkills' ? CH_WILD.filter(c => c[0] !== 'nfish') : CH_WILD, 'wild'); out.push({ id: 'wild', k: wk, n: wn, t: wt });
+  return out.map(c => ({ ...c, pay: CH_PAY[c.id] }));
+}
+// one crate a day comes down at a random minute between 10 AM and 9 PM. Nobody can look the time up: it's only told once it's landed.
+const DROP_FROM = 600, DROP_TO = 1260;
+const DROP_SPOTS = [['pharmacy', 409, 332, 'the pharmacy'], ['diner', 571, 397, 'Rosie\u2019s Diner'], ['market', 571, 617, 'Fresh Market'], ['hardware', 281, 617, 'the hardware store'], ['port', 843, 395, 'the Pier 9 warehouse'],
+  ['hangar', 312, 175, 'Hangar 2'], ['terminal', 507, 185, 'the airport terminal'], ['firestation', 299, 865, 'Fire Station 3'], ['storage', 739, 847, 'the U-Store-It units'], ['maple', 609, 981, 'Maple Court'], ['mall', 641, 1143, 'Oakhaven Mall'],
+  ['freight', 847, 1113, 'the freight yard'], ['cold', 864, 646, 'Cold Storage'], ['airfreight', 801, 153, 'the Air Freight terminal'], ['fair', 1347, 705, 'the fairground'], ['arcade', 1358, 867, 'the Starlight Arcade']];
+const DROP_REACH = 30, DROP_CAMP = [['Food', 4], ['Ammo', 6], ['Medicine', 1]], DROP_GEAR_P = .35;
+const GOLD_GEAR = ['Hunting rifle', 'Revolver', 'Kevlar vest', 'Military rucksack'];
+const FISH_TOP = Object.fromEntries(Object.values(FISH_SPECIES).flatMap(l => l.filter(Boolean).flat()).map(([n, , hi]) => [n, hi]));
+const POND = new Set(FISH_SPECIES.fish_pond.filter(Boolean).flat().map(x => x[0]));
+const BADGE_NAME = { regular: 'Regular', lifer: 'Lifer', slayer: 'Slayer', reaper: 'Reaper', rampage: 'Legend', angler: 'Angler', trophy: 'Trophy Catch', shiny: 'Shiny', hunter: 'Hunter', stag: 'White Stag', scout: 'Scavenger', crate: 'First There', dutiful: 'Dutiful' };
+const an = n => /^(8|11(\.|$)|18(\.|$))/.test(String(n)) ? 'an' : 'a';
+async function dailyOp(S, op, q) {
+  const now = q.now, day = q.day, who = q.who, news = [];
+  const get = async (k, d) => (await S.get(k)) || d;
+  const lt = localTime(now, q.tz);
+  // today's crate: planned the first time anyone asks on a new date
+  let drop = await get('drop', null);
+  if (!drop || drop.date !== lt.date) {
+    const a = Math.max(DROP_FROM, lt.min + 10), sp = DROP_SPOTS[Math.floor(Math.random() * DROP_SPOTS.length)];
+    drop = { date: lt.date, at: a < DROP_TO ? now + Math.floor((a - lt.min + Math.random() * (DROP_TO - a)) * 60000) : null, p: sp[0], x: sp[1], y: sp[2], near: sp[3], by: null };
+    await S.put('drop', drop);
+  }
+  const landed = drop.at != null && now >= drop.at;
+  const feed = await get('feed', []), firsts = await get('firsts', {}), badges = await get('badges', {});
+  const say = (s, big) => { const f = { id: now.toString(36) + Math.floor(Math.random() * 1296).toString(36), at: now, day, who, s, ...(big ? { b: big } : {}) }; feed.unshift(f); news.push(f); };
+  const first = id => { if (firsts[id]) return false; firsts[id] = { who, day }; return true; };
+  const newBadges = [], award = id => { const m = badges[who] = badges[who] || {}; if (m[id]) return; m[id] = day; newBadges.push(id); say(`earned the ${BADGE_NAME[id]} badge`); };
+  const pay = async list => { const r = await get('r:' + day, []); r.push(...list); await S.put('r:' + day, r); };
+  const save = async () => { feed.splice(40); await S.put({ feed, firsts, badges }); };
+  if (landed && !drop.told) { drop.told = true; await S.put('drop', drop); const f = { id: 'd' + drop.date, at: drop.at, day, who: '', s: `A supply crate came down near ${drop.near}` }; feed.unshift(f); news.push(f); await save(); }
+  const pubDrop = !landed ? { state: 'wait' } : drop.by ? { state: 'open', by: drop.by, at: drop.at, near: drop.near } : { state: 'down', p: drop.p, x: drop.x, y: drop.y, at: drop.at, near: drop.near, id: drop.date };
+  const mine = async () => {
+    if (!who) return null;
+    const u = await get('u:' + who, {}), c = (await get('c:' + day, {}))[who] || { p: {}, done: [] };
+    const on = u.last === day || u.last === day - 1, streak = on ? u.streak : 0;
+    return { streak, claimed: u.last === day, best: u.best || 0, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, full: c.done.length >= 3 ? c.part || true : null };
+  };
+  if (op === 'public') return { day, drop: pubDrop, feed: feed.slice(0, 20), badges, ch: challengesFor(day), login: LOGIN, news, me: await mine() };
+  if (op === 'settle') { const c = await get('c:' + day, {}); return { day, rewards: await get('r:' + day, []), badges, firsts, full: Object.keys(c).filter(w => c[w].done.length >= 3), feed: feed.filter(f => f.day === day) }; }
+  if (op === 'checkin') {
+    const u = await get('u:' + who, {});
+    if (u.last === day) return { error: 'You already picked up today\u2019s.', me: await mine() };
+    u.streak = u.last === day - 1 ? (u.streak || 0) + 1 : 1; u.last = day; u.best = Math.max(u.best || 0, u.streak);
+    const L = LOGIN[(u.streak - 1) % 7], got = L.part ? { part: L.part === 'rare' ? RARE_PARTS[Math.floor(Math.random() * RARE_PARTS.length)] : partPick('') } : { item: L.item, amt: L.amt };
+    await S.put('u:' + who, u); await pay([{ who, ...got, why: 'login', n: u.streak }]);
+    if (u.streak >= 7) award('regular');
+    if (u.streak >= 30) award('lifer');
+    if (u.streak % 7 === 0) say(`has shown up ${u.streak} days in a row`, u.streak === 30 && first('month') ? 'FIRST 30-DAY STREAK IN OAKHAVEN' : '');
+    await save(); return { ok: true, got, streak: u.streak, newBadges, news, me: await mine() };
+  }
+  if (op === 'event') {                           // a run came home, or a batch of kills came in
+    const e = q.ev || {}, C = await get('c:' + day, {}), c = C[who] = C[who] || { p: {}, done: [] }, u = await get('u:' + who, {}), k = u.k = u.k || {}, done = [];
+    const fish = e.fish || [], game = e.game || [], at = e.at || [];
+    const add = { kills: e.kills || 0, melee: e.melee || 0, nkills: e.nkills || 0, searches: at.length, runs: e.runs || 0, food: e.food || 0, fish: fish.length, nfish: e.nfish || 0, pond: fish.filter(f => POND.has(f[0])).length, bay: fish.filter(f => !POND.has(f[0])).length };
+    let part = null; const paid = [];
+    for (const ch of challengesFor(day)) {
+      const v = ch.k === 'best' ? Math.max(c.p[ch.id] || 0, e.best || 0) : (c.p[ch.id] || 0) + (ch.k.startsWith('at:') ? (at.includes(ch.k.slice(3)) ? 1 : 0) : add[ch.k] || 0);
+      c.p[ch.id] = Math.min(ch.n, v);
+      if (v >= ch.n && !c.done.includes(ch.id)) { c.done.push(ch.id); done.push(ch.id); paid.push({ who, ...ch.pay, why: 'challenge' }); }
+    }
+    if (done.length && c.done.length >= 3) { part = c.part = partPick(''); paid.push({ who, part, why: 'all three' }); k.full = (k.full || 0) + 1; say('finished all three of today\u2019s challenges'); if (k.full >= 10) award('dutiful'); }
+    k.fish = (k.fish || 0) + fish.length; k.hunt = (k.hunt || 0) + game.length; k.search = (k.search || 0) + at.length;
+    if (k.fish >= 25) award('angler'); if (k.hunt >= 10) award('hunter'); if (k.search >= 50) award('scout');
+    if ((e.all || 0) >= 100) award('slayer'); if ((e.all || 0) >= 1000) award('reaper');
+    for (const [sp, lb, sh] of fish) {
+      if (sh) { say(`landed a shiny ${sp}, ${lb} lb`, first('shiny') ? 'FIRST SHINY FISH IN OAKHAVEN' : `SHINY ${sp.toUpperCase()}`); award('shiny'); }
+      else if (lb >= .85 * (FISH_TOP[sp] || 1e9)) { say(`landed a trophy ${sp}, ${lb} lb`); award('trophy'); }
+      else if (lb >= 10) say(`just landed ${an(lb)} ${lb} lb ${sp}`);
+    }
+    for (const [sp, lb, sh] of game) {
+      if (sh) { say(`brought down the white stag, ${lb} lb`, first('stag') ? 'FIRST WHITE STAG IN OAKHAVEN' : 'THE WHITE STAG'); award('stag'); }
+      else if (sp === 'deer' || sp === 'boar') say(`brought home ${an(lb)} ${lb} lb ${sp}`);
+    }
+    for (const g of e.gear || []) say(`found a ${g.toLowerCase()}`, GOLD_GEAR.includes(g) ? g.toUpperCase() : '');
+    const B = e.best || 0, top = k.top && k.top[0] === day ? k.top[1] : 0;    // today's streak is only news when it passes a new level
+    const lv = B >= 20 ? 20 : B >= 12 ? 12 : B >= 8 ? 8 : 0;
+    if (lv > top) { k.top = [day, lv]; say(`hit a ${B}x kill streak`, lv >= 12 && first('streak' + lv) ? `FIRST ${lv}X STREAK IN OAKHAVEN` : lv >= 20 ? 'ONE-PERSON ARMY' : ''); }
+    if (B >= 12) award('rampage');
+    if (paid.length) await pay(paid);
+    await S.put({ ['c:' + day]: C, ['u:' + who]: u }); await save();
+    return { ok: true, done, part, newBadges, news, me: await mine() };
+  }
+  if (op === 'drop') {
+    if (!landed) return { error: 'No crate yet today.' };
+    if (drop.by) return { error: `Too late. ${drop.by} got here first.`, drop: pubDrop };
+    if (!q.at || Math.hypot(q.at[0] - drop.x, q.at[1] - drop.y) > DROP_REACH) return { error: q.at ? 'Get right up to the crate.' : 'You need to be connected to open it. Give it a second and try again.' };
+    drop.by = who; await S.put('drop', drop);
+    const parts = [partPick(drop.p), partPick('')], gear = Math.random() < DROP_GEAR_P ? { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: drop.p } : null;
+    await pay([...DROP_CAMP.map(([item, amt]) => ({ who, item, amt, why: 'supply drop' })), ...parts.map(part => ({ who, part, why: 'supply drop' })), ...(gear ? [{ who, gear, why: 'supply drop' }] : [])]);
+    say(`got to the supply crate first, near ${drop.near}`, first('crate') ? 'FIRST SUPPLY CRATE IN OAKHAVEN' : '');
+    if (gear) say(`pulled a ${gear.name.toLowerCase()} out of the crate`, GOLD_GEAR.includes(gear.name) ? gear.name.toUpperCase() : '');
+    award('crate'); await save();
+    return { ok: true, items: DROP_CAMP, parts, gear, newBadges, news, drop: { state: 'open', by: who, at: drop.at, near: drop.near } };
+  }
+  return { error: 'not found' };
+}
 // ---- zombie kills: the player's own game counts them and sends them in batches. Only a survivor's own link counts.
 // The totals live in their own copy of the Room (named 'kills'), whose storage takes one change at a time, so no batch is lost.
 // The game reports the number, so it's for bragging rights: a batch is capped, and so is a day.
@@ -400,7 +544,12 @@ async function killsAdd(body, env, key, game) {
   if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ counted: false, why: 'owned' }];
   const n = Math.max(0, Math.min(KILLS_PER_POST, Math.round(+body.n) || 0)), best = Math.max(0, Math.min(STREAK_MAX, Math.round(+body.best) || 0));   // best: their longest kill streak today
   const r = await killsRoom(env).fetch('https://room/kills', { method: 'POST', headers: { 'X-Kills': 'add' }, body: JSON.stringify({ who, n, best, day: game.day }) });
-  return [await r.json()];
+  const out = await r.json();
+  if (n || best) {
+    const dl = await dayTry(env, 'event', { day: game.day, tz: game.tz, who, ev: { kills: out.got || 0, melee: Math.max(0, Math.min(out.got || 0, Math.round(+body.melee) || 0)), nkills: nightNow(game.tz) ? out.got || 0 : 0, best: out.best || 0, all: out.all || 0 } });
+    if (dl) out.daily = dl;
+  }
+  return [out];
 }
 
 async function lookSave(body, env, key, game) {
@@ -551,7 +700,8 @@ async function live(req, url, env) {
     const lv = await env.SCAV.get('lv:' + s), l = await verify(await signingKey(env), k);
     if (lv != null && l && l.k === 'l' && l.n === s && l.v === +lv) who = s;
   }
-  const h = new Headers(req.headers); h.set('X-Who', who);
+  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where']) h.delete(x);   // those are the worker's own: nobody outside may send them
+  h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
 const LIVE_ST = ['town', 'camp', 'look'];
@@ -565,6 +715,9 @@ export class Room {
     return { list: out, visitors: v }; }
   async fetch(req) {
     const kq = req.headers.get('X-Kills'); if (kq) return this.kills(kq, req);
+    const dq = req.headers.get('X-Daily'); if (dq) return Response.json(await dailyOp(this.ctx.storage, dq, await req.json()));   // only the copy named 'daily'
+    if (req.headers.get('X-Cast')) { this.cast(await req.json()); return Response.json({ ok: true }); }                            // the town: big moments, from the worker only
+    const wq = req.headers.get('X-Where'); if (wq) { const w = this.ctx.getWebSockets(decodeURIComponent(wq))[0], a = w && w.deserializeAttachment(); return Response.json({ at: a && a.st !== 'look' && a.x ? [a.x, a.y] : null }); }
     const who = req.headers.get('X-Who') || '';
     const [c, s] = Object.values(new WebSocketPair());
     if (who) for (const w of this.ctx.getWebSockets(who)) { try { w.close(4000, 'playing on another device'); } catch (err) {} }   // one device per survivor
@@ -580,12 +733,13 @@ export class Room {
     if (kq === 'add') {
       const { who, n, day, best } = await req.json();
       const d = (await S.get('d:' + day)) || {}, got = Math.max(0, Math.min(n, KILLS_PER_DAY - (d[who] || 0)));
-      if (got) { d[who] = (d[who] || 0) + got; const all = (await S.get('all')) || {}; all[who] = (all[who] || 0) + got; await S.put({ ['d:' + day]: d, all }); }
+      const all = (await S.get('all')) || {}, b = (await S.get('b:' + day)) || {};
+      if (got) { d[who] = (d[who] || 0) + got; all[who] = (all[who] || 0) + got; await S.put({ ['d:' + day]: d, all }); }
       if (best > 0) {                              // a streak can't be longer than the kills they've reported today (plus this batch's)
-        const b = (await S.get('b:' + day)) || {}, cap = Math.min(best, (d[who] || 0) + 3);
+        const cap = Math.min(best, (d[who] || 0) + 3);
         if (cap > (b[who] || 0)) { b[who] = cap; await S.put('b:' + day, b); }
       }
-      return Response.json({ ok: true, today: d[who] || 0 });
+      return Response.json({ ok: true, today: d[who] || 0, got, all: all[who] || 0, best: b[who] || 0 });
     }
     const day = +new URL(req.url).searchParams.get('day') || 0;
     return Response.json({ day, today: (await S.get('d:' + day)) || {}, all: (await S.get('all')) || {}, best: (await S.get('b:' + day)) || {} });
