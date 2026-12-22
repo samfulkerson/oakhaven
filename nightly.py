@@ -1097,6 +1097,7 @@ def gear_slot(g):
     k = g.get("kind")
     if k == "pack": return "pack"
     if k == "armor": return "armor"
+    if k == "bow": return "bow"
     if k == "weapon": return "gun" if g.get("icon") in ("rifle", "pistol") else "hand"
     return None                                           # keepsakes, the camera...: not slotted
 def gear_rank(g):
@@ -1175,6 +1176,7 @@ MODS = {
     "light": ("Weapon light", {"Insulated wire": 1, "Batteries": 1}, "any"),
     "grip": ("Wrapped grip", {"Duct tape": 1, "Insulated wire": 1}, "hand"),
     "edge": ("Sharpened edge", {"Small fuel canister": 1, "Duct tape": 1}, "hand"),
+    "bow": ("Hunting bow", {"Springs": 1, "Insulated wire": 1, "Duct tape": 1}, "build"),   # a new piece, not an upgrade
 }
 SMITH = "Hudson"
 def part_in(data, who, name, notes):
@@ -1199,6 +1201,19 @@ def crafts_settle(data, notes, day):
         who, m = S.get(o.get("who")), MODS.get(o.get("mod"))
         if not who or not m: continue
         name, need, on = m
+        if on == "build":                                   # the bow: Hudson builds it from scratch
+            have = who.get("parts") or {}
+            if any(g.get("kind") == "bow" for g in who.get("gear", []) + who.get("locker", [])):
+                notes.append(f"Workbench: {who['name']} already has a bow, so Hudson didn't build another."); continue
+            if any(have.get(p, 0) < n for p, n in need.items()):
+                notes.append(f"Workbench: {who['name']}'s {name.lower()} couldn't be built: the parts weren't in their pouch by tonight."); continue
+            for p, n in need.items():
+                have[p] -= n
+                if not have[p]: have.pop(p)
+            gear_in(data, who, {"kind": "bow", "name": "Hunting bow", "icon": "bow"}, notes)
+            built.append(f"a hunting bow for {who['name']}")
+            data["craft_log"] = (data.get("craft_log") or [])[-200:] + [{"day": day, "who": who["name"], "weapon": "", "mod": o["mod"]}]
+            continue
         w = next((g for g in who.get("gear", []) if g.get("kind") == "weapon" and g.get("name") == o.get("weapon")), None)
         gun = bool(w) and w.get("icon") in ("pistol", "rifle")
         have = who.get("parts") or {}
@@ -1509,6 +1524,17 @@ def keep_stockpile(data, outings, rng, new_day):
         ig = next((x.get("ig") for x in data.get("survivors", []) if x.get("name") == who), None)
         notes.append(f"SHINY CATCH: {who}{f' (@{ig})' if ig else ''} landed a {title.lower()}, {lb} lb (+6 food). One fish in 500 comes up shiny. Shout them out in the Reel and tag them in the caption.")
         data.setdefault("shiny_catches", []).append({"who": who, "species": sp, "lb": lb, "day": new_day - 1})
+    game = [(f[1], f[0], r.get("who")) for r in runs for f in (r.get("game") or []) if not (len(f) > 2 and f[2])]
+    stags = [(f[0], f[1], r.get("who")) for r in runs for f in (r.get("game") or []) if len(f) > 2 and f[2]]
+    if game or stags:                                # hunting in the west woods: how many came home, and the biggest
+        kinds = Counter(f[1] for f in game)
+        line = ", ".join(f"{n} {sp}{'s' if n > 1 and sp not in ('deer',) else ''}" for sp, n in kinds.most_common())
+        big = max(game) if game else None
+        notes.append(f"Hunting: {len(game) + len(stags)} animals brought home from the woods ({line})." + (f" Biggest: {big[2]}'s {big[0]} lb {big[1]}." if big else ""))
+    for sp, lb, who in stags:                        # the white stag: one deer in 150
+        ig = next((x.get("ig") for x in data.get("survivors", []) if x.get("name") == who), None)
+        notes.append(f"THE WHITE STAG: {who}{f' (@{ig})' if ig else ''} brought down the white stag in the west woods, {lb} lb (+8 food). Shout them out in the Reel and tag them in the caption.")
+        data.setdefault("shiny_catches", []).append({"who": who, "species": sp, "lb": lb, "day": new_day - 1, "hunt": True})
     done_day = new_day - 1
     if done_day % 7 == 0:                            # the fishing week ends: biggest of each kind, for the Reel
         ws, best = done_day - 6, {}
