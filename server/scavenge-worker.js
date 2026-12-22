@@ -62,6 +62,10 @@ function fishWeight([, lo, hi]) {
   const r = Math.random(), k = Math.random() < .03 ? Math.pow(r, .4) : Math.pow(r, 2.2);      // a trophy about one cast in thirty
   return Math.round((lo + (hi - lo) * k) * 10) / 10;
 }
+// hunting in the west woods: read a set of tracks and the server decides what made them. [species, food, lightest, heaviest, weight]
+const GAME_SP = [['rabbit', 1, 2, 4.5, 30], ['squirrel', 1, .8, 1.6, 22], ['turkey', 2, 10, 24, 20], ['deer', 4, 90, 220, 15], ['boar', 3, 80, 260, 7]];
+const GAME_COLD = 12, HUNT_READS = 6, HUNT_BAG = 3;      // the trail goes cold about one time in nine; six reads and three animals a trip
+const STAG_P = 1 / 150, STAG_FOOD = 8;                   // one deer in 150 is the white stag
 const GEAR = [
   [{ kind: 'weapon', name: 'Crowbar', icon: 'club' }, 30], [{ kind: 'weapon', name: 'Machete', icon: 'blade' }, 20],
   [{ kind: 'weapon', name: 'Fire axe', icon: 'axe' }, 15], [{ kind: 'weapon', name: 'Boat hook', icon: 'hook' }, 10],
@@ -90,6 +94,7 @@ const MODS = {                                      // what Hudson can build, an
   light:      { name: 'Weapon light',         parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any' },
   grip:       { name: 'Wrapped grip',         parts: { 'Duct tape': 1, 'Insulated wire': 1 }, on: 'hand' },
   edge:       { name: 'Sharpened edge',       parts: { 'Small fuel canister': 1, 'Duct tape': 1 }, on: 'hand' },
+  bow:        { name: 'Hunting bow',          parts: { 'Springs': 1, 'Insulated wire': 1, 'Duct tape': 1 }, on: 'build' },   // a new piece, not an upgrade
 };
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
@@ -156,6 +161,20 @@ export default {
       const run = await verify(key, body.token);
       if (!run || Date.now() - run.t0 > RUN_TTL_MS) return json({ error: 'run expired' }, 400);
       if (path === '/search') {
+        if (body.kind === 'hunt') {                             // reading tracks in the woods: what made them (the kill is only yours once you /land it)
+          const spot = String(body.spot || '').slice(0, 40);
+          if (!/^h:/.test(spot)) return json({ error: 'bad spot' }, 400);
+          if ((run.hc || 0) >= HUNT_READS || (run.hk || 0) >= HUNT_BAG) return json({ full: true, why: (run.hk || 0) >= HUNT_BAG ? 'bag' : 'reads', token: body.token });
+          if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
+          run.hc = (run.hc || 0) + 1; run.last = Date.now();
+          let x = Math.random() * (GAME_COLD + GAME_SP.reduce((a, k) => a + k[4], 0)), sp = null;
+          if ((x -= GAME_COLD) >= 0) for (const k of GAME_SP) if ((x -= k[4]) < 0) { sp = k; break; }
+          if (!sp) { run.ph = null; return json({ game: null, token: await sign(key, run) }); }
+          const g = { species: sp[0], lb: fishWeight([0, sp[2], sp[3]]), food: sp[1] };
+          if (sp[0] === 'deer' && Math.random() < STAG_P) { g.shiny = 1; g.species = 'white stag'; g.lb = Math.round((240 + Math.random() * 80) * 10) / 10; g.food = STAG_FOOD; }
+          run.ph = ['Food', g.food, g.species, g.lb, g.shiny ? 1 : 0];
+          return json({ game: g, token: await sign(key, run) });
+        }
         const spot = String(body.spot || '').slice(0, 40), kind = LOOT[body.kind] ? body.kind : 'crate';
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
@@ -194,6 +213,13 @@ export default {
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
         return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, fish: catchOf, infest: inf, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
+      if (path === '/land' && body.hunt) {                       // the animal is down and dressed: it comes home with you
+        if (!run.ph || (run.hk || 0) >= HUNT_BAG) return json({ token: body.token });
+        const [item, amt, species, lb, shiny] = run.ph; run.ph = null;
+        run.f.push([item, amt]); run.hk = (run.hk || 0) + 1;
+        (run.gw = run.gw || []).push(shiny ? [species, lb, 1] : [species, lb]);
+        return json({ landed: true, token: await sign(key, run) });
+      }
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
         const [item, amt, species, lb, shiny] = run.pf; run.pf = null;
@@ -223,7 +249,7 @@ export default {
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
-        t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}) }); if (t.log.length > 300) t.log.shift();
+        t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}), ...((run.gw || []).length ? { game: run.gw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
         return json({ counted: true, credited, cached, bonus: 0, gear, note, parts, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
@@ -299,7 +325,8 @@ async function gameData(env) {
     if (s.parts && Object.keys(s.parts).length) { parts[s.name] = s.parts; for (const [p, n] of Object.entries(s.parts)) for (let i = 0; i < n; i++) (lockers[s.name] = lockers[s.name] || []).push({ kind: 'part', name: p, icon: 'part' }); }
     arms[s.name] = (s.gear || []).filter(g => g.kind === 'weapon').map(g => ({ name: g.name, icon: g.icon, mods: g.mods || [] }));
   }
-  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs, lockers, parts, arms,
+  const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
+  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs, lockers, parts, arms, bows,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
 }
@@ -342,7 +369,11 @@ async function craftAct(body, env, key, game) {
   if (body.cancel) { c.orders = c.orders.filter(o => !(o.who === who && o.id === body.cancel)); await env.SCAV.put('crafts', JSON.stringify(c)); return [{ ok: true, orders: c.orders }]; }
   const m = MODS[body.mod], weapon = String(body.weapon || '');
   if (!m) return [{ error: "Hudson doesn't know how to build that." }, 400];
-  const arm = (game.arms[who] || []).find(g => g.name === weapon);
+  const mine0 = c.orders.filter(o => o.who === who);
+  if (m.on === 'build') {                                   // the bow: built from scratch, one each
+    if ((game.bows || new Set()).has(who) || mine0.some(o => o.mod === body.mod)) return [{ error: 'You already have a bow (or one on order).' }, 400];
+  }
+  const arm = m.on === 'build' ? { name: '', icon: 'bow', mods: [] } : (game.arms[who] || []).find(g => g.name === weapon);
   if (!arm) return [{ error: "That weapon isn't one you're carrying." }, 400];
   const gun = arm.icon === 'pistol' || arm.icon === 'rifle';
   if ((m.on === 'gun' && !gun) || (m.on === 'hand' && gun)) return [{ error: `A ${m.name.toLowerCase()} doesn't go on a ${weapon.toLowerCase()}.` }, 400];
@@ -353,7 +384,7 @@ async function craftAct(body, env, key, game) {
   const have = game.parts[who] || {}, sw = await swapsLoad(env, game);
   const promised = p => sw.deals.filter(x => x.day === game.day && ((x.a === who && x.ag === p) || (x.b === who && x.bg === p))).length + sw.posts.filter(q => q.who === who && q.give === p).length;
   for (const [p, n] of Object.entries(need)) if ((have[p] || 0) - promised(p) < n) return [{ error: `You need ${n} ${p.toLowerCase()} for that (counting your other orders and trades).` }, 400];
-  c.orders.push({ id: crypto.randomUUID().slice(0, 6), who, weapon, mod: body.mod, at: Date.now() });
+  c.orders.push({ id: crypto.randomUUID().slice(0, 6), who, weapon: m.on === 'build' ? '' : weapon, mod: body.mod, at: Date.now() });
   await env.SCAV.put('crafts', JSON.stringify(c));
   return [{ ok: true, orders: c.orders }];
 }
