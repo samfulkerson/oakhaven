@@ -378,7 +378,14 @@ def resolve_outing(data, kind, item, rng, busy=(), at_least=1):
         if fate:                                            # a story outcome Sam set ahead of time (data.json mission "fates": [{name, night, outcome, cause}])
             if fate.get("outcome") == "dead":
                 s.update(status="dead", died_day=data["day"], died_at=place, cause=fate.get("cause") or rng.choice(DEATHS).format(p=place))
-                results.append({"name": s["name"], "ig": s.get("ig", ""), "outcome": "dead", "detail": s["cause"]})
+                if fate.get("last_words"): s["last_words"] = fate["last_words"]          # what they said at the end, for the card and the Reel
+                heir = next((x for x in data["survivors"] if x["name"] == fate.get("gear_to") and x.get("status") != "dead"), None)
+                passed = []
+                if heir:                                                                  # their weapons go to whoever Sam named
+                    for g in [x for x in s.get("gear", []) if x.get("kind") == "weapon"]:
+                        gear_in(data, heir, g, []); passed.append(g["name"].lower())
+                    s["gear"] = [x for x in s.get("gear", []) if x.get("kind") != "weapon"]
+                results.append({"name": s["name"], "ig": s.get("ig", ""), "outcome": "dead", "detail": s["cause"].rstrip(".") + "." + (f" {heir['name']} takes the {' and '.join(passed)}." if passed else "")})
             else:
                 results.append({"name": s["name"], "ig": s.get("ig", ""), "outcome": "ok"})
             continue

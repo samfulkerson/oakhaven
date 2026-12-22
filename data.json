@@ -1716,7 +1716,9 @@
      "name": "Elder",
      "night": 2,
      "outcome": "dead",
-     "cause": "stayed in the basement at Mercy Hospital to keep the generator running so the squad could get the lab gear out"
+     "cause": "stayed in the basement at Mercy Hospital to keep the generator running so the squad could get the lab gear out",
+     "last_words": "Told you it'd turn over. Nobody listens to the old man.",
+     "gear_to": "Felipe"
     }
    ],
    "days_done": 1,
