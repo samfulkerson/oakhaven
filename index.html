@@ -894,6 +894,7 @@ footer a{color:var(--muted)}
                 <button type="button" id="tNight" aria-pressed="false">Night</button>
                 <button type="button" id="wxBtn" aria-pressed="false" title="Preview the weather: click to cycle through the skies">Weather</button>
                 <button type="button" id="fxBtn" aria-pressed="true" title="Lighting and shader effects">FX</button>
+                <button type="button" id="sndBtn" aria-pressed="true" title="Sound effects on or off">Sound</button>
                 <button type="button" id="scanBtn" aria-pressed="false" title="Scanlines when zoomed in">CRT</button>
                 <button type="button" id="studioOpen" hidden title="Episode studio: play and record scripted Reels">Studio</button>
               </div>
@@ -4206,7 +4207,7 @@ function muzzle(e) {
 const WHITE = new WeakMap();
 function whiteOf(img) { let w = WHITE.get(img); if (!w) { const [c, x] = mk(img.width, img.height); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, img.width, img.height); WHITE.set(img, w = c); } return w; }
 function zHit(z, from, kb = 1.6) {
-  if (!z || z.kind !== 'z') return; z.flash = 6;
+  if (!z || z.kind !== 'z') return; z.flash = 6; sfx('hit', z.x, z.y, { vol: from === PLAY.e ? 1 : .6 });
   const dx = from ? z.x - from.x : (z.flip ? 1 : -1), dy = from ? z.y - from.y : 0, m = Math.hypot(dx, dy) || 1;
   if (!z.brute && !z.ghost) { z.kb = [dx / m * kb, dy / m * kb]; z.kbT = 4; }
   z.fallDir = dx < 0 ? -1 : 1;
@@ -4231,9 +4232,156 @@ function drawFall(img, z, sc, alpha) {
   f.save(); f.globalAlpha = alpha; f.translate(Math.round(z.x), Math.round(z.y)); f.rotate(ang); if (flip) f.scale(-1, 1);
   f.drawImage(img, -Math.floor(w / 2), -Math.round(hh * sq) + 1, w, Math.round(hh * sq)); f.restore();
 }
+// ---- sound: every effect is made right here from waves and noise (no files to load). Off until a tap; the Sound button mutes it.
+var SND = { on: (() => { try { return localStorage.getItem('oak-snd') !== '0'; } catch (e) { return true; } })(), ac: null, out: null, noise: null, last: {}, amb: null, groanAt: 0, chirpAt: 0, combo: 0, comboT: 0 };
+function sndInit() {
+  if (SND.ac || !SND.on) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ac = new AC(), comp = ac.createDynamicsCompressor(), m = ac.createGain();
+    comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .2; m.gain.value = 1.2; m.connect(comp); comp.connect(ac.destination);
+    const n = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    SND.ac = ac; SND.out = m; SND.noise = n; ambInit();
+  } catch (e) { SND.ac = null; }
+}
+['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { if (!SND.on) return; sndInit(); if (SND.ac && SND.ac.state === 'suspended') SND.ac.resume(); }, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (SND.ac) document.hidden ? SND.ac.suspend() : SND.on && SND.ac.resume(); });
+function sndButton() { const b = $('sndBtn'); if (b) { b.setAttribute('aria-pressed', String(SND.on)); b.textContent = SND.on ? 'Sound' : 'Muted'; } }
+// where the ears are: on the survivor you play, else the middle of the map view
+const sndEar = () => PLAY.on && PLAY.e ? [PLAY.e.x, PLAY.e.y] : [camX + vw() / 2, camY + vh() / 2];
+function sndBus(x, y, vol = 1, reach = 230) {
+  const A = SND.ac; if (!A || !SND.on || A.state !== 'running' || (typeof EPI !== 'undefined' && EPI.on)) return null;
+  let g = vol, pan = 0;
+  if (x != null) { const [ex, ey] = sndEar(), d = Math.hypot(x - ex, y - ey); if (d > reach) return null; g *= Math.pow(1 - d / reach, 1.6); pan = clamp((x - ex) / 140, -.8, .8); }
+  if (g < .01) return null;
+  const n = A.createGain(); n.gain.value = g;
+  if (pan && A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.value = pan; n.connect(p); p.connect(SND.out); } else n.connect(SND.out);
+  setTimeout(() => { try { n.disconnect(); } catch (e) {} }, 4000);
+  return n;
+}
+function sTone(dst, type, f0, f1, dur, vol, at = 0, atk = .004) {
+  const A = SND.ac, t = A.currentTime + at, o = A.createOscillator(), g = A.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(dst); o.start(t); o.stop(t + dur + .02); return o;
+}
+function sNoise(dst, dur, vol, ft, f0, f1 = f0, q = 1, at = 0, atk = .002) {
+  const A = SND.ac, t = A.currentTime + at, s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain();
+  s.buffer = SND.noise; fl.type = ft; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(dst); s.start(t, Math.random() * 1.4, dur + .05); return s;
+}
+const SFX_GAP = { hit: 35, kill: 45, swing: 60, pistol: 40, rifle: 40, shotgun: 60, npcgun: 110, groan: 400, pop: 0, click: 25 };
+function sfx(name, x, y, opt = {}) {
+  const now = performance.now(), gap = SFX_GAP[name] || 0; if (gap && now - (SND.last[name] || 0) < gap) return; 
+  const b = sndBus(x, y, opt.vol || 1, opt.reach || (/gun|pistol|rifle|shotgun/.test(name) ? 420 : 230)); if (!b) return; SND.last[name] = now;
+  const v = 1 + (Math.random() - .5) * .14;               // no two the same
+  switch (name) {
+    case 'swing': {                                       // a swoosh: the air swells as the blade comes through, then falls away
+      const A = SND.ac, t = A.currentTime, d = .26 * v, s = A.createBufferSource(), fl = A.createBiquadFilter(), f2 = A.createBiquadFilter(), g = A.createGain();
+      s.buffer = SND.noise; fl.type = 'bandpass'; fl.Q.value = 2.2; f2.type = 'lowpass'; f2.frequency.value = 3200;
+      fl.frequency.setValueAtTime(300 * v, t); fl.frequency.exponentialRampToValueAtTime(1900 * v, t + d * .42); fl.frequency.exponentialRampToValueAtTime(420 * v, t + d);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.75, t + d * .4); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      s.connect(fl); fl.connect(f2); f2.connect(g); g.connect(b); s.start(t, Math.random() * 1.4, d + .05); break;
+    }
+    case 'hit': sTone(b, 'sine', 170 * v, 55, .13, .8); sNoise(b, .06, .45, 'lowpass', 1100 * v, 400); sTone(b, 'square', 95 * v, 60, .05, .12); break;
+    case 'kill': sTone(b, 'sine', 150 * v, 40, .2, .9); sNoise(b, .24, .55, 'lowpass', 2200 * v, 260, 1.5); sTone(b, 'triangle', 85 * v, 38, .28, .35, .02); break;
+    case 'pistol': sNoise(b, .16, 1, 'lowpass', 4200 * v, 700); sTone(b, 'sine', 150 * v, 40, .14, .9); sNoise(b, .45, .14, 'lowpass', 900, 300, 1, .08, .02); break;
+    case 'rifle': sNoise(b, .26, 1.1, 'lowpass', 5200 * v, 500); sTone(b, 'sine', 115 * v, 34, .24, 1); sNoise(b, .7, .22, 'lowpass', 800, 200, 1, .1, .03); break;
+    case 'shotgun': sNoise(b, .38, 1.3, 'lowpass', 2800 * v, 260); sTone(b, 'sine', 92 * v, 28, .34, 1.15); sNoise(b, .9, .26, 'lowpass', 700, 180, 1, .12, .03); break;
+    case 'npcgun': sNoise(b, .2, .7, 'lowpass', 3200 * v, 500); sTone(b, 'sine', 130 * v, 40, .16, .6); break;
+    case 'bow': sTone(b, 'triangle', 430 * v, 290, .22, .6); sNoise(b, .05, .18, 'highpass', 3200); sNoise(b, .09, .2, 'bandpass', 1500, 2800, 2, .1); break;
+    case 'hurt': sNoise(b, .16, .7, 'lowpass', 700, 200); sTone(b, 'sine', 95, 48, .22, .8); sTone(b, 'triangle', 320 * v, 170, .12, .18); break;
+    case 'pop': { const f = opt.f || 523; sTone(b, 'square', f, f * 1.5, .07, .36); sTone(b, 'sine', f * 2, f * 2, .12, .3, .01); break; }
+    case 'nothing': sTone(b, 'triangle', 190, 120, .13, .4); break;
+    case 'rare': [523, 659, 784, 1047, 1319].forEach((f, i) => { sTone(b, 'triangle', f, f, .32, .26, i * .075); sTone(b, 'sine', f * 2, f * 2, .2, .06, i * .075 + .02); }); sTone(b, 'sine', 2093, 2093, .7, .07, .38, .05); break;
+    case 'part': sTone(b, 'square', 880, 880, .06, .28); sTone(b, 'square', 1175, 1175, .1, .28, .07); break;
+    case 'paper': sNoise(b, .22, .25, 'bandpass', 2500, 4200, 1.5); sTone(b, 'sine', 660, 660, .25, .12, .08, .02); break;
+    case 'combo': { const st = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, (opt.n || 2) - 2)], f = 440 * Math.pow(2, st / 12); sTone(b, 'square', f, f, .1, .3); sTone(b, 'triangle', f * 2, f * 2, .16, .26, .015); if ((opt.n || 0) >= 5) sTone(b, 'triangle', f * 1.5, f * 1.5, .22, .22, .06); break; }
+    case 'groan': {
+      const A = SND.ac, t = A.currentTime, dur = .9 + Math.random() * .8, o = A.createOscillator(), lfo = A.createOscillator(), lg = A.createGain(), fl = A.createBiquadFilter(), g = A.createGain(), f0 = (62 + Math.random() * 40) * (opt.big ? .7 : 1);
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * (1.15 + Math.random() * .2), t + dur * .4); o.frequency.linearRampToValueAtTime(f0 * .8, t + dur);
+      lfo.frequency.value = 4 + Math.random() * 3; lg.gain.value = f0 * .06; lfo.connect(lg); lg.connect(o.frequency);
+      fl.type = 'bandpass'; fl.Q.value = 5; fl.frequency.setValueAtTime(380, t); fl.frequency.linearRampToValueAtTime(720, t + dur * .45); fl.frequency.linearRampToValueAtTime(330, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.55, t + .18); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(fl); fl.connect(g); g.connect(b); o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05); sNoise(b, dur * .8, .08, 'bandpass', 900, 500, 2, .05, .1); break;
+    }
+    case 'cast': {                                        // the rod whips through the air, the line sings out after the lure
+      const A = SND.ac, t = A.currentTime, d = .42 * v, s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain();
+      s.buffer = SND.noise; fl.type = 'bandpass'; fl.Q.value = 2.6;
+      fl.frequency.setValueAtTime(500 * v, t); fl.frequency.exponentialRampToValueAtTime(2800 * v, t + d * .3); fl.frequency.exponentialRampToValueAtTime(900 * v, t + d);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + d * .28); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      s.connect(fl); fl.connect(g); g.connect(b); s.start(t, Math.random() * 1.4, d + .05);
+      sTone(b, 'sine', 2600 * v, 1700 * v, .5, .035, .1, .04); break;
+    }
+    case 'plop': sTone(b, 'sine', 640, 170, .09, .9); sNoise(b, .12, .3, 'lowpass', 1600, 500); break;
+    case 'bite': sTone(b, 'sine', 900, 1400, .05, .3); sTone(b, 'sine', 900, 1400, .05, .3, .08); break;
+    case 'click': sNoise(b, .018, .35, 'highpass', 2600); break;
+    case 'catch': [392, 523, 659, 784].forEach((f, i) => sTone(b, 'square', f, f, i === 3 ? .4 : .1, .24, i * .09)); sTone(b, 'triangle', 1568, 1568, .5, .08, .3, .02); if (opt.shiny) [1319, 1568, 2093, 2637].forEach((f, i) => sTone(b, 'sine', f, f, .3, .1, .45 + i * .07)); break;
+    case 'thunder': {                                     // a crack if it's close, then a long uneven roll that grumbles off into the distance
+      const A = SND.ac, t = A.currentTime + (opt.at || .5), near = opt.near != null ? opt.near : Math.random(), dur = 3.2 + Math.random() * 2.2;
+      const roll = (cut0, cut1, len, vol, bumps, at = 0) => {
+        const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(), N = 96, cv = new Float32Array(N);
+        let lump = 0; for (let i = 0; i < N; i++) { const k = i / (N - 1); if (Math.random() < bumps / N) lump = .5 + Math.random() * .5; lump *= .93; cv[i] = Math.max(.0001, vol * Math.pow(1 - k, 1.6) * (.35 + lump) * Math.min(1, k * 12)); }
+        s.buffer = SND.noise; s.loop = true; fl.type = 'lowpass'; fl.Q.value = .8;
+        fl.frequency.setValueAtTime(cut0, t + at); fl.frequency.exponentialRampToValueAtTime(cut1, t + at + len);
+        g.gain.setValueAtTime(.0001, t + at); g.gain.setValueCurveAtTime(cv, t + at, len);
+        s.connect(fl); fl.connect(g); g.connect(b); s.start(t + at, Math.random() * 1.4); s.stop(t + at + len + .05);
+      };
+      if (near > .45) { sNoise(b, .09, .55 * near, 'highpass', 700, 700, .7, opt.at || .5); sNoise(b, .35, .45 * near, 'bandpass', 2400, 500, .6, (opt.at || .5) + .02, .003); }   // the crack overhead
+      roll(320 + near * 500, 70, dur, .7, 7, near > .45 ? .05 : .15);          // the main roll
+      roll(110, 45, dur * 1.1, .55, 4, .1);                                      // the low end you feel
+      roll(900 * (.4 + near), 200, dur * .45, .35 + near * .3, 9, .02);          // grit in the first second
+      break;
+    }
+  }
+}
+// a found pile comes out one thing at a time
+function sfxLoot(res, p) {
+  const steps = [];
+  if (res.item) steps.push(['pop', { f: 523 }]), steps.push(['pop', { f: 659 }]);
+  else steps.push([res.picked >= 100 ? 'nothing' : 'nothing', {}]);
+  if (res.part) steps.push(['part', {}]);
+  if (res.note) steps.push(['paper', {}]);
+  if (res.gear) steps.push(['rare', {}]);
+  steps.forEach(([n, o], i) => setTimeout(() => sfx(n, p.x, p.y, o), i * 140 + (n === 'rare' ? 120 : 0)));
+}
+// kills close together climb the scale, and the count pops up over your head
+function sfxCombo() {
+  const now = performance.now(); SND.combo = now - SND.comboT < 3200 ? SND.combo + 1 : 1; SND.comboT = now;
+  const e = PLAY.e, n = SND.combo; if (n < 2 || !e) return;
+  sfx('combo', e.x, e.y, { n });
+  SCAV.floats.push({ x: e.x, y: e.y - 18, s: n >= 8 ? `${n}x UNSTOPPABLE` : n >= 5 ? `${n}x RAMPAGE` : `${n}x`, col: n >= 5 ? '#ff9a3c' : '#f0d070', life: 70 });
+}
+// the world around you: rain, wind, crickets at night, the fire in the yard, the dead nearby
+function ambInit() {
+  const A = SND.ac, mk2 = (ft, f, q) => { const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = SND.noise; s.loop = true; fl.type = ft; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(SND.out); s.start(); return { g, fl }; };
+  SND.amb = { rain: mk2('bandpass', 2200, .5), rainLo: mk2('lowpass', 500, .7), wind: mk2('lowpass', 420, 2.5), fire: mk2('lowpass', 350, .7) };
+}
+function ambTick() {
+  const A = SND.ac, M = SND.amb; if (!A || !M || A.state !== 'running') return;
+  const live = SND.on && !(typeof EPI !== 'undefined' && EPI.on), w = live ? wxNow() : 'off', t = A.currentTime, set = (n, v) => n.g.gain.setTargetAtTime(v, t, .6);
+  const near = PLAY.on || vw() < 500;                          // zoomed way out, the weather is quieter
+  set(M.rain, w === 'storm' ? .2 : w === 'rain' ? .065 : 0); set(M.rainLo, w === 'storm' ? .22 : w === 'rain' ? .05 : 0);
+  M.rain.fl.frequency.setTargetAtTime(w === 'storm' ? 2200 : 1500, t, .5);   // plain rain: quieter and gentler, a patter more than a roar
+  set(M.wind, (w === 'wind' ? .16 : w === 'storm' ? .14 : w === 'snow' ? .07 : w === 'fog' ? .03 : 0) * (near ? 1 : .6));
+  if (w !== 'off') M.wind.fl.frequency.setTargetAtTime(300 + 260 * (1 + Math.sin(t * .7) * Math.sin(t * .23)), t, .3);
+  const [ex, ey] = sndEar(), fd = Math.hypot(ex - HOME_CENTER[0], ey - HOME_CENTER[1]), fv = live && fd < 150 ? Math.pow(1 - fd / 150, 1.5) : 0;
+  set(M.fire, fv * .1);
+  if (fv > .05) for (let i = 0; i < 3; i++) if (Math.random() < .45 * fv) { const b = sndBus(null, null, fv); if (b) sNoise(b, .01 + Math.random() * .025, .1 + Math.random() * .25, 'highpass', 1800 + Math.random() * 2500, undefined, 1, Math.random() * .2); }
+  if (live && isNight() && !['rain', 'storm', 'snow'].includes(w) && performance.now() > SND.chirpAt) {   // crickets
+    SND.chirpAt = performance.now() + 250 + Math.random() * 700; const b = sndBus(null, null, near ? 1 : .5);
+    if (b) { const f = 4000 + Math.random() * 900; for (let k = 0; k < 3; k++) sTone(b, 'sine', f, f, .025, .025, k * .045, .003); }
+  }
+  if (live && PLAY.on && PLAY.e && performance.now() > SND.groanAt) {   // the dead that are after you let you know it
+    let z = null, bd = 90; for (const q of zombies) { if (q.dying || q.vanish || q.twin != null || q.fade === 0) continue; const d = Math.hypot(q.x - PLAY.e.x, q.y - PLAY.e.y); if (d < bd) { bd = d; z = q; } }
+    if (z) { SND.groanAt = performance.now() + 1400 + Math.random() * 2600; sfx('groan', z.x, z.y, { big: z.brute || z.ztype === 'bloater', reach: 120 }); }
+  }
+}
+setInterval(ambTick, 220);
 function shoot(from, target, hitChance) {
   faceToward(from, target.x, target.y);
-  const hit = rand() < hitChance, ty = target.y - (target.brute ? Math.round(6 * BRUTE_SC) : 6), [mx, my] = muzzle(from);
+  const hit = rand() < hitChance, ty = target.y - (target.brute ? Math.round(6 * BRUTE_SC) : 6), [mx, my] = muzzle(from); sfx('npcgun', from.x, from.y, { vol: .7 });
   shots.push({ x1: mx, y1: my, x2: target.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5 });
   if (hit) zHit(target, from, 1.2);
   if (hit && --target.hp <= 0) target.dying = 1;
@@ -4677,6 +4825,7 @@ function update() {
   for (const z of zombies) {
     z.moving = false;
     if (z.flash > 0) z.flash--;
+    if (z.dying === 1 && !z.vanish) sfx('kill', z.x, z.y, { vol: z.horde && !PLAY.on ? .5 : 1 });
     if (z.kbT > 0) { z.kbT--; const nx = z.x + z.kb[0] / 4, ny = z.y + z.kb[1] / 4; if (!inSolid(nx, ny)) { z.x = nx; z.y = ny; } }
     if (z.dying === 9 && parts.length < 420 && !z.vanish) for (let i = 0; i < 3; i++) parts.push({ x: z.x + (z.fallDir || 1) * (4 + rand() * 6), y: z.y + (rand() - .5) * 2, vx: (rand() - .5) * .5, vy: -rand() * .2, life: 16, col: '#6a6458' });   // the thud
     if (z.twin != null) { twinStep(z, dark); twinKeepOut(z); continue; }
@@ -5529,7 +5678,7 @@ function drawWeatherGround(inView, VX, VY, VW, VH) {
 // over everything, in screen pixels: rain, snow, fog, the flash of lightning
 function drawWeatherSky(scale, h) {
   const w = wxNow(), c = vctx, Wc = view.width, Hc = view.height, t = performance.now() / 1000, px = Math.max(1, Math.round(Math.min(scale, 4) * .5));
-  if (w === 'storm') { if (--flashWait <= 0) { FLASH = 1; flashWait = 240 + rand() * 700 | 0; } else if (FLASH > .25 && FLASH < .4 && rand() < .25) FLASH = .8; }
+  if (w === 'storm') { if (--flashWait <= 0) { FLASH = 1; flashWait = 240 + rand() * 700 | 0; sfx('thunder', null, null, { at: .3 + Math.random() * 1.2 }); } else if (FLASH > .25 && FLASH < .4 && rand() < .25) FLASH = .8; }
   FLASH = w === 'storm' ? FLASH * .84 : 0; if (FLASH < .02) FLASH = 0;
   if (w === 'rain' || w === 'storm') {
     // rain: long thin streaks in two depths that fall a little less than their own length each frame, so they read as
@@ -6014,6 +6163,8 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 
 // ------------------------------------------------------------------ FX toggles
 if (!FX.gl) { $('fxBtn').disabled = true; $('fxBtn').setAttribute('aria-pressed', 'false'); $('scanBtn').disabled = true; }
+$('sndBtn').addEventListener('click', () => { SND.on = !SND.on; try { localStorage.setItem('oak-snd', SND.on ? '1' : '0'); } catch (e) {} if (SND.on) { sndInit(); SND.ac && SND.ac.resume(); } else if (SND.ac) SND.ac.suspend(); sndButton(); });
+sndButton();
 $('fxBtn').addEventListener('click', () => { if (!FX.gl) return; FX.on = !FX.on; FX.user = true; $('fxBtn').setAttribute('aria-pressed', String(FX.on)); $('scanBtn').disabled = !FX.on; });
 $('scanBtn').addEventListener('click', () => { FX.scan = !FX.scan; $('scanBtn').setAttribute('aria-pressed', String(FX.scan)); });
 
@@ -6163,7 +6314,7 @@ function playShoot() {
     td = dd; t = z;
   }
   if (!t) { scavToast(twin ? "Don't. Nothing you carry can hurt them." : 'Nothing in range to shoot at.', 2000); return; }
-  roundsSpend(d); PLAY.shotCool = g.cd; faceToward(e, t.x, t.y);
+  roundsSpend(d); PLAY.shotCool = g.cd; faceToward(e, t.x, t.y); sfx(g.bow ? 'bow' : g.name, e.x, e.y, { vol: modsOn(d, 'gun').has('suppressor') ? .35 : 1 });
   const close = td < g.range * .5, hit = rand() < (close ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
   const ty = t.y - (t.brute ? Math.round(6 * BRUTE_SC) : 6);
   const [mx, my] = muzzle(e);
@@ -6192,7 +6343,7 @@ function protectTwin(tw) {
 }
 function playSwing() {
   if (!PLAY.on || PLAY.down || PLAY.bleed || PLAY.atkCool > 0) return;
-  const e = PLAY.e; PLAY.atkCool = PLAY.T.cd;
+  const e = PLAY.e; PLAY.atkCool = PLAY.T.cd; sfx('swing', e.x, e.y, { vol: .8 });
   let t = null, td = PLAY.T.atkReach;
   for (const z of zombies) if (!z.dying && !z.vanish && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (d < 6 || (z.x < e.x) === !!e.flip)) { td = d; t = z; } }
   let tw = null;
@@ -6249,7 +6400,7 @@ function playStep() {
     if (z.twin != null) { if (!(PLAY.twinBite > 0)) { PLAY.twinBite = 60; if (rand() < .9) { PLAY.hp -= TWIN_BITE; hit = true; } } continue; }   // one bite a second between the two of them
     if ((z.bite = (z.bite || 0) - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } }
   }
-  if (hit) { playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
+  if (hit) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
   if (PLAY.hp <= 0 && grpHelp() && !inFence(e.x, e.y)) { PLAY.bleed = performance.now(); e.lying = true; PLAY.keys.clear(); $('pDown').style.opacity = .6; scavToast('You\u2019re down. Hang on: a teammate has 10 seconds to get you up.', 4000); return; }   // a teammate is out here: wait for them
   if (PLAY.hp <= 0) { PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; }
   grpReviveStep(e);
@@ -6871,6 +7022,7 @@ async function scavRoll(p) {                     // what this building turns up 
 function scavShow(p, res) {
   const run = SCAV.run; if (!run) return;
   if (res.item && res.amt) run.finds.push([res.item, res.amt]);
+  sfxLoot(res, p);
   SCAV.floats.push({ x: p.x, y: p.y - 16, s: res.item ? `+${res.amt} ${res.item.toUpperCase()}` : res.picked >= 100 ? 'PICKED CLEAN' : 'NOTHING', col: res.item ? '#f0d070' : '#9a9a9a', life: 120 });
   if (res.part) {                                  // a part for Hudson's workbench: it takes a slot in your arms
     (run.parts = run.parts || []).push(res.part);
@@ -7520,7 +7672,7 @@ function huntAimEnd() { HUNT.aim = null; $('pAim').hidden = true; }
 function huntFire() {
   const A = HUNT.aim, a = HUNT.a, e = PLAY.e; if (!A || !a) return huntAimEnd();
   const pos = huntAimPos(), hit = Math.abs(pos - A.c) <= A.half, w = A.w; huntAimEnd();
-  roundsSpend(e.d, w); gunHud(); faceToward(e, a.x, a.y);
+  roundsSpend(e.d, w); gunHud(); faceToward(e, a.x, a.y); sfx(w.bow ? 'bow' : w.name, e.x, e.y);
   const [mx, my] = muzzle(e);
   shots.push({ x1: mx, y1: my, x2: a.x + (hit ? 0 : (rand() - .5) * 12), y2: a.y - 3 + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!w.bow });
   if (!w.bow) {                                              // a gunshot carries: everything dead for blocks heard that
@@ -7596,6 +7748,7 @@ const SHINY_TITLE = { mackerel: 'Gold mackerel', 'sea bass': 'Electric blue sea 
   'yellow perch': 'Blue yellow perch', crappie: 'Golden crappie', 'common carp': 'Koi carp' };
 const fishTitle = (sp, shiny) => shiny ? (SHINY_TITLE[sp] || 'Shiny ' + sp) : (FISH_TITLE[sp] || sp.charAt(0).toUpperCase() + sp.slice(1));
 function fishCard(fish, amt) {
+  sfx('catch', null, null, { shiny: !!(fish && fish.shiny) });
   let c = $('catchCard');
   if (!c) { c = document.createElement('div'); c.id = 'catchCard'; screenEl.appendChild(c); c.addEventListener('click', () => c.classList.remove('on')); }
   const sh = !!fish.shiny, src = fish.art || FISH_ART[fish.species + (sh ? '*' : '')] || FISH_ART[fish.species], game = !!fish.art;
@@ -7622,15 +7775,16 @@ function fishStep(e, moving, held) {
   // the zombie twist: the splashing carries, and it carries further the longer you're out there
   PLAY.noise = { x: e.x, y: e.y };
   PLAY.reach = Math.round(PLAY.T.reach * Math.min(3.4, (F.phase === 'reel' ? 2 : 1.4) + (now - F.since) / 12000));
-  if (F.phase === 'cast') { if (dt > 650) { F.phase = 'wait'; F.t0 = now; } return; }
+  if (F.phase === 'cast') { if (!F.castS) { F.castS = 1; sfx('cast', e.x, e.y); } if (dt > 650) { F.castS = 0; sfx('plop', s.bob[0], s.bob[1]); F.phase = 'wait'; F.t0 = now; } return; }
   if (F.phase === 'wait') {
     if (!F.nibble && rand() < .006) F.nibble = 18;                      // a nibble: the bobber twitches, nothing more
     if (F.nibble) F.nibble--;
-    if (dt > F.wait) { F.phase = 'bite'; F.t0 = now; SCAV.floats.push({ x: s.bob[0], y: s.bob[1] - 8, s: '!', col: '#ffffff', life: 40 }); }
+    if (dt > F.wait) { F.phase = 'bite'; F.t0 = now; sfx('bite', s.bob[0], s.bob[1]); SCAV.floats.push({ x: s.bob[0], y: s.bob[1] - 8, s: '!', col: '#ffffff', life: 40 }); }
     return;
   }
   if (F.phase === 'bite') { if (dt > 900) fishEnd('It stole the bait.'); return; }
   if (F.phase === 'reel') {
+    if ((F.clk = (F.clk || 0) + 1 + (held ? 1 : 0)) % 6 === 0) sfx('click', e.x, e.y, { vol: .7 });
     const str = F.str;
     if (F.surge <= 0 && rand() < .02 * str) F.surge = 25 + rand() * 40 * str;     // the fish runs: the line pulls hard for a moment
     const pull = F.surge > 0 ? .012 * str : .002; if (F.surge > 0) F.surge--;
@@ -7743,7 +7897,7 @@ async function scavLivePoll() {
 // and sends the count to the server every so often. The server keeps today's and all-time totals; the board shows the leaders.
 const KILLS = { n: 0, today: null, busy: false, board: null };
 function killMine() { return !!(PLAY.on && PLAY.e && ACCT.key && ACCT.me && ACCT.me === PLAY.e.d.name); }
-function killAdd() { if (!killMine()) return; KILLS.n++; if (KILLS.today != null) KILLS.today++; killHud(); }
+function killAdd() { if (!killMine()) return; sfxCombo(); KILLS.n++; if (KILLS.today != null) KILLS.today++; killHud(); }
 function killHud() {
   const el = $('pKills'); if (!el) return;
   const on = killMine(); el.hidden = !on;
