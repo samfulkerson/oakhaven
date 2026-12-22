@@ -6239,12 +6239,13 @@ function liveGot(m) {
   else if (m.t === 'p') { if (m.n !== NET.as) { const was = (NET.others.get(m.n) || {}).dn; livePut(m); if (PLAY.on && GRP.id && m.g === GRP.id && m.dn && !was) scavToast(`${m.n.split(' ')[0]} is down! Stand over them to get them up.`, 3400); } }
   else if (m.t === 'bye') liveLeave(m.n);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
+  else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
   else if (GRP_T.includes(m.t)) grpGot(m);
-  liveBox(); grpUI();
+  liveBox(); if (m.t !== 'p') grpUI();
 }
 // their survivor on your map: the same person who wanders the yard, handed over to the network while they play
 function livePut(a) {
-  const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
+  const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, pc: a.pc ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
   const e = people.find(p => p.d && p.d.name === a.n);
   if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
   if (a.st === 'look' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
@@ -6311,7 +6312,7 @@ setInterval(() => {
   if (NET.ws && NET.as !== liveWant()) { liveDrop(); liveConnect(); return; }    // just signed in (or out): rejoin as the right person
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
   const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
-  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
+  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: LIVE_PC } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
   m.ts = Math.round(performance.now());
   const was = NET.sent, now = Date.now();
   const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
@@ -6335,9 +6336,11 @@ function liveBox() {
   const list = [...me, ...NET.others.values()].sort((a, b) => LIVE_ORDER[a.st] - LIVE_ORDER[b.st] || a.n.localeCompare(b.n));
   const n = list.length, v = NET.visitors;
   b.hidden = !NET.on || (!NET.ws && !NET.gone);
-  b.innerHTML = `<button type="button" class="lb-pill"><i></i>${n} online${v ? ` <span>+${v} watching</span>` : ''}</button>
+  const html = `<button type="button" class="lb-pill"><i></i>${n} online${v ? ` <span>+${v} watching</span>` : ''}</button>
     <div class="lb-list">${NET.gone ? '<p>You\u2019re playing on another device.</p>' : ''}${list.map(o => `<p data-live="${esc(o.n)}"><b>${esc(o.n)}${o.you ? ' (you)' : ''}</b><span class="st-${o.st}">${LIVE_WHERE[o.st]}</span>${grpCanAsk(o) ? `<button type="button" class="runw" data-runw="${esc(o.n)}">Run with</button>` : GRP.id && o.g === GRP.id ? ' · your group' : ''}</p>`).join('') || '<p>Nobody else is on right now.</p>'}${v ? `<p class="lb-v">${v} visitor${v === 1 ? '' : 's'} watching</p>` : ''}</div>`;
+  if (b._html !== html) { b._html = html; b.innerHTML = html; }   // positions arrive many times a second: only touch the page when the list changed
 }
+const LIVE_PC = matchMedia('(pointer:fine)').matches && !matchMedia('(pointer:coarse)').matches ? 1 : 0;   // a computer, not a phone
 const LIVE_ORDER = { town: 0, camp: 1, look: 2 }, LIVE_WHERE = { town: 'out in town', camp: 'in camp', look: 'looking around' };
 setInterval(() => { if ($('liveBox') && $('liveBox').classList.contains('open')) liveBox(); }, 2000);
 setTimeout(liveConnect, 1500);
@@ -6413,7 +6416,7 @@ function grpDraw(VX, VY, VW, VH, inView) {
 // in place of their own. A hit on a ghost goes to whoever runs it, and the kill counts for whoever landed it. If that player
 // leaves, the next one takes over the ghosts where they stand, so nothing vanishes. Twins, the horde and the story stay local.
 var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map() };   // var: the frame loop asks before this line has run
-const SHARE_R = 150, SHARE_HZ = 150, SHARE_MAX = 40;
+const SHARE_R = 150, SHARE_HZ = 200, SHARE_MAX = 32, SHARE_DELAY = 230;
 const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute'];
 function shareMe() { return PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
 function shareNear(e) { return [...NET.others.values()].filter(o => o.st === 'town' && Math.hypot(o.x - e.x, o.y - e.y) < SHARE_R); }
@@ -6431,13 +6434,14 @@ function shareEnd() { if (SHARE.ghosts.size) shareAdopt(); SHARE.mode = ''; SHAR
 setInterval(() => {
   const me = shareMe(); if (!me) { shareEnd(); return; }
   const near = shareNear(me); if (!near.length) { shareEnd(); return; }
-  const host = [NET.as, ...near.map(o => o.n)].sort()[0];
+  const cand = [{ n: NET.as, pc: LIVE_PC }, ...near.map(o => ({ n: o.n, pc: o.pc ? 1 : 0 }))];   // a computer runs them if there is one: phones just draw
+  const host = cand.sort((a, b) => b.pc - a.pc || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0))[0].n;
   if (host === NET.as) {
     if (SHARE.mode !== 'host' && SHARE.ghosts.size) shareAdopt();     // the last one running them left: we take over
     SHARE.mode = 'host'; SHARE.host = NET.as;
     const pts = [me, ...near], list = [];
     for (const z of zombies) if (shareable(z) || (z.dying && z.dying < 30 && !z.ghost && z.twin == null && !z.horde)) {
-      let d = 1e9; for (const q of pts) d = Math.min(d, Math.hypot(q.x - z.x, q.y - z.y)); if (d < SHARE_R + 40) list.push([d, z]);
+      let d = 1e9; for (const q of pts) d = Math.min(d, Math.hypot(q.x - z.x, q.y - z.y)); if (d < 140) list.push([d, z]);
     }
     list.sort((a, b) => a[0] - b[0]);
     const d = list.slice(0, SHARE_MAX).map(([, z]) => [z.id, Math.round(z.x * 10), Math.round(z.y * 10), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(0, z.hp), z.flip ? 1 : 0, z.dying ? 1 : 0]);
@@ -6472,6 +6476,7 @@ function shareGot(m) {
     }
     ghostHit(z); if (z.dying) continue;
     z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl;
+    (z.rb || (z.rb = [])).push({ t: now, x: z.rx, y: z.ry }); if (z.rb.length > 6) z.rb.shift();   // replayed a moment behind, like the players
     const p = SHARE.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0;
     z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;
     if (dy) z.dying = 1;
@@ -6486,10 +6491,13 @@ function ghostHit(z) {                            // tell whoever runs it about 
 function ghostStep(z) {                           // glide to where it is in their game
   ghostHit(z);
   if (z.fade < 1) z.fade = Math.min(1, z.fade + .08);   // new ones fade in
-  if (z.rx == null) return;
-  const dx = z.rx - z.x, dy = z.ry - z.y, d = Math.hypot(dx, dy);
-  if (d > 30) { z.x = z.rx; z.y = z.ry; return; }
-  if (d > .05) moveToward(z, z.rx, z.ry, Math.max(z.spd * 1.2, d * .18)); else z.flip = z.rflip;
+  const rb = z.rb; if (!rb || !rb.length) return;
+  const at = performance.now() - SHARE_DELAY; let tx = rb[rb.length - 1].x, ty = rb[rb.length - 1].y;
+  if (at <= rb[0].t) { tx = rb[0].x; ty = rb[0].y; }
+  else for (let i = rb.length - 1; i > 0; i--) if (rb[i - 1].t <= at) { const A = rb[i - 1], B = rb[i]; if (at >= B.t) break; const k = (at - A.t) / Math.max(1, B.t - A.t); tx = A.x + (B.x - A.x) * k; ty = A.y + (B.y - A.y) * k; break; }
+  const dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy);
+  if (d > 30) { z.x = tx; z.y = ty; return; }
+  if (d > .05) { z.x = tx; z.y = ty; z.moving = true; z.step = (z.step || 0) + d; if (z.ztype === 'crawler') z.cyc = (z.cyc || 0) + d; if (Math.abs(dx) > .02) z.flip = dx < 0; } else { z.moving = false; z.flip = z.rflip; }
 }
 // the party list (top left while you play): your group, a "Run with" for whoever's standing next to you, and invites
 function grpUI() {
