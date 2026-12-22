@@ -25,7 +25,7 @@ const CAMP_CAP = { Food: 15, Water: 10, Ammo: 20, Medicine: 3, Scrap: 10 };
 const SEARCHES_PER_RUN = 8;           // buildings one trip can search (the game also sends you home once your arms, or your pack, are full: 3 finds, up to 6 with a rucksack)
 const SEARCH_GAP_MS = 2500;           // a search takes a couple of seconds; faster than this isn't a person playing
 const MIN_RUN_MS = 20000;             // out the gate, somewhere, and back
-const RUN_TTL_MS = 45 * 60 * 1000;    // an abandoned run expires
+const RUN_TTL_MS = 3 * 60 * 60 * 1000;    // an abandoned run expires
 // what a search turns up, by kind of spot: [item, min, max, weight]; 'none' = nothing there
 const LOOT = {
   crate: [['none', 0, 0, 20], ['Food', 1, 2, 25], ['Water', 1, 2, 20], ['Scrap', 1, 2, 20], ['Ammo', 2, 4, 15]],
@@ -99,12 +99,26 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 49;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 50;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
-export default {
+// ---- the camp's books: today's hauls, trades, Hudson's orders, looks and infestations. Cloudflare's KV can show an old copy for
+// up to a minute, so two people handing something in close together could wipe each other out. These live in one Room (named 'book')
+// that always has the latest, and anything that changes them goes through it one at a time. KV keeps a spare copy.
+const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:)/, BOOK_POST = /^\/(finish|craft|look|swap\/[a-z]+)$/;
+const bookRoom = env => env.ROOM.get(env.ROOM.idFromName('book'));
+function booked(env) {
+  const ask = async o => { const r = await bookRoom(env).fetch('https://room/book', { method: 'POST', headers: { 'X-Book': 'kv' }, body: JSON.stringify(o) }); if (r.status !== 200) throw new Error('book'); return r.json(); };
+  return { ...env, BOOKED: 1, ROOM: env.ROOM, SCAV: {
+    async get(k, t) { if (!BOOK.test(k)) return env.SCAV.get(k, t); let v; try { v = (await ask({ get: k })).v; } catch (err) { return env.SCAV.get(k, t); } return v == null ? null : t === 'json' ? JSON.parse(v) : v; },
+    async put(k, v, o) { if (!BOOK.test(k)) return env.SCAV.put(k, v, o); await ask({ put: k, v, o }); },
+    delete: k => env.SCAV.delete(k) } };
+}
+
+const worker = {
   async fetch(req, env) {
+    if (!env.BOOKED) env = booked(env);
     const origin = req.headers.get('Origin') || '';
     const cors = {
       'Access-Control-Allow-Origin': ORIGINS.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin) ? origin : SITE,
@@ -114,6 +128,11 @@ export default {
     const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     try {
       const url = new URL(req.url), path = url.pathname.replace(/\/+$/, '') || '/';
+      if (req.method === 'POST' && BOOK_POST.test(path) && env.BOOKED !== 2) {      // changes the books: done inside the book, in turn
+        const r = await bookRoom(env).fetch('https://room' + path, { method: 'POST', headers: { 'X-Book': 'run', 'Content-Type': 'application/json' }, body: await req.text() });
+        if (r.status === 101 || !r.headers.get('X-Booked')) return json({ error: 'busy, try again' }, 503);
+        return new Response(await r.text(), { status: r.status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      }
       const game = await gameData(env);
       if (req.method === 'GET' && path === '/totals') {          // for the nightly script
         const day = +url.searchParams.get('day') || game.day;
@@ -137,7 +156,7 @@ export default {
           picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2, daily: await dayTry(env, 'public', { day: game.day, tz: game.tz, who: game.names.has(who) ? who : '' }) });
       }
       if (req.method === 'GET' && path === '/health') {
-        const rooms = {}; for (const n of ['town', 'kills', 'today']) rooms[n] = await env.ROOM.get(env.ROOM.idFromName(n)).fetch('https://room/ver', { headers: { 'X-Ver': '1' } }).then(r => r.json()).then(r => r.v).catch(() => 'old');
+        const rooms = {}; for (const n of ['town', 'kills', 'today', 'book']) rooms[n] = await env.ROOM.get(env.ROOM.idFromName(n)).fetch('https://room/ver', { headers: { 'X-Ver': '1' } }).then(r => r.json()).then(r => r.v).catch(() => 'old');
         return json({ worker: SERVER_V, rooms, ok: Object.values(rooms).every(v => v === SERVER_V) });
       }
       if (req.method === 'GET' && path === '/daily') return json(await dayAsk(env, url.searchParams.get('settle') ? 'settle' : 'public', { day: +url.searchParams.get('day') || game.day, tz: game.tz, who: '' }));
@@ -280,6 +299,7 @@ export default {
     }
   },
 };
+export default worker;
 
 // picked-over levels for the map's door markers: only the named buildings (p:...), as a percent
 const pickedPublic = t => Object.fromEntries(Object.entries(t.picked || {}).filter(([k]) => k.startsWith('p:')).map(([k, n]) => [k.slice(2), Math.min(100, Math.round(n / PICK_CLEAN * 100))]));
@@ -381,7 +401,7 @@ async function dayAsk(env, op, body) {
   }
   delete r.news; return r;
 }
-const dayTry = (...a) => dayAsk(...a).catch(() => null);   // never let any of this stop a haul or a kill from counting
+const dayTry = async (env, op, b) => { for (let i = 0; i < (op === 'event' && !b.rid ? 1 : 3); i++) { try { return await dayAsk(env, op, b); } catch (err) { await new Promise(z => setTimeout(z, 150 * (i + 1))); } } return null; };   // never let any of this stop a haul or a kill from counting
 async function ownLink(body, env, key, game) {
   const who = String(body.survivor || ''); if (!game.names.has(who)) return null;
   const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
@@ -444,7 +464,7 @@ async function dailyOp(S, op, q) {
     if (!who) return null;
     const u = await get('u:' + who, {}), c = (await get('c:' + day, {}))[who] || { p: {}, done: [] };
     const on = u.last === day || u.last === day - 1, streak = on ? u.streak : 0;
-    return { streak, claimed: u.last === day, best: u.best || 0, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, full: c.done.length >= 3 ? c.part || true : null };
+    return { streak, claimed: u.last === day, best: u.best || 0, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, last: c.last || null, full: c.done.length >= 3 ? c.part || true : null };
   };
   if (op === 'public') return { day, drop: pubDrop, feed: feed.slice(0, 20), badges, ch: challengesFor(day), login: LOGIN, news, me: await mine() };
   if (op === 'settle') { const c = await get('c:' + day, {}); return { day, rewards: await get('r:' + day, []), badges, firsts, full: Object.keys(c).filter(w => c[w].done.length >= 3), feed: feed.filter(f => f.day === day) }; }
@@ -465,6 +485,7 @@ async function dailyOp(S, op, q) {
     const live = q.pr;                            // a search or a fish, as it happens; when the run gets home they only go toward badges and the feed
     const add = { kills: e.kills || 0, melee: e.melee || 0, nkills: e.nkills || 0, searches: live ? at.length : 0, runs: e.runs || 0, food: e.food || 0, fish: live ? fish.length : 0, nfish: live ? e.nfish || 0 : 0, pond: live ? fish.filter(f => POND.has(f[0])).length : 0, bay: live ? fish.filter(f => !POND.has(f[0])).length : 0 };
     if (q.rid) { c.rids = c.rids || []; if (c.rids.includes(q.rid)) return { ok: true, done: [], part: null, newBadges: [], me: await mine() }; c.rids.push(q.rid); c.rids.splice(0, Math.max(0, c.rids.length - 120)); }   // a trip only counts once
+    if (live && (at.length || fish.length)) c.last = { at: now, s: at.length ? `searched ${CH_PLACES[at[0]] || 'a building'}` : `landed a ${fish[0][0]}` };   // shown on the Today sheet: the last thing the camp heard from you
     let part = null; const paid = [];
     for (const ch of challengesFor(day)) {
       const v = ch.k === 'best' ? Math.max(c.p[ch.id] || 0, e.best || 0) : (c.p[ch.id] || 0) + (ch.k.startsWith('at:') ? (live && at.includes(ch.k.slice(3)) ? 1 : 0) : add[ch.k] || 0);
@@ -716,14 +737,29 @@ async function live(req, url, env) {
     const lv = await env.SCAV.get('lv:' + s), l = await verify(await signingKey(env), k);
     if (lv != null && l && l.k === 'l' && l.n === s && l.v === +lv) who = s;
   }
-  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where', 'X-Ver']) h.delete(x);   // those are the worker's own: nobody outside may send them
+  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where', 'X-Ver', 'X-Book']) h.delete(x);   // those are the worker's own: nobody outside may send them
   h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
 const LIVE_ST = ['town', 'camp', 'look'];
 const LIVE_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
 export class Room {
-  constructor(ctx) { this.ctx = ctx; }
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.line = Promise.resolve(); }
+  async bookGet(k) {                              // the latest copy; the first time, whatever KV had
+    let v = await this.ctx.storage.get('k:' + k);
+    if (v === undefined) { v = await this.env.SCAV.get(k); if (v != null) { const now = await this.ctx.storage.get('k:' + k); if (now !== undefined) return now; await this.ctx.storage.put('k:' + k, v); } }
+    return v == null ? null : v;
+  }
+  async bookPut(k, v, o) { await this.ctx.storage.put('k:' + k, v); try { await this.env.SCAV.put(k, v, o); } catch (err) {} }   // KV's copy is only a spare
+  async book(kind, req) {                         // only the copy named 'book'
+    if (kind === 'kv') { const q = await req.json(); if (q.put) { await this.bookPut(q.put, q.v, q.o); return Response.json({ ok: true }); } return Response.json({ v: await this.bookGet(q.get) }); }
+    const body = await req.text(), kv = this.env.SCAV, env = { ...this.env, BOOKED: 2, ROOM: this.env.ROOM, SCAV: {
+      get: async (k, t) => { if (!BOOK.test(k)) return kv.get(k, t); const v = await this.bookGet(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; },
+      put: (k, v, o) => BOOK.test(k) ? this.bookPut(k, v, o) : kv.put(k, v, o), delete: k => kv.delete(k) } };
+    const turn = this.line.then(() => worker.fetch(new Request(req.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }), env));
+    this.line = turn.then(() => {}, () => {});
+    const r = await turn; return new Response(await r.text(), { status: r.status, headers: { 'Content-Type': 'application/json', 'X-Booked': '1' } });
+  }
   open() { return this.ctx.getWebSockets().filter(w => w.readyState === 1); }
   cast(msg, skip) { const m = JSON.stringify(msg); for (const w of this.open()) if (w !== skip) { try { w.send(m); } catch (err) {} } }
   roster() { const out = [], seen = new Set(); let v = 0;
@@ -731,6 +767,7 @@ export class Room {
     return { list: out, visitors: v }; }
   async fetch(req) {
     if (req.headers.get('X-Ver')) return Response.json({ v: SERVER_V });
+    const bq = req.headers.get('X-Book'); if (bq) return this.book(bq, req);
     const kq = req.headers.get('X-Kills'); if (kq) return this.kills(kq, req);
     const dq = req.headers.get('X-Daily'); if (dq) return Response.json(await dailyOp(this.ctx.storage, dq, await req.json()));   // only the copy named 'today'
     if (req.headers.get('X-Cast')) { this.cast(await req.json()); return Response.json({ ok: true }); }                            // the town: big moments, from the worker only
