@@ -567,7 +567,7 @@ export class Room {
     }
     const num = v => Math.max(0, Math.min(4000, Math.round(+v * 10) / 10 || 0));
     a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
-    a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0;   // which group they run with (by name), and whether they're down waiting for a teammate
+    a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0;   // on a computer: better at running the shared zombies than a phone   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
     ws.serializeAttachment(a);
     this.cast({ t: 'p', ...a }, ws);
