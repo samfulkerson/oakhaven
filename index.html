@@ -1621,6 +1621,31 @@ function win(x, X, Y, w, h, kind) {
   else { P(x, X, Y, '#22333b', w, h); for (let i = 0; i < Math.min(w, h + 1); i++) P(x, X + 1 + i, Y + h - 1 - i, '#4c6a76'); }
 }
 const FAIR_BULBS = [], GRAVES = {};
+// ---- the churchyard: a marker made from who they were. Elder kept the old engines running, so his is a cross with a hubcap on it, and the camp ran a
+// work lamp out to him: it never goes off. [?graves=1 previews his plot before the story gets there; ?graves=flywheel or =engine tries another marker]
+const GRAVE_PRE = (m => m && (['flywheel', 'engine'].includes(m[1]) ? m[1] : 'hubcap'))(location.search.match(/[?&]graves=(\w+)/)) || '';
+const MARKERS = { Elder: 'hubcap' };
+function plot(x, X, Y, kind) {                      // (X, Y): the foot of the marker. Kept small: the marker is about waist high
+  for (let i = 0; i < 34; i++) { const a = hash2(i, X, 501), b = hash2(i, X, 502); P(x, X - 5 + (a * 11 | 0), Y + 1 + (b * 7 | 0), b < .5 ? '#46412e' : '#524a34'); }              // the grass is worn where people stand
+  P(x, X - 3, Y + 1, '#5e4930', 7, 3); P(x, X - 2, Y + 1, '#705839', 5, 1); P(x, X - 3, Y + 3, '#3a2c1e', 7, 1);                                                                   // the mound, ringed with fieldstones
+  for (const [dx, dy, c] of [[-4, 1, 0], [-4, 3, 1], [-2, 4, 0], [0, 4, 1], [2, 4, 0], [4, 3, 1], [4, 1, 0]]) P(x, X + dx, Y + dy, c ? '#8f8d84' : '#a5a39a');
+  P(x, X - 1, Y + 2, '#e8c84a'); P(x, X + 1, Y + 2, '#c03a5a'); P(x, X + 2, Y + 1, '#e4e0d4');                                                                                    // wildflowers
+  P(x, X - 3, Y - 1, '#9c998e', 7, 1); P(x, X - 3, Y, '#6f6c63', 7, 1); P(x, X - 1, Y, '#c9a24a', 3, 1);                                                                           // a poured slab, a brass plate
+  let top;
+  if (kind === 'flywheel') { top = Y - 9;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const q = Math.hypot(dx, dy); if (q > 3.7) continue; P(x, X + dx, Y - 5 + dy, q > 2.3 ? (dx + dy < -1 ? '#a4abb2' : '#6e757c') : dx === 0 || dy === 0 ? '#7d858c' : '#14130f'); }
+    P(x, X, Y - 5, '#f0d078');
+  } else if (kind === 'hubcap') { top = Y - 10;
+    P(x, X, Y - 9, '#8a6738', 1, 8); P(x, X - 3, Y - 6, '#8a6738', 7, 1); P(x, X - 1, Y - 8, '#a9b1b8', 3, 5); P(x, X - 2, Y - 7, '#a9b1b8', 5, 3); P(x, X - 1, Y - 7, '#eef2f4', 2, 2); P(x, X, Y - 6, '#5e656c');
+  } else { top = Y - 8; P(x, X - 3, Y - 5, '#767d84', 7, 1); P(x, X - 3, Y - 4, '#4c5156', 7, 3); for (const dx of [-2, 0, 2]) { P(x, X + dx, Y - 7, '#9aa1a8', 1, 2); P(x, X + dx, Y - 3, '#2a2c2f'); } }
+  P(x, X - 2, top, '#4e6c90', 3, 1); P(x, X - 3, top + 1, '#2e4460', 3, 1);                                                                                                       // his cap
+  P(x, X + 5, Y - 4, '#aab1b7', 1, 5); P(x, X + 4, Y - 5, '#c8ced4'); P(x, X + 6, Y - 5, '#c8ced4');                                                                              // his wrench, stood in the ground
+  P(x, X + 3, Y + 6, '#a32c22', 4, 2); P(x, X + 3, Y + 6, '#c8443a', 4, 1);                                                                                                       // the toolbox
+  P(x, X - 5, Y - 6, '#2a2c2f', 1, 8); P(x, X - 6, Y - 8, '#d9a21e', 2, 2); P(x, X - 4, Y - 8, '#fff3c4', 1, 2); P(x, X - 6, Y + 2, '#22252a', 2, 1);                             // the work lamp and its battery
+  LIGHTS.push([X, Y - 2, 15, .5, '255,205,130', 'steady']); LIGHTS.push([X - 4, Y - 7, 3, .5, '255,235,190', 'steady']);
+  P(x, X - 2, Y + 6, '#d8e0e2'); P(x, X - 2, Y + 5, '#ffcf6a'); LIGHTS.push([X - 2, Y + 5, 3, .5, '255,170,80', 'fire']);                                                          // a jar candle
+  solid([X - 3, Y - 2, 7, 3]); NOCAST.push(SOLIDS[SOLIDS.length - 1]);
+}
 // cars: little top-down-and-a-bit-of-side sprites drawn from pixel grids. Each spot on the map gets its own body style
 // (sedan, hatchback, pickup, SUV) and its own wear (rust, dust, a smashed window) from a hash of where it sits.
 //   R roof  H body, lit  B body  D body, shade  G glass  g glass glint  K tyre/bumper  W hubcap  L headlight  T tail light
@@ -2391,11 +2416,15 @@ function buildBG() {
   P(x, 413, 208, '#8a8070', 14, 26); P(x, 413, 208, '#9a9080', 2, 26); P(x, 416, 214, '#1a1a1a', 8, 6); P(x, 417, 202, '#3a3e48', 6, 6); P(x, 419, 196, '#d9c27a', 2, 6); P(x, 417, 198, '#d9c27a', 6, 2);
   for (let a = 0; a < 30; a++) { const an = a / 30 * 6.28; for (let r = 0; r < 5; r++) P(x, Math.round(420 + Math.cos(an) * r), Math.round(cy + 7 + Math.sin(an) * r), pick(() => hash2(a, r, 117), ['#b8302a', '#2a52c8', '#d9b02a', '#3a7a4a'])); }
   P(x, 416, cy + 14, '#2a1a12', 8, 8); P(x, 417, cy + 13, '#2a1a12', 6, 1);
-  for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { P(x, 368 + i * 5, 232 + r * 14, '#8a8a84', 2, 3); P(x, 462 + i * 5, 236 + r * 14, '#7a7a74', 2, 3); }
+  const plotted = GRAVE_PRE || DATA.survivors.some(d => d.status === 'dead' && MARKERS[d.name]);      // (two rows of the old stones made way for the new plots)
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { if (!(plotted && r > 1)) P(x, 368 + i * 5, 232 + r * 14, '#8a8a84', 2, 3); P(x, 462 + i * 5, 236 + r * 14, '#7a7a74', 2, 3); }
   solid([384, 226, 72, 58]); solid([413, 208, 14, 26]);
-  // fresh graves for survivors lost on missions: a dirt mound and a white cross each, two rows along the churchyard's south edge
-  DATA.survivors.filter(d => d.status === 'dead').slice(-36).forEach((d, i) => {
-    const gx = 366 + (i % 18) * 6, gy = 288 + (i / 18 | 0) * 7;
+  // graves for survivors lost on missions. Someone with a marker of their own (MARKERS) gets a plot on the west lawn, beside the church;
+  // everyone else gets a dirt mound and a white cross on the right of the path, then along the south edge.
+  const lost = DATA.survivors.filter(d => d.status === 'dead' || (GRAVE_PRE && d.name === 'Elder')).slice(-36);
+  lost.filter(d => MARKERS[d.name]).forEach((d, k) => { const gx = 374, gy = 281 - k * 20; plot(x, gx, gy, GRAVE_PRE || MARKERS[d.name]); GRAVES[d.name] = [gx, gy]; });
+  lost.filter(d => !MARKERS[d.name]).forEach((d, i) => {
+    const gx = i < 14 ? 432 + (i % 7) * 6 : 366 + ((i - 14) % 18) * 6, gy = i < 14 ? 287 + (i / 7 | 0) * 7 : 288 + ((i - 14) / 18 | 0) * 7;
     P(x, gx, gy + 3, '#3a2c20', 5, 2); P(x, gx, gy + 3, '#5a4630', 5, 1); P(x, gx + 2, gy - 1, '#d8d4c8', 1, 5); P(x, gx + 1, gy, '#d8d4c8', 3, 1); P(x, gx + 3, gy - 1, 'rgba(0,0,0,.35)', 1, 5);
     GRAVES[d.name] = [gx + 2, gy + 2];
   });
@@ -7651,7 +7680,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 57, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 58, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
