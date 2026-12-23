@@ -31,6 +31,7 @@ const LOOT = {
   crate: [['none', 0, 0, 20], ['Food', 1, 2, 25], ['Water', 1, 2, 20], ['Scrap', 1, 2, 20], ['Ammo', 2, 4, 15]],
   shelf: [['none', 0, 0, 15], ['Food', 1, 3, 40], ['Water', 1, 2, 30], ['Medicine', 1, 1, 10], ['Scrap', 1, 1, 5]],
   hosp:  [['none', 0, 0, 15], ['Medicine', 1, 2, 50], ['Water', 1, 2, 20], ['Food', 1, 1, 10], ['Scrap', 1, 1, 5]],   // Mercy Hospital, since the lights came on (Day 47): the best place for medicine
+  cop:   [['none', 0, 0, 20], ['Ammo', 2, 5, 45], ['Scrap', 1, 2, 15], ['Food', 1, 1, 10], ['Water', 1, 1, 10]],   // the police station: the best place for ammo
   med:   [['none', 0, 0, 25], ['Medicine', 1, 1, 35], ['Water', 1, 1, 25], ['Food', 1, 1, 15]],
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
   fish_bay:  [['none', 0, 0, 15], ['Food', 1, 1, 40], ['Food', 2, 2, 30], ['Food', 3, 3, 12], ['Ammo', 2, 4, 3]],
@@ -100,7 +101,7 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 54;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 55;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
