@@ -2624,7 +2624,7 @@
   ],
   [
    "Scrap",
-   113,
+   73,
    200,
    "units"
   ],
@@ -7068,6 +7068,14 @@
    "by": "Gary Finklestein",
    "day": 43,
    "note": "After the fence broke on Day 42, Gary came back from his old shop with a pair of pink fuzzy handcuffs. They hold the south gate shut now. Francis says they're surprisingly well made."
+  },
+  {
+   "id": "spike_trench",
+   "name": "Spike trench",
+   "by": "Francis and Weston",
+   "day": 47,
+   "defense": 25,
+   "note": "The build vote: a ditch around the outside of the fence, lined with sharpened stakes. Francis and Weston built it from 40 scrap. It slows the dead before they reach the wire."
   }
  ],
  "income": [
@@ -7267,6 +7275,13 @@
    "kind": "odd",
    "title": "Elias at the fence",
    "text": "Elias stood at the fence most of the night before the horde, looking down the road. When Connor asked what he saw, he said, quietly: \"They're slower than last time. We'll be all right.\""
+  },
+  {
+   "day": 47,
+   "who": "Francis",
+   "kind": "good",
+   "title": "The spike trench",
+   "text": "You voted for it, and Francis and Weston dug it: a ditch around the outside of the fence, lined with sharpened stakes. 40 scrap. Two days before the horde."
   }
  ],
  "zombie_types": [

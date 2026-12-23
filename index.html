@@ -1043,6 +1043,10 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · The spike trench</h4>
+                    <p class="hand">You voted for it. Francis and Weston dug it all the way around the fence, for 40 scrap.</p>
+                    <ul><li><b>It slows the dead.</b> Anything crossing the ditch crawls, so you get more time to hit it. The gate and its path are clear.</li>
+                    <li><b>Horde nights:</b> +25 defense, every week from now on.</li></ul>
                     <h4>Day 47 · Candles for Elder</h4>
                     <p class="hand">Elder is buried beside the church, north-west of camp. Everyone can leave him a candle.</p>
                     <ul><li><b>Light one.</b> Walk up to the grave and tap <b>VISIT</b>, or tap the grave on the map. Pick a color and light it. One each, and it stays lit.</li>
@@ -4971,7 +4975,10 @@ function drawCrawler(z) {
   f.drawImage(img, -ax, -img.height + 1); f.restore();
   z.ceye = v === 'n' ? [] : v === 's' ? [[-1, -2], [1, -2]] : [[7 * (z.flip ? -1 : 1), (fr < 2 ? 4 : 5) - 8]];   // where its eyes are, for the glow after dark
 }
+// the strip just outside the fence where the spike trench runs (the gate and its path are clear)
+const inTrench = (x, y) => x > FENCE.x0 - 9 && x < FENCE.x1 + 9 && y > FENCE.y0 - 9 && y < FENCE.y1 + 9 && !(x > FENCE.x0 && x < FENCE.x1 && y > FENCE.y0 && y < FENCE.y1) && !(y > FENCE.y1 - 1 && x > GATE.x0 - 9 && x < GATE.x1 + 9);
 function moveToward(e, tx, ty, spd) {
+  if (TRENCH_ON && e.kind === 'z' && e.ztype !== 'twin' && inTrench(e.x, e.y)) spd *= .35;      // the ditch and the stakes: the dead wade through it
   if (e.ztype === 'crawler') { e.cyc = (e.cyc || 0) + spd; spd *= CRAWL_PULL[(e.cyc / CRAWL_STEP | 0) % 4]; }
   const dx = tx - e.x, dy = ty - e.y, dist = Math.hypot(dx, dy);
   if (dist < spd + .2) { e.x = tx; e.y = ty; return true; }
@@ -7699,7 +7706,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 59, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 60, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
