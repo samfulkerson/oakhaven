@@ -1814,7 +1814,9 @@
     }
    ],
    "days_done": 2,
-   "status": "done"
+   "status": "done",
+   "search": true,
+   "done_note": "The lab gear came home, and the lights stayed on. Elder didn't make it back. The hospital is open to search now."
   },
   {
    "poi": "police",
@@ -2500,11 +2502,14 @@
     500,
     254
    ],
-   "status": "rumor",
-   "clue": "In the basement of Mercy Hospital, past the horde.",
-   "crew": "2 engineers + 6 fighters",
-   "fuel": "200 L diesel",
-   "powers": "Every floor of the hospital"
+   "status": "running",
+   "clue": "In the basement of Mercy Hospital. Elder got it running on Day 47, and nobody's letting it stop.",
+   "crew": "Elder",
+   "fuel": "Its own tank, 200 L of diesel",
+   "powers": "Every floor of the hospital. It runs off its own tank, so it doesn't use the camp's fuel.",
+   "burn": 0,
+   "on_day": 47,
+   "found_by": "hospital"
   },
   {
    "id": "lighthouse",
