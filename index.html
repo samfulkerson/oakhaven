@@ -5025,6 +5025,7 @@ function wantsIn(e) {
 }
 function update() {
   frame++;
+  shareClock();
   for (const [k, n] of OPEN_DOORS) if (n <= 1) OPEN_DOORS.delete(k); else OPEN_DOORS.set(k, n - 1);
   const h = hourNow(), dark = darkness(h);
   for (const e of people) {
@@ -6069,11 +6070,16 @@ function layer(name, w, h) {
   return L2[name];
 }
 const FX_CAP = matchMedia('(pointer:coarse)').matches ? 330000 : Infinity;   // pixels the phone's lighting pass may draw
+const FXPC = { lvl: 0, bad: 0, caps: [2100000, 900000, 400000] };           // and a computer's: a big sharp screen was drawing five million. It steps down by itself if frames run late (fpsTick)
+function fxScale(w, h) {                          // computers shrink by whole steps (1/2, 1/3...), so every world pixel stays square and crisp
+  if (FX_CAP < Infinity) return Math.min(1, Math.sqrt(FX_CAP / (w * h))); if (epiOn()) return 1;
+  let n = 1; while (w * h / (n * n) > FXPC.caps[FXPC.lvl] && n < 6) n++; return 1 / n;
+}
 const SIL = new WeakMap();
 function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
   const { gl, glc, U, T } = FX.gl;
   // phones: the lighting pass runs at a capped resolution and is stretched to fit (it was drawing every screen pixel, which made phones crawl)
-  const capK = FX_CAP < Infinity ? Math.min(1, Math.sqrt(FX_CAP / (view.width * view.height))) : 1, gw = Math.max(1, Math.round(view.width * capK)), gh = Math.max(1, Math.round(view.height * capK));
+  const capK = fxScale(view.width, view.height), gw = Math.max(1, Math.round(view.width * capK)), gh = Math.max(1, Math.round(view.height * capK));
   if (glc.width !== gw || glc.height !== gh) { glc.width = gw; glc.height = gh; }
   const sky0 = skyAt(h), lum = sky0[0] * .3 + sky0[1] * .59 + sky0[2] * .11;
   const night = clamp((.75 - lum) / .6, 0, 1), day = clamp((lum - .45) / .5, 0, 1);
@@ -6867,7 +6873,7 @@ function liveDrop() { const w = NET.ws; NET.ws = null; if (w) try { w.close(); }
 function liveGot(m) {
   if (EPI.on) return;
   if (m.t === 'all') { liveClear(); for (const a of m.list) if (a.n !== NET.as) livePut(a); NET.visitors = m.visitors; }
-  else if (m.t === 'p') { if (m.n !== NET.as) { const was = (NET.others.get(m.n) || {}).dn; livePut(m); if (PLAY.on && GRP.id && m.g === GRP.id && m.dn && !was) scavToast(`${m.n.split(' ')[0]} is down! Stand over them to get them up.`, 3400); } }
+  else if (m.t === 'p') { if (m.n !== NET.as) { const old = NET.others.get(m.n), was = (old || {}).dn, same = old && old.st === m.st && old.g === (m.g || '') && old.dn === (m.dn ? 1 : 0); livePut(m); if (same && !$('liveBox').classList.contains('open')) return; if (PLAY.on && GRP.id && m.g === GRP.id && m.dn && !was) scavToast(`${m.n.split(' ')[0]} is down! Stand over them to get them up.`, 3400); } }
   else if (m.t === 'bye') liveLeave(m.n);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
   else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
@@ -6877,7 +6883,7 @@ function liveGot(m) {
 }
 // their survivor on your map: the same person who wanders the yard, handed over to the network while they play
 function livePut(a) {
-  const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, pc: a.pc ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
+  const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, pc: a.pc ? 1 : 0, q: a.q, ho: a.ho ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
   const e = people.find(p => p.d && p.d.name === a.n);
   if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
   if (a.st === 'look' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
@@ -6885,6 +6891,7 @@ function livePut(a) {
   e.rx = a.x; e.ry = a.y; e.hidden = !!a.h; e.lying = !!a.dn;
   if (a.ts) {                      // keep a short trail of where they've been, stamped with their own clock (see liveStep)
     const now = performance.now(), lag = now - a.ts;
+    if (e.rOff != null && (lag > e.rOff + 4000 || (e.rBuf && e.rBuf.length && a.ts < e.rBuf[e.rBuf.length - 1].t - 2000))) { e.rOff = null; e.rBuf = []; e.rJit = []; e.rDel = null; }      // they refreshed their page: their clock started over
     e.rOff = e.rOff == null || lag < e.rOff ? lag : e.rOff + .5;   // the quickest any update has taken; eases up slowly if the network slows
     const jit = e.rJit || (e.rJit = []); jit.push([now, lag]); while (jit.length && jit[0][0] < now - 4000) jit.shift();
     const buf = e.rBuf || (e.rBuf = []);
@@ -6902,11 +6909,11 @@ function liveRelease(e) {          // they stopped playing: back to their own li
 function liveClear() { for (const e of people) if (e.mode === 'remote') liveRelease(e); NET.others.clear(); NET.visitors = 0; liveBox(); }
 function liveStep(e) {             // replay their walk a fifth of a second behind, so updates that arrive in bursts still look like walking
   const buf = e.rBuf;
-  if (buf && buf.length && e.rOff != null) {
+  if (buf && buf.length && e.rOff != null) {      // (simNow: when this screen is catching up, each step replays its own moment)
     let late = 0; for (const [, l] of e.rJit || []) late = Math.max(late, l - e.rOff);   // how late their updates have been running lately
     const want = Math.min(1200, Math.max(LIVE_DELAY, late + 90));
     e.rDel = e.rDel == null ? want : e.rDel + (want - e.rDel) * (want > e.rDel ? .08 : .01);   // ease the delay in, so time never jumps
-    const at = performance.now() - e.rOff - e.rDel;
+    const at = simNow() - e.rOff - e.rDel;
     let x = buf[buf.length - 1].x, y = buf[buf.length - 1].y;
     if (at <= buf[0].t) { x = buf[0].x; y = buf[0].y; }
     else for (let i = buf.length - 1; i > 0; i--) if (buf[i - 1].t <= at) {
@@ -6944,10 +6951,10 @@ setInterval(() => {
   if (NET.ws && NET.as !== liveWant()) { liveDrop(); liveConnect(); return; }    // just signed in (or out): rejoin as the right person
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
   const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
-  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: LIVE_PC } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
+  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
   m.ts = Math.round(performance.now());
   const was = NET.sent, now = Date.now();
-  const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
+  const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || was.pc !== m.pc || was.q !== m.q || was.ho !== m.ho || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
   m.still = !!was && m.x === was.x && m.y === was.y;
   if (moved || now - NET.sentAt > 15000) { try { ws.send(JSON.stringify(m)); NET.sent = m; NET.sentAt = now; } catch (err) {} }
 }, 125);
@@ -7047,8 +7054,8 @@ function grpDraw(VX, VY, VW, VH, inView) {
 // One of you (first by name) runs them and sends where they are a few times a second; everyone else draws those ("ghosts")
 // in place of their own. A hit on a ghost goes to whoever runs it, and the kill counts for whoever landed it. If that player
 // leaves, the next one takes over the ghosts where they stand, so nothing vanishes. Twins, the horde and the story stay local.
-var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map() };   // var: the frame loop asks before this line has run
-const SHARE_R = 150, SHARE_HZ = 200, SHARE_MAX = 32, SHARE_DELAY = 230;
+var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map(), off: null, jit: [], del: 170 };   // var: the frame loop asks before this line has run
+const SHARE_R = 150, SHARE_HZ = 100, SHARE_MAX = 32, SHARE_DELAY = 170;
 const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute'];
 function shareMe() { return PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
 function shareNear(e) { return [...NET.others.values()].filter(o => o.st === 'town' && Math.hypot(o.x - e.x, o.y - e.y) < SHARE_R); }
@@ -7066,8 +7073,11 @@ function shareEnd() { if (SHARE.ghosts.size) shareAdopt(); SHARE.mode = ''; SHAR
 setInterval(() => {
   const me = shareMe(); if (!me) { shareEnd(); return; }
   const near = shareNear(me); if (!near.length) { shareEnd(); return; }
-  const cand = [{ n: NET.as, pc: LIVE_PC }, ...near.map(o => ({ n: o.n, pc: o.pc ? 1 : 0 }))];   // a computer runs them if there is one: phones just draw
-  const host = cand.sort((a, b) => b.pc - a.pc || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0))[0].n;
+  // a computer runs them if there is one, and the one keeping up best. Whoever's running them now holds on unless someone's clearly smoother.
+  // Everyone works it out from the same numbers (what each of us last sent), so everyone agrees.
+  const me0 = NET.sent || {}, rate = o => (o.pc ? 100 : 0) + (o.q == null ? 2 : o.q) * 10 + (o.ho ? 15 : 0);
+  const cand = [{ n: NET.as, pc: me0.pc, q: me0.q, ho: me0.ho }, ...near];
+  const host = cand.sort((a, b) => rate(b) - rate(a) || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0))[0].n;
   if (host === NET.as) {
     if (SHARE.mode !== 'host' && SHARE.ghosts.size) shareAdopt();     // the last one running them left: we take over
     SHARE.mode = 'host'; SHARE.host = NET.as;
@@ -7077,6 +7087,7 @@ setInterval(() => {
     }
     list.sort((a, b) => a[0] - b[0]);
     const d = list.slice(0, SHARE_MAX).map(([, z]) => [z.id, Math.round(z.x * 10), Math.round(z.y * 10), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(0, z.hp), z.flip ? 1 : 0, z.dying ? 1 : 0]);
+    d.unshift([-1, Math.round(performance.now())]);      // our clock, so a late one still lands at the right moment (older pages skip this row)
     grpSend('z', near.map(o => o.n).slice(0, 3), '', d);
   } else {
     if (SHARE.mode === 'guest' && SHARE.host !== host) { if (SHARE.ghosts.size) shareAdopt(); SHARE.last = 0; }
@@ -7095,7 +7106,11 @@ function shareGot(m) {
   }
   if (SHARE.mode !== 'guest' || m.from !== SHARE.host || !Array.isArray(m.d)) return;
   SHARE.last = performance.now();
-  const seen = new Set(), now = performance.now();
+  const seen = new Set(), now = performance.now(), head = Array.isArray(m.d[0]) && m.d[0][0] === -1 && Number.isFinite(m.d[0][1]) ? m.d[0][1] : null;
+  if (SHARE.from !== m.from || (head != null && SHARE.off != null && Math.abs(now - head - SHARE.off) > 4000)) { SHARE.from = m.from; SHARE.off = null; SHARE.jit = []; SHARE.del = SHARE_DELAY; for (const z of SHARE.ghosts.values()) z.rb = []; }
+  const ts = head != null ? head : now, lag = now - ts;
+  SHARE.off = SHARE.off == null || lag < SHARE.off ? lag : SHARE.off + .4;      // the quickest one so far; eases up if the network slows
+  SHARE.jit.push([now, lag]); while (SHARE.jit[0][0] < now - 4000) SHARE.jit.shift();
   for (const r of m.d) {
     if (!Array.isArray(r) || r.length < 8 || !r.slice(0, 6).every(Number.isFinite)) continue;
     const [id, x, y, t, b, hp, fl, dy] = r; seen.add(id); let z = SHARE.ghosts.get(id);
@@ -7108,7 +7123,7 @@ function shareGot(m) {
     }
     ghostHit(z); if (z.dying) continue;
     z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl;
-    (z.rb || (z.rb = [])).push({ t: now, x: z.rx, y: z.ry }); if (z.rb.length > 6) z.rb.shift();   // replayed a moment behind, like the players
+    (z.rb || (z.rb = [])).push({ t: ts, x: z.rx, y: z.ry }); if (z.rb.length > 16) z.rb.shift();   // replayed a moment behind, like the players
     const p = SHARE.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0;
     z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;
     if (dy) z.dying = 1;
@@ -7120,12 +7135,18 @@ function ghostHit(z) {                            // tell whoever runs it about 
   const h = z.lastHp - z.hp, p = SHARE.pend.get(z.rid) || { h: 0 }; p.h += h; p.at = performance.now(); SHARE.pend.set(z.rid, p);
   grpSend(z.hp <= 0 ? 'zk' : 'zh', SHARE.host, '', { i: z.rid, h }); z.lastHp = z.hp;
 }
+function shareClock() {                           // how far behind to draw them: as little as their connection allows, eased so time never jumps
+  if (!SHARE || SHARE.mode !== 'guest' || SHARE.off == null) return; let late = 0; for (const [, l] of SHARE.jit) late = Math.max(late, l - SHARE.off);
+  const want = Math.min(900, Math.max(SHARE_DELAY, late + SHARE_HZ + 30)); SHARE.del += (want - SHARE.del) * (want > SHARE.del ? .08 : .01);
+}
 function ghostStep(z) {                           // glide to where it is in their game
   ghostHit(z);
   if (z.fade < 1) z.fade = Math.min(1, z.fade + .08);   // new ones fade in
   const rb = z.rb; if (!rb || !rb.length) return;
-  const at = performance.now() - SHARE_DELAY; let tx = rb[rb.length - 1].x, ty = rb[rb.length - 1].y;
+  const at = simNow() - (SHARE.off || 0) - SHARE.del; let tx = rb[rb.length - 1].x, ty = rb[rb.length - 1].y;
+  const Z1 = rb[rb.length - 1], Z0 = rb[rb.length - 2];
   if (at <= rb[0].t) { tx = rb[0].x; ty = rb[0].y; }
+  else if (Z0 && at > Z1.t && Z1.t > Z0.t) { const k = Math.min(150, at - Z1.t) / Math.max(60, Z1.t - Z0.t); tx = Z1.x + (Z1.x - Z0.x) * k; ty = Z1.y + (Z1.y - Z0.y) * k; }      // the next one's late: keep them walking the way they were, for a moment
   else for (let i = rb.length - 1; i > 0; i--) if (rb[i - 1].t <= at) { const A = rb[i - 1], B = rb[i]; if (at >= B.t) break; const k = (at - A.t) / Math.max(1, B.t - A.t); tx = A.x + (B.x - A.x) * k; ty = A.y + (B.y - A.y) * k; break; }
   const dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy);
   if (d > 30) { z.x = tx; z.y = ty; return; }
@@ -7630,7 +7651,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 56, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 57, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8611,12 +8632,30 @@ scavBoard(); scavLivePoll(); setInterval(scavLivePoll, 90000);
 $('pSneak').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); PLAY.sneakTog = !PLAY.sneakTog; $('pSneak').classList.toggle('on', PLAY.sneakTog); });
 $('pAim').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (HUNT.aim) huntFire(); });
 $('pSearch').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (PLAY.bleed) return; if (PLAY.on && propNear(PLAY.e) && !scavNear(PLAY.e)) propNear(PLAY.e).open(); else if (PLAY.on && fishNear(PLAY.e) && !scavNear(PLAY.e)) fishStart(); else scavTrySearch(); });
+const STEP_MS = 1000 / 60, STEP = { acc: 0, at: 0, n: 0, sum: 0, q: 3, ms: 0 };
+const simNow = () => STEP.at || performance.now();      // the moment this step stands for, when a few run back to back
+// how smoothly this screen is keeping up, 0 to 3: the smoothest computer runs the shared zombies, and a computer that falls behind gets lighter lighting
+function fpsTick(dt) {
+  if (dt <= 0 || dt > 1000 || document.hidden) return; STEP.n++; STEP.sum += dt; if (STEP.sum < 2500) return;
+  const ms = STEP.sum / STEP.n; STEP.n = 0; STEP.sum = 0; STEP.ms = ms; STEP.q = ms < 21 ? 3 : ms < 30 ? 2 : ms < 46 ? 1 : 0;
+  if (FX_CAP === Infinity && FX.on && performance.now() > 9000) { if (ms > 21) { if (++FXPC.bad >= 2 && FXPC.lvl < FXPC.caps.length - 1) { FXPC.lvl++; FXPC.bad = 0; } } else FXPC.bad = 0; }
+}
 function loop(t) {
   requestAnimationFrame(loop);
   if (EPI.manual) return;
   // (Reduce Motion used to cap this at 15 fps, which made the whole map and play mode stutter on phones with that setting on)
   const dt = t - last; last = t; if (EPI.on) epPre();
-  const p0 = performance.now(); if (HITSTOP > 0 && !EPI.on) HITSTOP--; else update(); const p1 = performance.now(); draw(); shakeTick(); const p2 = performance.now(); if (EPI.on) epPost();
+  // the game moves at 60 steps a second on every screen: a slow computer takes two or three steps between pictures, a 144 Hz one waits for the
+  // next step. (It used to take one step per picture, so a slow one ran in slow motion and a fast one ran double, and online that was both of you.)
+  let steps = 1;
+  if (!EPI.on) {
+    if (dt > 15.2 && dt < 18.2) STEP.acc = 0;      // an ordinary 60 Hz screen: one each, no matter how the clock wobbles
+    else { STEP.acc = Math.min(STEP.acc + dt, 5 * STEP_MS + 1); steps = Math.floor(STEP.acc / STEP_MS + .02); STEP.acc = Math.max(0, STEP.acc - steps * STEP_MS); }
+    fpsTick(dt);
+  }
+  const p0 = performance.now(); if (!steps) return;
+  for (let i = 0; i < steps; i++) { STEP.at = p0 - (steps - 1 - i) * STEP_MS; if (HITSTOP > 0 && !EPI.on) HITSTOP--; else update(); shakeTick(); }
+  STEP.at = 0; const p1 = performance.now(); draw(); const p2 = performance.now(); if (EPI.on) epPost();
   if (PERF) perfTick(dt, p1 - p0, p2 - p1);
   if (FX_CAP < Infinity && FX.on && !FX.user && !EPI.on && dt > 0 && dt < 1000 && t > 6000) {   // not while the page is still loading, and never once you've picked FX yourself      // a phone that still can't keep up: switch the lighting effects off
     SLOW.n++; SLOW.sum += dt;
