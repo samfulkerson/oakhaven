@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 46,
+ "day": 47,
  "followers": 133,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 46. Food and water are down to two days, and the horde reaches our fence on Day 49. Where do we send the runners?",
+  "q": "Day 47. The horde reaches our fence in two days, and Gun & Pawn is packed with the dead. Where do we send the squads?",
   "opts": [
    [
-    "HARBOR",
+    "MALL",
     0,
-    "Medium risk, visited before. Familiar ground, but nothing is promised out there.",
-    "harbor",
-    "⛵"
+    "Visited before. Familiar ground, but nothing here is guaranteed.",
+    "mall",
+    "🛍"
    ],
    [
-    "FAIR",
+    "GUN SHOP",
     0,
-    "Medium risk, visited before. Food and water are short, so any haul would help.",
-    "fair",
-    "🎡"
+    "Infested and spreading. Clear it now or the dead keep multiplying.",
+    "gunshop",
+    "🔫"
    ],
    [
-    "PHARMACY",
+    "CABIN",
     0,
-    "Easy run, visited before. Medicine sits at 50, and it's the lightest trip out.",
-    "pharmacy",
-    "💊"
+    "Visited before. A known quantity, but it may be picked over.",
+    "hunter",
+    "🏕"
    ]
   ],
-  "how": "Comment HARBOR, FAIR or PHARMACY (or its emoji) on the Day 46 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment MALL, GUN SHOP or CABIN (or its emoji) on the Day 47 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -47,11 +47,6 @@
      "icon": "rifle"
     },
     {
-     "kind": "weapon",
-     "name": "Machete",
-     "icon": "blade"
-    },
-    {
      "kind": "armor",
      "name": "Plate carrier",
      "icon": "vest"
@@ -60,6 +55,11 @@
      "kind": "pack",
      "name": "Daypack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
     }
    ],
    "look": {
@@ -80,15 +80,22 @@
     },
     {
      "kind": "weapon",
-     "name": "Fire axe",
-     "icon": "axe"
+     "name": "Crowbar",
+     "icon": "club"
     },
     {
      "kind": "weapon",
-     "name": "Crowbar",
-     "icon": "club"
+     "name": "Machete",
+     "icon": "blade"
     }
-   ]
+   ],
+   "parts": {
+    "Batteries": 1
+   },
+   "badges": {
+    "slayer": 46,
+    "rampage": 46
+   }
   },
   {
    "name": "Jaylozy",
@@ -97,7 +104,7 @@
    "bio": "Jaylozy joins as a Sharpshooter, ready to take the shot when the moment comes.",
    "joined": 2,
    "outings": 3,
-   "day_outings": 4,
+   "day_outings": 5,
    "gear": [
     {
      "kind": "weapon",
@@ -109,7 +116,35 @@
      "name": "Plate carrier",
      "icon": "vest"
     }
-   ]
+   ],
+   "parts": {
+    "Insulated wire": 1,
+    "Duct tape": 1,
+    "Batteries": 1
+   },
+   "locker": [
+    {
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
+    }
+   ],
+   "badges": {
+    "crate": 46,
+    "rampage": 46
+   },
+   "look": {
+    "custom": 1,
+    "skin": "#8d5a3b",
+    "hair": "#8a2a4a",
+    "jacket": "#5b6b3a",
+    "pants": "#4a4a52",
+    "long": 1,
+    "hat": "bandana",
+    "hatc": "#7a3b33",
+    "glasses": 1,
+    "jobfit": 1
+   }
   },
   {
    "name": "Tanny",
@@ -380,11 +415,6 @@
     },
     {
      "kind": "weapon",
-     "name": "Red-handled fire axe",
-     "icon": "axe"
-    },
-    {
-     "kind": "weapon",
      "name": "Dottie's greataxe",
      "icon": "greataxe"
     },
@@ -392,8 +422,17 @@
      "kind": "weapon",
      "name": "Fire axe",
      "icon": "axe"
+    },
+    {
+     "kind": "pack",
+     "name": "Hiking pack",
+     "icon": "pack"
     }
-   ]
+   ],
+   "badges": {
+    "slayer": 46,
+    "reaper": 46
+   }
   },
   {
    "name": "Gabe",
@@ -455,7 +494,7 @@
     "long": 1
    },
    "day_outings": 4,
-   "outings": 3
+   "outings": 4
   },
   {
    "name": "Francis",
@@ -558,14 +597,18 @@
    "bio": "Quinn is a hunter with a shotgun and a head full of survival knowledge, and the zombies have started avoiding the woods.",
    "joined": 7,
    "day_outings": 4,
-   "outings": 4,
+   "outings": 5,
    "gear": [
     {
      "kind": "armor",
      "name": "Riot vest",
      "icon": "vest"
     }
-   ]
+   ],
+   "status": "injured",
+   "injury": "cracked ribs",
+   "injured_until": 50,
+   "injured_on": 46
   },
   {
    "name": "Elder",
@@ -574,15 +617,14 @@
    "bio": "Elder keeps the old engines running and the grumbling loud, a wrench in one hand and a sigh in the other.",
    "joined": 8,
    "day_outings": 3,
-   "outings": 4,
-   "gear": [
-    {
-     "kind": "weapon",
-     "name": "Pump shotgun",
-     "icon": "rifle"
-    }
-   ],
-   "hold": true
+   "outings": 5,
+   "gear": [],
+   "hold": true,
+   "status": "dead",
+   "died_day": 46,
+   "died_at": "Mercy Hospital",
+   "cause": "went down to the basement at Mercy Hospital alone to get the generator running again. The dead flooded in when it fired up, and the squad couldn't reach him in time",
+   "last_words": "Told you it'd turn over. Nobody listens to the old man."
   },
   {
    "name": "Shawn",
@@ -727,7 +769,7 @@
    "bio": "Joseph is a military medic who stays calm while everyone else panics.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 4
+   "outings": 5
   },
   {
    "name": "Jeff",
@@ -768,7 +810,7 @@
    "bio": "Marco is an expert hunter who knows how to track anything, living or undead.",
    "joined": 10,
    "day_outings": 4,
-   "outings": 3
+   "outings": 4
   },
   {
    "name": "Bob",
@@ -785,7 +827,7 @@
    "role": "Builder",
    "bio": "Amnic0re is a server repair tech who spent his spare time doomsday prepping, and now finally gets to use it.",
    "joined": 10,
-   "day_outings": 4,
+   "day_outings": 5,
    "outings": 3
   },
   {
@@ -828,7 +870,7 @@
     },
     {
      "kind": "pack",
-     "name": "Daypack",
+     "name": "Military rucksack",
      "icon": "pack"
     }
    ],
@@ -845,8 +887,27 @@
     "jobfit": 1
    },
    "parts": {
-    "Batteries": 2
-   }
+    "Batteries": 2,
+    "Duct tape": 1,
+    "Springs": 2
+   },
+   "badges": {
+    "slayer": 46,
+    "reaper": 46,
+    "rampage": 46
+   },
+   "locker": [
+    {
+     "kind": "pack",
+     "name": "Daypack",
+     "icon": "pack"
+    },
+    {
+     "kind": "pack",
+     "name": "Hiking pack",
+     "icon": "pack"
+    }
+   ]
   },
   {
    "name": "Kim",
@@ -855,7 +916,7 @@
    "bio": "Kim is an electrician who's tagging along with wstonkiethsteward to keep the lights on.",
    "joined": 11,
    "outings": 4,
-   "day_outings": 2
+   "day_outings": 3
   },
   {
    "name": "Larry",
@@ -917,14 +978,19 @@
      "icon": "pack"
     },
     {
-     "kind": "weapon",
-     "name": "Crowbar",
-     "icon": "club"
-    },
-    {
      "kind": "armor",
      "name": "Kevlar vest",
      "icon": "vest"
+    },
+    {
+     "kind": "weapon",
+     "name": "Machete",
+     "icon": "blade"
+    },
+    {
+     "kind": "weapon",
+     "name": "Revolver",
+     "icon": "pistol"
     }
    ],
    "locker": [
@@ -934,9 +1000,14 @@
      "icon": "pack"
     },
     {
-     "kind": "pack",
-     "name": "Hiking pack",
-     "icon": "pack"
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
+    },
+    {
+     "kind": "weapon",
+     "name": "Red-handled fire axe",
+     "icon": "axe"
     }
    ],
    "look": {
@@ -948,6 +1019,13 @@
     "hat": "bandana",
     "hatc": "#2a2a2e",
     "jobfit": 1
+   },
+   "badges": {
+    "slayer": 46,
+    "reaper": 46
+   },
+   "parts": {
+    "Oil filter": 1
    }
   },
   {
@@ -956,7 +1034,7 @@
    "role": "Sharpshooter",
    "bio": "Opeta Teo is an archer who crafts his own bow and arrows and picks off the undead from a safe distance.",
    "joined": 12,
-   "outings": 3,
+   "outings": 4,
    "day_outings": 4,
    "gear": [
     {
@@ -1026,6 +1104,17 @@
     "hat": "bandana",
     "hatc": "#3d4a3c",
     "glasses": 1
+   },
+   "parts": {
+    "Batteries": 1,
+    "Duct tape": 1,
+    "Insulated wire": 1
+   },
+   "badges": {
+    "slayer": 46,
+    "reaper": 46,
+    "rampage": 46,
+    "trophy": 46
    }
   },
   {
@@ -1139,7 +1228,7 @@
    "bio": "John was a riot-control cop before the fall. He knows how to move a crowd, even a dead one.",
    "joined": 16,
    "day_outings": 8,
-   "outings": 2,
+   "outings": 3,
    "gear": [
     {
      "kind": "armor",
@@ -1235,6 +1324,11 @@
      "kind": "pack",
      "name": "Military rucksack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Pump shotgun",
+     "icon": "rifle"
     }
    ],
    "locker": [
@@ -1265,7 +1359,7 @@
    "role": "Gunsmith",
    "bio": "Casey shows up with a toolkit and a steady hand, ready to keep everyone's guns running.",
    "joined": 37,
-   "day_outings": 9
+   "day_outings": 10
   },
   {
    "name": "John Oakhaven",
@@ -1273,7 +1367,7 @@
    "role": "Unemployed",
    "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up.",
    "joined": 40,
-   "day_outings": 6,
+   "day_outings": 7,
    "look": {
     "custom": 1,
     "skin": "#d9a679",
@@ -1303,7 +1397,7 @@
     "glasses": 1,
     "jobfit": 1
    },
-   "day_outings": 5,
+   "day_outings": 6,
    "gear": [
     {
      "kind": "pack",
@@ -1543,11 +1637,11 @@
    "difficulty": "medium",
    "loot": "A flare kit, binoculars and a harbor chart with the island marked",
    "place": "Harbor Master",
-   "done_day": 13,
+   "done_day": 46,
    "last_squad": [
-    "Sam",
-    "Larry",
-    "Ben"
+    "Marco",
+    "Victoria",
+    "Opeta Teo"
    ]
   },
   {
@@ -1706,9 +1800,7 @@
    "pin": true,
    "days": 2,
    "squad": [
-    "Elder",
     "Joseph",
-    "Quinn",
     "Officer John"
    ],
    "fates": [
@@ -1721,8 +1813,8 @@
      "gear_to": "Felipe"
     }
    ],
-   "days_done": 1,
-   "status": "active"
+   "days_done": 2,
+   "status": "done"
   },
   {
    "poi": "police",
@@ -2502,25 +2594,25 @@
  "stock": [
   [
    "Food",
-   150,
+   151,
    200,
    "rations"
   ],
   [
    "Water",
-   142,
+   150,
    200,
    "rations"
   ],
   [
    "Fuel",
-   87,
+   85,
    200,
    "L"
   ],
   [
    "Ammo",
-   222,
+   221,
    500,
    "rds"
   ],
@@ -2532,13 +2624,13 @@
   ],
   [
    "Scrap",
-   99,
+   113,
    200,
    "units"
   ],
   [
    "Barricades",
-   98,
+   100,
    100,
    "%"
   ]
@@ -6740,17 +6832,153 @@
     "Johnny & Hudson → Rosie’s Diner (11:50): +1 water"
    ],
    "notes": null
+  },
+  {
+   "day": 46,
+   "vote": {
+    "question": "Day 46. Food and water are down to two days, and the horde reaches our fence on Day 49. Where do we send the runners?",
+    "results": {
+     "HARBOR": 5,
+     "FAIR": 1
+    },
+    "winner": "HARBOR",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DhQXHjvy23-/"
+   },
+   "outings": [
+    {
+     "target": "Mercy Hospital",
+     "key": "hospital",
+     "first": true,
+     "kind": "mission",
+     "difficulty": "hard",
+     "squad": [
+      "Elder",
+      "Joseph",
+      "Quinn",
+      "Officer John"
+     ],
+     "results": [
+      {
+       "name": "Elder",
+       "ig": "themortimer",
+       "outcome": "dead",
+       "detail": "went down to the basement at Mercy Hospital alone to get the generator running again. The dead flooded in when it fired up, and the squad couldn't reach him in time. Felipe takes the pump shotgun."
+      },
+      {
+       "name": "Joseph",
+       "ig": "chamra_universal",
+       "outcome": "ok"
+      },
+      {
+       "name": "Quinn",
+       "ig": "qlyle50",
+       "outcome": "injured",
+       "detail": "cracked ribs, out until Day 50"
+      },
+      {
+       "name": "Officer John",
+       "ig": "randommeyhem2",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": "done"
+    },
+    {
+     "target": "Harbor Master",
+     "key": "harbor",
+     "first": false,
+     "kind": "run",
+     "difficulty": "medium",
+     "squad": [
+      "Marco",
+      "Victoria",
+      "Opeta Teo"
+     ],
+     "results": [
+      {
+       "name": "Marco",
+       "ig": "isaiahfs21",
+       "outcome": "ok"
+      },
+      {
+       "name": "Victoria",
+       "ig": "",
+       "outcome": "ok"
+      },
+      {
+       "name": "Opeta Teo",
+       "ig": "opeta.teo",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [],
+   "joined": [],
+   "waiting": 0,
+   "power": [
+    "Patient Zero research: Lab gear from Mercy Hospital ✓"
+   ],
+   "stock": {
+    "Water": 8,
+    "Food": 1,
+    "Scrap": 14,
+    "Ammo": -1,
+    "Fuel": -2,
+    "Barricades": 2
+   },
+   "camp": [
+    "Camp jobs: 5 of them (foraging the block): +5 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water.",
+    "Rain catchers: 50 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "INFESTATION found: Hudson searched Gun & Pawn and it was packed with the dead the twins had led there. It's marked on the map now. Clear it with a run there, or it spreads.",
+    "Scavenging: 15 runs out on foot by followers playing as their survivors brought in +15 food, +10 water, +10 scrap, +20 ammo, +3 medicine. Busiest out there: Sam, Hudson, Steve.",
+    "Supply crate: Jaylozy pulled a crowbar out of it. It went to their footlocker.",
+    "Supply drop: Jaylozy got to the crate first.",
+    "All three daily challenges: Sam, Steve, Albin Parson, Jaylozy.",
+    "Daily rewards for the Cache: +18 ammo, +8 water, +16 food, +1 medicine.",
+    "Parts earned: Sam (batteries); Jaylozy (insulated wire, duct tape, batteries); Albin Parson (batteries); Steve (duct tape).",
+    "New badges: Sam (Slayer), Sam (Legend), Hudson (Slayer), Hudson (Reaper), Steve (Slayer), Steve (Reaper), Steve (Legend), Asa (Slayer), Asa (Reaper), Albin Parson (Slayer), Albin Parson (Reaper), Albin Parson (Legend), Albin Parson (Trophy Catch), Jaylozy (First There), Jaylozy (Legend).",
+    "Big moment: Albin Parson hit a 26x kill streak.",
+    "Big moment: Jaylozy got to the supply crate first, near the freight yard.",
+    "Big moment: Sam hit a 21x kill streak.",
+    "Big moment: Steve hit a 60x kill streak.",
+    "Big moment: Sam hit a 17x kill streak.",
+    "The Cache: runs brought in more than the stockpile takes in a day, so 123 food, 31 ammo, 3 medicine, 13 scrap, 14 water went into the Cache outside the fence.",
+    "In the Cache now: 390 food, 54 water, 8 medicine, 42 ammo, 13 scrap. (Build projects can be paid from it.)",
+    "Top scavenger today: Albin Parson, +62 brought home. Name them in the Reel.",
+    "Fishing: 45 fish landed and carried home. Biggest today: Hudson's 29.3 lb striper.",
+    "Hunting: 4 animals brought home from the woods (2 turkeys, 1 deer, 1 rabbit). Biggest: Albin Parson's 128.1 lb deer.",
+    "Rare find: Hudson found a machete scavenging at town. They carry it now.",
+    "Rare find: Hudson found a revolver scavenging at town. They carry it now.",
+    "Rare find: Steve found a hiking pack scavenging at Air Freight terminal. They carry it now.",
+    "Rare find: Steve found a military rucksack scavenging at Fresh Market. They carry it now.",
+    "Parts for the workbench, brought home today: Hudson: oil filter, Steve: springs, Steve: springs, Albin Parson: duct tape, Albin Parson: insulated wire.",
+    "Trade: Hudson swapped their hiking pack to Asa for a red-handled fire axe. Name it in the Reel.",
+    "Footlocker: Sam took the fire axe out of their footlocker and carries it now.",
+    "Kill streaks: Steve 60x, Albin Parson 46x, Sam 21x. The big ones brought in 6 scrap."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "John Oakhaven & David Martinez → Ranger station (08:40): +2 water",
+    "Casey & Amnic0re → Ranger station (13:30): +1 food",
+    "Jaylozy & Kim → Fun House (15:05): +1 scrap"
+   ],
+   "notes": null
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": -1,
-  "Water": 4,
-  "Ammo": 5,
-  "Scrap": 0,
-  "Medicine": 1,
+  "Water": 8,
+  "Food": 1,
+  "Scrap": 14,
+  "Ammo": -1,
   "Fuel": -2,
-  "Barricades": 13
+  "Barricades": 2
  },
  "schedule": [],
  "broadcast": {
@@ -7058,15 +7286,15 @@
   125
  ],
  "undead": {
-  "count": 28533,
+  "count": 28514,
   "last": {
-   "day": 45,
-   "killed": 18,
-   "turned": 3,
+   "day": 46,
+   "killed": 23,
+   "turned": 4,
    "arrived": 0
   }
  },
- "last_run": 1797936932,
+ "last_run": 1798023508,
  "horde": {
   "day": 49,
   "week": 7,
@@ -7171,7 +7399,7 @@
   ]
  },
  "weather": {
-  "day": 46,
+  "day": 47,
   "kind": "clear"
  },
  "intel": {
@@ -7802,7 +8030,9 @@
    },
    {
     "label": "Lab gear from Mercy Hospital",
-    "dest": "hospital"
+    "dest": "hospital",
+    "done": true,
+    "day": 46
    },
    {
     "label": "Answer Fort Corran on the radio",
@@ -7814,7 +8044,7 @@
    }
   ],
   "opened": 37,
-  "progress": 40
+  "progress": 60
  },
  "trades": [
   {
@@ -7845,11 +8075,19 @@
    "ag": "Crowbar",
    "b": "Asa",
    "bg": "Hiking pack"
+  },
+  {
+   "day": 46,
+   "kind": "swap",
+   "a": "Hudson",
+   "ag": "Hiking pack",
+   "b": "Asa",
+   "bg": "Red-handled fire axe"
   }
  ],
  "story_queue": [
   {
-   "day": 47,
+   "day": 48,
    "who": "Elias",
    "text": "After the horde, Elias found Elder by the generator and said, quietly: \"You'll get the lights on.\" (Elias, wayne voice, [quietly]. Strange but reassuring; never explain it.) Moved from Day 42: the horde hits on the night of Day 42."
   }
@@ -7924,13 +8162,42 @@
    "name": "Daypack",
    "at": "showbarn",
    "went": "carried"
+  },
+  {
+   "day": 46,
+   "who": "Hudson",
+   "name": "Machete",
+   "at": "fish:marina#5",
+   "went": "carried"
+  },
+  {
+   "day": 46,
+   "who": "Hudson",
+   "name": "Revolver",
+   "at": "fish:marina#5",
+   "went": "carried"
+  },
+  {
+   "day": 46,
+   "who": "Steve",
+   "name": "Hiking pack",
+   "at": "airfreight",
+   "went": "carried"
+  },
+  {
+   "day": 46,
+   "who": "Steve",
+   "name": "Military rucksack",
+   "at": "market",
+   "went": "carried"
   }
  ],
  "cache": {
-  "Food": 267,
-  "Water": 40,
-  "Medicine": 5,
-  "Ammo": 11
+  "Food": 390,
+  "Water": 54,
+  "Medicine": 8,
+  "Ammo": 42,
+  "Scrap": 13
  },
  "surplus": [
   {
@@ -7941,47 +8208,50 @@
    "day": 45
   }
  ],
- "day_runs": {
+ "streak_best": {
   "day": 46,
+  "who": "Steve",
+  "n": 60
+ },
+ "day_runs": {
+  "day": 47,
   "runs": [
    {
-    "time": "08:40",
-    "dest": "ranger",
+    "time": "10:15",
+    "dest": "port",
     "crew": [
      "John Oakhaven",
      "David Martinez"
     ],
-    "find": {
-     "Water": 2
-    },
+    "find": {},
     "event": "ok",
-    "line": "John Oakhaven: Found 2 containers of rainwater worth boiling. Heading home."
+    "line": "John Oakhaven: Picked clean. Nothing worth carrying. Heading home."
    },
    {
     "time": "13:30",
-    "dest": "ranger",
+    "dest": "fair",
     "crew": [
-     "Casey",
-     "Amnic0re"
+     "Bob",
+     "Weston"
     ],
     "find": {
-     "Food": 1
+     "Food": 2
     },
     "event": "ok",
-    "line": "Casey: Found 1 cans of soup behind the counter. Heading home."
+    "line": "Bob: Found 2 jars of peanut butter in a back room. Heading home."
    },
    {
     "time": "15:05",
-    "dest": "funhouse",
+    "dest": "arcade",
     "crew": [
-     "Jaylozy",
-     "Kim"
+     "Officer Reyes",
+     "Ryan"
     ],
     "find": {
-     "Scrap": 1
+     "Water": 1
     },
     "event": "ok",
-    "line": "Jaylozy: Found 1 armfuls of planks and bolts. Heading home."
+    "line": "Officer Reyes: Found 1 jugs of water under a sink. Heading home."
    }
   ]
  }
