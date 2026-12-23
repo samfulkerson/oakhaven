@@ -1882,7 +1882,8 @@
    "broadcast": {
     "from": "Officer Reyes's police radio",
     "text": "...this is Fort Corran... if you can hear this, do not come to the fort... the gates are open... they're inside... do not come..."
-   }
+   },
+   "search": true
   },
   {
    "poi": "terminal",

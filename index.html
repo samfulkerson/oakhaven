@@ -1043,10 +1043,14 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · The police station is open</h4>
+                    <p class="hand">The chains are off the doors, and there's still ammo in the back rooms.</p>
+                    <ul><li><b>Search it.</b> The best place in the city for ammo: nearly half of all searches turn some up, 2 to 5 rounds at a time. Springs and batteries turn up here more than most places, too.</li>
+                    <li><b>It's dangerous.</b> Every search lets six of the dead out of the cells after you, at least one of them a runner.</li></ul>
                     <h4>Day 47 · Mercy Hospital is open</h4>
                     <p class="hand">Elder got the lights on, and they're staying on. The basement tank is full, so it doesn't touch our fuel.</p>
                     <ul><li><b>Search it.</b> Walk up to the front doors on a run and tap <b>SEARCH</b>. It's the best place in the city for medicine: half of all searches turn some up, 1 or 2 at a time.</li>
-                    <li><b>It's hard.</b> The dead hang around the lot, and every search brings nine more out of the wards after you, two of them runners. Go armed, or go with someone.</li></ul>
+                    <li><b>It's hard.</b> The dead hang around the lot, and every search brings nine more out of the wards after you, at least two of them runners. Go armed, or go with someone.</li></ul>
                     <h4>Day 47 · The spike trench</h4>
                     <p class="hand">You voted for it. Francis and Weston dug it all the way around the fence, for 40 scrap.</p>
                     <ul><li><b>It slows the dead.</b> Anything crossing the ditch crawls, so you get more time to hit it. The gate and its path are clear.</li>
@@ -1117,11 +1121,12 @@ footer a{color:var(--muted)}
                     <li><b>Infested</b> buildings pay <b>double</b>, but the first search lets 12 of the dead out (3 of them runners), and every search after, 6 more.</li></ul>
                     <h4>What a search turns up</h4>
                     <table><tr><th></th><th>Food</th><th>Water</th><th>Meds</th><th>Scrap</th><th>Ammo</th><th>Nothing</th></tr>
+                    <tr><td>Police station</td><td>10%<br><small>×1</small></td><td>10%<br><small>×1</small></td><td>–</td><td>15%<br><small>×1–2</small></td><td>45%<br><small>×2–5</small></td><td>20%</td></tr>
                     <tr><td>Mercy Hospital</td><td>10%<br><small>×1</small></td><td>20%<br><small>×1–2</small></td><td>50%<br><small>×1–2</small></td><td>5%<br><small>×1</small></td><td>–</td><td>15%</td></tr>
                     <tr><td>Medical</td><td>15%<br><small>×1</small></td><td>25%<br><small>×1</small></td><td>35%<br><small>×1</small></td><td>–</td><td>–</td><td>25%</td></tr>
                     <tr><td>Stores</td><td>40%<br><small>×1–3</small></td><td>30%<br><small>×1–2</small></td><td>10%<br><small>×1</small></td><td>5%<br><small>×1</small></td><td>–</td><td>15%</td></tr>
                     <tr><td>Other</td><td>25%<br><small>×1–2</small></td><td>20%<br><small>×1–2</small></td><td>–</td><td>20%<br><small>×1–2</small></td><td>15%<br><small>×2–4</small></td><td>20%</td></tr></table>
-                    <p class="hand key"><b>Mercy Hospital</b> is hard: every search brings nine of the dead out after you. <b>Medical:</b> pharmacy, fire station. <b>Stores:</b> diner, market, mall, gas station, farm, greenhouse, hunting shop. <b>Other:</b> houses and everywhere else.</p>
+                    <p class="hand key"><b>Mercy Hospital</b> is hard: every search brings nine of the dead out after you. The <b>police station</b> brings six. <b>Medical:</b> pharmacy, fire station. <b>Stores:</b> diner, market, mall, gas station, farm, greenhouse, hunting shop. <b>Other:</b> houses and everywhere else.</p>
                     <h4>Rare finds</h4>
                     <ul><li>Every search has a <b>1 in 40</b> chance of real gear, at most one per run. The whole camp can find <b>2 a day</b>.</li>
                     <li>What it is: crowbar 30% · machete 20% · fire axe 15% · boat hook 10% · Kevlar vest 10% · revolver 10% · hunting rifle 5%.</li>
@@ -1579,7 +1584,7 @@ const POIS = {
   ranger: { name: 'Ranger station', area: 'Forest', box: [72, 384, 52, 34], door: [98, 418], entry: [98, 432], approach: [[98, 421]], win: [[80, 412], [116, 412]] },
   hangar: { name: 'Hangar 2', area: 'Airport', box: [250, 96, 90, 62], door: [295, 158], entry: [488, 176], approach: [[488, 170], [295, 170], [295, 161]], win: [[275, 150], [315, 150]] },
   hospital: { name: 'Mercy Hospital', area: 'City', box: [508, 206, 104, 62], door: [560, 268] },
-  police: { name: 'Police station', area: 'City', box: [234, 448, 84, 46], door: [276, 494], locked: true },
+  police: { name: 'Police station', area: 'City', box: [234, 448, 84, 46], door: [276, 494] },
   terminal: { name: 'Airport terminal', area: 'Airport', box: [420, 104, 140, 64], door: [490, 168], locked: true },
   ship: { name: 'Cargo ship Mara', area: 'Port', box: [902, 420, 64, 220], door: [890, 520], locked: true, nosolid: true },
   firestation: { name: 'Fire Station 3', area: 'Southside', box: [236, 800, 92, 48], door: [282, 848], entry: [282, 912], approach: [[282, 851]], win: [[250, 842], [314, 842]] },
@@ -2643,7 +2648,8 @@ function buildBG() {
   vanV(326, 452, '#1a1a1e', '#2a3a44'); P(x, 327, 460, '#e8e4da', 7, 1); P(x, 327, 461, '#1a1a1e', 7, 2);
   for (const [sx4, sy4] of [[246, 513], [292, 512], [318, 508], [270, 516]]) { P(x, sx4, sy4, '#a9c2ca', 3, 4); P(x, sx4, sy4, '#d8e4e8', 3, 1); P(x, sx4 + 1, sy4 + 1, '#1a1a1a', 1, 1); }
   for (let X = 228; X < 252; X += 2) P(x, X, 520, '#9aa0a4'); P(x, 228, 521, '#3a3a3a', 24, 1);
-  tape(264, 300, 496); brass(240, 498, 80, 18, 18, 200); cracks(228, 495, 112, 25, 201); papers(232, 496, 100, 22, 10, 202);
+  if ((DATA.missions || []).some(m => m.poi === 'police' && m.search)) { tape(258, 266, 498); tape(290, 298, 499); } else tape(264, 300, 496);      // torn down once the doors are open
+  brass(240, 498, 80, 18, 18, 200); cracks(228, 495, 112, 25, 201); papers(232, 496, 100, 22, 10, 202);
   // gas station: NO GAS signs on the pumps, red cans everywhere, a propane cage, a queue of cars that ran dry, a bike on its side
   for (const px4 of [520, 540]) { P(x, px4, 470, '#e8e4da', 4, 3); P(x, px4 + 1, 471, '#1a1a1a', 2, 1); }
   for (const [gx4, gy4] of [[528, 490], [533, 494], [548, 486], [556, 500], [510, 506]]) { P(x, gx4, gy4, '#c03a2e', 3, 3); P(x, gx4 + 1, gy4 - 1, '#2a2a2a', 1, 1); }
@@ -6837,11 +6843,11 @@ function playDanger(e) {                            // after dark the dead keep 
 // The scavenging server (server/scavenge-worker.js on Cloudflare) rolls what each search turns up and keeps the tally: 3 counted
 // runs per survivor a day, and a camp-wide daily cap, so it can never unbalance the game. Past either, you can still play for fun.
 const SCAV_API = new URLSearchParams(location.search).get('scavapi') || 'https://oakhaven-scav.sam-fulkerson.workers.dev';
-const SCAV_FUN = { crate: ['Food', 'Water', 'Scrap'], shelf: ['Food', 'Water'], med: ['Medicine', 'Water'], hosp: ['Medicine', 'Water'] };
+const SCAV_FUN = { crate: ['Food', 'Water', 'Scrap'], shelf: ['Food', 'Water'], med: ['Medicine', 'Water'], hosp: ['Medicine', 'Water'], cop: ['Ammo', 'Scrap'] };
 const SCAV = { spots: null, run: null, status: null, srch: null, floats: [], near: null, toastT: 0, btn: false };
 function scavSpots() {                           // only the places the camp has already searched in the daily videos
   if (SCAV.spots) return SCAV.spots;
-  const kindOf = k => k === 'hospital' ? 'hosp' : /pharmacy|firestation/.test(k) ? 'med' : /diner|market|mall|gas|cold|farm|greenhouse|hunter/.test(k) ? 'shelf' : 'crate', out = [];
+  const kindOf = k => k === 'hospital' ? 'hosp' : k === 'police' ? 'cop' : /pharmacy|firestation/.test(k) ? 'med' : /diner|market|mall|gas|cold|farm|greenhouse|hunter/.test(k) ? 'shelf' : 'crate', out = [];
   for (const k of SEARCHED_PLACES) {
     const p = POIS[k]; if (!p || !p.door || p.locked || /fort|prison/.test(k)) continue;
     out.push({ id: 'p:' + k, x: p.door[0], y: p.door[1] + 5, door: p.door, kind: kindOf(k), name: p.name.replace(/\\u2019/g, '\u2019') });
@@ -7259,16 +7265,18 @@ function infestBurst(p, first) {
   scavToast(first ? "It's full of them. The twins have been leading them here. Whatever they were sitting on counts double, if you get it home. RUN."
     : "Still infested. They pour out again. Double finds, if you make it back.", 5200);
 }
-// Mercy Hospital is a hard place: every search brings what's left of the wards out after you
-function wardBurst(p) {
+// hard places: every search brings more of the dead out of the building after you. n of them, runners first, dressed for where they were
+const HARD_AT = { 'p:hospital': { n: 9, run: 2, out: ['scrubs', 'coat', 'scrubs'], say: "The wards heard you. They're coming out. RUN." },
+                  'p:police': { n: 6, run: 1, out: ['cop', 'inmate'], say: "The cells weren't empty. They're coming out. RUN." } };
+function wardBurst(p, h) {
   const [dx, dy] = p.door;
-  for (let i = 0; i < 9; i++) {
-    spawnZombie(false, true); const z = zombies[zombies.length - 1]; z.own = true; z.look.out = i % 3 === 1 ? 'coat' : 'scrubs';
-    if (i < 2) { z.ztype = z.look.ztype = 'runner'; z.spd = .14 + rand() * .06; }
+  for (let i = 0; i < h.n; i++) {
+    spawnZombie(false, true); const z = zombies[zombies.length - 1]; z.own = true; z.look.out = h.out[i % h.out.length];
+    if (i < h.run) { z.ztype = z.look.ztype = 'runner'; z.spd = .14 + rand() * .06; }
     z.x = dx + (rand() - .5) * 14; z.y = dy + 3 + rand() * 8; z.free = null; z.street = null; z.state = 'chase';
   }
   PLAY.noise = { x: dx, y: dy }; PLAY.reach = Math.max(PLAY.reach, 130); PLAY.loud = { x: dx, y: dy, until: performance.now() + 3500, reach: 130 };
-  scavToast('The wards heard you. They\'re coming out. RUN.', 3800);
+  scavToast(h.say, 3800);
 }
 function infestStep() {                           // the streets around an infestation stay thick with the dead
   const inf = SCAV.status && SCAV.status.infest; if (!inf || !PLAY.on || PLAY.down) return;
@@ -7724,7 +7732,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 61, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 62, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -7748,7 +7756,7 @@ function scavShow(p, res) {
       : `Rare find: a ${res.gear.name.toLowerCase()}! Get it home and it goes on ${PLAY.e.d.name}'s card for good.`, 4800);
   }
   if (res.infest) infestBurst(p, res.infest === 'found');
-  else if (p.id === 'p:hospital') wardBurst(p);
+  else if (HARD_AT[p.id]) wardBurst(p, HARD_AT[p.id]);
   if (res.note) {                                  // one of the townspeople's notes
     run.note = res.note;
     lootToast(`You found ${res.note.what}. Get it home and it goes up on the Found Notes page tomorrow, with your name on it.`, 5200);
