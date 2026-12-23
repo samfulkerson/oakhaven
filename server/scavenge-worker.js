@@ -99,14 +99,14 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 52;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 53;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
 // ---- the camp's books: today's hauls, trades, Hudson's orders, looks and infestations. Cloudflare's KV can show an old copy for
 // up to a minute, so two people handing something in close together could wipe each other out. These live in one Room (named 'book')
 // that always has the latest, and anything that changes them goes through it one at a time. KV keeps a spare copy.
-const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:)/, BOOK_POST = /^\/(finish|craft|look|swap\/[a-z]+)$/;
+const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$)/, BOOK_POST = /^\/(finish|craft|look|candle|swap\/[a-z]+)$/;
 const bookRoom = env => env.ROOM.get(env.ROOM.idFromName('book'));
 function booked(env) {
   const ask = async o => { const r = await bookRoom(env).fetch('https://room/book', { method: 'POST', headers: { 'X-Book': 'kv' }, body: JSON.stringify(o) }); if (r.status !== 200) throw new Error('book'); return r.json(); };
@@ -165,10 +165,12 @@ const worker = {
       if (req.method === 'GET' && path === '/crafts') return json(await craftsGet(env, game));
       if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
+      if (req.method === 'GET' && path === '/candles') return json({ candles: JSON.parse(await env.SCAV.get('candles') || '{}') });   // who lit one, at whose grave
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
       if (path === '/link' || path.startsWith('/admin/')) return json(...await links(path, body, env, key, game));
       if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
+      if (path === '/candle') return json(...await candleLight(body, env, key, game));
       if (path === '/look') return json(...await lookSave(body, env, key, game));
       if (path === '/kills') return json(...await killsAdd(body, env, key, game));
       if (path === '/checkin' || path === '/drop') {               // the day's login reward; the supply crate (first one there)
@@ -368,7 +370,7 @@ async function gameData(env) {
     arms[s.name] = (s.gear || []).filter(g => g.kind === 'weapon').map(g => ({ name: g.name, icon: g.icon, mods: g.mods || [] }));
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
-  GAME = { day: d.day, tz: d.timezone, names, notes, noteWhat, packs, lockers, gear, parts, arms, bows,
+  GAME = { day: d.day, tz: d.timezone, names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
   return GAME;
 }
@@ -607,6 +609,18 @@ async function killsAdd(body, env, key, game) {
   return [out];
 }
 
+// a candle at a fallen survivor's grave: one each, and it stays lit. { "Elder": [{ n: 'Sam', c: 'amber', d: 47 }, ...] }, in the order they were lit
+const CANDLE_C = ['white', 'amber', 'red', 'green', 'blue', 'violet'];
+async function candleLight(body, env, key, game) {
+  const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'Sign in with your own link to light a candle.' }, 403];
+  const g = String(body.grave || ''); if (!game.graves.has(g)) return [{ error: 'There is no grave by that name.' }, 400];
+  const all = JSON.parse(await env.SCAV.get('candles') || '{}'), l = all[g] = all[g] || [];
+  if (l.some(x => x.n === who)) return [{ ok: true, already: true, candles: all }];
+  const one = { n: who, c: CANDLE_C.includes(body.color) ? body.color : 'white', d: game.day }; l.push(one);
+  await env.SCAV.put('candles', JSON.stringify(all));
+  try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'candle', g, one }) }); } catch (err) {}   // everyone on the site sees it catch
+  return [{ ok: true, candles: all }];
+}
 async function lookSave(body, env, key, game) {
   const who = String(body.survivor || '');
   if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
