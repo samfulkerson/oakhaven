@@ -398,6 +398,11 @@ body.ovl{overflow:hidden}
 .lmenu.bench .berr{color:#a02a20}
 .lmenu.bench .brow em.no{color:#8a7a60}.lmenu.bench h3{margin-right:130px}
 .lmenu{position:relative;width:min(560px,100%);max-height:100%;overflow-y:auto;padding:16px 16px 14px;border-radius:10px;color:#2a2118;background:#efe6d2;background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(80,110,160,.13) 27px 28px);box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 3px #c9b98f}
+.lmenu.grave .gq{margin:6px 0 10px;font:700 22px "Caveat",var(--f-body);color:#3a2a1a}.lmenu.grave h4{margin:12px 0 6px}
+.lmenu.grave .jars{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.lmenu.grave .jar{width:44px;height:52px;border-radius:8px;border:2px solid rgba(42,33,24,.3);background:#2a2622;cursor:pointer;padding:0;display:grid;place-items:end center}
+.lmenu.grave .jar i{display:block;width:16px;height:22px;margin-bottom:7px;border-radius:2px 2px 4px 4px;position:relative}.lmenu.grave .jar i::before{content:"";position:absolute;left:5px;top:-11px;width:6px;height:10px;border-radius:50% 50% 45% 45%;background:#ffd76a;box-shadow:0 0 10px 3px rgba(255,180,80,.65)}
+.lmenu.grave .jar[aria-pressed=true]{border-color:#b03a2e;box-shadow:0 0 0 2px #b03a2e}.lmenu.grave .bbtn.go{font-size:16px;padding:10px 18px}
+.lmenu.grave .lit{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}.lmenu.grave .lit li{display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.55);font-size:13px}.lmenu.grave .lit li.me{outline:2px solid #b03a2e}.lmenu.grave .lit i{width:8px;height:10px;border-radius:2px;border:1px solid rgba(0,0,0,.25)}
 .lmenu .x{position:absolute;right:12px;top:10px;font:700 18px "Caveat",var(--f-body);background:#fff;color:#a3271d;border:0;padding:5px 12px 3px;cursor:pointer;transform:rotate(2deg);box-shadow:2px 3px 4px rgba(0,0,0,.35)}
 .lmenu h3{margin:0 0 2px;font:700 30px "Caveat",var(--f-body);color:#3a2a1a}
 .lmenu .sub{margin:0 0 10px;font:600 17px "Caveat",var(--f-body);color:#6b5a44}
@@ -1038,6 +1043,10 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · Candles for Elder</h4>
+                    <p class="hand">Elder is buried beside the church, north-west of camp. Everyone can leave him a candle.</p>
+                    <ul><li><b>Light one.</b> Walk up to the grave and tap <b>VISIT</b>, or tap the grave on the map. Pick a color and light it. One each, and it stays lit.</li>
+                    <li><b>Everyone sees it.</b> Stand by a candle to read whose it is.</li></ul>
                     <h4>Day 47 · Something new every day</h4>
                     <p class="hand">There's a <b>Today</b> note on this board now. Check it when you get here.</p>
                     <ul><li><b>Showing up.</b> A reward every game day, starting with a can of beans. The seventh day in a row is a rare part. Miss a game day and it starts over.</li>
@@ -1202,6 +1211,9 @@ footer a{color:var(--muted)}
                 <div id="benchBody"></div>
               </div>
             </div>
+            <div class="gov" id="graveOv" hidden role="dialog" aria-modal="true" aria-label="A grave in the churchyard">
+              <div class="lmenu bench grave"><button type="button" class="x" id="graveClose">✕ step away</button><div id="graveBody"></div></div>
+            </div>
             <div class="gov" id="lookOv" hidden role="dialog" aria-modal="true" aria-label="Change my look">
               <div class="lmenu"><button type="button" class="x" id="lookClose">✕ close</button>
                 <h3>The camp mirror</h3><p class="sub" id="lookWho">How does your survivor look?</p>
@@ -1223,7 +1235,7 @@ footer a{color:var(--muted)}
           </div>
         </div>
         <div class="legend">
-          <span class="campgo"><i class="lbl">In the camp:</i> <button type="button" class="go" data-go="board">📌 Board<span class="lg"> by the gate</span></button><button type="button" class="go" data-go="radio">📻 Radio<span class="lg"> on Sam's desk</span></button><button type="button" class="go" data-go="book">📖 Scrapbook<span class="lg"> on the shelf</span></button><button type="button" class="go" data-go="map">🗺️ Map<span class="lg"> table</span></button><button type="button" class="go" data-go="gen">⚡ Generator</button><button type="button" class="go" data-go="nb">📓 Notebook</button></span>
+          <span class="campgo"><i class="lbl">In the camp:</i> <button type="button" class="go" data-go="board">📌 Board<span class="lg"> by the gate</span></button><button type="button" class="go" data-go="radio">📻 Radio<span class="lg"> on Sam's desk</span></button><button type="button" class="go" data-go="book">📖 Scrapbook<span class="lg"> on the shelf</span></button><button type="button" class="go" data-go="map">🗺️ Map<span class="lg"> table</span></button><button type="button" class="go" data-go="gen">⚡ Generator</button><button type="button" class="go" data-go="nb">📓 Notebook</button><button type="button" class="go" data-go="grave">🕯️ Elder's grave</button></span>
           <span><kbd>Drag</kbd> pan the city</span>
           <span><kbd>Map</kbd> see the whole world</span>
           <span><kbd>Zoom in</kbd> on the laundromat to see inside</span>
@@ -1621,6 +1633,7 @@ function win(x, X, Y, w, h, kind) {
   else { P(x, X, Y, '#22333b', w, h); for (let i = 0; i < Math.min(w, h + 1); i++) P(x, X + 1 + i, Y + h - 1 - i, '#4c6a76'); }
 }
 const FAIR_BULBS = [], GRAVES = {};
+var CNDL_ALL = {}, CNDL = [], CNDL_NEW = null; const CNDL_ON = DATA.survivors.some(d => d.status === 'dead');
 // ---- the churchyard: a marker made from who they were. Elder kept the old engines running, so his is a cross with a hubcap on it, and the camp ran a
 // work lamp out to him: it never goes off. [?graves=1 previews his plot before the story gets there; ?graves=flywheel or =engine tries another marker]
 const GRAVE_PRE = (m => m && (['flywheel', 'engine'].includes(m[1]) ? m[1] : 'hubcap'))(location.search.match(/[?&]graves=(\w+)/)) || '';
@@ -5290,6 +5303,7 @@ const behind = (px, py) => FRONT.some(a => a.y >= py && a.y - 15 <= py && Math.a
 const PB = (c, x, y, col, w = 1, h = 1) => { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (!behind(x + i, y + j)) P(c, x + i, y + j, col); };
 // things that give off their own light: drawn into the albedo in plain mode, into an emissive layer in FX mode
 function drawEmissive(c, dark, inView, part) {
+  if (part !== 'late') candleFlames(c, inView);
   if (part !== 'late') {
     drawFire(c, BARREL[0], BARREL[1] - 5, 2, 6, 1);
     if (dark > .05) for (const [x, y, col] of xmasBulbs()) if (inView(x, y)) P(c, x, y, col, 1, 1);   // the bulbs glow on their own after dark
@@ -5432,6 +5446,7 @@ function drawXmas(inView) {
 function collectLights(inView) {
   const out = [[BARREL[0], BARREL[1] - 5, 26 + rand() * 3, 1, '255,140,40', true]];
   for (const [x, y, col] of xmasBulbs()) { const n = parseInt(col.slice(1), 16); out.push([x + .5, y + .5, 3.5, .5, `${n >> 16},${(n >> 8) & 255},${n & 255}`, false]); }
+  candleLights(out, inView);
   if (people.some(e => e.inside)) { out.push([440, 488, 10, .9, '255,190,90', true]); if (interiorAlpha() > 0) out.push([426, 468, 26, .6 * interiorAlpha(), '255,205,140', false]); }   // the lantern on the table lights the room   // soft: a bright glare here washed out everyone in the room
   for (const [x, y, r, a, col, kind, grid] of LIGHTS) {
     if (grid && !powered(grid)) continue;
@@ -5527,6 +5542,7 @@ function draw() {
   // a door stands open while someone goes in or comes out: a dark gap in the shopfront
   dropDraw(inView); huntDraw(f, inView);   // tracks in the woods, and the animal you're after
   for (const k of OPEN_DOORS.keys()) { const [dx, dy] = k.split(',').map(Number); if (inView(dx, dy)) { P(f, dx - 3, dy - 7, '#0b0907', 7, 7); P(f, dx - 3, dy - 7, '#2a2420', 7, 1); P(f, dx + 4, dy - 7, '#5a4a3a', 1, 7); } }
+  candleDraw(inView);
   // actors
   const actors = [];
   for (const e of people) if (!e.hidden && inView(e.x, e.y)) actors.push(e);
@@ -5562,6 +5578,7 @@ function draw() {
     }
   }
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
+  candleTag(inView);
   liveTags(performance.now() / 1000, inView);   // other players, live: names over their heads
   grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
   if (PLAY.on) { drawScav(inView); drawFish(inView); }
@@ -6241,6 +6258,7 @@ function endDrag(ev) {
     else if (!PLAY.on && interiorAlpha() > .5 && x > 417 && x < 431 && y > 466 && y < 474) govOpen('map');
     else if (!PLAY.on && x > 386 && x < 402 && y > 487 && y < 502) govOpen('gen');
     else if (best) select(best.d.name, false);
+    else if (!PLAY.on && graveNear({ x, y: y + 3 }, 13)) graveOpen(graveNear({ x, y: y + 3 }, 13));
     else if (inRect(x, y, HOME.box)) { const s = people.find(e => e.d && e.inside); if (s) select(s.d.name, false); }
   }
   downAt = null; dragging = false; view.classList.remove('dragging');
@@ -6906,6 +6924,7 @@ function liveGot(m) {
   else if (m.t === 'bye') liveLeave(m.n);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
   else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
+  else if (m.t === 'candle') { candleGot(m); return; }
   else if (m.t === 'feed') { if (Array.isArray(m.l)) feedGot(m.l, false); return; }
   else if (GRP_T.includes(m.t)) grpGot(m);
   liveBox(); if (m.t !== 'p') grpUI();
@@ -7680,7 +7699,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 58, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 59, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -7796,11 +7815,12 @@ const PROPS = [
   { k: 'crate', lbl: 'OPEN', near: e => dropNear(e), open: () => dropOpen() },
   { k: 'tracks', lbl: 'TRACKS', near: e => !!huntTrackNear(e), open: () => huntRead() },
   { k: 'dress', lbl: 'DRESS', near: e => huntBodyNear(e), open: () => huntDress() },
+  { k: 'grave', lbl: 'VISIT', near: e => !!graveNear(e), open: () => graveOpen(graveNear(PLAY.e)) },
   { k: 'bench', lbl: 'USE', near: e => hasFeature('workshop') && inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - 442, e.y - 510) < 11, open: () => benchOpen() }];
 const propNear = e => PROPS.find(p => p.near(e)) || null;
-const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench;
-var GOV = { map: false, gen: false, look: false, bench: false };
-const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
+const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave;
+var GOV = { map: false, gen: false, look: false, bench: false, grave: false };
+const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
 
 // the radio: calls type themselves out on the little screen as they come in
 var RD = { open: false, typing: null };   // var: radio() can run before this line does
@@ -8083,16 +8103,62 @@ $('benchBody').addEventListener('click', async ev => {
 });
 function govOpen(k) { GOV[k] = true; $(k + 'Ov').hidden = false; if (PLAY.on) PLAY.keys.clear(); ovSync(); setTimeout(() => $(k + 'Close').focus(), 0); }
 function govClose(k) { GOV[k] = false; $(k + 'Ov').hidden = true; ovSync(); }
-for (const k of ['map', 'gen', 'bench']) {
+for (const k of ['map', 'gen', 'bench', 'grave']) {
   $(k + 'Close').addEventListener('click', () => govClose(k));
   $(k + 'Ov').addEventListener('pointerdown', ev => { if (ev.target === $(k + 'Ov')) govClose(k); });
   $(k + 'Ov').addEventListener('click', ev => { if (ev.target.closest('.place')) setTimeout(() => govClose(k), 0); });   // tapping a place flies the camera there
 }
 window.addEventListener('keydown', ev => {
-  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : null;
+  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : GOV.grave ? 'grave' : null;
   if (open) { if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); govClose(open); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); return; }
   if (NB.open && k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); nbClose(); }
 }, true);
+// ---- candles at a grave: every survivor can leave one, and everybody sees them all (the server keeps who lit what)
+const CNDL_C = { white: '#e8e2d2', amber: '#d8902e', red: '#c03a34', green: '#4e9a58', blue: '#4a7cc8', violet: '#8a5ab0' };
+const graveNear = (e, d = 15) => { for (const n in GRAVES) if (MARKERS[n] && Math.hypot(e.x - GRAVES[n][0], e.y - GRAVES[n][1] - 4) < d) return n; return null; };
+const graveD = n => DATA.survivors.find(d => d.name === n) || { name: n };
+// where the candles stand, nearest the grave first: along the foot of the mound, up both sides, then out over the lawn (never on the path or in a wall)
+const CNDL_SPOTS = (() => { const o = [], add = (x0, x1, ys) => { for (const y of ys) for (let x = x0; x <= x1; x += 3) o.push([x - 374 + ((y / 4 | 0) % 2), y - 281]); };
+  add(364, 381, [292, 296]); add(364, 366, [288, 284, 280, 276]); add(382, 382, [288, 284, 280]); add(387, 410, [292, 296]); add(364, 380, [268, 264, 260, 256]); add(430, 470, [292, 296]);
+  return o.sort((a, b) => Math.hypot(a[0], a[1] - 6) - Math.hypot(b[0], b[1] - 6)); })();
+CNDL = [];                                            // [{ g, n, c, d, x, y }], placed
+function candlesSet(all) { CNDL_ALL = all || {}; CNDL = [];
+  for (const g in CNDL_ALL) if (GRAVES[g] && MARKERS[g]) CNDL_ALL[g].forEach((q, i) => { const [dx, dy] = CNDL_SPOTS[i % CNDL_SPOTS.length], k = i / CNDL_SPOTS.length | 0; CNDL.push({ ...q, g, x: GRAVES[g][0] + dx + k, y: GRAVES[g][1] + dy - k }); });
+  CNDL.sort((a, b) => a.y - b.y); if (GOV.grave) graveRender(); }
+function candleGot(m) { if (!m.one || !m.g) return; const l = CNDL_ALL[m.g] = CNDL_ALL[m.g] || []; if (!l.some(q => q.n === m.one.n)) l.push(m.one); CNDL_NEW = { n: m.one.n, g: m.g, at: performance.now() }; candlesSet(CNDL_ALL); }
+function candleDraw(inView) { for (const q of CNDL) if (inView(q.x, q.y, 6)) { P(f, q.x, q.y + 1, 'rgba(0,0,0,.35)', 2, 1); P(f, q.x, q.y - 1, CNDL_C[q.c] || CNDL_C.white, 1, 2); P(f, q.x, q.y - 2, (frame / 7 + q.x * 3 | 0) % 5 ? '#ffd76a' : '#ff9c3a'); } }
+function candleFlames(c, inView) { for (const q of CNDL) if (inView(q.x, q.y, 6)) P(c, q.x, q.y - 2, (frame / 7 + q.x * 3 | 0) % 5 ? 'rgba(255,200,96,.5)' : 'rgba(255,150,60,.4)'); }
+function candleLights(out, inView) { const n = {}; for (const q of CNDL) { if (!inView(q.x, q.y, 10)) continue; n[q.g] = (n[q.g] || 0) + 1; if (n[q.g] <= 60) out.push([q.x + .5, q.y - 1, 3, .3, '255,176,84', false]); }
+  for (const g in n) out.push([GRAVES[g][0], GRAVES[g][1] + 8, 12 + Math.min(16, n[g] * .5), .2, '255,176,84', false]); }
+function candleTag(inView) {                            // whose is it? the one at your feet, or the one that was just lit
+  let q = null; const e = PLAY.on && PLAY.e;
+  if (CNDL_NEW && performance.now() - CNDL_NEW.at < 7000) q = CNDL.find(z => z.n === CNDL_NEW.n && z.g === CNDL_NEW.g);
+  if (!q && e && !GOV.grave) { let bd = 5; for (const z of CNDL) { const d = Math.hypot(z.x - e.x, (z.y - e.y) * 1.2); if (d < bd) { bd = d; q = z; } } }
+  if (!q || !inView(q.x, q.y, 10)) return; const nm = q.n.toUpperCase().replace(/[^A-Z0-9 ]/g, ''), w = textW(nm), X = Math.round(q.x - w / 2), Y = q.y + 4;
+  P(f, X - 2, Y - 1, 'rgba(0,0,0,.75)', w + 3, 7); text(f, nm, X, Y, '#ffd98a');
+}
+const GV = { n: null, c: 'amber', err: '', busy: false };
+async function candlesLoad() { try { const r = await scavCall('/candles'); if (r && r.candles) candlesSet(r.candles); } catch (err) {} }
+function graveOpen(n) { if (!n) return; GV.n = n; GV.err = ''; graveRender(); govOpen('grave'); candlesLoad(); }
+function graveRender() {
+  const d = graveD(GV.n), l = CNDL_ALL[GV.n] || [], mine = ACCT.me && l.find(q => q.n === ACCT.me);
+  let h = `<h3>${esc(d.name)}</h3><p class="sub">${esc(d.role || 'Survivor')} · Day ${d.joined || 1} to Day ${(d.died_day || DATA.day) + 1}</p>${d.last_words ? `<p class="gq">“${esc(d.last_words)}”</p>` : ''}`;
+  if (mine) h += `<p class="hand">Your candle is burning here. You lit it on Day ${mine.d}.</p>`;
+  else if (!ACCT.me) h += `<p class="hand">Want to leave a candle? Sign in with your own survivor's link. No link yet? DM <b>${esc(DATA.handle)}</b> and ask for yours.</p>`;
+  else h += `<h4>Leave a candle</h4><div class="jars" role="group" aria-label="Candle color">${Object.entries(CNDL_C).map(([k, c]) => `<button type="button" class="jar" data-jar="${k}" aria-label="${k}" aria-pressed="${GV.c === k}"><i style="background:${c}"></i></button>`).join('')}</div><button type="button" class="bbtn go" data-light="1"${GV.busy ? ' disabled' : ''}>${GV.busy ? 'Lighting it…' : 'Light it'}</button>`;
+  if (GV.err) h += `<p class="hand berr">${esc(GV.err)}</p>`;
+  h += `<h4>${l.length ? `${l.length} candle${l.length === 1 ? '' : 's'} burning` : 'No candles yet'}</h4>${l.length ? `<ul class="lit">${l.map(q => `<li${q.n === ACCT.me ? ' class="me"' : ''}><i style="background:${CNDL_C[q.c] || CNDL_C.white}"></i>${esc(q.n)}</li>`).join('')}</ul>` : '<p class="hand">Be the first.</p>'}`;
+  $('graveBody').innerHTML = h;
+}
+$('graveBody').addEventListener('click', async ev => {
+  const j = ev.target.closest('[data-jar]'); if (j) { GV.c = j.dataset.jar; graveRender(); return; }
+  if (!ev.target.closest('[data-light]') || GV.busy) return; GV.busy = true; GV.err = ''; graveRender();
+  let r = null; try { r = await scavCall('/candle', { survivor: ACCT.me, key: ACCT.key, grave: GV.n, color: GV.c }); } catch (err) {}
+  GV.busy = false;
+  if (r && r.candles) { candlesSet(r.candles); graveRender(); CNDL_NEW = { n: ACCT.me, g: GV.n, at: performance.now() + 1200 }; setTimeout(() => { if (!GOV.grave) return; govClose('grave'); if (!PLAY.on) showFallen(GV.n); }, 1500); }   // step back and see it burning
+  else { GV.err = (r && r.error) || "It wouldn't catch. Try again in a minute."; graveRender(); }
+});
+candlesLoad(); setInterval(() => { if (!document.hidden && CNDL_ON) candlesLoad(); }, 180000);
 // ---- the camp mirror: a survivor changes how they look (signed in with their own link). Jobs' uniforms and gear always draw on top
 const LOOK_OPTS = {
   skin: [...SKIN, '#f6d7b8', '#a86e45', '#4a2e1e'],
@@ -8211,6 +8277,7 @@ function campGo(k) {                                  // fly there and pick it u
   if (k === 'board') { setZoom(Math.max(zi, 4), BOARD.x, BOARD.y - 10); openBoard(); }
   else if (k === 'gen') { setZoom(Math.max(zi, 4), 398, 492); govOpen('gen'); }
   else if (k === 'nb') nbOpen();
+  else if (k === 'grave') { showFallen('Elder'); graveOpen('Elder'); }
   else { setZoom(ZOOMS.length - 1, 424, 470); k === 'radio' ? openRadio() : k === 'book' ? openBook() : govOpen('map'); }
 }
 // ---- fishing: walk out on a pier or up to the pond, cast, wait out the nibbles, HOOK on the bite, then reel without snapping
