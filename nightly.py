@@ -1160,7 +1160,7 @@ def gear_in(data, who, g, notes):
         stow(data, who, cur, notes); return "carried"
     return stow(data, who, g, notes)
 LOOK_KEYS = ("skin", "hair", "jacket", "pants", "long", "bun", "buzz", "hat", "hatc", "glasses", "custom", "jobfit")
-FIT_KEYS = ("xh", "xf", "xo")      # bought from the lost-and-found with laundry tokens: hat, face, outfit
+FIT_KEYS = ("xh", "xf", "xo", "xg")      # bought from the lost-and-found with laundry tokens: hat, face, outfit, gloves
 def looks_sync(data):
     """The camp mirror: copy what each survivor picked for their look into their card, so Reels and cards match the live map."""
     try:

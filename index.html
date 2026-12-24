@@ -1259,7 +1259,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <li>The dealer stands on 17, a blackjack pays 3 to 2, and you can double on your first two cards.</li>
                     <li>The free 200 is only for playing, and it's swept off the table at the nightly. What you <b>win on top</b> can be cashed in for <b>laundry tokens</b>, up to <b>100 a day</b>. Forget to, and it's cashed in for you.</li>
                     <li>Finishing <b>all three</b> of the day's challenges earns <b>30 tokens</b> too, so you don't have to play cards.</li>
-                    <li>Tokens buy hats and outfits from the lost and found (Notebook → In the camp). They only change how you look. Nothing here costs real money.</li></ul>
+                    <li>Tokens buy hats, gloves and outfits from the lost and found (Notebook → In the camp). They only change how you look. Nothing here costs real money.</li></ul>
                     <h4>The camp's missions (the daily vote)</h4>
                     <table><tr><th></th><th>Hurt</th><th>Killed</th><th>Squad</th><th>Nights</th></tr>
                     <tr><td>Easy</td><td>6%</td><td>0.5%</td><td>1</td><td>2</td></tr><tr><td>Medium</td><td>12%</td><td>2%</td><td>3</td><td>3</td></tr>
@@ -4353,12 +4353,14 @@ const FITS = {
   hawaii: { n: 'Hawaiian shirt', j: '#1e8a8a', p: '#c8b48a', px: q => { for (const [c, y, k] of [[1, 5, '#f07a5a'], [4, 5, '#ffe08a'], [2, 6, '#ffe08a'], [5, 6, '#f07a5a'], [3, 7, '#f07a5a'], [2, 7, '#8ad08a']]) q.dot(c, y, k); } },
   stripes: { n: 'Prison stripes', j: '#e4e0d4', p: '#e4e0d4', px: q => { q.row(6, '#24221f'); q.pants('#24221f', 8); } },
   suit: { n: 'Black suit', j: '#1e1e24', p: '#1e1e24', px: q => { q.chest(3, 5, '#f2eee4'); q.chest(3, 6, '#a02430'); q.chest(3, 7, '#a02430'); } },
+  fatigues: { n: 'Military fatigues', j: '#66704a', p: '#5e6843', px: q => { q.sleeves('#66704a'); q.camo(['#66704a', '#5e6843'], ['#3a4529', '#3a4529', '#5c4830', '#8c875e']); q.chest(4, 5, '#b9b184'); } },
   hazmat: { n: 'Hazmat suit', j: '#d8d032', p: '#d8d032', px: q => { q.hood('#d8d032', '#b8b020'); q.visor('#7ab8c0', '#b8e4e8'); q.row(7, '#2a2a28'); } },
-  goldsuit: { n: 'Gold tracksuit', j: '#d8a21e', p: '#d8a21e', px: q => { q.col('#fff0b0'); q.collar('#fff0b0'); q.arms('#fff0b0'); q.pants('#fff0b0', 8); } }
+  goldsuit: { n: 'Gold tracksuit', j: '#d8a21e', p: '#d8a21e', px: q => { q.col('#fff0b0'); q.collar('#fff0b0'); q.arms('#fff0b0'); q.pants('#fff0b0', 8); } },
+  gloves: { n: 'Military gloves', px: q => { q.gloves('#26282b', '#4c5257'); } }
 };
-const FIT_SLOT = { xh: 'On your head', xf: 'On your face', xo: 'Outfits' };
+const FIT_SLOT = { xh: 'On your head', xf: 'On your face', xg: 'On your hands', xo: 'Outfits' };
 function fitPaint(g, look, v, skin) {
-  if (!(look.xh || look.xf || look.xo)) return;
+  if (!(look.xh || look.xf || look.xo || look.xg)) return;
   const back = v === 'n' || v === 'ne', side = v === 'e', half = v === 'se', o = half ? 1 : 0;
   const at = (c, r) => (g[r + OY] || [])[c + OX], put = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; }, over = (c, r, col) => { if (at(c, r)) put(c, r, col); };
   const q = {
@@ -4371,9 +4373,13 @@ function fitPaint(g, look, v, skin) {
     mask: (m, e, f) => { if (back) return; if (side) { for (const c of [3, 4, 5]) { put(c, 3, m); put(c, 4, m); } put(5, 3, e); put(6, 4, f); } else { for (let c = 1 + o; c <= 5; c++) put(c, 3, m); put(2 + o, 3, e); put(4 + o, 3, e); for (let c = 2; c <= 4 + o; c++) put(c, 4, m); put(3 + o, 4, f); } },
     row: (r, col) => { for (let c = 1; c <= 5; c++) if (at(c, r)) put(c, r, col); }, col: c0 => { if (!back && !side) for (let r = 5; r <= 7; r++) put(3, r, c0); }, chest: (c, r, col) => { if (!back) put(side ? 5 : c + o, r, col); },
     collar: col => { if (!side) { put(2, 5, col); put(4, 5, col); } }, arms: col => { if (!side) { over(1, 6, col); over(5, 6, col); } }, pants: (col, r) => { over(3, r, col); },
+    // long sleeves down to the wrist, a camouflage pattern over whatever cloth is there (the same blotches from every side), and gloves with a cuff
+    sleeves: col => { if (!side) for (const c of [0, 6]) if (at(c, 6) === skin) put(c, 6, col); }, camo: (on, cols) => { for (let r = 5; r <= 9; r++) for (let c = 0; c <= 6; c++) { const n = hash2(c, r, 23); if (on.includes(at(c, r)) && n < .52) put(c, r, cols[n / .13 | 0]); } },
+    gloves: (hand, cuff) => { if (side) { if (at(5, 6) === skin) put(5, 6, hand); } else for (const c of [0, 6]) { if (at(c, 6) === skin) put(c, 6, cuff); if (at(c, 7) === skin) put(c, 7, hand); } },
     hood: (a, b) => { for (let r = 0; r <= 4; r++) for (let c = 0; c <= 6; c++) if (at(c, r) && !(!back && r === 3 && (side ? c >= 4 : c >= 1 + o && c <= 5))) put(c, r, r === 4 ? b : a); } };
   const X = FITS[look.xo], F = FITS[look.xf], Hh = FITS[look.xh];
   if (X) X.px(q);
+  if (FITS[look.xg]) FITS[look.xg].px(q);
   if (F && !(X && look.xo === 'hazmat')) F.px(q);
   if (Hh) { for (let c = 0; c <= 6; c++) put(c, -1, null); put(0, 0, null); put(6, 0, null); if (look.xh === 'cone') { put(1, 0, null); put(5, 0, null); } Hh.px(q); }
 }
@@ -4398,7 +4404,7 @@ function lookExtras(g, look, v, hair, skin) {
   }
 }
 function spriteFront(look, pose) {   // the front picture; sprite() below turns it to face the way they're going
-  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.buzz ? 'bz' : '', look.hat || '', look.hatc || '', look.glasses ? 'gl' : '', look.custom ? (look.jobfit ? 'jf' : 'cu') : '', look.weapon || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.xh || '', look.xf || '', look.xo || '', look.px ? JSON.stringify(look.px) : '', look.tear || '', look.arm || '', look.out || '', pose].join('|');
+  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.buzz ? 'bz' : '', look.hat || '', look.hatc || '', look.glasses ? 'gl' : '', look.custom ? (look.jobfit ? 'jf' : 'cu') : '', look.weapon || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.xh || '', look.xf || '', look.xo || '', look.xg || '', look.px ? JSON.stringify(look.px) : '', look.tear || '', look.arm || '', look.out || '', pose].join('|');
   if (CACHE.has(key)) return CACHE.get(key);
   const g = Array.from({ length: GH }, () => Array(GW).fill(null));
   const set = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; };
@@ -8487,7 +8493,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 76, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 77, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9046,17 +9052,17 @@ async function shopDo(op, id) {
   try {
     if (op === 'wear' || op === 'off') {
       const r = await scavCall('/wear', { survivor: ACCT.me, key: ACCT.key, slot, id: op === 'wear' ? id : '' });
-      if (r.error) SHP.err = r.error; else { if (e) { e.look = { ...e.look, xh: r.look.xh || '', xf: r.look.xf || '', xo: r.look.xo || '' }; } SHP.art = {}; SHP.tryId = ''; SHP.ok = op === 'wear' ? `You're wearing it.` : 'Taken off.'; }
+      if (r.error) SHP.err = r.error; else { if (e) { e.look = { ...e.look, xh: r.look.xh || '', xf: r.look.xf || '', xo: r.look.xo || '', xg: r.look.xg || '' }; } SHP.art = {}; SHP.tryId = ''; SHP.ok = op === 'wear' ? `You're wearing it.` : 'Taken off.'; }
     } else {
       const r = await scavCall('/cards/' + op, { survivor: ACCT.me, key: ACCT.key, id });
       if (r.prices) SHP.v = r; if (r.error) SHP.err = r.error; if (r.late) SHP.ok = `Yesterday's winnings: +${r.late} tokens.`;
-      if (op === 'buy' && r.ok) { sfx('rare', null, null, { vol: .5 }); SHP.busy = false; await shopDo('wear', id); if (!SHP.err) SHP.ok = `The ${FITS[id].n.toLowerCase()} is yours, and you're wearing it.`; return shopRender(); }
+      if (op === 'buy' && r.ok) { sfx('rare', null, null, { vol: .5 }); SHP.busy = false; await shopDo('wear', id); if (!SHP.err) SHP.ok = /s$/.test(FITS[id].n) && !/ss$/.test(FITS[id].n) ? `The ${FITS[id].n.toLowerCase()} are yours, and you're wearing them.` : `The ${FITS[id].n.toLowerCase()} is yours, and you're wearing it.`; return shopRender(); }
     }
   } catch (err) { SHP.err = "Can't reach the camp right now. Try again."; }
   SHP.busy = false; shopRender();
 }
 function shopArt(id, slot) {                       // the item on your own survivor, facing front
-  if (SHP.art[id]) return SHP.art[id]; const e = shopMe(), L = { ...(e ? e.look : lookFor('shop', '')), weapon: '', axe: 0, pack: 0, armor: 0 }; if (slot !== 'xh') L.xh = ''; if (slot !== 'xf') L.xf = ''; if (slot !== 'xo') L.xo = ''; L[slot] = id;
+  if (SHP.art[id]) return SHP.art[id]; const e = shopMe(), L = { ...(e ? e.look : lookFor('shop', '')), weapon: '', axe: 0, pack: 0, armor: 0 }; if (slot !== 'xh') L.xh = ''; if (slot !== 'xf') L.xf = ''; if (slot !== 'xo') L.xo = ''; if (slot !== 'xg') L.xg = ''; L[slot] = id;
   return SHP.art[id] = sprite(L, 'stand:' + (id === 'patch' ? 'se' : 's')).toDataURL();
 }
 function shopRender() {
@@ -9443,7 +9449,7 @@ const LOOK_OPTS = {
   pants: [...PANTS, '#4a4a52'],
   hatc: ['#7a3b33', '#3f5466', '#2a2a2e', '#c9a24a', '#3d4a3c', '#d8d3c8', '#c0392e']
 };
-const LOOK_KEYS = ['xh', 'xf', 'xo', 'skin', 'hair', 'jacket', 'pants', 'long', 'bun', 'buzz', 'hat', 'hatc', 'glasses', 'custom', 'jobfit'];
+const LOOK_KEYS = ['xh', 'xf', 'xo', 'xg', 'skin', 'hair', 'jacket', 'pants', 'long', 'bun', 'buzz', 'hat', 'hatc', 'glasses', 'custom', 'jobfit'];
 const LOOK_DIRS = [['s', 0, 'FACING YOU'], ['se', 0, 'HALF TURNED'], ['e', 0, 'SIDE ON'], ['ne', 0, 'HALF AWAY'], ['n', 0, 'BACK'], ['ne', 1, 'HALF AWAY'], ['e', 1, 'SIDE ON'], ['se', 1, 'HALF TURNED']];
 const LK = { e: null, base: null, cur: null, t0: 0 };
 function lookPick(look) { const o = {}; for (const k of LOOK_KEYS) if (look[k] !== undefined) o[k] = look[k]; return o; }
