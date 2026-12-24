@@ -1,45 +1,42 @@
-# Oakhaven: Day 46 recap
+# Oakhaven: Day 47 recap
 
-**Vote:** HARBOR 5, FAIR 1. Winner: HARBOR.
-**Mission: Mercy Hospital** (hard), squad: Elder, Joseph, Quinn, Officer John — mission done
-- † **Elder** (@themortimer) died. went down to the basement at Mercy Hospital alone to get the generator running again. The dead flooded in when it fired up, and the squad couldn't reach him in time. Felipe takes the pump shotgun.
-- Quinn (@qlyle50) was hurt: cracked ribs, out until Day 50
-**Run: Harbor Master** (medium), squad: Marco, Victoria, Opeta Teo
-- Everyone came back in one piece.
-**Small runs today:** John Oakhaven & David Martinez → Ranger station (08:40): +2 water · Casey & Amnic0re → Ranger station (13:30): +1 food · Jaylozy & Kim → Fun House (15:05): +1 scrap
-**Undead in Oakhaven:** 28,514 (−23 killed, +4 newly turned)
-**Research:** Patient Zero research: Lab gear from Mercy Hospital ✓
-**Stockpile:** Water 150 (+2 small runs, +13 Harbor Master, +12 pipe taps and filters, +12 rain catchers, +10 followers' scavenging runs, +4 The windmill pump, +5 Tap the water tower, -50 drunk) · Food 151 (+1 small runs, +9 Harbor Master, +5 foraging the block, +3 snares and hunting, +3 the farm plots, +15 followers' scavenging runs, +2 Mateen's roof garden, +3 Greenhouse salvage, +4 Millbrook trade, +2 Victoria's bread from the Millbrook grain, +2 Stray cattle, -50 eaten, +2 Rosie’s freezer generator) · Scrap 113 (+1 small runs, +10 followers' scavenging runs, +6 kill streaks, -3 fence repairs) · Ammo 221 (-15 Mercy Hospital run, -6 Harbor Master run, +20 followers' scavenging runs) · Fuel 85 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, -2 Radio tower generator, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +4 Francis rebuilt a section)
-**Supplies left:** food for 3 days, water for 3 days, 221 rounds, fence at 100%
-**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 3 of them (snares and hunting): +3 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water.
+**Vote:** GUN SHOP 4, CABIN 1. Winner: GUN SHOP.
+**Run: Gun & Pawn** (medium), squad: Adam, Casey, Albin Parson
+- Adam (@adamfulk915) was hurt: hurt clearing the infestation, out until Day 49
+- Albin Parson (@beniiioz) was hurt: a twisted ankle, out until Day 49
+**Small runs today:** John Oakhaven & David Martinez → Pier 9 warehouse (10:15): nothing · Bob & Weston → Fairground (13:30): +2 food · Officer Reyes & Ryan → Starlight Arcade (15:05): +1 water
+**Undead in Oakhaven:** 28,506 (−12 killed, +4 newly turned)
+**Stockpile:** Food 152 (+2 small runs, +5 foraging the block, +4 snares and hunting, +3 the farm plots, +5 Victoria's cooking, +6 the pile the dead were guarding at Gun & Pawn, +15 followers' scavenging runs, +2 Mateen's roof garden, +3 Greenhouse salvage, +4 Millbrook trade, -50 eaten, +2 Rosie’s freezer generator) · Water 150 (+1 small runs, +12 pipe taps and filters, +12 rain catchers, +10 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, +1 the water still, -50 drunk) · Ammo 268 (-6 Gun & Pawn run, +29 Gun & Pawn, +4 the pile the dead were guarding at Gun & Pawn, +20 followers' scavenging runs) · Scrap 86 (+10 followers' scavenging runs, +6 kill streaks, -3 fence repairs) · Fuel 83 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, -2 Radio tower generator, +8 Gas station standby) · Medicine 49 (-1 Quinn's injury) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
+**Supplies left:** food for 3 days, water for 3 days, 268 rounds, fence at 100%
+**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water; Victoria stretched every meal: +5 food.
 **Camp:** Rain catchers: 50 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).
-**Camp:** INFESTATION found: Hudson searched Gun & Pawn and it was packed with the dead the twins had led there. It's marked on the map now. Clear it with a run there, or it spreads.
-**Camp:** Scavenging: 15 runs out on foot by followers playing as their survivors brought in +15 food, +10 water, +10 scrap, +20 ammo, +3 medicine. Busiest out there: Sam, Hudson, Steve.
-**Camp:** Supply crate: Jaylozy pulled a crowbar out of it. It went to their footlocker.
-**Camp:** Supply drop: Jaylozy got to the crate first.
-**Camp:** All three daily challenges: Sam, Steve, Albin Parson, Jaylozy.
-**Camp:** Daily rewards for the Cache: +18 ammo, +8 water, +16 food, +1 medicine.
-**Camp:** Parts earned: Sam (batteries); Jaylozy (insulated wire, duct tape, batteries); Albin Parson (batteries); Steve (duct tape).
-**Camp:** New badges: Sam (Slayer), Sam (Legend), Hudson (Slayer), Hudson (Reaper), Steve (Slayer), Steve (Reaper), Steve (Legend), Asa (Slayer), Asa (Reaper), Albin Parson (Slayer), Albin Parson (Reaper), Albin Parson (Legend), Albin Parson (Trophy Catch), Jaylozy (First There), Jaylozy (Legend).
-**Camp:** Big moment: Albin Parson hit a 26x kill streak.
-**Camp:** Big moment: Jaylozy got to the supply crate first, near the freight yard.
-**Camp:** Big moment: Sam hit a 21x kill streak.
-**Camp:** Big moment: Steve hit a 60x kill streak.
-**Camp:** Big moment: Sam hit a 17x kill streak.
-**Camp:** The Cache: runs brought in more than the stockpile takes in a day, so 123 food, 31 ammo, 3 medicine, 13 scrap, 14 water went into the Cache outside the fence.
-**Camp:** In the Cache now: 390 food, 54 water, 8 medicine, 42 ammo, 13 scrap. (Build projects can be paid from it.)
-**Camp:** Top scavenger today: Albin Parson, +62 brought home. Name them in the Reel.
-**Camp:** Fishing: 45 fish landed and carried home. Biggest today: Hudson's 29.3 lb striper.
-**Camp:** Hunting: 4 animals brought home from the woods (2 turkeys, 1 deer, 1 rabbit). Biggest: Albin Parson's 128.1 lb deer.
-**Camp:** Rare find: Hudson found a machete scavenging at town. They carry it now.
-**Camp:** Rare find: Hudson found a revolver scavenging at town. They carry it now.
-**Camp:** Rare find: Steve found a hiking pack scavenging at Air Freight terminal. They carry it now.
-**Camp:** Rare find: Steve found a military rucksack scavenging at Fresh Market. They carry it now.
-**Camp:** Parts for the workbench, brought home today: Hudson: oil filter, Steve: springs, Steve: springs, Albin Parson: duct tape, Albin Parson: insulated wire.
-**Camp:** Trade: Hudson swapped their hiking pack to Asa for a red-handled fire axe. Name it in the Reel.
-**Camp:** Footlocker: Sam took the fire axe out of their footlocker and carries it now.
-**Camp:** Kill streaks: Steve 60x, Albin Parson 46x, Sam 21x. The big ones brought in 6 scrap.
-**Horde:** reaches the fence in 2 days (Day 49).
+**Camp:** INFESTATION at Gun & Pawn: players had already found it, so the crew knew what was waiting. They fought through and cleared it out: the pile the dead were sitting on came home (+6 food, +4 ammo). Adam got hurt doing it.
+**Camp:** Scavenging: 15 runs out on foot by followers playing as their survivors brought in +10 scrap, +20 ammo, +10 water, +15 food, +3 medicine. Busiest out there: Steve, Sam, Javier.
+**Camp:** Supply drop: Albin Parson got to the crate first.
+**Camp:** All three daily challenges: Steve, Sam, Javier, Hudson, Albin Parson.
+**Camp:** Daily rewards for the Cache: +16 water, +21 ammo, +16 food, +1 medicine.
+**Camp:** Parts earned: Steve (springs); Sam (oil filter); Javier (duct tape); Hudson (oil filter); Albin Parson (duct tape, oil filter, duct tape).
+**Camp:** New badges: Hudson (Trophy Catch), Hudson (Legend), Steve (Trophy Catch), Albin Parson (First There), Albin Parson (Angler), Javier (Slayer), Javier (Legend), Javier (Trophy Catch), Javier (Reaper).
+**Camp:** Big moment: Albin Parson hit a 48x kill streak.
+**Camp:** Big moment: Sam hit a 22x kill streak.
+**Camp:** Big moment: Javier hit a 34x kill streak.
+**Camp:** Big moment: Sam found a military rucksack.
+**Camp:** Big moment: Steve hit a 20x kill streak.
+**Camp:** The Cache: runs brought in more than the stockpile takes in a day, so 161 food, 6 medicine, 49 ammo, 10 scrap, 27 water went into the Cache outside the fence.
+**Camp:** In the Cache now: 551 food, 81 water, 14 medicine, 91 ammo, 23 scrap. (Build projects can be paid from it.)
+**Camp:** Top scavenger today: Albin Parson, +65 brought home. Name them in the Reel.
+**Camp:** Fishing: 65 fish landed and carried home. Biggest today: Steve's 76.7 lb black drum.
+**Camp:** Hunting: 6 animals brought home from the woods (2 deer, 2 rabbits, 2 turkeys). Biggest: Albin Parson's 214.7 lb deer.
+**Camp:** Rare find: Steve found a crowbar scavenging at town. It went in their footlocker (they've got better, or it's a spare to trade).
+**Camp:** Sam's footlocker is full: the daypack went into the camp's surplus crate.
+**Camp:** Rare find: Sam found a military rucksack scavenging at Hardware store. They carry it now.
+**Camp:** Rare find: Javier found a fire axe scavenging at Fairground. They carry it now.
+**Camp:** Parts for the workbench, brought home today: Steve: springs, Steve: batteries, Javier: insulated wire, Albin Parson: batteries, Albin Parson: oil filter.
+**Camp:** Footlocker: Sam took the machete out of their footlocker and carries it now.
+**Camp:** Trade: Albin Parson swapped their fire axe to Steve for a batteries. Name it in the Reel.
+**Camp:** The workbench: Hudson, the camp's Weaponsmith, built wrapped grip for Albin Parson's crowbar; weapon light for Jaylozy's pulaski fire axe. Shout him out in the Reel.
+**Camp:** Kill streaks: Javier 60x, Albin Parson 60x, Sam 22x. The big ones brought in 6 scrap.
+**Horde:** reaches the fence in 1 day (Day 49).
 **New survivors (0):** none
-**Followers:** 133  |  **Tomorrow is Day 47**
-**Tomorrow's vote:** Day 47. The horde reaches our fence in two days, and Gun & Pawn is packed with the dead. Where do we send the squads? 🛍 MALL (Visited before. Familiar ground, but nothing here is guaranteed.) / 🔫 GUN SHOP (Infested and spreading. Clear it now or the dead keep multiplying.) / 🏕 CABIN (Visited before. A known quantity, but it may be picked over.)
+**Followers:** 133  |  **Tomorrow is Day 48**
+**Tomorrow's vote:** Day 48. The horde reaches the fence in a day, and Adam and Albin are sidelined until Day 49. Where do we send the squad? 🎡 FAIR (Bob & Weston's run brought back food from here today.) / 🛍 MALL (Medium risk, visited before. Bigger haul, bigger danger.) / 💊 PHARMACY (Easy run. Medicine sits at 49, and that's a worry.)
