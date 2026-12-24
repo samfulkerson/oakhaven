@@ -32,6 +32,7 @@ const LOOT = {
   shelf: [['none', 0, 0, 15], ['Food', 1, 3, 40], ['Water', 1, 2, 30], ['Medicine', 1, 1, 10], ['Scrap', 1, 1, 5]],
   hosp:  [['none', 0, 0, 15], ['Medicine', 1, 2, 50], ['Water', 1, 2, 20], ['Food', 1, 1, 10], ['Scrap', 1, 1, 5]],   // Mercy Hospital, since the lights came on (Day 47): the best place for medicine
   cop:   [['none', 0, 0, 20], ['Ammo', 2, 5, 45], ['Scrap', 1, 2, 15], ['Food', 1, 1, 10], ['Water', 1, 1, 10]],   // the police station: the best place for ammo
+  bags:  [['none', 0, 0, 15], ['Food', 1, 2, 28], ['Water', 1, 2, 22], ['Scrap', 1, 2, 20], ['Medicine', 1, 1, 15]],   // the airport terminal: what people packed
   med:   [['none', 0, 0, 25], ['Medicine', 1, 1, 35], ['Water', 1, 1, 25], ['Food', 1, 1, 15]],
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
   fish_bay:  [['none', 0, 0, 15], ['Food', 1, 1, 40], ['Food', 2, 2, 30], ['Food', 3, 3, 12], ['Ammo', 2, 4, 3]],
@@ -43,7 +44,7 @@ const RARE_P = 0.025, RARE_PER_DAY = 2;
 // you only ever find one bigger than the one you've got, so nobody walks home with a pack they can't use
 const PACKS = [[{ kind: 'pack', name: 'Daypack', icon: 'pack', carry: 4 }, 60], [{ kind: 'pack', name: 'Hiking pack', icon: 'pack', carry: 5 }, 30],
                [{ kind: 'pack', name: 'Military rucksack', icon: 'pack', carry: 6 }, 10]];
-const PACK_P = 0.04, PACK_PER_DAY = 4;
+const PACK_P = 0.04, PACK_PER_DAY = 4, PACK_AT = { 'p:terminal': 3 };      // PACK_AT: luckier places (abandoned luggage). The camp's daily limit still holds
 const PACK_CARRY = Object.fromEntries(PACKS.map(([g]) => [g.name, g.carry]));
 // footlockers and swaps: spare gear lives in a footlocker on the survivor's card; players trade it between themselves.
 // Deals agreed during a day go through at that night's nightly (it reads GET /swaps), so every trade is part of the story.
@@ -80,11 +81,11 @@ const PART_P = 1 / 12, PARTS_PER_DAY = 16, PARTS_PER_RUN = 2;
 const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister'];
 const PART_BASE = { 'Duct tape': 40, 'Insulated wire': 15, 'Batteries': 15, 'Springs': 10, 'Oil filter': 10, 'Small fuel canister': 10 };
 const PART_AT = {                                   // where each part is likelier: a building id gets these on top of the base odds
-  'Insulated wire': ['hardware', 'hangar', 'freight', 'storage', 'radio', 'maple', 'airfreight', 'fair', 'funhouse', 'arcade'],
+  'Insulated wire': ['hardware', 'hangar', 'freight', 'storage', 'radio', 'maple', 'airfreight', 'fair', 'funhouse', 'arcade', 'terminal'],
   'Small fuel canister': ['gas', 'hunter', 'farm', 'ranger', 'hangar', 'harbor', 'showbarn'],
   'Oil filter': ['gas', 'freight', 'hangar', 'storage', 'airfreight', 'checkpoint'],
   'Springs': ['hardware', 'gunshop', 'surplus', 'storage', 'police', 'mall'],
-  'Batteries': ['pharmacy', 'market', 'police', 'mall', 'firestation', 'hospital', 'checkpoint', 'surplus'],
+  'Batteries': ['pharmacy', 'market', 'police', 'mall', 'firestation', 'hospital', 'checkpoint', 'surplus', 'terminal'],
 };
 function partPick(dest) {
   const w = Object.entries(PART_BASE).map(([p, b]) => [p, b + ((PART_AT[p] || []).includes(dest) ? 45 : 0)]);
@@ -101,7 +102,7 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 55;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 56;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -232,7 +233,7 @@ const worker = {
         if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, daily: dl, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
-        else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P) {
+        else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P * (PACK_AT[spot] || 1)) {
           const have = geared(game, await usesToday(env, game)).packs[run.w] || 3, bigger = PACKS.filter(([g]) => g.carry > have);
           if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
         }
