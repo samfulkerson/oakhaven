@@ -102,14 +102,14 @@ const MODS = {                                      // what Hudson can build, an
 const CRAFTS_PER_DAY = 2;
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 56;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 57;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
 // ---- the camp's books: today's hauls, trades, Hudson's orders, looks and infestations. Cloudflare's KV can show an old copy for
 // up to a minute, so two people handing something in close together could wipe each other out. These live in one Room (named 'book')
 // that always has the latest, and anything that changes them goes through it one at a time. KV keeps a spare copy.
-const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$)/, BOOK_POST = /^\/(finish|craft|look|candle|swap\/[a-z]+)$/;
+const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$)/, BOOK_POST = /^\/(finish|craft|look|candle|wear|swap\/[a-z]+)$/;
 const bookRoom = env => env.ROOM.get(env.ROOM.idFromName('book'));
 function booked(env) {
   const ask = async o => { const r = await bookRoom(env).fetch('https://room/book', { method: 'POST', headers: { 'X-Book': 'kv' }, body: JSON.stringify(o) }); if (r.status !== 200) throw new Error('book'); return r.json(); };
@@ -159,7 +159,7 @@ const worker = {
           picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2, daily: await dayTry(env, 'public', { day: game.day, tz: game.tz, who: game.names.has(who) ? who : '' }) });
       }
       if (req.method === 'GET' && path === '/health') {
-        const rooms = {}; for (const n of ['town', 'kills', 'today', 'book']) rooms[n] = await env.ROOM.get(env.ROOM.idFromName(n)).fetch('https://room/ver', { headers: { 'X-Ver': '1' } }).then(r => r.json()).then(r => r.v).catch(() => 'old');
+        const rooms = {}; for (const n of ['town', 'kills', 'today', 'book', 'cards']) rooms[n] = await env.ROOM.get(env.ROOM.idFromName(n)).fetch('https://room/ver', { headers: { 'X-Ver': '1' } }).then(r => r.json()).then(r => r.v).catch(() => 'old');
         return json({ worker: SERVER_V, rooms, ok: Object.values(rooms).every(v => v === SERVER_V) });
       }
       if (req.method === 'GET' && path === '/daily') return json(await dayAsk(env, url.searchParams.get('settle') ? 'settle' : 'public', { day: +url.searchParams.get('day') || game.day, tz: game.tz, who: '' }));
@@ -174,8 +174,16 @@ const worker = {
       if (path === '/link' || path.startsWith('/admin/')) return json(...await links(path, body, env, key, game));
       if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
       if (path === '/candle') return json(...await candleLight(body, env, key, game));
+      if (path === '/wear') return json(...await wearSave(body, env, key, game));
       if (path === '/look') return json(...await lookSave(body, env, key, game));
       if (path === '/kills') return json(...await killsAdd(body, env, key, game));
+      if (path.startsWith('/cards/')) {                              // the card table in the yard: blackjack for chips
+        const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'Sign in with your own link to sit down at the table.' }, 403);
+        const op = path.slice(7); if (!['sit', 'look', 'leave', 'bet', 'hit', 'stand', 'double', 'cash', 'purse', 'buy'].includes(op)) return json({ error: 'not found' }, 404);
+        const r = await cardsAsk(env, op, { day: game.day, who, bet: +body.bet || 0, n: Math.round(+body.n) || 0, id: String(body.id || '') });
+        if (r.cast) { try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'cards', b: r.cast }) }); } catch (err) {} delete r.cast; }      // everybody at the table sees it at once
+        return json(r);
+      }
       if (path === '/checkin' || path === '/drop') {               // the day's login reward; the supply crate (first one there)
         const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
         let at = null;
@@ -421,9 +429,123 @@ async function dayAsk(env, op, body) {
   if (r.news && r.news.length) {                  // a big moment: everyone on the site right now hears about it
     try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'feed', l: r.news }) }); } catch (err) {}
   }
+  if (r.tokFor) { for (let i = 0; i < 3; i++) { try { await cardsAsk(env, 'tok', { day: body.day, who: r.tokFor }); r.tok = RULES.ch3; break; } catch (err) {} } delete r.tokFor; }      // all three challenges: 30 laundry tokens
   delete r.news; return r;
 }
 const dayTry = async (env, op, b) => { for (let i = 0; i < (op === 'event' && !b.rid ? 1 : 3); i++) { try { return await dayAsk(env, op, b); } catch (err) { await new Promise(z => setTimeout(z, 150 * (i + 1))); } } return null; };   // never let any of this stop a haul or a kill from counting
+// ---- the card table: blackjack against the dealer, for poker chips. Everyone starts each game day with the same free stack, and that stack
+// is only for playing: it's swept off the table at the nightly and can never be spent. What you win ON TOP of it can be cashed in for laundry
+// tokens, up to RULES.cap a day, and finishing all three of the day's challenges pays RULES.ch3, so nobody has to play cards to earn them.
+// Tokens buy looks from the lost-and-found and nothing else: no supplies, no gear, no trading, and no real money anywhere.
+// The balance: the best anyone can expect is about 80 a day from the table (you can't cash in every day: you have to beat the dealer first)
+// plus 30 for the challenges. A first hat is a day or two; the whole box is about four months of never missing a day.
+// The deck is shuffled and kept here, so the dealer's face-down card never leaves the server until it's turned over.
+// Up to four people sit at one table and play the same hand against the dealer.
+// House rules: a fresh 52-card deck every hand, the dealer stands on 17, blackjack pays 3 to 2, double on your first two cards.
+const RULES = { dealer: 'Jaylozy', relief: 'Officer Reyes', seats: 4, betSec: 10, turnSec: 15, chips: 200, bets: [5, 10, 25, 50, 100], stake: 50, bjPay: 1.5, soft17: false, cap: 100, ch3: 30 };      // the house rules: the page reads them from here, so this is the only place to change them
+// the lost-and-found: [slot, price]. xh = on your head, xf = on your face, xo = the whole outfit. The page draws them (index.html, FITS).
+const SHOP = { straw: ['xh', 120], hardhat: ['xh', 120], santa: ['xh', 180], cowboy: ['xh', 300], pirate: ['xh', 450], tophat: ['xh', 600], cone: ['xh', 750], viking: ['xh', 900], crown: ['xh', 2500],
+  patch: ['xf', 120], clown: ['xf', 160], goggles: ['xf', 240], gasmask: ['xf', 650],
+  hivis: ['xo', 200], flannel: ['xo', 220], raincoat: ['xo', 300], hawaii: ['xo', 380], stripes: ['xo', 420], suit: ['xo', 700], hazmat: ['xo', 1000], goldsuit: ['xo', 2000] };
+const cardsAsk = async (env, op, b) => (await env.ROOM.get(env.ROOM.idFromName('cards')).fetch('https://room/cards', { method: 'POST', headers: { 'X-Cards': op }, body: JSON.stringify(b) })).json();
+function newDeck() {                               // 52 cards ('AS', 'TD', '7H'...), shuffled with real randomness
+  const d = []; for (const s of 'SHDC') for (const r of 'A23456789TJQK') d.push(r + s);
+  for (let i = d.length - 1; i > 0; i--) { const lim = Math.floor(4294967296 / (i + 1)) * (i + 1); let v; do { v = crypto.getRandomValues(new Uint32Array(1))[0]; } while (v >= lim); const j = v % (i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+function handVal(h) { let t = 0, a = 0; for (const c of h) { const r = c[0]; if (r === 'A') { a++; t += 11; } else t += 'TJQK'.includes(r) ? 10 : +r; } while (t > 21 && a) { t -= 10; a--; } return [t, a > 0]; }   // [total, soft?]
+async function cardsOp(S, op, q) {
+  const { day, who } = q, T = (await S.get('t:' + day)) || {}, rec = (await S.get('rec')) || null;
+  const W = (await S.get('w:' + who)) || { tok: 0, own: [], day: 0 };      // their tokens and what they've bought, for good
+  const spare = x => Math.max(0, x.chips - RULES.chips - (x.staked ? RULES.stake : 0)), room = x => Math.max(0, RULES.cap - (x.banked || 0));      // winnings only: never the free chips, never the stake
+  let late = 0;
+  if (W.day !== day) {                             // yesterday's winnings, if they walked off without cashing them in
+    const o = ((await S.get('t:' + W.day)) || {})[who]; if (o) { late = Math.min(spare(o), room(o)); W.tok += late; }
+    W.day = day; await S.put('w:' + who, W);
+  }
+  const wallet = extra => ({ tok: W.tok, own: W.own, prices: SHOP, rules: RULES, ...(late ? { late } : {}), ...extra });
+  if (op === 'tok') { if (W.ch !== day) { W.ch = day; W.tok += RULES.ch3; await S.put('w:' + who, W); } return wallet(); }      // all three challenges: once a day
+  if (op === 'purse') return wallet();
+  if (op === 'buy') {
+    const it = Object.hasOwn(SHOP, q.id) && SHOP[q.id]; if (!it) return wallet({ error: "That isn't in the box." });
+    if (W.own.includes(q.id)) return wallet({ error: 'You already have that one.' });
+    if (W.tok < it[1]) return wallet({ error: `That's ${it[1]} tokens. You have ${W.tok}.` });
+    W.tok -= it[1]; W.own.push(q.id); await S.put('w:' + who, W); return wallet({ ok: true });
+  }
+  // ---- one table, up to four seats, one deck and one dealer hand between them. A round goes: bet (the first chip down starts a short clock),
+  // play (each seat in turn, on a clock), done. Nobody runs a timer: whoever asks next moves the table on past anything that has run out.
+  const now = Date.now(), B = (await S.get('tbl')) || { v: 0, day, round: 0, ph: 'done', seats: [], dealer: [], turn: -1, at: 0 }, was = B.v;
+  while (B.seats.length < RULES.seats) B.seats.push(null);
+  const rec1 = w => T[w] || (T[w] = { chips: RULES.chips, best: RULES.chips, hands: 0, won: 0, bj: 0, n: 0 }), p = rec1(who), inHand = s => !!(s && s.bet), live = () => B.seats.filter(inHand);
+  let news = null; const bump = () => { B.v++; };
+  if (B.day !== day) {                              // the nightly ran: chips from yesterday go back where they were, and the table's cleared
+    if (B.ph !== 'done') { const O = (await S.get('t:' + B.day)) || {}; for (const s of live()) if (O[s.who]) O[s.who].chips += s.bet; await S.put('t:' + B.day, O); }
+    B.day = day; B.ph = 'done'; B.dealer = []; B.turn = -1; B.round++; for (const s of B.seats) if (s) { s.bet = 0; s.hand = []; s.res = ''; } bump();
+  }
+  const clear = () => { B.round++; B.ph = 'bet'; B.at = 0; B.dealer = []; B.turn = -1; delete B.deck; for (const s of B.seats) if (s) { s.bet = 0; s.hand = []; s.res = ''; s.pay = 0; s.dbl = 0; s.over = 0; s.staked = 0; } };
+  const finish = () => {
+    const dbj = handVal(B.dealer)[0] === 21 && B.dealer.length === 2, bj = s => handVal(s.hand)[0] === 21 && s.hand.length === 2;
+    if (!dbj && live().some(s => handVal(s.hand)[0] <= 21 && !bj(s))) for (;;) { const [t, soft] = handVal(B.dealer); if (t > 17 || t === 17 && !(soft && RULES.soft17)) break; B.dealer.push(B.deck.pop()); }
+    const [d] = handVal(B.dealer);
+    for (const s of live()) {
+      const [m] = handVal(s.hand), mbj = bj(s), q2 = rec1(s.who);
+      s.res = m > 21 ? 'bust' : mbj && dbj ? 'push' : mbj ? 'blackjack' : dbj ? 'dealerbj' : d > 21 ? 'dealerbust' : m > d ? 'win' : m < d ? 'lose' : 'push';
+      s.pay = s.res === 'blackjack' ? s.bet + Math.ceil(s.bet * RULES.bjPay) : ['win', 'dealerbust'].includes(s.res) ? s.bet * 2 : s.res === 'push' ? s.bet : 0;      // what comes back, the bet included
+      q2.chips += s.pay; q2.hands++; if (s.pay > s.bet) q2.won++; if (s.res === 'blackjack') q2.bj++; q2.best = Math.max(q2.best, q2.chips + (q2.banked || 0));
+      if (q2.chips < RULES.bets[0] && !q2.staked && RULES.stake) { q2.staked = 1; q2.chips += RULES.stake; s.staked = 1; }      // cleaned out: the camp stakes you once a day
+      if (q2.best > RULES.chips && (!news && !rec || q2.best > (news || rec).chips)) news = { who: s.who, chips: q2.best, day };
+    }
+    B.ph = 'done'; B.turn = -1; B.at = 0; delete B.deck; bump();
+  };
+  const next = first => { for (let i = B.turn + 1; i < B.seats.length; i++) if (inHand(B.seats[i]) && !B.seats[i].over) { B.turn = i; B.at = now + RULES.turnSec * 1000 + (first ? 700 * live().length + 900 : 0); bump(); return; } finish(); };      // the first to go gets the time it takes to deal
+  const deal = () => {
+    B.deck = newDeck(); for (const s of live()) { s.hand = [B.deck.pop(), B.deck.pop()]; s.over = handVal(s.hand)[0] === 21 ? 1 : 0; } B.dealer = [B.deck.pop(), B.deck.pop()];
+    for (let i = 0; i < B.seats.length; i++) { const s = B.seats[i]; if (s) { s.miss = s.bet ? 0 : (s.miss || 0) + 1; if (s.miss > 2) B.seats[i] = null; } }      // sat out three hands: somebody else can have the seat
+    B.ph = 'play'; B.turn = -1; bump(); if (handVal(B.dealer)[0] === 21) finish(); else next(true);
+  };
+  const canBet = s => rec1(s.who).chips >= RULES.bets[0], gone = s => s.gone || now - s.seen > 25000;
+  const roll = () => { for (let k = 0; k < 12; k++) {
+    if (B.ph !== 'play') for (let i = 0; i < B.seats.length; i++) if (B.seats[i] && gone(B.seats[i]) && !(B.ph === 'bet' && B.seats[i].bet)) { B.seats[i] = null; bump(); }
+    if (B.ph === 'bet') { const b = live(); if (!b.length || now < B.at && B.seats.some(s => s && !s.bet && canBet(s))) return; deal(); continue; }
+    if (B.ph === 'play') { const s = B.seats[B.turn]; if (s && !s.over && now < B.at && !gone(s)) return; if (s) s.over = 1; next(); continue; }
+    return;
+  } };
+  let si = B.seats.findIndex(s => s && s.who === who); const me = () => B.seats[si] || null; if (me()) { B.seats[si].seen = now; if (op !== 'leave') B.seats[si].gone = 0; }
+  roll(); si = B.seats.findIndex(s => s && s.who === who);
+  { const deal2 = q.off || who === RULES.dealer || B.seats.some(s => s && s.who === RULES.dealer) ? RULES.relief : RULES.dealer; if (B.ph !== 'play' && B.deal !== deal2) { B.deal = deal2; bump(); } }      // Jaylozy deals, unless he's here himself: then Officer Reyes takes over, never in the middle of a hand
+  const board = () => Object.entries(T).filter(([w, x]) => x.hands).map(([w, x]) => { const s = B.seats.find(q3 => q3 && q3.who === w); return [w, x.chips + (x.banked || 0) + (s && s.bet && B.ph !== 'done' ? s.bet : 0), x.hands]; }).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const pub = () => ({ v: B.v, day: B.day, round: B.round, ph: B.ph, turn: B.turn, deal: B.deal || RULES.dealer, left: B.at ? Math.max(0, B.at - now) : 0, dealer: B.ph === 'play' ? [B.dealer[0], '?'] : B.dealer, seats: B.seats.map(s => s && { who: s.who, bet: s.bet || 0, hand: s.hand || [], ...(s.dbl ? { dbl: 1 } : {}), ...(s.over && B.ph === 'play' ? { over: 1 } : {}), ...(B.ph === 'done' && s.bet ? { res: s.res, pay: s.pay } : {}) }) });
+  const busy = () => !!(me() && me().bet && B.ph !== 'done');
+  const out = async (err, extra) => {                // save it all together, and say how things stand
+    const w = { ['t:' + day]: T, tbl: B }; if (news) w.rec = news; await S.put(w); const s = me();
+    return { day, chips: p.chips, best: p.best, hands: p.hands, won: p.won, bj: p.bj, n: p.n, bets: RULES.bets, rules: RULES, stake: !!p.staked, board: board(), rec: news || rec, tok: W.tok, cash: busy() ? 0 : Math.min(spare(p), room(p)), left: room(p), seat: si,
+      table: pub(), can2: !!(s && B.ph === 'play' && B.turn === si && s.hand.length === 2 && p.chips >= s.bet), ...(s && s.staked && B.ph === 'done' ? { staked: 1 } : {}), ...(late ? { late } : {}), ...(err ? { error: err } : {}), ...(B.v !== was ? { cast: pub() } : {}), ...extra };
+  };
+  const take = () => { if (si >= 0) return true; const i = B.seats.indexOf(null); if (i < 0) return false; B.seats[i] = { who, seen: now, bet: 0, hand: [] }; si = i; bump(); return true; };
+  if (op === 'look') return out();                 // just watching the cards go by
+  if (op === 'sit') { take(); return out(); }
+  if (op === 'leave') { const s = me(); if (s) { if (busy()) { s.gone = 1; roll(); } else { B.seats[si] = null; bump(); roll(); } si = B.seats.findIndex(x => x && x.who === who); } return out(); }
+  if (q.n !== p.n) return out();                   // an answer that got lost on the way, or a second tap: here's how the table really stands
+  if (op === 'cash') {
+    if (busy()) return out('Finish this hand first.');
+    const amt = Math.min(spare(p), room(p)); if (!amt) return out(room(p) ? `Win something first. The first ${RULES.chips} is only for playing.` : `That's all ${RULES.cap} for today.`);
+    p.chips -= amt; p.banked = (p.banked || 0) + amt; W.tok += amt; p.n++; await S.put('w:' + who, W); return out('', { got: amt });
+  }
+  if (op === 'bet') {
+    if (!RULES.bets.includes(q.bet)) return out('Pick one of the chips on the table.');
+    if (!take()) return out(`All ${RULES.seats} seats are taken.`);
+    if (B.ph === 'play') return out("You're in on the next hand.");
+    if (B.ph === 'bet' && me().bet) return out("Your bet's already down.");
+    if (q.bet > p.chips) return out("You don't have that many chips.");
+    if (B.ph === 'done') clear();
+    p.chips -= q.bet; me().bet = q.bet; p.n++; if (!B.at) B.at = now + RULES.betSec * 1000; bump(); roll(); si = B.seats.findIndex(x => x && x.who === who); return out();
+  }
+  const s = me(); if (!s || B.ph !== 'play' || B.turn !== si) return out(busy() ? "It isn't your turn yet." : 'Put a bet down first.');
+  if (op === 'double') { if (s.hand.length !== 2 || p.chips < s.bet) return out("You can't double on that."); p.chips -= s.bet; s.bet *= 2; s.dbl = 1; s.hand.push(B.deck.pop()); s.over = 1; }
+  else if (op === 'hit') { s.hand.push(B.deck.pop()); if (handVal(s.hand)[0] >= 21) s.over = 1; else B.at = now + RULES.turnSec * 1000; }
+  else s.over = 1;
+  p.n++; bump(); if (s.over) next(); return out();
+}
 async function ownLink(body, env, key, game) {
   const who = String(body.survivor || ''); if (!game.names.has(who)) return null;
   const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
@@ -508,14 +630,14 @@ async function dailyOp(S, op, q) {
     const add = { kills: e.kills || 0, melee: e.melee || 0, nkills: e.nkills || 0, searches: live ? at.length : 0, runs: e.runs || 0, food: e.food || 0, fish: live ? fish.length : 0, nfish: live ? e.nfish || 0 : 0, pond: live ? fish.filter(f => POND.has(f[0])).length : 0, bay: live ? fish.filter(f => !POND.has(f[0])).length : 0 };
     if (q.rid) { c.rids = c.rids || []; if (c.rids.includes(q.rid)) return { ok: true, done: [], part: null, newBadges: [], me: await mine() }; c.rids.push(q.rid); c.rids.splice(0, Math.max(0, c.rids.length - 120)); }   // a trip only counts once
     if (live && (at.length || fish.length)) c.last = { at: now, s: at.length ? `searched ${CH_PLACES[at[0]] || 'a building'}` : `landed a ${fish[0][0]}` };   // shown on the Today sheet: the last thing the camp heard from you
-    let part = null; const paid = [];
+    let part = null, tokFor; const paid = [];
     for (const ch of challengesFor(day)) {
       const v = ch.k === 'best' ? Math.max(c.p[ch.id] || 0, e.best || 0) : (c.p[ch.id] || 0) + (ch.k.startsWith('at:') ? (live && at.includes(ch.k.slice(3)) ? 1 : 0) : add[ch.k] || 0);
       c.p[ch.id] = Math.min(ch.n, v);
       if (v >= ch.n && !c.done.includes(ch.id)) { c.done.push(ch.id); done.push(ch.id); paid.push({ who, ...ch.pay, why: 'challenge' }); }
     }
-    if (done.length && c.done.length >= 3) { part = c.part = partPick(''); paid.push({ who, part, why: 'all three' }); k.full = (k.full || 0) + 1; say('finished all three of today\u2019s challenges'); if (k.full >= 10) award('dutiful'); }
-    if (q.pr) { if (paid.length) await pay(paid); await S.put({ ['c:' + day]: C, ['u:' + who]: u }); await save(); return { ok: true, done, part, newBadges, news, me: await mine() }; }   // exploring: challenges only, no badges or feed
+    if (done.length && c.done.length >= 3) { tokFor = who; part = c.part = partPick(''); paid.push({ who, part, why: 'all three' }); k.full = (k.full || 0) + 1; say('finished all three of today\u2019s challenges'); if (k.full >= 10) award('dutiful'); }
+    if (q.pr) { if (paid.length) await pay(paid); await S.put({ ['c:' + day]: C, ['u:' + who]: u }); await save(); return { ok: true, done, part, tokFor, newBadges, news, me: await mine() }; }   // exploring: challenges only, no badges or feed
     k.fish = (k.fish || 0) + fish.length; k.hunt = (k.hunt || 0) + game.length; k.search = (k.search || 0) + at.length;
     if (k.fish >= 25) award('angler'); if (k.hunt >= 10) award('hunter'); if (k.search >= 50) award('scout');
     if ((e.all || 0) >= 100) award('slayer'); if ((e.all || 0) >= 1000) award('reaper');
@@ -535,7 +657,7 @@ async function dailyOp(S, op, q) {
     if (B >= 12) award('rampage');
     if (paid.length) await pay(paid);
     await S.put({ ['c:' + day]: C, ['u:' + who]: u }); await save();
-    return { ok: true, done, part, newBadges, news, me: await mine() };
+    return { ok: true, done, part, tokFor, newBadges, news, me: await mine() };
   }
   if (op === 'drop') {
     if (!landed) return { error: 'No crate yet today.' };
@@ -637,9 +759,18 @@ async function lookSave(body, env, key, game) {
   if (L.hat) { if (!LOOK_OK.hat.includes(L.hat) || !LOOK_OK.hatc.includes(L.hatc)) return [{ error: 'Pick from the hats in the mirror.' }, 400]; out.hat = L.hat; out.hatc = L.hatc; }
   if (L.glasses) out.glasses = 1;
   if (L.jobfit) out.jobfit = 1;
-  const looks = JSON.parse(await env.SCAV.get('looks') || '{}'); looks[who] = out;
+  const looks = JSON.parse(await env.SCAV.get('looks') || '{}'); for (const k of ['xh', 'xf', 'xo']) if (looks[who] && looks[who][k]) out[k] = looks[who][k]; looks[who] = out;      // what they bought stays on
   await env.SCAV.put('looks', JSON.stringify(looks)); await env.SCAV.put('lookday:' + who, String(game.day), { expirationTtl: 86400 * 3 });
   return [{ ok: true, look: out }];
+}
+// put on (or take off) something you bought from the lost-and-found: any time, as often as you like
+async function wearSave(body, env, key, game) {
+  const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'Sign in with your own link first.' }, 403];
+  const slot = String(body.slot || ''), id = String(body.id || ''); if (!['xh', 'xf', 'xo'].includes(slot)) return [{ error: 'not found' }, 404];
+  if (id) { const it = Object.hasOwn(SHOP, id) && SHOP[id]; if (!it || it[0] !== slot) return [{ error: 'not found' }, 404]; const w = await cardsAsk(env, 'purse', { day: game.day, who }); if (!w.own.includes(id)) return [{ error: "You haven't bought that one." }, 400]; }
+  const looks = JSON.parse(await env.SCAV.get('looks') || '{}'), l = { ...(looks[who] || {}) };
+  if (id) l[slot] = id; else l[slot] = ''; looks[who] = l;
+  await env.SCAV.put('looks', JSON.stringify(looks)); return [{ ok: true, look: l }];
 }
 function swapsPublic(sw, game) {
   return { day: game.day, locker: LOCKER, perDay: DEALS_PER_DAY, posts: sw.posts, deals: sw.deals };   // the deals include 'use' (take it out of the footlocker): the nightly needs them
@@ -784,7 +915,7 @@ async function live(req, url, env) {
     const lv = await env.SCAV.get('lv:' + s), l = await verify(await signingKey(env), k);
     if (lv != null && l && l.k === 'l' && l.n === s && l.v === +lv) who = s;
   }
-  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where', 'X-Ver', 'X-Book']) h.delete(x);   // those are the worker's own: nobody outside may send them
+  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where', 'X-On', 'X-Ver', 'X-Book', 'X-Cards']) h.delete(x);   // those are the worker's own: nobody outside may send them
   h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
@@ -812,12 +943,18 @@ export class Room {
   roster() { const out = [], seen = new Set(); let v = 0;
     for (const w of this.open()) { const a = w.deserializeAttachment() || {}; if (!a.n) { v++; continue; } if (!seen.has(a.n)) { seen.add(a.n); out.push(a); } }
     return { list: out, visitors: v }; }
+  async dealerOn() {                                  // is the regular dealer on the site? (asked at most every 8 seconds)
+    if (Date.now() - (this.dAt || 0) > 8000) { this.dAt = Date.now(); try { this.dOn = (await (await this.env.ROOM.get(this.env.ROOM.idFromName('town')).fetch('https://room/on', { headers: { 'X-On': encodeURIComponent(RULES.dealer) } })).json()).on; } catch (err) {} }
+    return !!this.dOn;
+  }
   async fetch(req) {
     if (req.headers.get('X-Ver')) return Response.json({ v: SERVER_V });
     const bq = req.headers.get('X-Book'); if (bq) return this.book(bq, req);
     const kq = req.headers.get('X-Kills'); if (kq) return this.kills(kq, req);
     const dq = req.headers.get('X-Daily'); if (dq) return Response.json(await dailyOp(this.ctx.storage, dq, await req.json()));   // only the copy named 'today'
+    const cq = req.headers.get('X-Cards'); if (cq) { const b = await req.json(), run = (this.cardq || Promise.resolve()).then(async () => { b.off = await this.dealerOn(); return cardsOp(this.ctx.storage, cq, b); }); this.cardq = run.catch(() => {}); return Response.json(await run); }   // only the copy named 'cards'
     if (req.headers.get('X-Cast')) { this.cast(await req.json()); return Response.json({ ok: true }); }                            // the town: big moments, from the worker only
+    const oq = req.headers.get('X-On'); if (oq) return Response.json({ on: this.ctx.getWebSockets(decodeURIComponent(oq)).length > 0 });      // is this survivor on the site right now?
     const wq = req.headers.get('X-Where'); if (wq) { const w = this.ctx.getWebSockets(decodeURIComponent(wq))[0], a = w && w.deserializeAttachment(); return Response.json({ at: a && a.st !== 'look' && a.x ? [a.x, a.y] : null }); }
     const who = req.headers.get('X-Who') || '';
     const [c, s] = Object.values(new WebSocketPair());
