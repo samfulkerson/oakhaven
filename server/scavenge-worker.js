@@ -34,10 +34,17 @@ const LOOT = {
   cop:   [['none', 0, 0, 20], ['Ammo', 2, 5, 45], ['Scrap', 1, 2, 15], ['Food', 1, 1, 10], ['Water', 1, 1, 10]],   // the police station: the best place for ammo
   bags:  [['none', 0, 0, 15], ['Food', 1, 2, 28], ['Water', 1, 2, 22], ['Scrap', 1, 2, 20], ['Medicine', 1, 1, 15]],   // the airport terminal: what people packed
   med:   [['none', 0, 0, 25], ['Medicine', 1, 1, 35], ['Water', 1, 1, 25], ['Food', 1, 1, 15]],
+  // Millbrook, across the bay (Day 55 or so): fewer hands have been through it, so the good places are better than anything left in Oakhaven
+  mb_food:  [['none', 0, 0, 12], ['Food', 2, 4, 58], ['Water', 1, 3, 30]],
+  mb_med:   [['none', 0, 0, 15], ['Medicine', 1, 2, 55], ['Water', 1, 2, 15], ['Food', 1, 2, 15]],
+  mb_ammo:  [['none', 0, 0, 15], ['Ammo', 3, 6, 60], ['Scrap', 1, 2, 15], ['Medicine', 1, 1, 10]],
+  mb_scrap: [['none', 0, 0, 12], ['Scrap', 2, 4, 62], ['Water', 1, 2, 13], ['Food', 1, 2, 13]],
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
   fish_bay:  [['none', 0, 0, 15], ['Food', 1, 1, 40], ['Food', 2, 2, 30], ['Food', 3, 3, 12], ['Ammo', 2, 4, 3]],
   fish_pond: [['none', 0, 0, 8], ['Food', 1, 1, 45], ['Food', 2, 2, 33], ['Food', 3, 3, 14]],
 };
+// Millbrook's doors, and what each turns up. They only count once the tugboat runs and data.json "millbrook" is open; the ones marked 1 need clearing first (millbrook.cleared)
+const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pawn: ['cop'], market: ['mb_food'], cannery: ['mb_food', 1], hardware: ['mb_scrap'], lumber: ['mb_scrap'], boatshop: ['mb_scrap'], truckstop: ['shelf'], depot: ['bags'], motel: ['bags'], high: ['mb_med', 1], lodge: ['mb_food'], brewery: ['shelf'], lindas: ['bags'] };
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
 const RARE_P = 0.025, RARE_PER_DAY = 2;
 // backpacks: their own, more common kind of find (a few a day across the camp). A bigger pack carries more finds per trip;
@@ -125,7 +132,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 58;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 59;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -244,7 +251,8 @@ const worker = {
           run.ph = ['Food', g.food, g.species, g.lb, g.shiny ? 1 : 0];
           return json({ game: g, token: await sign(key, run) });
         }
-        const spot = String(body.spot || '').slice(0, 40), kind = LOOT[body.kind] ? body.kind : 'crate';
+        const spot = String(body.spot || '').slice(0, 40), mill = /^m:/.test(spot) ? MILL[spot.slice(2)] : null, kind = mill ? mill[0] : LOOT[body.kind] && !/^mb_/.test(body.kind) ? body.kind : 'crate';
+        if (/^m:/.test(spot)) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!mill || !M || !(M.open || tester) || (mill[1] && !(M.cleared || []).includes(spot.slice(2)))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
         if (!fish && run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
@@ -434,7 +442,7 @@ async function gameData(env) {
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
-    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, at: Date.now() };
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, at: Date.now() };
   return GAME;
 }
 // ---- carrying something out of your footlocker counts right away: a 'use' in today's list moves it on everything the server checks (and on
@@ -971,7 +979,7 @@ async function live(req, url, env) {
   h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
-const LIVE_ST = ['town', 'camp', 'look'];
+const LIVE_ST = ['town', 'camp', 'look', 'mill'];      // mill: over in Millbrook
 const LIVE_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
 export class Room {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; this.line = Promise.resolve(); }
