@@ -1043,6 +1043,11 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · The whole town stands up</h4>
+                    <p class="hand">Crows on the wires, rats along the walls, and a paper bag that has crossed Main Street four times today.</p>
+                    <ul><li>Cars, signs, street lamps, power poles, hydrants and mailboxes are solid now. Walk round them, or duck behind them.</li>
+                    <li>Roofs and walls show their age, the port has its mist, the fair has its balloons, and some houses on the south side are still smoking.</li>
+                    <li>Snow lies on the cars and the wires. In the rain, the lights run down the wet streets.</li></ul>
                     <h4>Day 47 · Oakhaven is overgrown</h4>
                     <p class="hand">Seven weeks with nobody to mow, sweep or paint. The town is going back to the woods.</p>
                     <ul><li>Weeds in the road cracks, moss in the lots, ivy on the walls and leaves blown up against everything.</li>
@@ -1649,10 +1654,41 @@ function bldg(x, [bx, by, bw, bh], o) {
     P(x, bx + xx, by + ry + yy, col);
   }
   P(x, bx, by + ry, o.trim || '#2a2724', bw, 1);
-  P(x, bx, by + bh, 'rgba(0,0,0,.45)', bw, 2);
+  wear(x, bx, by, bw, bh, ry, fh, o);
+  P(x, bx, by + bh, 'rgba(0,0,0,.45)', bw, 2); P(x, bx + 1, by + bh + 2, 'rgba(0,0,0,.22)', bw, 2); P(x, bx + bw, by + ry + 2, 'rgba(0,0,0,.25)', 2, fh);
   return by + ry;   // y of the top of the facade
 }
+// seven weeks of weather, and years before that: light off one edge of the roof, stains down the walls, paint coming away, and here and there a hole
+function wear(x, bx, by, bw, bh, ry, fh, o) {
+  const s = bx * 7 + by * 3, big = bw > 38 && ry > 16;
+  P(x, bx + 1, by + 2, 'rgba(255,246,220,.13)', bw - 2, 1); P(x, bx + 1, by + 2, 'rgba(255,246,220,.1)', 1, ry - 3); P(x, bx + bw - 3, by + 2, 'rgba(0,0,0,.2)', 2, ry - 2); P(x, bx + 1, by + ry - 2, 'rgba(0,0,0,.16)', bw - 2, 2);
+  if (big) {
+    for (let X = bx + 14 + (hash2(s, 1, 851) * 8 | 0); X < bx + bw - 6; X += 19) for (let y = by + 3; y < by + ry - 2; y++) if (hash2(X, y, 852) > .12) P(x, X, y, 'rgba(0,0,0,.13)');          // seams in the felt
+    for (let k = 0; k < 3; k++) { const X = bx + 5 + hash2(s, k, 853) * (bw - 18) | 0, y = by + 5 + hash2(s, k, 854) * (ry - 12) | 0, w = 6 + hash2(s, k, 855) * 9 | 0; for (let a = 0; a < w; a++) for (let b = 0; b < 4; b++) if (hash2(X + a, y + b, 856) > .25 + (b === 0 || b === 3 ? .3 : 0)) P(x, X + a, y + b, k ? 'rgba(20,24,30,.22)' : 'rgba(80,96,70,.3)'); }     // where rain sits, and what grows there
+    if (hash2(s, 2, 857) > .5 && bw > 60) {              // fallen in: rafters, and the dark under them
+      const X = bx + 10 + hash2(s, 3, 857) * (bw - 34) | 0, y = by + 5 + hash2(s, 4, 857) * Math.max(1, ry - 20) | 0, w = 11, h = 8;
+      for (let a = -1; a <= w; a++) for (let b = -1; b <= h; b++) { const d = Math.hypot((a - w / 2) / (w / 2), (b - h / 2) / (h / 2)) + (hash2(X + a, y + b, 858) - .5) * .4; if (d < .95) P(x, X + a, y + b, '#0e0c0a'); else if (d < 1.2) P(x, X + a, y + b, '#2a2622'); }
+      for (let a = 2; a < w - 1; a += 3) P(x, X + a, y + 1, '#4a3826', 1, h - 2); P(x, X + 1, y + h, '#8a7a60', 4, 1); }
+    { const X = bx + bw - 13 - (hash2(s, 5, 859) * 20 | 0), y = by + 5; P(x, X + 1, y + 1, 'rgba(0,0,0,.35)', 8, 6); P(x, X, y, '#8d9294', 8, 5); P(x, X, y, '#b4b8b8', 8, 1); P(x, X + 1, y + 2, '#4a4e50', 3, 2); P(x, X + 5, y + 2, '#6a4a34', 2, 3); }                              // an air unit, rusting
+  }
+  const f = by + ry; P(x, bx, f + 1, 'rgba(0,0,0,.32)', bw, 1); P(x, bx, f + 2, 'rgba(0,0,0,.16)', bw, 1);        // the shade under the eave
+  P(x, bx, f + 1, 'rgba(255,246,220,.12)', 1, fh - 1); P(x, bx + bw - 2, f + 1, 'rgba(0,0,0,.2)', 2, fh - 1);
+  for (let X = bx + 1; X < bx + bw - 1; X++) { const n = hash2(X, f, 861), m = hash2(X >> 2, f, 862);
+    if (n > .86) { const L = 3 + hash2(X, f, 863) * (fh - 3) | 0; for (let i = 0; i < L; i++) P(x, X, f + 1 + i, `rgba(${n > .95 ? '92,48,24' : '20,20,16'},${(.34 * (1 - i / L)).toFixed(2)})`); }              // streaks down from the gutter
+    if (m > .5 && !o.brick) P(x, X, f + fh - 1 - (n * 3 | 0), 'rgba(28,32,20,.3)', 1, 1 + (n * 3 | 0));             // damp coming up from the ground
+    if (m < .1 && n > .3) P(x, X, f + 3 + (n * (fh - 6) | 0), o.brick ? 'rgba(210,190,170,.3)' : 'rgba(70,58,46,.5)', 1, 2); }       // bare patches where the paint has let go
+}
+// the same for a house: shingles gone, a dark hole in some, a gutter hanging
+function homeWear(x, hx, top, hw, roofH, faceH, seed, burned) {
+  const h = k => hash2(seed, k, 871); for (let i = 0; i < 9; i++) { const X = hx + h(i) * (hw - 1) | 0, y = top + 1 + h(i + 20) * (roofH - 2) | 0; P(x, X, y, i % 3 ? 'rgba(20,16,12,.5)' : 'rgba(210,190,160,.3)', i % 3 ? 2 : 1, 1); }
+  P(x, hx, top + roofH, 'rgba(0,0,0,.35)', hw, 1); P(x, hx + hw - 1, top + 1, 'rgba(0,0,0,.25)', 1, roofH + faceH - 1);
+  if (h(40) > .82 && !burned) { const X = hx + 3 + h(41) * (hw - 11) | 0; for (let b = 0; b < 4; b++) { const o = h(43 + b) * 3 | 0; P(x, X + o, top + 4 + b, b ? '#12100e' : '#2a221a', 7 - o - (h(47 + b) * 2 | 0), 1); } P(x, X + 3, top + 5, '#3a2c1e', 1, 2); }
+  if (h(42) > .72) for (let i = 0; i < 6; i++) P(x, hx + i, top + roofH + 1 + (5 - i >> 1), '#b4b0a4');              // the gutter, down at one end
+  for (let i = 0; i < 4; i++) P(x, hx + 1 + h(50 + i) * (hw - 2) | 0, top + roofH + 2, 'rgba(40,34,24,.35)', 1, 2 + h(54 + i) * 5 | 0);
+  if (burned) { for (let i = 0; i < 44; i++) P(x, hx - 5 + h(60 + i) * (hw + 10) | 0, top + roofH + faceH + h(110 + i) * 7 | 0, 'rgba(10,8,6,.4)', 2, 1); TOWN.smoke.push([hx + (hw >> 1), top + 4]); }
+}
 function win(x, X, Y, w, h, kind) {
+  if (kind === 'broken' && x === TOWN.bg && w >= 4) TOWN.wins.push([X + AT[0], Y + AT[1], w, h]);
   if (kind === 'boarded') { P(x, X, Y, '#161412', w, h); for (let i = 0; i < w; i++) { P(x, X + i, Y + Math.round(i * (h - 1) / Math.max(1, w - 1)), '#6b5034'); P(x, X + i, Y + h - 1 - Math.round(i * (h - 1) / Math.max(1, w - 1)), '#5a4128'); } }
   else if (kind === 'barred') { P(x, X, Y, '#141a1d', w, h); for (let i = 1; i < w; i += 2) P(x, X + i, Y, '#6a6f73', 1, h); P(x, X, Y, '#6a6f73', w, 1); }
   else if (kind === 'broken') { P(x, X, Y, '#1b272c', w, h); for (let i = 0; i < w; i++) { if (hash2(X + i, Y, 31) > .55) P(x, X + i, Y, '#a9c2ca'); if (hash2(X + i, Y + h, 31) > .7) P(x, X + i, Y + h - 1, '#86a0a8'); } P(x, X + (w >> 1), Y + 1, '#0d1214', 2, Math.max(1, h - 2)); }
@@ -1702,7 +1738,10 @@ const CAR_V = {
   suv:    ['.LBBBBL.', 'KHHHHHHK', 'KGgGGGGK', '.DGGGGD.', '.DRRRRD.', '.DRRRRD.', '.DRRRRD.', '.DRRRRD.', '.DRRRRD.', '.DGGGGD.', 'KGGGGGGK', 'KDDDDDDK', '.TDDDDT.'],
 };
 const shadeHex = (c, f) => { const n = parseInt(c.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, s = v => Math.max(0, Math.min(255, Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f))); return `rgb(${s(r)},${s(g)},${s(b)})`; };
+// things painted on the ground that ought to stand up off it: noted while the town's drawn, cut out of the finished picture at the end (townStand)
+const CUT = [], TOWN = { bg: null, wins: [], smoke: [], roofs: [], wires: [], fair: [], mapDone: false };
 function carSprite(x, X, Y, col, roof, grid, seed) {
+  if (x === TOWN.bg) CUT.push({ X: X + AT[0], Y: Y + AT[1], w: grid[0].length, h: grid.length, g: grid, car: 1 });
   if (!/^#[0-9a-f]{6}$/i.test(col)) col = '#5a5a62';
   const pal = { R: roof && /^#[0-9a-f]{6}$/i.test(roof) ? roof : shadeHex(col, 1.12), H: shadeHex(col, 1.22), B: col, D: shadeHex(col, .68),
     G: '#1a2228', g: '#7a8e98', K: '#0b0b0b', W: '#7a7a76', L: '#ece2b0', T: '#b8302a' };
@@ -1733,6 +1772,7 @@ function cruiser(x, X, Y) {                                          // black-an
   P(x, X + 6, Y, '#c8322a', 2, 1); P(x, X + 8, Y, '#2a52c8', 2, 1);
 }
 function ambulance(x, X, Y) {
+  if (x === TOWN.bg) CUT.push({ X: X + AT[0], Y: Y + AT[1] - 1, w: 20, h: 9, car: 1 });
   P(x, X, Y + 2, 'rgba(0,0,0,.4)', 21, 8); P(x, X, Y, '#e2e0d8', 20, 7); P(x, X, Y + 4, '#c03a2e', 15, 1); P(x, X + 15, Y + 1, '#2a3a44', 4, 2);
   P(x, X + 5, Y + 1, '#c03a2e', 3, 1); P(x, X + 6, Y, '#c03a2e', 1, 3); P(x, X + 2, Y + 6, '#0b0b0b', 3, 2); P(x, X + 14, Y + 6, '#0b0b0b', 3, 2); P(x, X + 8, Y - 1, '#c8322a'); P(x, X + 10, Y - 1, '#2a52c8');
 }
@@ -1785,8 +1825,8 @@ function sandbags(x, X, Y, w, gap) {
 function sawhorse(x, X, Y) { P(x, X, Y, '#e8e4da', 10, 2); for (let i = 0; i < 10; i += 3) P(x, X + i, Y, '#d8742a', 2, 2); P(x, X + 1, Y + 2, '#3b2c20', 1, 2); P(x, X + 8, Y + 2, '#3b2c20', 1, 2); }
 function chains(x, X, Y, w) { for (let i = 0; i < w; i++) P(x, X + i, Y + (i % 2), '#9aa0a4'); P(x, X + (w >> 1) - 1, Y + 1, '#c9a24a', 3, 3); }
 function trash(x, X, Y, n, seed) { for (let i = 0; i < n; i++) { const a = hash2(i, seed, 41), b = hash2(i, seed, 42); P(x, X + (a * 14 | 0), Y + (b * 6 | 0), pick(() => hash2(i, seed, 43), ['#5a5248', '#3c3731', '#d8d0bc', '#2a2a2a', '#7a6a4a'])); } }
-function streetlight(x, X, Y) { P(x, X, Y - 12, '#3a3c3e', 1, 12); P(x, X, Y - 12, '#3a3c3e', 4, 1); P(x, X + 3, Y - 11, '#5a5a52', 2, 1); STREETLIGHTS.push([X + 3 + AT[0], Y - 11 + AT[1]]); }
-function container(x, X, Y, col, dark) { P(x, X, Y, col, 14, 6); for (let i = 1; i < 14; i += 2) P(x, X + i, Y + 1, dark, 1, 4); P(x, X, Y, 'rgba(255,255,255,.12)', 14, 1); P(x, X + 13, Y, dark, 1, 6); P(x, X, Y + 6, 'rgba(0,0,0,.35)', 14, 1); }
+function streetlight(x, X, Y) { P(x, X - 1, Y, 'rgba(0,0,0,.35)', 5, 1); X += AT[0]; Y += AT[1]; FOBJ.push({ k: 'lamp', x: X, y: Y, v: 0, prop: 1 }); STREETLIGHTS.push([X + 6, Y - 26]); }
+function container(x, X, Y, col, dark) { if (x === TOWN.bg) CUT.push({ X: X + AT[0], Y: Y + AT[1], w: 14, h: 6 }); P(x, X, Y, col, 14, 6); for (let i = 1; i < 14; i += 2) P(x, X + i, Y + 1, dark, 1, 4); P(x, X, Y, 'rgba(255,255,255,.12)', 14, 1); P(x, X + 13, Y, dark, 1, 6); P(x, X, Y + 6, 'rgba(0,0,0,.35)', 14, 1); }
 function rect(x, X, Y, w, h, col) { P(x, X, Y, col, w, 1); P(x, X, Y + h - 1, col, w, 1); P(x, X, Y, col, 1, h); P(x, X + w - 1, Y, col, 1, h); }
 function at(x, ox, oy, fn) { x.save(); x.translate(ox, oy); AT = [ox, oy]; fn(); AT = [0, 0]; x.restore(); }
 
@@ -1908,6 +1948,7 @@ function fspr(o) {
     if (snow) P(g, X - 9, Y - 5, wh, 17, 1); else { P(g, X - 6, Y - 4, '#4a6a34', 5, 1); P(g, X - 5, Y - 3, '#3a5a2c', 2, 1); }
   } else if (o.k === 'rock') {
     const w = [5, 6, 9][o.v]; for (let i = 0; i < w; i++) { const hw = Math.round(w * Math.sqrt(1 - ((i / w) ** 2)) * .95); P(g, X - hw, Y - i, i > w * .55 ? '#7c7e78' : '#5a5c58', hw * 2, 1); P(g, X + (hw * .3 | 0), Y - i, '#45474a', Math.ceil(hw * .7), 1); } if (snow) { P(g, X - (w * .5 | 0), Y - w, wh, w, 2); } else P(g, X - w + 2, Y - 1, '#4a6a34', 3, 1);
+  } else if (o.prop) { townSpr(g, o, X, Y, snow);
   } else {                                                // brush
     const C = WINTER ? ['#2e2a1e', '#453d2a', '#5a5037', '#6f6346', '#837656'] : ['#2a401e', '#3a5628', '#4a6a30', '#5f7f3c', '#7a9450'];                // tall grass and bramble, no two blades alike
     for (let a = -7; a <= 7; a++) for (let b = 0; b < 2; b++) { const n = hash2(a + 20, b, o.v + 771), m = hash2(a + 20, b, o.v + 791), H1 = Math.round((3 + n * 7) * (1 - (a / 10) ** 2)), ln = m > .66 ? 1 : m < .33 ? -1 : 0, y0 = Y + 1 - b;
@@ -1915,7 +1956,7 @@ function fspr(o) {
     if (o.v % 2) for (let k = 0; k < 3; k++) P(g, X - 5 + k * 5, Y - 3 - k % 2, WINTER ? '#7a2e24' : '#a8342a');      // a few berries
   }
   // a dark edge all the way round, so each one reads against the next
-  const im = g.getImageData(0, 0, 48, 56), D = im.data, on = (a, b) => a >= 0 && b >= 0 && a < 48 && b < 56 && D[(b * 48 + a) * 4 + 3] > 200, ed = []; if (o.k !== 'leaf' && o.k !== 'tleaf') for (let b = 0; b < 56; b++) for (let a = 0; a < 48; a++) if (!on(a, b) && (on(a - 1, b) || on(a, b - 1) || on(a + 1, b))) ed.push([a, b]);
+  const im = g.getImageData(0, 0, 48, 56), D = im.data, on = (a, b) => a >= 0 && b >= 0 && a < 48 && b < 56 && D[(b * 48 + a) * 4 + 3] > 200, ed = []; if (o.k !== 'leaf' && o.k !== 'tleaf' && !o.prop) for (let b = 0; b < 56; b++) for (let a = 0; a < 48; a++) if (!on(a, b) && (on(a - 1, b) || on(a, b - 1) || on(a + 1, b))) ed.push([a, b]);
   for (const [a, b] of ed) P(g, a, b, 'rgba(8,10,6,.6)');
   q = { c, x: X, y: Y, h: { pine: 36, tpine: 25, leaf: 38, tleaf: 28, oak: 50, snag: 22, sap: 18 }[o.k] || 9, w: { pine: 8, tpine: 6, leaf: 8, tleaf: 8, oak: 18 }[o.k] || 5 }; FSPR.set(key, q); return q;
 }
@@ -1926,11 +1967,14 @@ function forestSee() {
   for (const z of zombies) if (!z.dying && z.state === 'chase' && Math.abs(z.x - e.x) < 46 && Math.abs(z.y - e.y) < 46) F_SEE.push([z.x, z.y, .5]);
 }
 function drawForestObj(o) {
+  if (o.k === 'cut') { drawCut(o); return; }
+  if (o.k === 'balloon') { const t = performance.now() / 1000, s = Math.sin(t * .8 + o.x) * 3 * (.6 + (windX() ? 1 : .3)), col = ['#d8453a', '#e0b03a', '#3f94c4', '#a850ae'][o.v % 4]; for (let i = 0; i < 15; i++) P(f, Math.round(o.x + s * (i / 15) ** 2), o.y - i, 'rgba(216,210,192,.7)'); const X = Math.round(o.x + s), Y = o.y - 21; P(f, X - 1, Y, col, 4, 6); P(f, X - 2, Y + 1, col, 6, 4); P(f, X - 1, Y + 1, 'rgba(255,255,255,.55)', 1, 2); P(f, X + 2, Y + 3, 'rgba(0,0,0,.25)', 2, 2); return; }
   const q = fspr(o); let al = 1; if (o.k !== 'brush') for (const [x, y, a] of F_SEE) if (y < o.y + 1 && y > o.y - q.h - 2 && Math.abs(x - o.x) < q.w + 4) al = Math.min(al, a);
   o.al = o.al == null ? al : o.al + (al - o.al) * .16; if (o.al < .99) f.globalAlpha = o.al;
   const X = o.x - q.x, Y = o.y - q.y, tall = o.k === 'pine' || o.k === 'leaf' || o.k === 'tleaf' || o.k === 'tpine' || o.k === 'sap' || o.k === 'brush';
   if (tall && vw() < 300 && Math.sin(frame * .017 + o.x * .11 + o.y * .05) > .72) { const cut = o.k === 'brush' ? 46 : 34; f.drawImage(q.c, 0, 0, 48, cut, X + 1, Y, 48, cut); f.drawImage(q.c, 0, cut, 48, 56 - cut, X, Y + cut, 48, 56 - cut); }      // a breath of wind in the tops
   else f.drawImage(q.c, X, Y);
+  if (o.k === 'sig') { const s = Math.sin(performance.now() / 900 + o.x) > .35 ? 1 : 0, hx = o.x + 10 + s, hy = o.y - 26; P(f, o.x + 11, hy, '#33373a'); P(f, hx, hy + 1, '#17181a', 3, 7); P(f, hx + 1, hy + 2, '#5a1c16'); P(f, hx + 1, hy + 4, '#5a4614'); P(f, hx + 1, hy + 6, '#1c4424'); if (o.v && powered('substation') && (frame >> 5) % 2) P(f, hx + 1, hy + 4, '#ffc24a'); }
   f.globalAlpha = 1;
 }
 function treePush(e) {                                  // round the trunk, never through it. True if one was in the way
@@ -1975,14 +2019,115 @@ function overgrow(x) {
   const tuft = (X, y, h, s) => { for (let a = -1; a <= 1; a++) { const q = Math.max(1, h - Math.abs(a) - (hash2(X + a, y, s) * 2 | 0)); for (let i = 0; i < q; i++) P(x, X + a, y - i, G[clamp(1 + i + (hash2(X + a, y - i, s) > .6 ? 1 : 0), 0, 4)]); } };
   for (let k = 0; k < 5200; k++) { const X = hash2(k, 5, 821) * W | 0, y = hash2(k, 6, 821) * H | 0; if (plain(X, y) && plain(X, y - 3) && road[y * W + X] !== 1 && vn2(X / 15, y / 13, 802) > .52) tuft(X, y, 2 + hash2(k, 7, 821) * 3 | 0, k); }
   for (const b of SOLIDS) {                             // along the foot of every wall, and ivy up the corners
-    if (b[2] < 36 || b[3] < 16 || M[(b[1] + 2) * W + b[0] + 2] !== 1) continue; const by = b[1] + b[3], face = Math.min(16, b[3] * .42 | 0);
+    if (b[3] < 16 || b[2] < 36 || M[(b[1] + 2) * W + b[0] + 2] !== 1) continue; const by = b[1] + b[3], face = Math.min(16, b[3] * .42 | 0);
     for (let X = b[0]; X < b[0] + b[2]; X++) { const n = hash2(X, by, 831); if (n > .62 && ok(X, by + 1)) tuft(X, by + 1, 2 + (n * 40 | 0) % 3, 832); if (hash2(X, by, 833) > .5) for (let i = 1; i < 4; i++) if (ok(X, by + i) && hash2(X, by + i, 834) > .45 + i * .1) P(x, X, by + i, LF[(X + i) % 5]); }
-    for (const [cx, dir] of [[b[0], 1], [b[0] + b[2] - 1, -1]]) { if (hash2(cx, by, 835) < .42) continue; const wd = 5 + hash2(cx, by, 836) * 9 | 0, ht = face + (hash2(cx, by, 837) * 9 | 0);
+    for (const [cx, dir] of [[b[0], 1], [b[0] + b[2] - 1, -1]]) { if (hash2(cx, by, 835) < .42 || b[2] < 60) continue; const wd = 5 + hash2(cx, by, 836) * 9 | 0, ht = face + (hash2(cx, by, 837) * 9 | 0);
       for (let i = 0; i < ht; i++) for (let a = 0; a < wd * (1 - i / ht * .7); a++) { const X = cx + a * dir, y = by - 1 - i, n = hash2(X, y, 838); if (M[y * W + X] !== 1 || n < .2 + a / wd * .5) continue; P(x, X, y, n > .93 ? '#8a3a24' : G[clamp((n * 4.2 | 0) - (a > wd * .6 ? 1 : 0), 0, 4)]); } } }
+}
+// ================================================================== the rest of the town, standing up: cars, containers and signs are cut out of the finished
+// picture and put into the world with the trees; lamps, poles, wires, hydrants, bins and mailboxes are new. You walk round them and pass behind them.
+const inBox = (x, y, b, p) => x > b[0] - p && x < b[0] + b[2] + p && y > b[1] - p && y < b[1] + b[3] + p, inYard0 = (x, y, p) => x > FENCE.x0 - p && x < FENCE.x1 + p && y > FENCE.y0 - p && y < FENCE.y1 + p;
+const nearDoor = (x, y, d) => Object.values(POIS).some(p => p.door && Math.hypot(p.door[0] - x, p.door[1] + 4 - y) < d);
+const nearPath = (x, y, d) => Object.values(POIS).some(p => [...(p.approach || []), ...(p.path || []), ...(p.entry ? [p.entry] : [])].some(([a, b]) => Math.hypot(a - x, b - y) < d));
+function townStand(x) {
+  // signs worth walking behind: [rects that make it up], where its feet are
+  for (const [R, by] of [[[[200, 412, 22, 7], [206, 418, 1, 10]], 428], [[[762, 410, 26, 7], [772, 417, 1, 11]], 428], [[[768, 951, 38, 7], [772, 956, 1, 9]], 965], [[[1340, 960, 46, 14], [1350, 974, 1, 9], [1374, 974, 1, 9]], 983],
+    [[[597, 335, 15, 14], [604, 349, 1, 27]], 376], [[[732, 487, 21, 13], [740, 500, 1, 30]], 530], [[[293, 403, 45, 9], [303, 412, 1, 5], [328, 412, 1, 5]], 417], [[[292, 841, 22, 31]], 872]]) {
+    const X = Math.min(...R.map(q => q[0])), Y = Math.min(...R.map(q => q[1])); CUT.push({ X, Y, w: Math.max(...R.map(q => q[0] + q[2])) - X, h: by - Y, R, by, posts: R.length > 1 ? R.slice(1).map(q => q[0]) : null }); }
+  const A = x.getImageData(0, 0, W, H).data, px = (X, y) => { const i = (y * W + X) * 4; return [A[i], A[i + 1], A[i + 2]]; };
+  for (const q of CUT) {
+    if (q.X < 0 || q.Y < 0 || q.X + q.w > W || q.Y + q.h > H || inYard0(q.X + q.w / 2, q.Y + q.h / 2, 0)) continue;
+    const [c, g] = mk(q.w, q.h), id = g.createImageData(q.w, q.h), D = id.data;
+    for (let b = 0; b < q.h; b++) for (let a = 0; a < q.w; a++) {
+      const on = q.g ? q.g[b][a] && q.g[b][a] !== '.' : q.R ? q.R.some(k => inRect2(q.X + a, q.Y + b, k)) : true; if (!on) continue;
+      const i = (b * q.w + a) * 4, p = px(q.X + a, q.Y + b); D[i] = p[0]; D[i + 1] = p[1]; D[i + 2] = p[2]; D[i + 3] = 255; }
+    g.putImageData(id, 0, 0);
+    const by = q.Y + q.h, cx = q.X + (q.w >> 1); FOBJ.push({ k: 'cut', x: cx, y: by - 1, c, cx: q.X, cy: q.Y, w: q.w, h: q.h, car: q.car });
+    if (q.posts) { for (const X of q.posts) fcol(X, by, 1); continue; }
+    const wide = q.w >= q.h, R = Math.min(wide ? q.h * .42 : q.w * .4, 5), n = Math.max(2, Math.ceil((wide ? q.w : q.h) / 4.5)), L = [];
+    for (let i = 0; i < n; i++) { const t = (i + .5) / n; L.push(wide ? [q.X + q.w * t, q.Y + q.h * .62] : [q.X + q.w / 2, q.Y + q.h * t]); }
+    if (!L.some(([a, b]) => nearDoor(a, b, 10) || nearPath(a, b, R + 3))) for (const [a, b] of L) fcol(a, b, R);
+  }
+  // ---- new things along the streets. Only on bare ground, clear of doors, walls, cars and each other
+  const taken = FOBJ.filter(o => o.k !== 'brush').map(o => o.k === 'cut' ? [o.cx - 2, o.cy - 1, o.w + 4, o.h + 3] : [o.x - 5, o.y - 4, 10, 8]);
+  const free = (X, y, p = 3, soft = 0) => { if (X < 212 || y < 30 || X > W - 8 || y > H - 8 || F_POND && inBox(X, y, [F_POND.x0, F_POND.y0, F_POND.w, F_POND.h], 4) || inYard0(X, y, 14) || nearDoor(X, y, 13) || nearPath(X, y, 8) || SOLIDS.some(b => inBox(X, y, b, 3)) || taken.some(b => inBox(X, y, b, p))) return false;
+    for (let b = -3; b <= 1; b++) for (let a = -3; a <= 3; a++) { if (WATER[(y + b) * W + X + a]) return false; const [R0, G0, B0] = px(X + a, y + b); if (R0 + G0 + B0 > 330 + soft || Math.max(R0, G0, B0) - Math.min(R0, G0, B0) > 62 + soft) return false; } return true; };
+  const signs = CUT.filter(q => q.R).map(q => [q.X, q.Y, q.w, q.h]).concat([[628, 921, 34, 8], [708, 945, 44, 20], [225, 950, 30, 9], [905, 1012, 44, 9]]), TALL = { pole: [6, 37], lamp: [8, 28], dlamp: [8, 28], sig: [14, 28] };
+  const hides = (k, X, y) => { const t = TALL[k]; if (!t) return false; return signs.some(q => X + t[0] > q[0] && X - t[0] < q[0] + q[2] && y > q[1] && y - t[1] < q[1] + q[3]) || Object.values(POIS).some(q => q.door && !q.nosolid && Math.abs(q.door[0] - X) < 26 && y > q.door[1] && y - t[1] < q.door[1] + 2); };      // nothing tall in front of a sign or a way in
+  const put = (k, X, y, v, col = 1.2, p = 3) => { if (hides(k, X, y)) return null; if (!free(X, y, p, k === 'fpole' || k === 'balloon' || k === 'clown' ? 40 : 0)) return null; const o = { k, x: X, y, v: v || 0, prop: 1 }; FOBJ.push(o); taken.push([X - 5, y - 4, 10, 8]); if (col) fcol(X, y, col); P(x, X - 2, y + 1, 'rgba(0,0,0,.3)', 6, 1); return o; };
+  const seek = (k, X, y, ax, v, col) => { for (const d of [0, 4, -4, 8, -8, 12, -12]) { const o = put(k, X + (ax === 'h' ? d : 0), y + (ax === 'v' ? d : 0), v, col); if (o) return o; } return null; };
+  for (const o of FOBJ) if (o.k === 'lamp' || o.k === 'sig') fcol(o.x, o.y, 1);
+  for (const [c, a0, a1] of [[312, 232, 756], [672, 232, 756], [912, 232, 480], [912, 790, 1268], [192, 236, 756], [480, 1296, 1580]]) {          // the power line: a pole every so often, sagging wires, one or two down
+    let last = null; for (let X = a0; X < a1; X += 58) { if ([216, 352, 488, 624, 760, 1280].some(v => Math.abs(v - X) < 13)) X += 14; const o = seek('pole', X, c - 10, 'h', hash2(X, c, 881) * 3 | 0); if (o && last && o.x - last.x < 150) TOWN.wires.push([last.x, last.y - 33, o.x, o.y - 33, hash2(o.x, c, 882) > .84 ? 1 : 0]); if (o) last = o; } }
+  for (const [vx, hy] of INTERS) { if (vx < 210 || hy < 186) continue; const h = hash2(vx, hy, 883); if (h > .38) seek('sig', vx - 10, hy + 11, 'v', h > .7 ? 1 : 0); }                       // dead signals hanging over the crossings
+  STREETS.forEach((st, si) => { const off = (st.wide ? 14 : 8) + 2; for (let t = st.a0 + 22; t < st.a1 - 12; t += 24) {
+    const h = hash2(t, si, 884), sd = hash2(t, si, 885) > .5 ? 1 : -1, X = st.axis === 'v' ? st.c + sd * off : t, y = st.axis === 'v' ? t : st.c + sd * off + (sd > 0 ? 1 : 0); if (st.cross.some(v => Math.abs(v - t) < 15)) continue;
+    if (h < .14) put('hyd', X, y, h * 40 | 0); else if (h < .27) put('mail', X, y, 0); else if (h < .46) put('bin', X, y, h * 60 | 0); else if (h < .52) put('news', X, y, h * 90 | 0); else if (h < .7) put('dlamp', X, y, sd > 0 ? 0 : 1); } });
+  // ---- the fair: bunting between poles, balloons nobody ever let go of, confetti trodden into the ground
+  for (let i = 0; i < 900; i++) { const X = 1306 + hash2(i, 1, 891) * 276 | 0, y = 508 + hash2(i, 2, 891) * 366 | 0, [a, b, c] = px(X, y); if (a + b + c < 330 && Math.max(a, b, c) - Math.min(a, b, c) < 40 && vn2(X / 26, y / 24, 892) > .4) P(x, X, y, ['#c8453a', '#d9a83a', '#3a86b4', '#9a4aa0', '#4a9a5a', '#d8d2c0'][i % 6]); }
+  for (const y of [560, 648, 724, 800, 862]) { let last = null; for (let X = 1318; X < 1580; X += 44) { let o = null; for (const [a, b] of [[0, 0], [5, 0], [-5, 0], [10, 0], [-10, 0]]) if (!o) o = put('fpole', X + a, y + b, i6(X, y), .8, 2); if (o && last && o.x - last.x < 96) TOWN.fair.push([last.x, y - 19, o.x, y - 19]); if (o) last = o; } }
+  for (let i = 0; i < 24; i++) { const X = 1312 + hash2(i, 3, 893) * 262 | 0, y = 515 + hash2(i, 4, 893) * 355 | 0; put(i % 6 === 2 ? 'clown' : 'balloon', X, y, i, i % 6 === 2 ? 1.5 : 0); }
+  // ---- the south side: some of the houses never stopped smoldering
+  FOBJ.sort((a, b) => a.y - b.y);
+}
+const i6 = (a, b) => hash2(a, b, 894) * 6 | 0, inRect2 = (x, y, r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+function townSpr(g, o, X, Y, snow) {                    // one of each, drawn once: (X, Y) is where it touches the ground
+  const v = o.v, wh = '#e6ecf2';
+  if (o.k === 'lamp' || o.k === 'dlamp') { const H0 = 27, d = v ? -1 : 1; P(g, X, Y - H0, '#33373a', 1, H0); P(g, X + 1, Y - H0 + 4, '#565c60', 1, H0 - 4); P(g, X - 1, Y - 2, '#2a2d30', 4, 3); for (let i = 1; i < 7; i++) P(g, X + (d > 0 ? i : -i), Y - H0 - (i > 1 && i < 6 ? 1 : 0), '#43484c'); P(g, d > 0 ? X + 5 : X - 7, Y - H0, '#6a7074', 4, 1); P(g, d > 0 ? X + 5 : X - 7, Y - H0 + 1, o.k === 'lamp' ? '#d8cfa4' : '#1e2224', 3, 1); if (snow) { P(g, d > 0 ? X + 4 : X - 7, Y - H0 - 1, wh, 5, 1); P(g, X - 1, Y - 3, wh, 1, 1); } }
+  else if (o.k === 'sig') { P(g, X, Y - 27, '#33373a', 1, 27); P(g, X + 1, Y - 24, '#565c60', 1, 24); P(g, X - 1, Y - 2, '#2a2d30', 4, 3); P(g, X, Y - 27, '#43484c', 13, 1); if (snow) P(g, X, Y - 28, wh, 13, 1); }
+  else if (o.k === 'pole') { P(g, X, Y - 36, '#3a2a1c', 2, 36); P(g, X, Y - 36, '#6b5034', 1, 36); P(g, X - 5, Y - 33, '#4a3624', 12, 1); P(g, X - 5, Y - 32, '#2a1e14', 12, 1); for (const a of [-5, -2, 3, 6]) P(g, X + a, Y - 34, '#8ab0a8'); if (v === 1) { P(g, X + 2, Y - 29, '#6e7478', 4, 6); P(g, X + 2, Y - 29, '#969ca0', 1, 6); } if (v === 2) { P(g, X, Y - 14, '#d8d2c0', 2, 3); P(g, X, Y - 10, '#c9b98a', 2, 2); } P(g, X - 1, Y, '#2a2016', 4, 1); if (snow) { P(g, X - 5, Y - 34, wh, 12, 1); P(g, X, Y - 37, wh, 2, 1); } }
+  else if (o.k === 'hyd') { P(g, X - 1, Y - 6, v > 2 ? '#c9a02a' : '#b8342a', 4, 6); P(g, X - 1, Y - 6, v > 2 ? '#e8c85a' : '#dc5a48', 1, 6); P(g, X, Y - 8, '#8a241c', 2, 2); P(g, X - 2, Y - 4, '#8d9294', 1, 2); P(g, X + 3, Y - 4, '#5a5e60', 1, 2); P(g, X - 2, Y, '#3a2018', 6, 1); if (snow) P(g, X - 1, Y - 8, wh, 4, 1); }
+  else if (o.k === 'mail') { P(g, X - 2, Y - 9, '#2a4a86', 6, 8); P(g, X - 2, Y - 9, '#4a72b4', 1, 8); P(g, X - 1, Y - 10, '#3a5e9c', 4, 1); P(g, X - 1, Y - 7, '#16264a', 4, 1); P(g, X, Y - 5, '#d8dce0', 2, 1); P(g, X - 2, Y - 1, '#1a2a4a', 1, 2); P(g, X + 3, Y - 1, '#1a2a4a', 1, 2); if (snow) P(g, X - 2, Y - 10, wh, 6, 1); }
+  else if (o.k === 'bin') { const c = v % 2 ? ['#3f5a46', '#587a60', '#2a3c30'] : ['#5a5e62', '#7e8488', '#3c4044']; P(g, X - 2, Y - 7, c[0], 5, 7); P(g, X - 2, Y - 7, c[1], 1, 7); P(g, X + 2, Y - 7, c[2], 1, 7); P(g, X - 3, Y - 8, c[1], 7, 1); if (v % 3) { P(g, X - 1, Y - 10, '#1c1c20', 3, 2); P(g, X + 1, Y - 9, '#d8d2c0', 2, 1); } P(g, X + 4, Y - 1, '#1c1c20', 4, 2); P(g, X + 5, Y - 3, '#2a2a30', 2, 2); if (snow) { P(g, X - 3, Y - 9, wh, 7, 1); P(g, X + 5, Y - 4, wh, 2, 1); } }
+  else if (o.k === 'news') { const c = v % 2 ? ['#b8342a', '#dc5a48'] : ['#c98a2a', '#e8b04a']; P(g, X - 2, Y - 9, c[0], 5, 7); P(g, X - 2, Y - 9, c[1], 1, 7); P(g, X - 1, Y - 8, '#1a2226', 3, 3); P(g, X - 1, Y - 8, '#d8d2c0', 2, 2); P(g, X - 2, Y - 2, '#2a2a2a', 1, 3); P(g, X + 2, Y - 2, '#2a2a2a', 1, 3); if (snow) P(g, X - 2, Y - 10, wh, 5, 1); }
+  else if (o.k === 'fpole') { for (let i = 0; i < 20; i++) P(g, X, Y - i, i % 4 < 2 ? '#d8d2c0' : '#b8342a', 2, 1); P(g, X - 1, Y - 21, '#e0b03a', 4, 1); P(g, X, Y - 22, '#e0b03a', 2, 1); }
+  else if (o.k === 'clown') {                             // a painted board, sun-bleached, still grinning
+    P(g, X - 4, Y - 17, '#2a241e', 10, 17); P(g, X - 3, Y - 16, '#d8cfba', 8, 9); P(g, X - 5, Y - 16, '#c8452e', 2, 5); P(g, X + 5, Y - 16, '#c8452e', 2, 5); P(g, X - 1, Y - 19, '#3a6ea8', 4, 3); P(g, X, Y - 21, '#3a6ea8', 2, 2); P(g, X + 1, Y - 22, '#e0b03a'); P(g, X - 2, Y - 13, '#0a0806', 2, 2); P(g, X + 2, Y - 13, '#0a0806', 2, 2); P(g, X, Y - 11, '#c8302a', 2, 1); P(g, X - 2, Y - 9, '#8a1c18', 6, 1); P(g, X - 3, Y - 10, '#8a1c18'); P(g, X + 4, Y - 10, '#8a1c18'); P(g, X - 1, Y - 9, '#f0ead8'); P(g, X + 2, Y - 9, '#f0ead8'); P(g, X - 3, Y - 7, '#a84a8a', 8, 6); for (let i = 0; i < 4; i++) P(g, X - 2 + i * 2, Y - 5 + i % 2, '#e0b03a'); }
+}
+function drawCut(o) {                                   // a car or a sign, over whoever is behind it
+  f.drawImage(o.c, o.cx, o.cy); if (!o.car) return; const w = wxNow();
+  if (w === 'snow') { const Q = o.sn || (o.sn = snowCap(o)); f.drawImage(Q, o.cx, o.cy - 1); }
+  else if (w === 'rain' || w === 'storm') { P(f, o.cx + 3, o.cy + 1, 'rgba(200,220,240,.4)', Math.max(2, o.w >> 1), 1); if ((frame + o.x * 7) % 46 < 5) P(f, o.cx + 2 + (hash2(o.x, frame / 46 | 0, 895) * (o.w - 4) | 0), o.cy - 1, 'rgba(214,228,240,.7)'); }
+}
+function snowCap(o) {                                    // snow lying on the roof and the hood, thin at the edges
+  const [c, g] = mk(o.w, o.h + 1), D = o.c.getContext('2d').getImageData(0, 0, o.w, o.h).data, on = (a, b) => b >= 0 && a >= 0 && a < o.w && b < o.h && D[(b * o.w + a) * 4 + 3] > 0;
+  for (let a = 0; a < o.w; a++) { let t = 0; while (t < o.h && !on(a, t)) t++; if (t >= o.h) continue; P(g, a, t, '#dfe6ee'); const deep = o.w >= o.h ? 2 : o.h - 4; for (let i = 0; i < deep; i++) if (on(a, t + i) && on(a - 1, t + i) && on(a + 1, t + i) && hash2(o.x + a, t + i, 896) > .16) P(g, a, t + 1 + i, hash2(o.x + a, i, 897) > .3 ? '#e6ecf4' : '#c2cedc'); }
+  return c;
+}
+// ---- over everybody's heads: wires and bunting. And what moves: signals and signs in the wind, paper blowing about, rats, rags in the broken windows
+const WIRE_C = new Map();
+function wireC(q) { const k = q.join(), snow = wxNow() === 'snow', K = k + snow; let c = WIRE_C.get(K); if (c) return c; const [x0, y0, x1, y1, cutw] = q, w = x1 - x0, g = (c = mk(w + 14, 40))[1]; for (const [d, sag] of [[-5, 4], [6, 7]]) for (let i = 0; i <= w; i++) { const t = i / w; if (cutw && d === 6 && t > .55) { if (t < .57) for (let b = 0; b < 26; b++) P(g, i + 7 + d + (Math.sin(b / 5) * 2 | 0), 4 + b, 'rgba(14,14,18,.85)'); continue; } const y = 2 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag | 0; P(g, i + 7 + d, Math.max(0, y + (y1 < y0 ? y0 - y1 : 0)), 'rgba(10,10,14,.8)'); if (snow && hash2(i, d, 898) > .5) P(g, i + 7 + d, Math.max(0, y - 1), 'rgba(230,236,244,.6)'); } c = c[0]; WIRE_C.set(K, c); return c; }
+const LITTER = [], RATS = []; let ratWait = 200;
+function townOver(inView) {
+  if (!LOOK) return; const t = performance.now() / 1000, gust = .5 + .5 * Math.sin(t * .23) + (windX() ? .8 : 0);
+  for (const q of TOWN.wires) if (inView((q[0] + q[2]) / 2, q[1], 80)) f.drawImage(wireC(q), q[0] - 7, Math.min(q[1], q[3]) - 1 + (Math.sin(t * .9 + q[0]) > .8 ? 1 : 0));
+  const FC = ['#d8453a', '#e0b03a', '#3f94c4', '#a850ae', '#4ea864'];
+  for (const [x0, y0, x1] of TOWN.fair) if (inView((x0 + x1) / 2, y0, 50)) for (let X = x0 + 1; X < x1; X++) { const u = (X - x0) / (x1 - x0), y = y0 + Math.sin(u * Math.PI) * 6 | 0; P(f, X, y, 'rgba(30,26,22,.8)'); const m = (X - x0) % 6; if (m > 0 && m < 4 && hash2(X - m, y0, 899) > .16) { const col = FC[((X - m - x0) / 6 | 0) % 5]; P(f, X, y + 1, col, 1, m === 2 ? 4 : 2); if (Math.sin(t * 2.2 + X * .3) > .4) P(f, X, y + 1, 'rgba(255,255,255,.22)', 1, 1); } }
+  // paper and bags on the wind
+  if (LITTER.length < 7 && frame % 40 === 0 && rand() < .5 * gust) LITTER.push({ x: camX - 6, y: camY + rand() * vh(), h: 0, vh: 0, v: .25 + rand() * .4, k: rand() * 3 | 0, t: rand() * 99, life: 1500 });
+  for (let i = LITTER.length - 1; i >= 0; i--) { const p = LITTER[i]; p.t++; const g2 = .35 + .65 * Math.max(0, Math.sin(p.t * .013)); p.x += p.v * g2 * (.6 + gust); p.y += Math.sin(p.t * .03) * .1; p.vh -= .035; if (p.h <= 0) { p.h = 0; p.vh = g2 > .6 && rand() < .08 ? .5 + rand() * .55 : 0; } p.h += p.vh; if (--p.life < 0 || p.x > camX + vw() + 40 || p.x < camX - 60 || Math.abs(p.y - camY) > 700 || isWater(p.x | 0, p.y | 0)) { LITTER.splice(i, 1); continue; } if (inSolid(p.x, p.y)) p.y += .5; if (!inView(p.x, p.y)) continue;
+    const X = p.x | 0, Y = p.y - Math.max(0, p.h) | 0, flip = (p.t >> 3) & 1; P(f, X, p.y + 1 | 0, 'rgba(0,0,0,.22)', 3, 1); if (p.k === 2) { P(f, X, Y - 2, '#c8ccd0', 3, 3); P(f, X + 1, Y - 3, '#e4e8ea', 1, 1); } else P(f, X, Y - (flip ? 1 : 0), p.k ? '#d8d2bc' : '#b8b09a', flip ? 2 : 3, flip ? 2 : 1); }
+  // rats, along the foot of the walls: gone the moment anybody's near
+  if (--ratWait < 0 && RATS.length < 3) { ratWait = 160 + rand() * 420; const S = SOLIDS.filter(b => b[2] > 30 && b[2] < 160 && inView(b[0] + b[2] / 2, b[1] + b[3], 40) && !inYard0(b[0], b[1], 30)), b = S[rand() * S.length | 0]; if (b) { const d = rand() < .5 ? 1 : -1; RATS.push({ x: d > 0 ? b[0] : b[0] + b[2], y: b[1] + b[3] + 3 + rand() * 3, d, end: d > 0 ? b[0] + b[2] : b[0], stop: 0, t: 0 }); } }
+  for (let i = RATS.length - 1; i >= 0; i--) { const a = RATS[i]; a.t++; const e = PLAY.on && PLAY.e, scared = e && Math.hypot(e.x - a.x, e.y - a.y) < 34; if (scared) { a.stop = 0; if ((e.x - a.x) * a.d > 0) { a.d *= -1; a.end = a.x + a.d * 80; } } if (a.stop > 0) a.stop--; else { a.x += a.d * (scared ? 1.3 : .62); if (rand() < .012) a.stop = 30 + rand() * 70; } if ((a.end - a.x) * a.d < 0 || a.t > 1600) { RATS.splice(i, 1); continue; } if (!inView(a.x, a.y)) continue; const X = a.x | 0, Y = a.y | 0, up = a.stop > 0 && a.t % 40 < 20 ? 1 : 0; P(f, X - 1, Y, '#2e2824', 3, 1); P(f, X, Y - 1, '#40362f', 2, 1); P(f, X + (a.d > 0 ? 2 : -2), Y - up, '#4a3e36'); P(f, X - a.d * 2, Y, '#7a5a50'); P(f, X - a.d * 3, Y - ((a.t >> 3) & 1), '#7a5a50'); }
+  // a thread of smoke off the burned houses
+  if (frame % 9 === 0 && parts.length < 400) for (const [X, y] of TOWN.smoke) if (inView(X, y) && rand() < .55) parts.push({ x: X + (rand() - .5) * 8, y, vx: .05 + gust * .05, vy: -.2 - rand() * .08, life: 90 + rand() * 50, col: rand() < .5 ? '#4a4844' : '#38363a' });
+  // the port never quite clears: low mist over the quays, thicker toward dark
+  if (inView(830, 520, 420) && FOGC !== undefined) { const dk = darkness(hourNow()); mistC(); for (let i = 0; i < 26; i++) { const X = 772 + (hash2(i, 1, 901) * 240 + t * (1.4 + hash2(i, 3, 901) * 1.8)) % 240 - 60, y = 196 + i * 27 + hash2(i, 2, 901) * 12, cx = X + 48; if (!inView(cx, y + 17, 60)) continue; const e = PLAY.on && PLAY.e, near = e ? clamp((Math.hypot(e.x - cx, (e.y - y - 17) * 1.4) - 14) / 46, .3, 1) : 1; f.globalAlpha = (.85 + .15 * dk) * near * clamp((cx - 762) / 40, 0, 1) * clamp((960 - cx) / 60, 0, 1); if (f.globalAlpha > .02) f.drawImage(FOGC, X | 0, y | 0); } f.globalAlpha = 1; }
+}
+function mistC() { if (FOGC) return; const [c, g] = mk(96, 34); for (let y = 0; y < 34; y++) for (let X = 0; X < 96; X++) { const d = Math.hypot((X - 48) / 48, (y - 17) / 17), a = (1 - d) * .5 + (vn2(X / 11, y / 6, 782) - .5) * .5; if (a > .04) P(g, X, y, `rgba(176,192,206,${Math.min(.5, a).toFixed(2)})`); } FOGC = c; }
+function townUnder(inView) {                             // on the walls, behind everybody: curtains and rags in the broken windows
+  if (!LOOK) return; const t = performance.now() / 1000;
+  for (const [X, y, w, h] of TOWN.wins) { const n = hash2(X, y, 902); if (n > .3 || !inView(X, y)) continue; const c = ['#a89a84', '#8a5a52', '#6a7a86', '#b0a890'][n * 40 % 4 | 0], s = Math.sin(t * (1.2 + n * 3) + X); P(f, X, y, c, 1, h); P(f, X + 1, y + (s > .2 ? 1 : 0), c, 1, Math.max(1, h - 1)); if (s > .55) P(f, X + 2, y + h - 1, c); if (s > .8) P(f, X + 3, y + h - 1, c); }
+}
+let LAST_L = [];
+function wetGlow(c, dark, inView) {                      // rain on the street: every light runs down it in broken streaks
+  const w = wxNow(); if (w !== 'rain' && w !== 'storm' || dark < .12 || !LOOK) return; const t = performance.now() / 1000;
+  for (const [x, y, r0, a, col] of LAST_L) { if (r0 < 9 || !inView(x, y, 30) || inYard0(x, y, 4)) continue; let by = 0; while (by < 60 && inSolid(x, y + by)) by++; if (by >= 60) continue; const L = Math.min(34, 8 + r0 * 1.1); for (let i = 3; i < L; i += 2) { const n = Math.sin(t * 3.1 + i * 1.7 + x) * .5 + Math.sin(t * 1.7 + i * .9) * .5, wd = Math.max(1, (r0 * .3 + n * 2.4) * (1 - i / L * .6) | 0), al = Math.min(.75, a * .8 * (.35 + dark)) * (1 - i / L) * (.65 + n * .35), X = x + n * 1.2 - wd / 2 | 0, Y = y + by + i | 0; if (al < .03 || inSolid(X, Y)) continue; P(c, X, Y, `rgba(${col},${al.toFixed(2)})`, wd, 1); } }
 }
 // ------------------------------------------------------------------ background (drawn once)
 function buildBG() {
-  const [c, x] = mk(W, H);
+  const [c, x] = mk(W, H); TOWN.bg = x;
   // base terrain straight into a pixel buffer (fast for a map this size)
   const id = x.createImageData(W, H), u = new Uint32Array(id.data.buffer), cc = {};
   const C = h => cc[h] || (cc[h] = (() => { const n = parseInt(h.slice(1), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | ((n >> 16) & 255)) >>> 0; })());
@@ -2964,6 +3109,7 @@ function buildBG() {
       if (r() < .3) carV(x, gx + 2, LY, pick(r, CARC));
       P(x, gLeft ? LX + LW - 4 : LX + 2, LY + 2, '#5a5a5a', 1, 5); P(x, (gLeft ? LX + LW - 4 : LX + 2) - 1, LY + 1, '#2a2a2a', 3, 2);
     }
+    homeWear(x, hx, top, hw, roofH, faceH, seed, burned);
     if (burned) for (let i = 0; i < 18; i++) P(x, hx + (r() * hw | 0), top + (r() * roofH | 0), '#0a0806', 3, 2);
     solid([Math.min(hx, gx), top, hw + gw, roofH + faceH]);
   };
@@ -3218,7 +3364,7 @@ function buildBG() {
   for (let i = 0; i < 12; i++) P(x, 1270 + i, 1100, (i >> 1) % 2 ? '#e8e4da' : '#c03a2e');
   for (let i = 0; i < 8; i++) P(x, 1290 - i, 1140 + Math.round(i * .6), (i >> 1) % 2 ? '#e8e4da' : '#c03a2e');
   // signals: three-lamp heads, all dark
-  const signal = (X, Y) => { P(x, X, Y - 14, '#3a3c3e', 1, 14); P(x, X - 2, Y - 20, '#141414', 5, 7); P(x, X - 1, Y - 19, '#4a1a14'); P(x, X - 1, Y - 17, '#4a3a12'); P(x, X - 1, Y - 15, '#1a3a1e'); P(x, X - 3, Y - 20, '#141414', 1, 1); };
+  const signal = (X, Y) => { FOBJ.push({ k: 'sig', x: X, y: Y, v: 0, prop: 1 }); return; P(x, X, Y - 14, '#3a3c3e', 1, 14); P(x, X - 2, Y - 20, '#141414', 5, 7); P(x, X - 1, Y - 19, '#4a1a14'); P(x, X - 1, Y - 17, '#4a3a12'); P(x, X - 1, Y - 15, '#1a3a1e'); P(x, X - 3, Y - 20, '#141414', 1, 1); };
   signal(866, 1106); signal(1256, 1106); signal(1252, 1138);
   // water tower
   for (const lx of [1150, 1156, 1166, 1172]) P(x, lx, 1076, '#4a3a2a', 1, 24); for (let i = 0; i < 20; i += 5) { P(x, 1150, 1080 + i, '#3a2a1e', 23, 1); }
@@ -3948,7 +4094,7 @@ function buildBG() {
   solid([FENCE.x0, FENCE.y0, FENCE.x1 - FENCE.x0 + 1, FENCE.y1 - FENCE.y0 + 1]);
   for (const o of FOBJ) if (o.town && !Object.values(POIS).some(p => p.door && Math.hypot(p.door[0] - o.x, p.door[1] + 4 - o.y) < 9)) fcol(o.x, o.y, 1.7);      // round the trunk (but never in the way of a door)
   FOBJ.sort((a, b) => a.y - b.y);
-  for (const [lx, ly] of STREETLIGHTS) LIGHTS.push([lx, ly + 2, 20, .65, '255,225,160', 'flicker', 'substation']);
+  for (const [lx, ly] of STREETLIGHTS) LIGHTS.push([lx, ly + 22, 24, .7, '255,225,160', 'flicker', 'substation']);
   LIGHTS.push([150, 722, 20, .6, '230,235,255', 'steady', 'substation']);
   if (WINTER) {                      // winter: the whole town goes cold and gray. Grass dies to a dull gray-brown with frost in it,
     const id = x.getImageData(0, 0, W, H), d = id.data;     // evergreens dull down, and everything else loses color and cools
@@ -3970,6 +4116,7 @@ function buildBG() {
     x.putImageData(id, 0, 0);
   }
   if (LOOK) overgrow(x);
+  TOWN.bg = null; if (LOOK) townStand(x);
   return c;
 }
 
@@ -5196,7 +5343,7 @@ function moveToward(e, tx, ty, spd) {
   const dx = tx - e.x, dy = ty - e.y, dist = Math.hypot(dx, dy);
   if (dist < spd + .2) { e.x = tx; e.y = ty; return true; }
   e.x += dx / dist * spd; e.y += dy / dist * spd; if (Math.abs(dx) > .3) e.flip = dx < 0; e.step += spd; e.moving = true;
-  { if (e.fpass > 0) e.fpass--; else { const ox = e.x - dx / dist * spd, oy = e.y - dy / dist * spd; if (treePush(e)) { if (dist < 7) return true; e.fs = Math.hypot(e.x - ox, e.y - oy) < spd * .4 || (e.x - ox) * dx + (e.y - oy) * dy < 0 ? (e.fs || 0) + 1 : Math.max(0, (e.fs || 0) - .25); if (e.fs > 24) { e.fs = 0; e.fpass = Math.ceil(9 / spd); } } } }      // round the trunks; wedged in a corner, it climbs over
+  { if (e.fpass > 0) e.fpass--; else { const ox = e.x - dx / dist * spd, oy = e.y - dy / dist * spd; if (treePush(e)) { if (dist < 7) return true; e.fs = Math.hypot(e.x - ox, e.y - oy) < spd * .4 || (e.x - ox) * dx + (e.y - oy) * dy < 0 ? (e.fs || 0) + 1 : Math.max(0, (e.fs || 0) - .25); if (e.fs > 24) { e.fs = 0; e.fw = Math.min(7, (e.fw || 0) + 1); e.fpass = Math.ceil(9 * e.fw / spd); } } else if (e.fw > 0) e.fw = Math.max(0, e.fw - .004); } }      // round the trunks; wedged in a corner, it climbs over
   return false;
 }
 // in the yard, people walk round things instead of over them (the laundromat, the generator, Victoria's kitchen, the woodpile, the
@@ -5524,6 +5671,7 @@ const behind = (px, py) => FRONT.some(a => a.y >= py && a.y - 15 <= py && Math.a
 const PB = (c, x, y, col, w = 1, h = 1) => { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (!behind(x + i, y + j)) P(c, x + i, y + j, col); };
 // things that give off their own light: drawn into the albedo in plain mode, into an emissive layer in FX mode
 function drawEmissive(c, dark, inView, part) {
+  if (part !== 'late') { wetGlow(c, dark, inView); if (dark > .2 && LOOK) for (const [X, y] of TOWN.smoke) if (inView(X, y)) for (let i = 0; i < 3; i++) if (Math.sin(frame * .05 + i * 2 + X) > 0) P(c, X - 4 + i * 4, y + i % 2, 'rgba(255,110,40,.6)'); }
   if (part !== 'late') candleFlames(c, inView);
   if (part !== 'late') {
     drawFire(c, BARREL[0], BARREL[1] - 5, 2, 6, 1);
@@ -5690,7 +5838,7 @@ function collectLights(inView) {
   }
   for (const [wx, wy] of clearedWins()) out.push([wx, wy, 9 + rand() * 1.5, .5, '255,190,110', false]);
   for (const a of active) if (a.r.status === 'searching' && frame % 40 < 30) { const w = a.d.win[(frame / 40 | 0) % 2]; out.push([w[0], w[1], 10, .9, '220,220,180', false]); }
-  return out.filter(L => inView(L[0], L[1], L[2]));
+  return LAST_L = out.filter(L => inView(L[0], L[1], L[2]));
 }
 
 // sky colour through the day (multiplies the whole scene in FX mode)
@@ -5761,7 +5909,7 @@ function draw() {
     P(f, gx + 2, gy + 7, 'rgba(0,0,0,.2)', 4, 1); P(f, gx, gy, '#f0f0ea', 2, 1); P(f, gx - 1, gy - up, '#e0e0da'); P(f, gx + 2, gy - up, '#e0e0da'); P(f, gx - 2, gy - 1 + up * 2, '#bcbcb4'); P(f, gx + 3, gy - 1 + up * 2, '#bcbcb4');
   }
   // a door stands open while someone goes in or comes out: a dark gap in the shopfront
-  dropDraw(inView); huntDraw(f, inView);   // tracks in the woods, and the animal you're after
+  townUnder(inView); dropDraw(inView); huntDraw(f, inView);   // tracks in the woods, and the animal you're after
   for (const k of OPEN_DOORS.keys()) { const [dx, dy] = k.split(',').map(Number); if (inView(dx, dy)) { P(f, dx - 3, dy - 7, '#0b0907', 7, 7); P(f, dx - 3, dy - 7, '#2a2420', 7, 1); P(f, dx + 4, dy - 7, '#5a4a3a', 1, 7); } }
   candleDraw(inView);
   // actors
@@ -5809,7 +5957,7 @@ function draw() {
   if (PLAY.on) { drawScav(inView); drawFish(inView); }
   dropSmoke(inView);
     // the weapon on top, so a blow is never hidden behind the one it lands on
-  drawCrows(inView); if (fSeen) forestOver(inView, dark);
+  townOver(inView); drawCrows(inView); if (fSeen) forestOver(inView, dark);
   for (const p of parts) if (inView(p.x, p.y)) { f.globalAlpha = Math.min(1, p.life / 40) * .7; P(f, Math.round(p.x), Math.round(p.y), p.col); }
   f.globalAlpha = 1;
 
@@ -6268,7 +6416,7 @@ function drawWeatherSky(scale, h) {
 const CROWS = Object.keys(POIS).filter(k => POIS[k].box && k !== 'laundromat').flatMap((k, i) => {
   const [bx, by, bw] = POIS[k].box, n = 1 + (hash2(i, 9, 3) > .55 ? 1 : 0);
   return Array.from({ length: n }, (_, j) => { const px = bx + 3 + hash2(i, j, 4) * (bw - 6) | 0; return { px, py: by + 5 + j * 3, x: px, y: by + 5 + j * 3, st: 0, vx: 0, vy: 0, t: 0 }; });
-}).filter(c => Math.hypot(c.px - HOME_CENTER[0], c.py - HOME_CENTER[1]) > 60);
+}).filter(c => Math.hypot(c.px - HOME_CENTER[0], c.py - HOME_CENTER[1]) > 60).concat(TOWN.wires.filter((q, i) => hash2(i, 3, 903) > .45).flatMap((q, i) => Array.from({ length: 1 + (hash2(i, 4, 903) * 3 | 0) }, (_, j) => { const t = .25 + hash2(i, j, 904) * .5, px = q[0] + (q[2] - q[0]) * t | 0, py = q[1] + (q[3] - q[1]) * t + Math.sin(t * Math.PI) * 5 | 0; return { px, py, x: px, y: py, st: 0, vx: 0, vy: 0, t: 0, w: 1 }; })));
 function drawCrows(inView) {
   const check = frame % 6 === 0;
   for (const c of CROWS) {
@@ -6276,7 +6424,7 @@ function drawCrows(inView) {
       if (!inView(c.px, c.py)) continue;
       if (check && c.t-- <= 0) { let near = false; for (const e of people) if (!e.hidden && Math.abs(e.x - c.x) < 24 && Math.abs(e.y - c.y) < 26) { near = true; break; } if (!near) for (const z of zombies) if (!z.dying && Math.abs(z.x - c.x) < 18 && Math.abs(z.y - c.y) < 20) { near = true; break; }
         if (near) { c.st = 1; c.t = 0; c.vx = (rand() < .5 ? -1 : 1) * (.8 + rand() * .7); c.vy = -(.5 + rand() * .5); } }
-      { const hd = (c.px + (frame >> 6)) % 2 ? 2 : -1; P(f, c.x - 1, c.y + 1, 'rgba(0,0,0,.25)', 4, 1); P(f, c.x - 1, c.y - 1, '#0a0a0e', 3, 2); P(f, c.x, c.y - 1, '#2e2e3a'); P(f, c.x + (hd > 0 ? 1 : -1), c.y - 2, '#0a0a0e', 2, 1); P(f, c.x + hd + (hd > 0 ? 1 : -1), c.y - 2, '#8a8a7a'); } continue;
+      { const hd = (c.px + (frame >> 6)) % 2 ? 2 : -1; if (!c.w) P(f, c.x - 1, c.y + 1, 'rgba(0,0,0,.25)', 4, 1); P(f, c.x - 1, c.y - 1, '#0a0a0e', 3, 2); P(f, c.x, c.y - 1, '#2e2e3a'); P(f, c.x + (hd > 0 ? 1 : -1), c.y - 2, '#0a0a0e', 2, 1); P(f, c.x + hd + (hd > 0 ? 1 : -1), c.y - 2, '#8a8a7a'); } continue;
     }
     if (c.st === 1) { c.x += c.vx; c.y += c.vy + Math.sin(c.t * .2) * .2; if (++c.t > 240) { c.st = 2; c.x = c.px - c.vx * 90; c.y = c.py - 70; } }
     else { const dx = c.px - c.x, dy = c.py - c.y, d = Math.hypot(dx, dy); if (d < 1.6) { c.st = 0; c.x = c.px; c.y = c.py; c.t = 50; continue; } c.x += dx / d * 1.1; c.y += dy / d * 1.1; }
@@ -7940,7 +8088,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 65, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 66, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
