@@ -682,7 +682,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .bpbox .bpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
 .bpbox .bpi{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;padding:5px 3px;box-sizing:border-box;background:rgba(255,240,210,.08);border:1px solid rgba(255,240,210,.2);border-radius:6px;text-align:center;font-size:11px;line-height:1.2}
 .bpbox .bpi img{width:auto;max-width:58px;height:32px;object-fit:contain;image-rendering:pixelated}.bpbox .bpi.gold{border-color:#f0c040;background:rgba(240,192,64,.12)}
-.bpbox .bpi.no{border-style:dashed;background:none;color:#8d806c}
+.bpbox button.swp{position:relative;font:inherit;font-size:11px;color:inherit;min-height:84px;cursor:pointer}.bpbox button.swp:hover,.bpbox button.swp:focus-visible{border-color:#ff9a6a;background:rgba(255,140,90,.18);outline:0}.bpbox .swp.new{border-color:#f0c040;background:rgba(240,192,64,.12)}.bpbox .swp i{font:800 8.5px var(--f-head);letter-spacing:.05em;color:#f0c040;margin-bottom:2px}.bpbox .swpm{margin:0 0 8px}.bpbox .swpk{width:100%;min-height:44px;margin-top:10px;border:1px solid #6e5334;border-radius:6px;background:#3a2c1c;color:#f1e8d6;font:700 13px var(--f-body);cursor:pointer}.bpbox .bpi.no{border-style:dashed;background:none;color:#8d806c}
 .bpbox p{margin:9px 0 0;color:#d8ccb6}.bpbox p.warn{color:#ffb08a}
 @media (pointer:fine){.playui .bpbtn{bottom:44px}.playui .bpbox{bottom:98px;max-height:min(440px,calc(100% - 190px))}}
 @media (max-height:480px) and (pointer:coarse){.playui .bpbox{left:150px;bottom:14px;max-height:calc(100% - 100px)}}
@@ -1128,7 +1128,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <p class="hand">Elder got the lights on, and they're staying on. The basement tank is full, so it doesn't touch our fuel.</p>
                     <ul><li><b>Go in.</b> Walk up to the front doors on a run and tap <b>ENTER</b>. There are three floors: emergency, the pharmacy and the cafeteria on the ground, the wards and surgery upstairs, and the generator, the workshop and the lab in the basement.</li>
                     <li><b>Search the things in the rooms.</b> Cabinets, lockers, beds, the vending machine: whatever's marked. What's in it depends on the room. The pharmacy has medicine, the cafeteria has food, security has ammo, the workshop has scrap.</li>
-                    <li><b>The supply room upstairs is locked.</b> Take a keycard from the nurses' station. The best medicine in the city is in there.</li>
+                    <li><b>The supply room upstairs is locked.</b> Take a keycard from the nurses' station. The best medicine in the city is in there. The key works for you until the nightly, so you can go home, empty your pack and come back.</li>
                     <li><b>Every search makes noise,</b> and it adds up: the more you open, the further off they hear you. The deeper floors are fuller and darker, and one or two may follow you up the stairs. Go armed, or go with someone.</li></ul>
                     <h4>Day 47 · The spike trench</h4>
                     <p class="hand">You voted for it. Francis and Weston dug it all the way around the fence, for 40 scrap.</p>
@@ -1195,6 +1195,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <ul><li><b>3 runs a day</b> that count, with your own link. They reset at the nightly. Everything you bring home counts.</li>
                     <li>Up to <b>8 searches</b> a run. A search takes about 4 seconds (a Scavenger's, about 2½).</li>
                     <li>You can carry <b>3 finds</b> in your arms. A <b>daypack</b> holds 4, a <b>hiking pack</b> 5, a <b>military rucksack</b> 6.</li>
+                    <li><b>Full pack?</b> You can still search. If you find something, pick what to leave behind.</li>
                     <li>Every find you carry slows you <b>4%</b>, down to 70% of your speed at most. Fish on the stringer count half.</li>
                     <li>Walk it back through the gate to bank it.</li>
                     <li><b>Infested</b> buildings pay <b>double</b>, but the first search lets 12 of the dead out (3 of them runners), and every search after, 6 more.</li></ul>
@@ -8116,7 +8117,7 @@ function carryLoad() { const run = SCAV.run; return run ? run.finds.length + (ru
 const armsFull = () => SCAV.run.finds.length + (SCAV.run.parts || []).length >= scavCarry();
 function carrySlow() { return Math.max(.7, 1 - CARRY_SLOW * carryLoad()); }
 // ---- the backpack: one button with how full your arms are; open it to see everything you've got on you. The town keeps moving while it's open.
-const PACK = { open: false, gun: '', perk: '', html: '', n: 0 };
+const PACK = { open: false, swap: false, gun: '', perk: '', html: '', n: 0 };
 const PACK_ART = { rifle: 'Hunting rifle', blade: 'Machete', axe: 'Fire axe', greataxe: 'Fire axe', club: 'Crowbar', hook: 'Boat hook', spear: 'Boat hook', pistol: 'Revolver', vest: 'Kevlar vest', pack: 'Daypack' };
 const packTile = (art, txt, cls = '') => { const a = LOOT_ART[art] || FISH_ART[art] || GAME_ART[art]; return `<div class="bpi ${cls}">${a ? `<img src="${a}" alt="">` : ''}<span>${txt}</span></div>`; };
 function packDraw() {
@@ -8128,7 +8129,15 @@ function packDraw() {
   const txt = used >= cap ? 'FULL' : `${used}/${cap}`; if ($('bpN').textContent !== txt) $('bpN').textContent = txt;
   b.classList.toggle('full', used >= cap); b.setAttribute('aria-label', `Backpack: ${used} of ${cap} slots full`);
   if (all > PACK.n) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } PACK.n = all;
+  const over = packOver(run);
+  if (over && !PACK.swap && !LOOT.on && !FISH.on && !PLAY.down && !PLAY.bleed && !SCAV.srch && !MB.srch) { PACK.swap = PACK.open = true; $('bpBox').hidden = false; b.setAttribute('aria-expanded', 'true'); $('bpBox').scrollTop = 0; sfx('pop'); }
+  if (PACK.swap && !over) { packShut(); return; }
   if (!PACK.open) return;
+  if (PACK.swap) {
+    const isNew = (k, w) => (run.fresh || []).some(q => q[0] === k && q[1] === w), tile = (k, w, i) => { const a = LOOT_ART[k === 'f' ? w[0] : w], t = k === 'f' ? `+${w[1]} ${esc(w[0].toLowerCase())}` : esc(w); return `<button type="button" class="bpi swp${isNew(k, w) ? ' new' : ''}" data-drop="${k}${i}" aria-label="Leave ${t} behind">${isNew(k, w) ? '<i>JUST FOUND</i>' : ''}${a ? `<img src="${a}" alt="">` : ''}<span>${t}</span></button>`; };
+    const q = `<header><b>No room for it all</b></header><p class="swpm">Tap ${over > 1 ? over + ' things' : 'one thing'} to leave behind.</p><div class="bpg">${finds.map((w, i) => tile('f', w, i)).join('')}${parts.map((w, i) => tile('p', w, i)).join('')}</div><button type="button" class="swpk" data-bpx>Keep what I had</button>`;
+    if (q !== PACK.html) { PACK.html = q; $('bpBox').innerHTML = q; } return;
+  }
   const sum = l => l.reduce((a, f) => a + f[1], 0), slow = Math.round((1 - carrySlow()) * 100), cap1 = t => t[0].toUpperCase() + t.slice(1);
   let h = `<header><b>${bag ? esc(bag.name) : 'In your arms'}</b><button type="button" data-bpx aria-label="Close">✕</button></header><div class="bpg">`;
   h += finds.map(([i, a]) => packTile(i, `+${a} ${esc(i.toLowerCase())}`)).join('') + parts.map(p => packTile(p, esc(p))).join('');
@@ -8146,10 +8155,10 @@ function packDraw() {
   if (run && all && !run.counted) h += '<p class="warn">This trip isn\u2019t one of your counted runs, so this haul won\u2019t go to the camp.</p>';
   if (h !== PACK.html) { const y = $('bpBox').scrollTop; PACK.html = h; $('bpBox').innerHTML = h; $('bpBox').scrollTop = y; }
 }
-function packShut() { PACK.open = false; PACK.html = ''; const b = $('bpBox'); if (b) { b.hidden = true; $('bpBtn').setAttribute('aria-expanded', 'false'); } }
-function packTog() { if (PACK.open) return packShut(); if (!PLAY.on || FISH.on || FISH.idle) return; PACK.open = true; $('bpBox').hidden = false; $('bpBtn').setAttribute('aria-expanded', 'true'); packDraw(); $('bpBox').scrollTop = 0; }
+function packShut() { if (PACK.swap) { PACK.swap = false; packSettle(); } PACK.open = false; PACK.html = ''; const b = $('bpBox'); if (b) { b.hidden = true; $('bpBtn').setAttribute('aria-expanded', 'false'); } }
+function packTog() { if (PACK.swap) return; if (PACK.open) return packShut(); if (!PLAY.on || FISH.on || FISH.idle) return; PACK.open = true; $('bpBox').hidden = false; $('bpBtn').setAttribute('aria-expanded', 'true'); packDraw(); $('bpBox').scrollTop = 0; }
 $('bpBtn').addEventListener('click', ev => { ev.stopPropagation(); packTog(); ev.currentTarget.blur(); });
-$('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) packShut(); });
+$('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) return packShut(); const d = ev.target.closest('[data-drop]'); if (d && PACK.swap && SCAV.run) { const w = packDrop(SCAV.run, d.dataset.drop[0], +d.dataset.drop.slice(1)); if (w) { sfx('door', null, null, { vol: .3 }); scavToast(`You left ${w} behind.`, 2200); } packDraw(); } });
 for (const n of ['pointerdown', 'wheel', 'touchstart']) $('bpBox').addEventListener(n, ev => ev.stopPropagation(), { passive: true });
 setInterval(() => { if (PLAY.on) packDraw(); }, 400);
 function scavHud() {
@@ -8159,7 +8168,7 @@ async function scavStart(run) {                    // ask the camp to open the t
   for (let i = 0; i < 3; i++) {
     try {
       const r = await scavCall('/start', { survivor: run.who, key: ACCT.key || undefined }); if (r.error) throw new Error(r.error);
-      run.t0 = Date.now(); if (r.counted) { run.counted = true; run.token = r.token; run.why = ''; }
+      keyKeep(r.keys); run.t0 = Date.now(); if (r.counted) { run.counted = true; run.token = r.token; run.why = ''; }
       else { run.why = r.why || 'off'; run.token = r.token || null; }   // out of counted runs: a token that only counts toward today's challenges
       return;
     } catch (err) { run.why = 'offline'; if (i < 2) await nap(900 * (i + 1)); }
@@ -8180,7 +8189,7 @@ async function scavLeave() {                       // out the gate: a new run st
   else if (run.counted) scavToast('Out on a run. Glinting spots can be searched (E / SEARCH). Bring it back to the yard.', 3800);
 }
 async function scavHome() {                        // back in the yard: drop off whatever you carried
-  const run = SCAV.run; if (!run) return;
+  const run = SCAV.run; if (!run) return; packSettle(run); PACK.swap = false;
   SCAV.run = null; scavHud();
   if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) return;   // empty-handed: that didn't use up a run
   if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
@@ -8227,11 +8236,22 @@ function scavNear(e) {
   return best;
 }
 function scavCarry() { const run = SCAV.run; return Math.max(carryOf(PLAY.e && PLAY.e.d), run && run.gear && run.gear.kind === 'pack' ? run.gear.carry || 4 : 0); }
+// one thing too many: the pack opens and you pick what stays behind (the new find, or something you already had). Walk off, search again or shut it and the new one stays
+const packOver = run => run ? Math.max(0, run.finds.length + (run.parts || []).length - scavCarry()) : 0;
+function packDrop(run, k, i) {
+  const l = k === 'f' ? run.finds : run.parts, w = l && l.splice(i, 1)[0]; if (!w) return null; if (k === 'p' && run.boat) { const b = run.boat.indexOf(w); if (b >= 0) run.boat.splice(b, 1); }
+  const n = (run.fresh || []).findIndex(q => q[0] === k && q[1] === w); if (n >= 0) run.fresh.splice(n, 1);
+  if (run.token) runCall(run, '/putdown', k === 'f' ? { item: w[0], amt: w[1] } : { part: w }); return k === 'f' ? `${w[1]} ${w[0].toLowerCase()}` : `the ${w.toLowerCase()}`;
+}
+function packSettle(run = SCAV.run) {
+  const left = []; while (packOver(run)) { const q = (run.fresh || [])[0], i = q ? (q[0] === 'f' ? run.finds : run.parts).indexOf(q[1]) : -1; if (q && i < 0) { run.fresh.shift(); continue; } left.push(q ? packDrop(run, q[0], i) : run.finds.length ? packDrop(run, 'f', run.finds.length - 1) : packDrop(run, 'p', run.parts.length - 1)); }
+  if (left.length) scavToast(`You left ${left.join(' and ')} behind.`, 2600); return left.length;
+}
 function scavFullMsg() { const n = scavCarry(); return n > 3 ? `Your pack's full (${n} finds). Take it back to the yard.` : 'Your arms are full. Take it back to the yard.'; }
 function scavTrySearch() {
   if (!PLAY.on || PLAY.down || PLAY.bleed || SCAV.srch || !SCAV.run) return;
   const p = scavNear(PLAY.e); if (!p) return;
-  if (armsFull()) { scavToast(scavFullMsg()); return; }
+  packSettle();
   if (SCAV.run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
   SCAV.srch = { p, phase: 'in', t0: performance.now(), res: null }; PLAY.reach = Math.round(PLAY.T.reach * 1.9);
 }
@@ -8544,7 +8564,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 83, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 84, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8554,15 +8574,15 @@ setTimeout(newVersion, 4000); setInterval(newVersion, 120000); document.addEvent
 setInterval(() => { if (DAILY.on && !document.hidden && CB.open && CB.sheet === 'today') daySheet(); }, 60000);
 
 function scavShow(p, res) {
-  const run = SCAV.run; if (!run) return;
-  if (res.item && res.amt) run.finds.push([res.item, res.amt]);
+  const run = SCAV.run; if (!run) return; run.fresh = [];
+  if (res.item && res.amt) { run.finds.push([res.item, res.amt]); run.fresh.push(['f', run.finds[run.finds.length - 1]]); }
   lootReveal(res, p);
   if (res.part) {                                  // a part for Hudson's workbench: it takes a slot in your arms
-    (run.parts = run.parts || []).push(res.part);
+    (run.parts = run.parts || []).push(res.part); run.fresh.push(['p', res.part]);
     if (!PLAY.partTold) { PLAY.partTold = true; lootToast(`A part for Hudson's workbench: ${res.part.toLowerCase()}. It takes a slot in your arms. Get it home and it goes in your parts pouch.`, 4600); }
   }
   if (res.bpart) {                                 // something the tugboat needs: a slot in your arms, till it's on the boat
-    (run.parts = run.parts || []).push(res.bpart); (run.boat = run.boat || []).push(res.bpart);
+    (run.parts = run.parts || []).push(res.bpart); run.fresh.push(['p', res.bpart]); (run.boat = run.boat || []).push(res.bpart);
     lootToast(`For the tugboat: ${boatA(res.bpart)}! Carry it out to Seaview pier and load it aboard, or bring it home and it gets walked down there.`, 5200);
   }
   if (res.gear) {                                  // a rare find: real gear for this survivor, once it's home
@@ -8578,7 +8598,7 @@ function scavShow(p, res) {
     run.note = res.note;
     lootToast(`You found ${res.note.what}. Get it home and it goes up on the Found Notes page tomorrow, with your name on it.`, 5200);
   }
-  if (armsFull()) lootToast(scavFullMsg());   // empty-handed searches don't fill your arms
+  if (armsFull() && !packOver(run)) lootToast(scavFullMsg());   // empty-handed searches don't fill your arms
   scavHud();
 }
 function scavStep(e, moving) {
@@ -9203,7 +9223,7 @@ $('boatBody').addEventListener('click', async ev => {
   if (ev.target.closest('#mbGo')) return mbBoard();
   if (!ev.target.closest('#boatGo') || BOAT.busy) return; const run = SCAV.run; if (!run || !run.token) return;
   BOAT.busy = true; BOAT.ok = BOAT.err = ''; boatRender();
-  let r = null; try { r = await (run.q = (run.q || Promise.resolve()).then(() => scavCall('/boat', { token: run.token })).catch(() => null)); } catch (err) {}
+  packSettle(run); let r = null; try { r = await (run.q = (run.q || Promise.resolve()).then(() => scavCall('/boat', { token: run.token })).catch(() => null)); } catch (err) {}
   BOAT.busy = false;
   if (r && r.loaded) {
     run.token = r.token; const gone = run.boat || []; for (const p of gone) { const i = run.parts.indexOf(p); if (i >= 0) run.parts.splice(i, 1); } run.boat = [];
@@ -9297,7 +9317,12 @@ const INDOOR = {
       have: 'You\u2019ve got a keycard. The best medicine in the building is in there.', hook: 'Keycards on hooks. One of them opens the supply room.', got: 'A keycard. There\u2019s a locked supply room at the other end of this corridor.' },
     mark: { bench: 26, lab: 40, wash: 34, vend: 34 }, hum: { h0: [0, 0, .012, 0], h2: [224, 262, .02, .1] }, hello: 'Mercy Hospital. Search what\u2019s marked, and keep it short: every search makes noise.',
     fun: { desk: 'bags', vend: 'shelf', fridge: 'med', lock: 'cop', serve: 'shelf', cool: 'shelf', xray: 'crate', bed1: 'bags', bed2: 'bags', bed3: 'bags', card: 'bags', p201: 'bags', p202: 'bags', linen: 'crate', vault2: 'cop', boil: 'crate', bench: 'crate', tools: 'crate', wash: 'crate', store: 'shelf' }, any: 'hosp' } };      // fun: only for trips that don't count. The server has its own table
-const HS = { b: null, A: {}, load: {}, floors: null, run: null, card: false, open: false, late: [], lamp: 16, f: null, din: 0 };      // b: the building you're in; din: how much noise this trip has made in there; the dead, the keycard and the doors reset with every trip
+// keys you've found today, by building: yours until the nightly. The server keeps them (they come back with every trip); this device remembers them too
+const KEYS = { day: 0, who: '', b: [] };
+try { Object.assign(KEYS, JSON.parse(localStorage.getItem('oak-keys') || '{}')); } catch (e) {}
+const keyMine = () => PLAY.e && KEYS.day === DATA.day && KEYS.who === PLAY.e.d.name && Array.isArray(KEYS.b) ? KEYS.b : [];
+function keyKeep(l) { if (!PLAY.e || !Array.isArray(l) || !l.length) return; const b = [...new Set([...keyMine(), ...l])]; Object.assign(KEYS, { day: DATA.day, who: PLAY.e.d.name, b }); try { localStorage.setItem('oak-keys', JSON.stringify(KEYS)); } catch (e) {} }
+const HS = { get card() { return !!HS.b && keyMine().includes(HS.b.id); }, b: null, A: {}, load: {}, floors: null, run: null, open: false, late: [], lamp: 16, f: null, din: 0 };      // b: the building you're in; din: how much noise this trip has made in there; the dead, the keycard and the doors reset with every trip
 for (const k in INDOOR) { INDOOR[k].id = k; INDOOR[k].look = {}; MB_DOORS.push(...INDOOR[k].doors); }
 const hsSpots = () => Object.values(INDOOR).filter(b => SEARCHED_PLACES.has(b.id)).map(b => ({ id: 'enter:' + b.id, x: b.spot[0], y: b.spot[1] }));
 const mbSafe = () => MB.map === 'hall' || MB.map === 'up';      // indoors with nothing after you
@@ -9327,7 +9352,7 @@ async function hsEnter() {
   e.hidden = true; [e.x, e.y] = B.out; PLAY.noise = null; PLAY.loud = null; PLAY.reach = PLAY.T.reach; PLAY.grace = performance.now() + 1500; screenEl.classList.add('inmill'); sfx('door', null, null, { vol: .6 }); shareEnd();
   if (first) scavToast(B.hello, 4600);
 }
-function hsReset() { const B = HS.b; HS.run = SCAV.run; HS.card = HS.open = false; HS.late = []; HS.din = 0; hsBar(true); HS.floors = {}; for (const k of B.floors) { HS.floors[k] = []; for (let i = 0; i < hsCap(k); i++) { const z = hsPlace(k, B.from[k], 96); if (z) HS.floors[k].push(z); } } }
+function hsReset() { const B = HS.b; HS.run = SCAV.run; HS.open = false; HS.late = []; HS.din = 0; hsBar(true); HS.floors = {}; for (const k of B.floors) { HS.floors[k] = []; for (let i = 0; i < hsCap(k); i++) { const z = hsPlace(k, B.from[k], 96); if (z) HS.floors[k].push(z); } } }
 const hsCap = k => HS.b.dead[k] + (isNight() ? 4 : 0);
 function hsBar(shut) { const L = HS.b.lock; if (!L) return; const m = HS.A[HS.b.id][L.map], [x, y, w, h] = L.bar; for (let b = y >> 2; b <= y + h >> 2; b++) for (let a = x >> 2; a < x + w >> 2; a++) if (shut) m.g[b * m.cw + a] = 1; else if (a > x >> 2 && a < (x + w >> 2) - 1) m.g[b * m.cw + a] = 0; }
 function hsPack() {                                   // leaving: put Millbrook's things back where they were
@@ -9388,13 +9413,13 @@ function hsProp() {
   const s = hsSite(); return s && !hsGot(s) ? { k: 'hss', lbl: 'SEARCH', open: () => hsSearch(s) } : null;
 }
 function hsSearch(s) {
-  const run = SCAV.run; if (!run || MB.srch) return; if (armsFull() && s[0] !== 'card') return scavToast(scavFullMsg()); if (run.searched.size >= 8) return scavToast('That\u2019s as far as one trip goes. Head back to the yard.');
-  const p = { id: `i:${MB.oak}:${s[0]}`, kind: HS.b.fun[s[0]] || HS.b.any, name: s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3] - 6] }; PLAY.keys.clear(); HS.din++; const S = MB.srch = { p, t0: performance.now(), res: null }; MB.me.v = 'n'; scavToast(`Searching the ${p.name}\u2026`, 3000); sfx('door', null, null, { vol: .35 }); scavRoll(p).then(r => { S.res = r; });
+  const run = SCAV.run; if (!run || MB.srch) return; packSettle(); if (run.searched.size >= 8) return scavToast('That\u2019s as far as one trip goes. Head back to the yard.');
+  const p = { id: `i:${MB.oak}:${s[0]}`, kind: HS.b.fun[s[0]] || HS.b.any, name: s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3] - 6] }; PLAY.keys.clear(); HS.din++; const S = MB.srch = { p, t0: performance.now(), res: null }; MB.me.v = 'n'; scavToast(`Searching the ${p.name}\u2026`, 3000); sfx('door', null, null, { vol: .35 }); { const had = HS.card; scavRoll(p).then(r => { if (had) r.card = null; S.res = r; }); }
 }
-function hsKey() { HS.card = true; if (HS.open) return; lootToast(HS.b.lock.got, 4600); }
+function hsKey() { keyKeep([HS.b.id]); if (HS.open) return; lootToast(HS.b.lock.got + ' It\u2019s good until tonight, on any trip.', 5200); }
 function hsCard(s) {
   if (hsAtBar()) { mbCard(HS.b.lock.name, HS.card ? HS.b.lock.have : HS.b.lock.shut); return true; }
-  if (!s) return false; mbCard(s[1], hsGot(s) ? 'You\u2019ve been through it this trip.' : s[0] === 'card' ? HS.b.lock.hook : `Best for: ${s[4]}.`); return true;
+  if (!s) return false; mbCard(s[1], hsGot(s) ? 'You\u2019ve been through it this trip.' : s[0] === 'card' && !HS.card ? HS.b.lock.hook : s[0] === 'card' ? 'You\u2019ve got today\u2019s key. There might be something else in the drawers.' : `Best for: ${s[4]}.`); return true;
 }
 // ---- how it looks and sounds
 // the laundromat's light, in here: lamps that stop at walls, flames that flicker, shadows, and sun or moon through the openings (b.beams)
@@ -9531,7 +9556,7 @@ function mbProp() {                                   // what the button does ri
   return !FISH.on && mbShore() ? { k: 'fish', lbl: FISH.idle ? 'CAST' : 'FISH', open: fishStart } : null;
 }
 function mbPrompt() { const p = mbProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show && lbl !== 'SEARCH'); } }
-function mbSearch(s) { const run = SCAV.run; if (!run) return; if (armsFull()) return scavToast(scavFullMsg().replace('to the yard', 'to the boat')); if (run.searched.size >= 8) return scavToast("That's as far as one trip goes. Head back to the boat."); const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .7 }); scavRoll(p).then(r => { S.res = r; }); }
+function mbSearch(s) { const run = SCAV.run; if (!run) return; packSettle(); if (run.searched.size >= 8) return scavToast("That's as far as one trip goes. Head back to the boat."); const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .7 }); scavRoll(p).then(r => { S.res = r; }); }
 // ---- talking to Dottie: she says a line at a time, then you pick what to ask
 // Dottie, at her desk. [what you can ask, what she says (one line at a time)]
 const HELLO={first:["You're the ones from Oakhaven. I know that voice from the radio.","Wipe your feet. Then come and sign the book. I like to know who I'm feeding."],
@@ -9561,7 +9586,7 @@ try { MB.met = +localStorage.getItem('oak-dottie') || 0; } catch (e) {}
 async function mbState() { try { const mine = ACCT.me && ACCT.key, r = await scavCall('/mill', mine ? { do: 'get', survivor: ACCT.me, key: ACCT.key } : null); if (r && r.cleared) { MB.v = r; if (MB.talk) mbOps(); } } catch (err) {} }
 async function mbAct(what, x = {}) {                // one at a time with the searches: a trade or a job changes what the run is carrying
   if (!ACCT.me || !ACCT.key || !PLAY.e || PLAY.e.d.name !== ACCT.me) return { error: 'You need your own survivor link for that.' };
-  const run = SCAV.run, carries = what === 'trade' || what === 'job'; if (carries) { if (!run) return { error: 'You\u2019re not on a run.' }; await runReady(run); if (!run.token) return { error: 'No signal to the camp right now. Try again in a minute.' }; }
+  const run = SCAV.run, carries = what === 'trade' || what === 'job'; if (carries) { if (!run) return { error: 'You\u2019re not on a run.' }; packSettle(run); await runReady(run); if (!run.token) return { error: 'No signal to the camp right now. Try again in a minute.' }; }
   const go = (carries && run.q || Promise.resolve()).then(() => scavCall('/mill', { do: what, survivor: ACCT.me, key: ACCT.key, ...(carries ? { token: run.token } : {}), ...x })); if (carries) run.q = go.catch(() => {});
   let r; try { r = await go; } catch (err) { return { error: 'No signal to the camp right now. Try again in a minute.' }; }
   if (r.token && run && SCAV.run === run) { run.token = r.token; run.finds = (r.finds || []).map(q => [...q]); run.parts = [...(r.parts || [])]; scavHud(); } if (r.cleared) MB.v = r; return r;
