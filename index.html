@@ -2561,10 +2561,6 @@ function buildBG() {
   solid([780, 724, 62, 90]);
   // unlit high-mast lights
   for (const [lx, ly] of [[780, 312], [864, 500], [780, 712], [864, 860]]) { P(x, lx, ly - 22, '#5a5e62', 1, 22); P(x, lx - 3, ly - 24, '#3a3e42', 7, 2); P(x, lx - 2, ly - 23, '#6a6a5a', 5, 1); }
-  // tugboat at the south end of the quay
-  P(x, 886, 832, '#141414', 22, 30); P(x, 887, 834, '#a8302a', 20, 26); P(x, 887, 834, '#141414', 20, 2); P(x, 891, 840, '#e8e4da', 12, 10); P(x, 892, 842, '#1c2a34', 10, 2); P(x, 895, 836, '#2a2a2a', 4, 4); P(x, 886, 856, '#e8e4da', 22, 1);
-  for (let y = 836; y < 860; y += 4) { P(x, 885, y, '#1a1a1a', 1, 3); P(x, 908, y, '#1a1a1a', 1, 3); }
-  DRY.push([884, 830, 26, 34]);
   // cargo ship Mara (bow north): a long hull that narrows to a sharp bow, bays of containers stowed lengthwise and lashed down,
   // a forecastle with winches and anchor chain, the white accommodation block near the stern with bridge wings, lifeboats and a funnel
   const sx = 902, sy = 420, sw = 64, sh = 220, cx3 = sx + sw / 2;
@@ -4005,7 +4001,7 @@ function buildBG() {
     for (let y = y0 + 2; y < y1; y += 6) { P(x, X - 5, y, '#1a120c', 2, 2); P(x, X + 4, y, '#1a120c', 2, 2); }
     planks(X - 3, y0, 7, len + 3, true); P(x, X - 4, y0, '#4a3420', 1, len + 3); P(x, X + 4, y0, '#4a3420', 1, len + 3);
     planks(X - 11, y0 - 7, 23, 7, true); P(x, X - 12, y0 - 7, '#4a3420', 25, 1); P(x, X - 12, y0 - 7, '#4a3420', 1, 8); P(x, X + 12, y0 - 7, '#4a3420', 1, 8);
-    rod(X - 12, y0 - 4, -1); rod(X + 12, y0 - 5, 1); rod(X + 4, y0 + 14, 1);
+    if (X !== 930) rod(X - 12, y0 - 4, -1); rod(X + 12, y0 - 5, 1); rod(X + 4, y0 + 14, 1);
     P(x, X - 8, y0 - 5, '#6a4a2e', 6, 2); P(x, X + 3, y0 - 4, '#3f5a7a', 3, 3); P(x, X + 3, y0 - 4, '#d8d6cc', 3, 1); P(x, X - 1, y0 + 8, '#5a5a5a', 2, 2);
     for (let a = 0; a < 12; a++) { const an = a / 12 * 6.28; P(x, X - 5 + Math.round(Math.cos(an) * 2), y0 + 24 + Math.round(Math.sin(an) * 2), a % 3 ? '#e8e4da' : '#c03a2e'); }
     P(x, X + 6, y0 + 30, '#6a4a2e', 9, 4); P(x, X + 7, y0 + 31, '#3a2a1a', 7, 2); P(x, X + 5, y0 + 31, '#8a8e90', 1, 1);
@@ -4016,6 +4012,48 @@ function buildBG() {
     return y0;
   };
   pier(930, 62, true); pier(1094, 44, false);
+  // the red tugboat, tied up alongside Seaview pier: the boat to Millbrook. Bow north. Bulwarks round a planked deck, a white deckhouse with
+  // the wheelhouse up on it, a black funnel, tyres down both sides, a towing winch aft, and a plank across to the pier
+  const tugboat = (cx, y0) => {
+    const L = 53, hw = r => r < 19 ? 10 * Math.pow(1 - Math.pow((19 - r) / 19.6, 2), .62) : r > 41 ? 10 - Math.pow((r - 41) / 11, 2) * 3.4 : 10;
+    const Q = (X, Y, k, w = 1, h = 1) => P(x, cx + X, y0 + Y, k, w, h), row = r => Math.max(2, Math.round(hw(r)));
+    // on the water: her shadow, and the slop round the hull
+    for (let r = 2; r < L + 6; r++) { const w = row(Math.min(r, L - 1)); Q(w + 1, r, 'rgba(4,10,18,.45)', 3, 1); if (hash2(r, 1, 511) > .55) Q(-w - 2 - (hash2(r, 2, 511) * 2 | 0), r, 'rgba(190,226,230,.5)', 1, 1); if (hash2(r, 3, 511) > .7) Q(w + 3, r, 'rgba(190,226,230,.35)', 2, 1); }
+    // the stern, seen square on: red over black, and the rub rail
+    for (let k = 0; k < 5; k++) { const w = row(L - 1) - (k > 3 ? 1 : 0); Q(-w, L + k, k < 1 ? '#7e221e' : k < 3 ? '#8e2822' : '#121012', w * 2 + 1, 1); } Q(-row(L - 1), L + 3, '#d8d2c0', row(L - 1) * 2 + 1, 1);
+    // hull, bulwark and deck
+    for (let r = 0; r < L; r++) { const w = row(r), n = w * 2 + 1; Q(-w - 1, r, '#141113', n + 2, 1); Q(-w, r, '#b2332b', n, 1); Q(-w, r, '#d4503f', 1, 1); Q(w, r, '#7e221e', 1, 1);
+      if (r > 2 && r < L - 2) { const d = w - 2; Q(-d, r, '#4e1512', d * 2 + 1, 1); if (d > 1) { Q(-d + 1, r, '#8a6e4e', d * 2 - 1, 1); for (let X = -d + 1; X < d; X++) { if ((X + 40) % 3 === 0) Q(X, r, '#745a3e'); if (hash2(X, r, 512) > .93) Q(X, r, '#5e4830'); } } } }
+    Q(-2, 0, '#d4503f', 5, 1);
+    // the big rope fender on her nose, and the tyres
+    for (let X = -7; X <= 7; X++) { const r = [...Array(19).keys()].find(q => row(q) >= Math.abs(X)); Q(X, r - 2, X % 2 ? '#3a3430' : '#26221f', 1, 2); Q(X, r - 3, '#0e0c0c'); }
+    for (const r of [13, 21, 29, 37, 45]) for (const s of [-1, 1]) { const X = s * (row(r) + 1) - 1; Q(X, r, '#0c0c0e', 3, 5); Q(X, r, '#2e2e32', 3, 1); Q(X + 1, r + 1, '#4a4a4e', 1, 3); Q(X + 1, r + 2, '#0c0c0e'); }
+    // foredeck: the anchor winch, a pair of bitts, a hatch
+    Q(-2, 9, '#2a2e32', 5, 3); Q(-2, 9, '#6e747a', 5, 1); Q(-1, 10, '#a8864a', 3, 1); Q(0, 5, '#3a3e42', 1, 4); for (const X of [-6, 5]) { Q(X, 12, '#1a1a1c', 2, 3); Q(X, 12, '#5a5e62', 2, 1); }
+    // the deckhouse: a flat roof with a handrail, and its back wall with a door and two portholes
+    Q(-6, 38, 'rgba(0,0,0,.4)', 14, 2); Q(-6, 16, '#c2bdad', 13, 17); Q(6, 16, '#97917f', 1, 17); Q(-6, 16, '#d6d1c2', 13, 1); Q(-6, 24, '#d6d1c2', 1, 9); for (let i = 0; i < 9; i++) Q(-5 + hash2(i, 1, 513) * 11 | 0, 24 + hash2(i, 2, 513) * 8 | 0, '#a39c88');
+    Q(-6, 33, '#aca695', 13, 5); Q(-6, 33, '#8e2822', 13, 1); Q(6, 33, '#857f70', 1, 5); Q(-1, 34, '#5a3a24', 3, 4); Q(1, 36, '#c9a24a'); for (const X of [-4, 4]) { Q(X, 35, '#1c2a34', 2, 2); Q(X, 35, '#6a94a4'); } Q(-6, 36, '#a8683a', 1, 2); Q(3, 37, '#a8683a');
+    // the wheelhouse, up on top: red roof, glass all round
+    Q(-6, 24, 'rgba(0,0,0,.28)', 13, 2); Q(-5, 13, '#b2332b', 11, 7); Q(-5, 13, '#dc5a48', 11, 1); Q(-5, 13, '#c8463a', 1, 7); Q(-4, 12, '#b2332b', 9, 1); Q(-5, 19, '#dcd7c8', 11, 1);
+    Q(-5, 20, '#c8c3b3', 11, 4); for (const X of [-4, 0, 3]) { Q(X, 20, '#13202a', X ? 2 : 1, 2); } Q(-4, 20, '#13202a', 9, 2); for (const X of [-4, -1, 2]) Q(X, 20, '#7fb0c0'); Q(-2, 20, '#c8c3b3', 1, 2); Q(1, 20, '#c8c3b3', 1, 2);  Q(-5, 23, '#b4ae9e', 11, 1);
+    // on the roof: the mast with its lamps, the radar bar, a searchlight
+    Q(0, 5, '#e8e4d6', 1, 11); Q(0, 5, '#b4ae9e'); Q(-3, 9, '#c8c4b8', 7, 1); Q(-3, 10, '#d83a30'); Q(3, 10, '#3ab85a'); Q(0, 4, '#ffe6a0'); Q(-2, 12, '#3a3e42', 5, 1); Q(3, 15, '#3a3e42', 2, 2); Q(3, 15, '#ffe9b0');
+    // the funnel
+    Q(-2, 24, '#141113', 5, 2); Q(-1, 24, '#3a3436', 3, 1); Q(-2, 26, '#b2332b', 5, 2); Q(-2, 27, '#f0ece0', 5, 1); Q(-2, 28, '#1c1a1c', 5, 3); Q(-2, 26, '#dc5a48', 1, 1); Q(2, 26, '#0c0c0e', 1, 5); Q(-4, 29, '#d8642a', 1, 2);
+    // the towing winch, the hawser run aft to the bitts, a coil, a crate and two fuel cans
+    Q(-3, 40, '#23272b', 7, 4); Q(-3, 40, '#7a8086', 7, 1); Q(-2, 41, '#c8a868', 5, 2); Q(-2, 42, '#a08048', 5, 1); Q(0, 44, '#c8a868', 1, 4); Q(-3, 47, '#1a1a1c', 7, 2); Q(-3, 47, '#6e747a', 7, 1); Q(-3, 46, '#1a1a1c', 1, 3); Q(3, 46, '#1a1a1c', 1, 3);
+    Q(-7, 43, '#c8a868', 3, 3); Q(-6, 44, '#6a4e2e'); Q(4, 42, '#7a5a34', 4, 4); Q(4, 42, '#a87c4a', 4, 1); Q(4, 44, '#5a4024', 4, 1); Q(-7, 39, '#c03a2e', 2, 3); Q(-7, 39, '#1a1a1c', 1, 1);
+    // a ring buoy on the deckhouse, rust and scrapes down the bulwark
+    for (const [X, Y] of [[-9, 26], [-10, 34], [9, 19], [8, 48], [-8, 9], [10, 40]]) Q(X, Y, '#6e3a22', 1, 2);
+    // two lines ashore, and the plank
+    const line = (X0, Y0, X1, Y1) => { const n = Math.abs(X1 - X0); for (let i = 0; i <= n; i++) Q(X0 + i, Y0 + Math.round((Y1 - Y0) * i / n + Math.sin(i / n * 3.14) * 2), i % 2 ? '#d0bc8c' : '#a08c5e'); };
+    line(6, 13, 20, 15); line(8, 47, 20, 50);
+    Q(8, 29, 'rgba(4,10,18,.5)', 14, 2); Q(8, 25, '#9a7448', 15, 4); Q(8, 25, '#c89a62', 15, 1); Q(8, 28, '#5e4226', 15, 1); for (let X = 10; X < 22; X += 3) Q(X, 26, '#6e5030', 1, 2);
+    // a lamp on the pier at the foot of the plank, so you can find her at night
+    P(x, cx + 21, y0 + 17, '#3a2a1a', 1, 8); P(x, cx + 20, y0 + 14, '#2a2a2e', 3, 4); P(x, cx + 21, y0 + 15, '#ffd070', 1, 2); LIGHTS.push([cx + 21, y0 + 16, 24, .75, '255,205,130', 'steady']); LIGHTS.push([cx, y0 + 21, 9, .5, '255,215,150', 'steady']);
+    for (let r = 0; r < L + 4; r += 6) { const w = row(Math.min(r + 3, L - 1)) + 2; DRY.push([cx - w, y0 + r, w * 2 + 1, 6]); } DRY.push([cx + 10, y0 + 23, 12, 8]);
+  };
+  tugboat(904, 818);
   // pier west from the east shore, and one off the north beach by the airfield
   const pierW = (Y, len) => {
     const x1 = shoreX(Y), x0 = x1 - len;
@@ -8469,7 +8507,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 72, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 73, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
