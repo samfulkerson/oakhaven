@@ -100,16 +100,39 @@ const MODS = {                                      // what Hudson can build, an
   bow:        { name: 'Hunting bow',          parts: { 'Springs': 1, 'Insulated wire': 1, 'Duct tape': 1 }, on: 'build' },   // a new piece, not an upgrade
 };
 const CRAFTS_PER_DAY = 2;
+// ---- the boat to Millbrook (Day 49, Sam's idea): the red tugboat at Seaview pier needs parts and scrap before she'll run. What she needs is data.json's
+// "boat" list, so Sam can change it without touching this. While she's being fixed, boat parts turn up in searches (mostly where the list says to look).
+// They take a slot in your arms. Carry them, and any scrap, to the pier and load them aboard; parts that go home with you are walked down there for you.
+const BOAT_P = 1 / 7, BOAT_ELSE = 1 / 45, BOAT_PER_DAY = 7, BOAT_PER_RUN = 2;      // the chance at a place on the list, and anywhere else; boat parts a day for the whole camp, and a run
+const boatOf = game => game.boat && game.boat.status === 'open' && game.day >= (game.boat.from_day || 0) ? game.boat : null;
+async function boatLoad(env) { return { have: {}, by: {}, log: [], runs: {}, ...((await env.SCAV.get('boat', 'json')) || {}) }; }
+const boatLeft = (B, st, name) => { const q = B.needs.find(x => x.name === name); return q ? Math.max(0, q.n - (st.have[name] || 0)) : 0; };
+const boatDone = (B, st) => B.needs.every(q => (st.have[q.name] || 0) >= q.n);
+const boatToday = (st, day) => st.found && st.found.day === day ? st.found.n : 0;
+function boatPublic(game, st) { const B = game.boat; if (!B) return { boat: null };
+  return { boat: { status: B.status === 'done' || boatDone(B, st) ? 'done' : boatOf(game) ? 'open' : 'soon', needs: B.needs.map(q => ({ name: q.name, n: q.n, have: Math.min(q.n, st.have[q.name] || 0), at: q.at || [] })), by: st.by, log: st.log.slice(-12), done: st.done || null, day: game.day } }; }
+// put parts (names) and scrap aboard. Returns what went on, and the parts she already had enough of
+function boatPut(B, st, who, day, parts, scrap) {
+  const on = {}, spare = [];
+  for (const p of parts) if (boatLeft(B, st, p) > 0) { st.have[p] = (st.have[p] || 0) + 1; on[p] = (on[p] || 0) + 1; } else spare.push(p);
+  const sc = Math.min(scrap, boatLeft(B, st, 'Scrap')); if (sc) { st.have.Scrap = (st.have.Scrap || 0) + sc; on.Scrap = sc; }
+  const n = Object.values(on).reduce((a, v) => a + v, 0);
+  if (n) { const b = st.by[who] || (st.by[who] = {}); for (const [k, v] of Object.entries(on)) b[k] = (b[k] || 0) + v;
+    st.log.push({ day, who, on, at: Date.now() }); if (st.log.length > 400) st.log.shift();
+    const np = parts.length - spare.length; if (np) st.found = { day, n: boatToday(st, day) + np };
+    if (!st.done && boatDone(B, st)) st.done = { day, by: who, at: Date.now() }; }
+  return { on, spare, scrap: sc };
+}
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 57;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 58;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
 // ---- the camp's books: today's hauls, trades, Hudson's orders, looks and infestations. Cloudflare's KV can show an old copy for
 // up to a minute, so two people handing something in close together could wipe each other out. These live in one Room (named 'book')
 // that always has the latest, and anything that changes them goes through it one at a time. KV keeps a spare copy.
-const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$)/, BOOK_POST = /^\/(finish|craft|look|candle|wear|swap\/[a-z]+)$/;
+const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$|boat$)/, BOOK_POST = /^\/(finish|boat|craft|look|candle|wear|swap\/[a-z]+)$/;
 const bookRoom = env => env.ROOM.get(env.ROOM.idFromName('book'));
 function booked(env) {
   const ask = async o => { const r = await bookRoom(env).fetch('https://room/book', { method: 'POST', headers: { 'X-Book': 'kv' }, body: JSON.stringify(o) }); if (r.status !== 200) throw new Error('book'); return r.json(); };
@@ -168,6 +191,7 @@ const worker = {
       if (req.method === 'GET' && path === '/crafts') return json(await craftsGet(env, game));
       if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
+      if (req.method === 'GET' && path === '/boat') return json(boatPublic(game, await boatLoad(env)));   // how far along the tugboat is (the page and the nightly read this)
       if (req.method === 'GET' && path === '/candles') return json({ candles: JSON.parse(await env.SCAV.get('candles') || '{}') });   // who lit one, at whose grave
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
@@ -248,6 +272,15 @@ const worker = {
         const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
         let part = null;                                        // a part for Hudson's workbench: takes a slot in your arms like any find
         if (!fish && (run.pt || []).length < PARTS_PER_RUN && (t.parts || 0) < PARTS_PER_DAY && Math.random() < PART_P) { part = partPick(dest); (run.pt = run.pt || []).push(part); }
+        let bpart = null;                                       // something for the tugboat: only what she still needs, counting what's in your arms
+        if (!fish && !part && boatOf(game) && (run.bp || []).length < BOAT_PER_RUN) {
+          const B = boatOf(game), st = await boatLoad(env);
+          if (boatToday(st, game.day) < BOAT_PER_DAY) {
+            const want = B.needs.filter(q => q.name !== 'Scrap' && boatLeft(B, st, q.name) > (run.bp || []).filter(x => x === q.name).length), here = want.filter(q => (q.at || []).includes(dest));
+            const pool = here.length && Math.random() < BOAT_P ? here : want.length && Math.random() < BOAT_ELSE ? want : null;
+            if (pool) { let x = Math.random() * pool.reduce((a, q) => a + boatLeft(B, st, q.name), 0), q = pool[0]; for (q of pool) if ((x -= boatLeft(B, st, q.name)) < 0) break; bpart = q.name; (run.bp = run.bp || []).push(bpart); }
+          }
+        }
         let inf = null;
         if (!fish) {                                            // walked into an infestation: the pile they've been guarding pays double, if you get it home
           const st = await infest(env, game), site = st.sites.find(x => x.p === dest);
@@ -258,7 +291,7 @@ const worker = {
           }
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
-        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, fish: catchOf, infest: inf, daily: dl, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
       if (path === '/land' && body.hunt) {                       // the animal is down and dressed: it comes home with you
         if (!run.ph || (run.hk || 0) >= HUNT_BAG) return json({ token: body.token });
@@ -275,6 +308,22 @@ const worker = {
         const dl = species ? await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':fish' + run.fw.length, pr: 1, ev: { fish: [[species, lb]], nfish: nightNow(game.tz) ? 1 : 0 } }) : null;
         return json({ daily: dl, landed: true, token: await sign(key, run) });
       }
+      if (path === '/boat') {                                    // on the pier, loading her up: boat parts, and as much of your scrap as she still needs
+        if (run.x) return json({ error: "This trip isn't one of your counted runs, so it can't go aboard." }, 400);
+        const B = boatOf(game), st = await boatLoad(env); if (!B || st.done) return json({ error: 'She has everything she needs.', ...boatPublic(game, st) }, 400);
+        if ((run.dn || 0) !== (st.runs[run.id] || 0)) return json({ error: 'already loaded' }, 400);      // each copy of the haul goes aboard once
+        const scrap = run.f.filter(x => x[0] === 'Scrap').reduce((a, x) => a + x[1], 0); if (!(run.bp || []).length && !scrap) return json({ error: "You're not carrying anything she needs." }, 400);
+        const t = await tally(env, game.day); t.charged = t.charged || [];
+        if (!t.charged.includes(run.id)) {                      // going aboard with something counts as one of the day's runs, whether or not you make it home
+          if ((t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return json({ error: 'No counted runs left today.' }, 400);
+          t.per[run.w] = (t.per[run.w] || 0) + 1; t.charged.push(run.id); await env.SCAV.put('day:' + game.day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
+        }
+        const r = boatPut(B, st, run.w, game.day, run.bp || [], scrap);
+        run.f = run.f.filter(x => x[0] !== 'Scrap'); if (scrap > r.scrap) run.f.push(['Scrap', scrap - r.scrap]);
+        run.bp = []; run.dn = (run.dn || 0) + 1; st.runs[run.id] = run.dn; const ids = Object.keys(st.runs); if (ids.length > 300) delete st.runs[ids[0]];
+        await env.SCAV.put('boat', JSON.stringify(st));
+        return json({ loaded: r.on, spare: r.spare, scrapLeft: scrap - r.scrap, token: await sign(key, run), runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]), ...boatPublic(game, st) });
+      }
       if (path === '/finish') {
         if (Date.now() - run.t0 < MIN_RUN_MS) return json({ error: 'too quick' }, 400);
         if (run.x || body.only) {                               // explored after the day's runs were used up, or came home empty-handed: nothing to bank, but the places and the fish count for the challenges
@@ -283,7 +332,9 @@ const worker = {
         }
         const day = game.day, t = await tally(env, day);
         if (t.done.includes(run.id)) return json({ error: 'already counted' }, 400);
-        if ((t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', credited: {} });
+        const charged = (t.charged || []).includes(run.id), Bo = boatOf(game), bst = Bo || charged ? await boatLoad(env) : null; let aboard = null;
+        if (bst && (run.dn || 0) !== (bst.runs[run.id] || 0)) { run.f = run.f.filter(x => x[0] !== 'Scrap'); run.bp = []; }      // an old copy of a haul that's already on the boat
+        if (!charged && (t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', credited: {} });
         const credited = {}, cached = {}, cap = capOf(game);
         t.cache = t.cache || {};
         for (const [item, amt] of run.f) {                    // everything counts: the stockpile takes the day's amount, the rest goes to the Cache
@@ -294,17 +345,18 @@ const worker = {
         t.picked = t.picked || {};
         for (const sp of run.s) t.picked[sp] = (t.picked[sp] || 0) + 1;     // the spots this run searched are that much more picked over
         t.t0 = t.t0 || Date.now();
-        t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
+        if (!charged) t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
         const gear = (run.g || []).filter(g => g.kind === 'pack' ? (t.packs || 0) < PACK_PER_DAY + 1 : (t.gear || 0) < RARE_PER_DAY + 1);
         for (const g of gear) if (g.kind === 'pack') t.packs = (t.packs || 0) + 1; else t.gear = (t.gear || 0) + 1;
         const parts = (run.pt || []).slice(0, Math.max(0, PARTS_PER_DAY + 2 - (t.parts || 0))); t.parts = (t.parts || 0) + parts.length;
+        if (Bo && !bst.done && (run.bp || []).length) { aboard = boatPut(Bo, bst, run.w, day, run.bp, 0).on; await env.SCAV.put('boat', JSON.stringify(bst)); }      // brought home: somebody walks them down to the pier
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
         t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}), ...((run.gw || []).length ? { game: run.gw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
         const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, rid: run.id, ev: { runs: 1, at: run.s.map(x => x.replace(/^p:/, '')), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
-        return json({ daily: dl, counted: true, credited, cached, bonus: 0, gear, note, parts, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
+        return json({ daily: dl, counted: true, credited, cached, bonus: 0, gear, note, parts, aboard, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
@@ -382,7 +434,7 @@ async function gameData(env) {
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
-    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), at: Date.now() };
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, at: Date.now() };
   return GAME;
 }
 // ---- carrying something out of your footlocker counts right away: a 'use' in today's list moves it on everything the server checks (and on
