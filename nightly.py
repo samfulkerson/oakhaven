@@ -1196,6 +1196,30 @@ def part_in(data, who, name, notes):
         return "bin"
     p[name] = p.get(name, 0) + 1
     return "pouch"
+def boat_settle(data, notes, day):
+    """The tugboat to Millbrook (data.json "boat"): copy how far along she is from the server, and tell the report what went aboard today."""
+    b = data.get("boat")
+    if not b or b.get("status") != "open" or day < b.get("from_day", 0): return
+    try:
+        import requests
+        j = (requests.get(f"{SCAV_API}/boat", timeout=20).json() or {}).get("boat") or {}
+    except Exception as e:
+        log(f"!! tugboat unavailable: {e}"); return
+    have = {q["name"]: int(q.get("have") or 0) for q in j.get("needs") or []}
+    if not have: return
+    old = b.get("have") or {}
+    new = {k: v - int(old.get(k, 0)) for k, v in have.items() if v > int(old.get(k, 0))}
+    b["have"], b["by"] = have, j.get("by") or {}
+    left = [f"{q['name'].lower()} {have.get(q['name'], 0)}/{q['n']}" for q in b["needs"] if have.get(q["name"], 0) < q["n"]]
+    who = sorted({x["who"] for x in j.get("log") or [] if x.get("day") == day})
+    if j.get("status") == "done" or not left:
+        b["status"], b["done_day"] = "done", day
+        last = (j.get("done") or {}).get("by")
+        notes.append("THE TUGBOAT RUNS. Every part is aboard and the engine turned over" + (f"; {last} brought the last of it" if last else "") + ". The crossing to Millbrook can open.")
+        top = sorted(b["by"].items(), key=lambda kv: -sum(v / 5 if k == "Scrap" else v for k, v in kv[1].items()))[:5]
+        if top: notes.append("Who fixed the tugboat: " + ", ".join(n for n, _ in top) + (" and others" if len(b["by"]) > 5 else "") + ".")
+        return
+    notes.append("Tugboat: " + (("aboard today: " + ", ".join(f"{n} {k.lower()}" for k, n in new.items()) + (f" (from {', '.join(who)})" if who else "")) if new else "nothing went aboard today") + ". Still needed: " + ", ".join(left) + ".")
 def crafts_settle(data, notes, day):
     """Orders placed at the workbench today: Hudson builds them tonight, if the parts and the weapon are still there."""
     try:
@@ -1637,6 +1661,7 @@ def keep_stockpile(data, outings, rng, new_day):
                 notes.append(f"Found note: {r.get('who')} found {n.get('what')} at {POI_NAMES.get(n.get('dest'), n.get('dest'))} while scavenging, from {n.get('by')}. It's on the Found Notes page.")
     parts_banked(data, runs, notes)              # parts for Hudson's workbench
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
+    boat_settle(data, notes, new_day - 1)        # the tugboat to Millbrook
     crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
     streaks_settle(data, notes, new_day - 1, add)   # the day's kill streaks: a shoutout, and scrap for the big ones
     looks_sync(data)                             # the camp mirror

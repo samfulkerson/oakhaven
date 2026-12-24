@@ -8478,5 +8478,90 @@
    "rounds": true,
    "why": "Stuck in the fence corner on the way home and lost the haul: a deer, two turkeys, batteries, loot and rounds."
   }
- ]
+ ],
+ "boat": {
+  "id": "tugboat",
+  "name": "Fix the tugboat",
+  "from_day": 50,
+  "status": "open",
+  "goal": "Get the red tugboat at Seaview pier running, so we can cross the bay to Millbrook.",
+  "needs": [
+   {
+    "name": "Scrap",
+    "n": 40
+   },
+   {
+    "name": "Propeller",
+    "n": 1,
+    "at": [
+     "harbor",
+     "storage",
+     "freight"
+    ]
+   },
+   {
+    "name": "Fuel pump",
+    "n": 1,
+    "at": [
+     "gas",
+     "hangar",
+     "airfreight"
+    ]
+   },
+   {
+    "name": "Marine battery",
+    "n": 2,
+    "at": [
+     "harbor",
+     "firestation",
+     "hangar"
+    ]
+   },
+   {
+    "name": "Drive belt",
+    "n": 3,
+    "at": [
+     "hardware",
+     "maple",
+     "showbarn"
+    ]
+   },
+   {
+    "name": "Coil of rope",
+    "n": 4,
+    "at": [
+     "fair",
+     "firestation",
+     "ranger"
+    ]
+   },
+   {
+    "name": "Hull sealant",
+    "n": 4,
+    "at": [
+     "hardware",
+     "storage",
+     "greenhouse"
+    ]
+   },
+   {
+    "name": "Can of diesel",
+    "n": 6,
+    "at": [
+     "gas",
+     "farm",
+     "freight",
+     "checkpoint"
+    ]
+   },
+   {
+    "name": "Chart of the bay",
+    "n": 1,
+    "at": [
+     "harbor",
+     "surplus"
+    ]
+   }
+  ]
+ }
 }
