@@ -60,6 +60,8 @@ const INSIDE = { hospital: { desk: ['bags'], vend: ['shelf'], crash: ['hosp'], e
   boil: ['in_scrap'], bench: ['in_scrap'], tools: ['in_scrap'], lab: ['hosp'], wash: ['bags'], store: ['shelf'] },
   police: { frontd: ['cop'], cool: ['in_cooler'], desk1: ['cop'], desk2: ['cop'], card: ['bags'], files: ['in_scrap'], cell1: ['bags'], cell3: ['bags'], disp: ['cop'], lk1: ['cop'], lk2: ['cop'],
   ev1: ['in_evidence'], ev2: ['in_evidence'], ev3: ['in_evidence'], prop1: ['in_scrap'], prop2: ['in_scrap'], range: ['cop'], arm1: ['in_armory', 1], arm2: ['in_riot', 1] } };
+// a key found today opens that building's locked door for that person until the nightly, on any trip
+const keysOf = async (env, day, who) => { try { return JSON.parse(await env.SCAV.get(`keys:${day}:${who}`)) || []; } catch (e) { return []; } };
 const PICK_INSIDE = 5;                // a cabinet is a lot smaller than a building: picked clean sooner
 const placeOf = spot => spot.replace(/^p:/, '').replace(/^i:([a-z]+):.*/, '$1');      // the building a spot is in, for challenges, notes, parts and infestations
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
@@ -149,7 +151,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 63;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 64;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -248,10 +250,10 @@ const worker = {
         if (lv == null) return json({ counted: false, why: 'nolink' });
         { const l = await verify(key, body.key); if (!l || l.k !== 'l' || l.n !== who || l.v !== +lv) return json({ counted: false, why: 'owned' }); }
         const t = await tally(env, game.day);
-        if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0,      // out of counted runs: they can still explore, and it still counts toward today's challenges (x: nothing gets banked)
+        if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0, keys: await keysOf(env, game.day, who),      // out of counted runs: they can still explore, and it still counts toward today's challenges (x: nothing gets banked)
           token: await sign(key, { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], x: 1, id: crypto.randomUUID().slice(0, 8) }) });
-        const run = { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], id: crypto.randomUUID().slice(0, 8) };
-        return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0), full: false });
+        const keys = await keysOf(env, game.day, who), run = { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], id: crypto.randomUUID().slice(0, 8) };
+        return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0), full: false, keys });
       }
       const run = await verify(key, body.token);
       if (!run || Date.now() - run.t0 > RUN_TTL_MS) return json({ error: 'run expired' }, 400);
@@ -271,7 +273,7 @@ const worker = {
           return json({ game: g, token: await sign(key, run) });
         }
         const spot = String(body.spot || '').slice(0, 40), mill = /^m:/.test(spot) ? MILL[spot.slice(2)] : null, inq = /^i:([a-z]+):([a-z0-9]+)$/.exec(spot), inside = inq && Object.hasOwn(INSIDE, inq[1]) && Object.hasOwn(INSIDE[inq[1]], inq[2]) ? INSIDE[inq[1]][inq[2]] : null, kind = mill ? mill[0] : inside ? inside[0] : LOOT[body.kind] && !/^(mb|in)_/.test(body.kind) ? body.kind : 'crate';
-        if (/^i:/.test(spot) && !inside) return json({ error: 'bad spot' }, 400); if (inside && inside[1] && !(run.kc || []).includes(inq[1])) return json({ error: 'locked' }, 400);
+        if (/^i:/.test(spot) && !inside) return json({ error: 'bad spot' }, 400); if (inside && inside[1] && !(run.kc || []).includes(inq[1]) && (await keysOf(env, game.day, run.w)).includes(inq[1])) (run.kc = run.kc || []).push(inq[1]); if (inside && inside[1] && !(run.kc || []).includes(inq[1])) return json({ error: 'locked' }, 400);
         if (/^m:/.test(spot)) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!mill || !M || !(M.open || tester) || (mill[1] && !(await millCleared(env, game)).includes(spot.slice(2)))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
@@ -279,7 +281,7 @@ const worker = {
         if (fish && ((run.fc || 0) >= FISH_CASTS || (run.fk || 0) >= STRINGER)) return json({ full: true, why: (run.fk || 0) >= STRINGER ? 'stringer' : 'casts', token: body.token });
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
-        const card = inside && inq[2] === 'card' ? 1 : 0; if (card) (run.kc = run.kc || []).push(inq[1]);
+        const card = inside && inq[2] === 'card' ? 1 : 0; if (card) { if (!(run.kc || []).includes(inq[1])) (run.kc = run.kc || []).push(inq[1]); const had = await keysOf(env, game.day, run.w); if (!had.includes(inq[1])) await env.SCAV.put(`keys:${game.day}:${run.w}`, JSON.stringify([...had, inq[1]]), { expirationTtl: 60 * 60 * 48 }); }
         run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
         const dl = fish ? null : await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':' + spot, pr: 1, ev: { at: [placeOf(spot)] } });   // today's challenges: a search counts the moment it's done
         const picked = fish ? 0 : Math.min(1, ((t.picked || {})[spot] || 0) / (inside ? PICK_INSIDE : PICK_CLEAN));   // how picked over this spot is today
@@ -321,6 +323,11 @@ const worker = {
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
         return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+      }
+      if (path === '/putdown') {                                 // a full pack: something stays behind. Asking twice does no harm
+        if (body.part) { for (const l of [run.pt, run.bp]) { const i = (l || []).indexOf(String(body.part)); if (i >= 0) { l.splice(i, 1); break; } } }
+        else { const i = run.f.findLastIndex(x => x[0] === body.item && x[1] === +body.amt); if (i >= 0) run.f.splice(i, 1); }
+        return json({ ok: true, token: await sign(key, run) });
       }
       if (path === '/land' && body.hunt) {                       // the animal is down and dressed: it comes home with you
         if (!run.ph || (run.hk || 0) >= HUNT_BAG) return json({ token: body.token });
