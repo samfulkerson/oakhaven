@@ -280,6 +280,19 @@ Rules: start a caption on the word (`s(i)`), end it at the end of that thought (
 
 ---
 
+### Scenes the recording can't stage: draw them ON the map (Sam, Day 48)
+
+A room, a fish on the line, a hand of cards, someone at a grave: these must look **exactly like the Oakhaven map**. Never paint a separate set with its own canvas, scale, props or lighting (Day 47's hospital and Day 48's gun shop, card table, grave and pier were done that way, and Sam doesn't want it again).
+
+1. **If the place is on the map, film the place.** The card table (`CARDS_AT`), Elder's grave (`GRAVES.Elder`), every pier (`FISH_SPOTS`), the camp yard: zoom the episode camera in (60-92 wide) and put people there.
+2. **If it's inside a building, take the roof off that building on the map**, the way the laundromat does. The street and its neighbours stay in shot.
+3. **Use `studio/on_map.js`** (put it in front of the day's own script and pass both with `--inject`): `ONMAP.room`, `ONMAP.cast`, `ONMAP.fish`, `ONMAP.light`. It draws with the game's own `P(f, ...)`, `drawSprite` and fishing code in map coordinates, so the game's light, grain and water apply to it.
+4. **Props keep the map's size**: a person is 11 px tall, a table 19 wide, a crate 6-7. Copy colours from the game's own drawings. Never enlarge a prop because the shot is about it: zoom the camera.
+5. **Light it with `ONMAP.light`** at hour 19.2, strength .5-.6 over pale things like the grave (1 burns them out). Lights hardly show before dark, and the churchyard is in the church's shadow all afternoon.
+6. **Compare before rendering:** put the still next to an ordinary map shot from the same Reel. If you can tell which one was built by hand, redo it.
+
+---
+
 ## 8. Test stills before the full render
 
 The full render is long; a mistake found afterwards costs the whole render. Always:
