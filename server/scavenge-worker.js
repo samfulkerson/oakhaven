@@ -45,6 +45,7 @@ const LOOT = {
   in_guard: [['none', 0, 0, 4], ['Medicine', 1, 3, 56], ['Ammo', 3, 6, 40]],
   in_armory: [['none', 0, 0, 4], ['Ammo', 4, 8, 80], ['Scrap', 1, 2, 16]],
   in_riot: [['none', 0, 0, 4], ['Ammo', 3, 6, 66], ['Scrap', 1, 2, 30]],
+  in_lost: [['none', 0, 0, 4], ['Food', 1, 3, 32], ['Water', 1, 3, 26], ['Medicine', 1, 2, 24], ['Scrap', 2, 3, 14]],
   in_cooler: [['none', 0, 0, 10], ['Water', 1, 3, 90]],
   in_evidence: [['none', 0, 0, 25], ['Food', 1, 2, 30], ['Scrap', 1, 2, 25], ['Ammo', 1, 3, 10], ['Medicine', 1, 1, 10]],
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
@@ -59,7 +60,9 @@ const INSIDE = { hospital: { desk: ['bags'], vend: ['shelf'], crash: ['hosp'], e
   bed1: ['bags'], bed2: ['bags'], bed3: ['bags'], card: ['bags'], surg: ['hosp'], p201: ['bags'], p202: ['bags'], linen: ['in_scrap'], vault1: ['in_vault', 1], vault2: ['in_guard', 1],
   boil: ['in_scrap'], bench: ['in_scrap'], tools: ['in_scrap'], lab: ['hosp'], wash: ['bags'], store: ['shelf'] },
   police: { frontd: ['cop'], cool: ['in_cooler'], desk1: ['cop'], desk2: ['cop'], card: ['bags'], files: ['in_scrap'], cell1: ['bags'], cell3: ['bags'], disp: ['cop'], lk1: ['cop'], lk2: ['cop'],
-  ev1: ['in_evidence'], ev2: ['in_evidence'], ev3: ['in_evidence'], prop1: ['in_scrap'], prop2: ['in_scrap'], range: ['cop'], arm1: ['in_armory', 1], arm2: ['in_riot', 1] } };
+  ev1: ['in_evidence'], ev2: ['in_evidence'], ev3: ['in_evidence'], prop1: ['in_scrap'], prop2: ['in_scrap'], range: ['cop'], arm1: ['in_armory', 1], arm2: ['in_riot', 1] },
+  terminal: { chk1: ['bags'], chk2: ['bags'], belt1: ['bags'], belt2: ['bags'], xray: ['in_scrap'], tray: ['in_scrap'], cafe: ['shelf'], vend: ['shelf'], lost1: ['in_lost', 1], lost2: ['in_lost', 1],
+  card: ['bags'], seat1: ['bags'], seat2: ['bags'], duty1: ['shelf'], duty2: ['shelf'], crew: ['bags'], cart: ['in_cooler'] } };
 // a key found today opens that building's locked door for that person until the nightly, on any trip
 const keysOf = async (env, day, who) => { try { return JSON.parse(await env.SCAV.get(`keys:${day}:${who}`)) || []; } catch (e) { return []; } };
 const PICK_INSIDE = 5;                // a cabinet is a lot smaller than a building: picked clean sooner
@@ -70,7 +73,7 @@ const RARE_P = 0.025, RARE_PER_DAY = 2;
 // you only ever find one bigger than the one you've got, so nobody walks home with a pack they can't use
 const PACKS = [[{ kind: 'pack', name: 'Daypack', icon: 'pack', carry: 4 }, 60], [{ kind: 'pack', name: 'Hiking pack', icon: 'pack', carry: 5 }, 30],
                [{ kind: 'pack', name: 'Military rucksack', icon: 'pack', carry: 6 }, 10]];
-const PACK_P = 0.04, PACK_PER_DAY = 4, PACK_AT = { 'p:terminal': 3 };      // PACK_AT: luckier places (abandoned luggage). The camp's daily limit still holds
+const PACK_P = 0.04, PACK_PER_DAY = 4, PACK_AT = { 'p:terminal': 3, 'i:terminal': 3 };      // PACK_AT: luckier places (abandoned luggage). The camp's daily limit still holds
 const PACK_CARRY = Object.fromEntries(PACKS.map(([g]) => [g.name, g.carry]));
 // footlockers and swaps: spare gear lives in a footlocker on the survivor's card; players trade it between themselves.
 // Deals agreed during a day go through at that night's nightly (it reads GET /swaps), so every trade is part of the story.
@@ -151,7 +154,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 64;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 65;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -296,7 +299,7 @@ const worker = {
         if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
         let gear = null, note = null;
         if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: placeOf(spot) }; run.g.push(gear); }
-        else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P * (PACK_AT[spot] || 1)) {
+        else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P * (PACK_AT[spot] || PACK_AT[spot.replace(/^(i:[a-z]+):.*/, '$1')] || 1)) {
           const have = geared(game, await usesToday(env, game)).packs[run.w] || 3, bigger = PACKS.filter(([g]) => g.carry > have);
           if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: placeOf(spot) }; run.g.push(gear); }
         }
