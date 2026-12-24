@@ -1160,6 +1160,7 @@ def gear_in(data, who, g, notes):
         stow(data, who, cur, notes); return "carried"
     return stow(data, who, g, notes)
 LOOK_KEYS = ("skin", "hair", "jacket", "pants", "long", "bun", "buzz", "hat", "hatc", "glasses", "custom", "jobfit")
+FIT_KEYS = ("xh", "xf", "xo")      # bought from the lost-and-found with laundry tokens: hat, face, outfit
 def looks_sync(data):
     """The camp mirror: copy what each survivor picked for their look into their card, so Reels and cards match the live map."""
     try:
@@ -1170,8 +1171,9 @@ def looks_sync(data):
     for s in data.get("survivors", []):
         pick = looks.get(s["name"])
         if not pick: continue
-        lk = {k: v for k, v in (s.get("look") or {}).items() if k not in LOOK_KEYS}   # keep Sam's hand-set touches (a beard, a hat on an NPC)
-        lk.update({k: v for k, v in pick.items() if k in LOOK_KEYS})
+        dressed = bool(pick.get("custom"))                    # they've used the mirror; someone who's only bought a hat keeps the rest of their look
+        lk = {k: v for k, v in (s.get("look") or {}).items() if k not in FIT_KEYS and not (dressed and k in LOOK_KEYS)}   # keep Sam's hand-set touches (a beard, a hat on an NPC)
+        lk.update({k: v for k, v in pick.items() if (dressed and k in LOOK_KEYS) or (k in FIT_KEYS and v)})
         s["look"] = lk
 # ---- the Weaponsmith (Day 44, Hudson's idea): parts from runs go in each survivor's parts pouch; orders placed at the yard
 # workbench are built overnight by Hudson and go on the weapon for good (g["mods"]). Same list as the scavenging server's MODS.
