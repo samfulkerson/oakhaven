@@ -43,6 +43,10 @@ const LOOT = {
   in_scrap: [['none', 0, 0, 20], ['Scrap', 1, 2, 60], ['Water', 1, 1, 10], ['Ammo', 1, 3, 10]],
   in_vault: [['none', 0, 0, 4], ['Medicine', 2, 3, 80], ['Water', 1, 2, 16]],
   in_guard: [['none', 0, 0, 4], ['Medicine', 1, 3, 56], ['Ammo', 3, 6, 40]],
+  in_armory: [['none', 0, 0, 4], ['Ammo', 4, 8, 80], ['Scrap', 1, 2, 16]],
+  in_riot: [['none', 0, 0, 4], ['Ammo', 3, 6, 66], ['Scrap', 1, 2, 30]],
+  in_cooler: [['none', 0, 0, 10], ['Water', 1, 3, 90]],
+  in_evidence: [['none', 0, 0, 25], ['Food', 1, 2, 30], ['Scrap', 1, 2, 25], ['Ammo', 1, 3, 10], ['Medicine', 1, 1, 10]],
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
   fish_bay:  [['none', 0, 0, 15], ['Food', 1, 1, 40], ['Food', 2, 2, 30], ['Food', 3, 3, 12], ['Ammo', 2, 4, 3]],
   fish_pond: [['none', 0, 0, 8], ['Food', 1, 1, 45], ['Food', 2, 2, 33], ['Food', 3, 3, 14]],
@@ -53,7 +57,9 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = { hospital: { desk: ['bags'], vend: ['shelf'], crash: ['hosp'], er: ['hosp'], pharm1: ['hosp'], pharm2: ['hosp'], fridge: ['med'], lock: ['cop'], serve: ['shelf'], cool: ['shelf'], xray: ['in_scrap'],
   bed1: ['bags'], bed2: ['bags'], bed3: ['bags'], card: ['bags'], surg: ['hosp'], p201: ['bags'], p202: ['bags'], linen: ['in_scrap'], vault1: ['in_vault', 1], vault2: ['in_guard', 1],
-  boil: ['in_scrap'], bench: ['in_scrap'], tools: ['in_scrap'], lab: ['hosp'], wash: ['bags'], store: ['shelf'] } };
+  boil: ['in_scrap'], bench: ['in_scrap'], tools: ['in_scrap'], lab: ['hosp'], wash: ['bags'], store: ['shelf'] },
+  police: { frontd: ['cop'], cool: ['in_cooler'], desk1: ['cop'], desk2: ['cop'], card: ['bags'], files: ['in_scrap'], cell1: ['bags'], cell3: ['bags'], disp: ['cop'], lk1: ['cop'], lk2: ['cop'],
+  ev1: ['in_evidence'], ev2: ['in_evidence'], ev3: ['in_evidence'], prop1: ['in_scrap'], prop2: ['in_scrap'], range: ['cop'], arm1: ['in_armory', 1], arm2: ['in_riot', 1] } };
 const PICK_INSIDE = 5;                // a cabinet is a lot smaller than a building: picked clean sooner
 const placeOf = spot => spot.replace(/^p:/, '').replace(/^i:([a-z]+):.*/, '$1');      // the building a spot is in, for challenges, notes, parts and infestations
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
@@ -143,7 +149,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 62;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 63;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
