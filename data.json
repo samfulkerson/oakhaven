@@ -597,7 +597,8 @@
    },
    "parts": {
     "Duct tape": 1,
-    "Insulated wire": 1
+    "Insulated wire": 1,
+    "Batteries": 1
    },
    "badges": {
     "slayer": 47,
@@ -8386,11 +8387,11 @@
   }
  ],
  "cache": {
-  "Food": 551,
-  "Water": 81,
+  "Food": 559,
+  "Water": 83,
   "Medicine": 14,
-  "Ammo": 91,
-  "Scrap": 23
+  "Ammo": 94,
+  "Scrap": 25
  },
  "surplus": [
   {
@@ -8469,5 +8470,13 @@
     "line": "Francis: Found 1 jars of peanut butter in a back room. Heading home."
    }
   ]
- }
+ },
+ "makegood": [
+  {
+   "who": "Javier",
+   "day": 48,
+   "rounds": true,
+   "why": "Stuck in the fence corner on the way home and lost the haul: a deer and other game, batteries, loot and rounds."
+  }
+ ]
 }
