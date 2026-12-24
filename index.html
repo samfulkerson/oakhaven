@@ -1043,6 +1043,10 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · The pond woods, too</h4>
+                    <p class="hand">The woods in the south-east corner got the same treatment as the west side.</p>
+                    <ul><li>Trails run from the street, along the highway, over the tracks and all the way round the fishing pond. Tall grass hides you there as well.</li>
+                    <li>Somebody built a treehouse in the big oak by the south-east edge.</li></ul>
                     <h4>Day 47 · The west woods are a real forest</h4>
                     <p class="hand">No more walking over the treetops. The trees stand up now, and you walk between them.</p>
                     <ul><li><b>Trails.</b> Dirt paths join the ranger station, the campground, the creek, the cabin and the street. Off the trail you move slower, and running snaps twigs: the dead hear it.</li>
@@ -1781,8 +1785,10 @@ function at(x, ox, oy, fn) { x.save(); x.translate(ox, oy); AT = [ox, oy]; fn();
 // covers whoever you're playing goes see-through. FW x FH is the forest; FMASK says what's underfoot: 0 the forest floor, 1 a trail or
 // a clearing (easy going), 2 brush (slow, but crouch in it and the dead lose you).
 const FW = 206, FH = 1024, FMASK = new Uint8Array(FW * FH), FOBJ = [], FGRID = new Map();
-const inForest = (x, y) => x >= 0 && x < FW && y >= 0 && y < FH;
-const footing = (x, y) => inForest(x, y) ? FMASK[(y | 0) * FW + (x | 0)] : 1;
+const F_WEST = { x0: 0, y0: 0, w: FW, h: FH, m: FMASK }, F_POND = { x0: 1288, y0: 1056, w: 312, h: 144, m: new Uint8Array(312 * 144) };      // the west woods, and the woods round the pond in the south-east
+const forestAt = (x, y) => x < FW ? x >= 0 && y >= 0 && y < FH ? F_WEST : null : x >= 1288 && x < 1600 && y >= 1056 && y < 1200 ? F_POND : null, inForest = (x, y) => !!forestAt(x, y);
+const footing = (x, y) => { const R = forestAt(x, y); return R ? R.m[((y | 0) - R.y0) * R.w + (x | 0) - R.x0] : 1; };
+const footSet = (R, x, y, v) => { x |= 0; y |= 0; if (x >= R.x0 && y >= R.y0 && x < R.x0 + R.w && y < R.y0 + R.h) R.m[(y - R.y0) * R.w + x - R.x0] = v; };
 const F_TRAILS = [                                    // [half width, points...], smoothed into curves
   [3.4, [[104, 440], [108, 470], [92, 505], [70, 535], [86, 570], [80, 612]]],                      // the gravel road down to the campground
   [3.2, [[110, 636], [130, 614], [153, 600], [176, 590], [206, 594]]],                                // over the footbridge and out to the street
@@ -1794,54 +1800,65 @@ const F_TRAILS = [                                    // [half width, points...]
   [2.6, [[58, 206], [96, 190], [140, 196], [176, 170], [206, 176]]],
   [2.6, [[70, 535], [36, 528], [18, 560], [30, 596]]]];
 const F_CLEAR = [[74, 262, 22, 15], [62, 112, 20, 14], [26, 352, 16, 12], [160, 512, 17, 11], [18, 560, 13, 10], [140, 196, 15, 10], [66, 775, 15, 12], [62, 944, 34, 20]];   // clearings: [x, y, rx, ry]
+F_WEST.trails = F_TRAILS; F_WEST.clear = F_CLEAR;
+F_POND.trails = [
+  [3, [[1288, 1084], [1322, 1080], [1360, 1090], [1408, 1080], [1460, 1090], [1510, 1080], [1560, 1086], [1600, 1080]]],     // along under the highway
+  [3, [[1322, 1080], [1312, 1104], [1311, 1138], [1330, 1160], [1370, 1166], [1402, 1156], [1446, 1147]]],                  // over the tracks to the fishing spot
+  [3, [[1560, 1086], [1556, 1110], [1554, 1140], [1536, 1160], [1503, 1166]]],                                               // over the tracks to the dock
+  [2.6, [[1288, 1178], [1310, 1180], [1330, 1160]]],
+  [2.4, [[1503, 1166], [1500, 1184], [1476, 1193], [1430, 1193], [1406, 1182], [1402, 1156]]],                               // round the back of the pond
+  [2.6, [[1536, 1160], [1552, 1180], [1574, 1191]]]];                                                                        // to the treehouse
+F_POND.clear = [[1452, 1170, 47, 26], [1574, 1190, 15, 8], [1408, 1080, 15, 9], [1522, 1148, 19, 9]];
 function curve(pts) { const o = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)], n = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]));
   for (let k = 0; k < n; k++) { const t = k / n, q = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t); o.push([q(0), q(1)]); } } o.push(pts[pts.length - 1]); return o; }
-function forestFloor(x) {                              // painted first, under the creek and the buildings
-  for (const [hw, pts] of F_TRAILS) for (const [cx, cy] of curve(pts)) for (let y = Math.floor(cy - hw - 1); y <= cy + hw + 1; y++) for (let X = Math.floor(cx - hw - 1); X <= cx + hw + 1; X++) if (inForest(X, y) && Math.hypot(X - cx, (y - cy) * 1.15) < hw - .8 + hash2(X, y, 701) * 1.4) FMASK[y * FW + X] = 1;
-  for (const [cx, cy, rx, ry] of F_CLEAR) for (let y = cy - ry; y <= cy + ry; y++) for (let X = cx - rx; X <= cx + rx; X++) if (inForest(X, y) && Math.hypot((X - cx) / rx, (y - cy) / ry) < .82 + vn2(X / 7, y / 7, 702) * .24) FMASK[y * FW + X] = FMASK[y * FW + X] || 3;
-  for (let y = 0; y < 1016; y++) { if (y >= 423 && y <= 441) continue; for (let X = 0; X < 204; X++) {
-    const m = FMASK[y * FW + X], n = hash2(X, y, 703), v = vn2(X / 17, y / 15, 704), w = vn2(X / 6, y / 6, 705);
+function forestFloor(x, R = F_WEST) {                              // painted first, under the creek and the buildings
+  for (const [hw, pts] of R.trails) for (const [cx, cy] of curve(pts)) for (let y = Math.floor(cy - hw - 1); y <= cy + hw + 1; y++) for (let X = Math.floor(cx - hw - 1); X <= cx + hw + 1; X++) if (inForest(X, y) && Math.hypot(X - cx, (y - cy) * 1.15) < hw - .8 + hash2(X, y, 701) * 1.4) footSet(R, X, y, 1);
+  for (const [cx, cy, rx, ry] of R.clear) for (let y = cy - ry; y <= cy + ry; y++) for (let X = cx - rx; X <= cx + rx; X++) if (inForest(X, y) && Math.hypot((X - cx) / rx, (y - cy) / ry) < .82 + vn2(X / 7, y / 7, 702) * .24) footSet(R, X, y, footing(X, y) || 3);
+  const W0 = R === F_WEST, X1 = W0 ? 204 : 1600, Y1 = W0 ? 1016 : 1200;
+  for (let y = R.y0 + (W0 ? 0 : 2); y < Y1; y++) { if (W0 && y >= 423 && y <= 441) continue; for (let X = R.x0; X < X1; X++) {
+    const m = footing(X, y), n = hash2(X, y, 703), v = vn2(X / 17, y / 15, 704), w = vn2(X / 6, y / 6, 705);
     let c = v > .6 ? (n < .5 ? '#3a2f20' : n < .82 ? '#43361f' : '#2c2519') : v > .36 ? (n < .5 ? '#2c2a1c' : n < .85 ? '#332f1f' : '#24241a') : WINTER ? (n < .5 ? '#2a2a1e' : n < .85 ? '#313024' : '#222318') : (n < .5 ? '#25301c' : n < .85 ? '#2b3820' : '#1f2817');   // leaf litter, needles, moss
     if (w > .8 && n > .4) c = '#4c3d24'; if (n > .985) c = '#6a5230';
     if (m === 1) c = n < .42 ? '#5a4a33' : n < .8 ? '#635239' : n < .94 ? '#4e402c' : '#75654a';
     if (m === 3) c = WINTER ? (n < .4 ? '#49432e' : n < .75 ? '#524b34' : n < .93 ? '#3f3a28' : '#6a6044') : (n < .4 ? '#3a4527' : n < .75 ? '#434e2c' : n < .93 ? '#353c22' : '#5a6236');
     P(x, X, y, c); } }
-  for (let y = 1; y < 1015; y++) for (let X = 1; X < 203; X++) if (FMASK[y * FW + X] === 1 && FMASK[(y - 1) * FW + X] === 0) P(x, X, y, 'rgba(10,8,4,.3)');       // the trail sits a little lower than the floor
-  for (let i = 0; i < FMASK.length; i++) if (FMASK[i] === 3) FMASK[i] = 1;
+  for (let y = R.y0 + 3; y < Y1 - 1; y++) for (let X = R.x0 + 1; X < X1 - 1; X++) if (footing(X, y) === 1 && footing(X, y - 1) === 0) P(x, X, y, 'rgba(10,8,4,.3)');       // the trail sits a little lower than the floor
+  for (let i = 0; i < R.m.length; i++) if (R.m[i] === 3) R.m[i] = 1;
 }
-function fcol(cx, cy, w) { (FOBJ.cols = FOBJ.cols || []).push([cx, cy, w]); const k = (cx >> 4) + (cy >> 4) * 64; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const q = k + a + b * 64; (FGRID.get(q) || FGRID.set(q, []).get(q)).push([cx, cy, w]); } }
-function forestPlant(x, clear, wet) {                  // what grows where (the same for everybody), and the shade it throws
-  const open = (X, Y) => inForest(X, Y) && FMASK[(Y | 0) * FW + (X | 0)] === 1, dry = (X, Y) => !wet(X, Y) && !wet(X - 3, Y) && !wet(X + 3, Y);
+function fcol(cx, cy, w) { (FOBJ.cols = FOBJ.cols || []).push([cx, cy, w]); const k = (cx >> 4) + (cy >> 4) * 128; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const q = k + a + b * 128; (FGRID.get(q) || FGRID.set(q, []).get(q)).push([cx, cy, w]); } }
+function forestPlant(x, clear, wet, R = F_WEST) {                  // what grows where (the same for everybody), and the shade it throws
+  const open = (X, Y) => inForest(X, Y) && footing(X, Y) === 1, dry = (X, Y) => !wet(X, Y) && !wet(X - 3, Y) && !wet(X + 3, Y);
   const put = (k, X, Y, v, col) => { FOBJ.push({ k, x: X, y: Y, v }); if (col) for (const [dx, dy, w] of col) fcol(X + dx, Y + dy, w); };
-  const road = Y => Y > 418 && Y < 446;
-  put('oak', 90, 239, 0, [[-2, -1, 4], [3, -1, 4]]);                                               // the old oak the trails meet at
-  put('rock', 12, 345, 2, [[0, -2, 6]]); put('rock', 13, 358, 1, [[0, -1, 4]]); put('rock', 8, 556, 0, [[0, -1, 4]]);
+  const W0 = R === F_WEST, road = Y => W0 && Y > 418 && Y < 446, xm = W0 ? 199 : 1594;
+  if (!W0) put('oak', 1580, 1187, 1, [[-2, -1, 4], [3, -1, 4]]);      // the old oak with the treehouse
+  if (W0) { put('oak', 90, 239, 0, [[-2, -1, 4], [3, -1, 4]]);                                               // the old oak the trails meet at
+  put('rock', 12, 345, 2, [[0, -2, 6]]); put('rock', 13, 358, 1, [[0, -1, 4]]); put('rock', 8, 556, 0, [[0, -1, 4]]); }
   const T = [];
-  for (let gy = 6; gy < 1016; gy += 15) for (let gx = 4; gx < 204; gx += 15.5) {
-    const X = (gx | 0) + (hash2(gx, gy, 711) * 14 | 0), Y = gy + (hash2(gx, gy, 712) * 13 | 0), n = hash2(gx, gy, 713), deep = X < 150 ? .84 : .66;
-    if (X > 199 || n > deep || road(Y) || clear(X, Y) || !dry(X, Y) || footing(X, Y) || footing(X - 3, Y) || footing(X + 3, Y) || footing(X, Y + 3) || footing(X + 4, Y - 3) || footing(X - 4, Y - 3) || Math.abs(X - 90) < 15 && Y > 212 && Y < 262 || inSolid(X, Y)) continue;
-    let v = hash2(X, Y, 714), kind = v < .5 ? 'pine' : v < .93 ? 'leaf' : 'snag', big = hash2(X, Y, 715);
-    if (open(X, Y - 9) || open(X, Y - 15) || open(X, Y - 21) || clear(X, Y - 14) || road(Y - 14)) { if (big < .62) continue; kind = kind === 'pine' ? 'sap' : 'snag'; }       // nothing tall hides a trail
-    if (T.some(t => Math.abs(t[0] - X) < 9 && Math.abs(t[1] - Y) < 7)) continue;
+  for (let gy = R.y0 + 6; gy < (W0 ? 1016 : 1198); gy += W0 ? 15 : 7) for (let gx = R.x0 + 4; gx < xm + 5; gx += W0 ? 15.5 : 11) {
+    const X = (gx | 0) + (hash2(gx, gy, 711) * 14 | 0), Y = gy + (hash2(gx, gy, 712) * 13 | 0), n = hash2(gx, gy, 713), deep = W0 && X >= 150 ? .66 : .84;
+    if (X > xm || n > deep || road(Y) || clear(X, Y) || !dry(X, Y) || footing(X, Y) || footing(X - 3, Y) || footing(X + 3, Y) || footing(X, Y + 3) || footing(X + 4, Y - 3) || footing(X - 4, Y - 3) || W0 && Math.abs(X - 90) < 15 && Y > 212 && Y < 262 || !W0 && (Y < 1062 || Y > 1198 || X > 1560 && Y > 1150) || inSolid(X, Y)) continue;
+    let v = hash2(X, Y, 714), kind = v < (W0 ? .5 : .62) ? 'pine' : v < .93 ? 'leaf' : 'snag', big = hash2(X, Y, 715);
+    if (open(X, Y - 9) || W0 && (open(X, Y - 15) || open(X, Y - 21)) || !W0 && open(X, Y - 14) && big < .3 || (W0 ? clear(X, Y - 14) : clear(X, Y - 9)) || road(Y - 14) || !W0 && Y < 1076) { if (big < .62) continue; kind = kind === 'pine' ? 'sap' : 'snag'; }       // nothing tall hides a trail
+    if (T.some(t => Math.abs(t[0] - X) < (W0 ? 9 : 8) && Math.abs(t[1] - Y) < 7)) continue;
     T.push([X, Y]); put(kind, X, Y, big * 6 | 0, [[0, 0, kind === 'sap' ? 1.6 : 2.6]]);
     const R = kind === 'pine' ? 9 : kind === 'leaf' ? 8 : 4; for (let b = -3; b <= 4; b++) for (let a = -R; a <= R + 3; a++) if (Math.hypot(a - 1, b * 2.1) < R * (.72 + hash2(X + a, Y + b, 716) * .3)) P(x, X + a, Y + b, 'rgba(6,8,4,.34)');
   }
   // brush, in patches off the side of the trails: somewhere to get down and wait
-  let bn = 0; for (let i = 0; i < 900 && bn < 62; i++) {
-    const X = 8 + hash2(i, 1, 721) * 186 | 0, Y = 14 + hash2(i, 2, 721) * 985 | 0; if (footing(X, Y) || road(Y) || clear(X, Y) || !dry(X, Y) || FOBJ.some(o => o.k === 'brush' && Math.hypot(o.x - X, o.y - Y) < 26)) continue;
+  let bn = 0; for (let i = 0; i < 900 && bn < (W0 ? 62 : 13); i++) {
+    const X = W0 ? 8 + hash2(i, 1, 721) * 186 | 0 : 1296 + hash2(i, 1, 722) * 296 | 0, Y = W0 ? 14 + hash2(i, 2, 721) * 985 | 0 : 1064 + hash2(i, 2, 722) * 130 | 0; if (footing(X, Y) || road(Y) || clear(X, Y) || !dry(X, Y) || FOBJ.some(o => o.k === 'brush' && Math.hypot(o.x - X, o.y - Y) < 26)) continue;
     let near = 99; for (let a = 0; a < 16; a++) for (const d of [10, 16, 22]) if (open(X + Math.cos(a * .393) * d, Y + Math.sin(a * .393) * d)) near = Math.min(near, d); if (near > 22) continue; bn++;
     for (let k = 0; k < 6; k++) { const bx = X + (k ? Math.cos(k * 1.257 + i) * 9 : 0) | 0, by = Y + (k ? Math.sin(k * 1.257 + i) * 5 : 0) | 0; if (open(bx, by) || clear(bx, by) || !dry(bx, by) || T.some(t => Math.abs(t[0] - bx) < 4 && Math.abs(t[1] - by) < 3)) continue; put('brush', bx, by, (i + k) % 4);
-      for (let b = -5; b <= 2; b++) for (let a = -7; a <= 7; a++) if (inForest(bx + a, by + b) && FMASK[(by + b) * FW + bx + a] === 0 && Math.hypot(a, b * 1.5) < 7.5) FMASK[(by + b) * FW + bx + a] = 2; }
+      for (let b = -5; b <= 2; b++) for (let a = -7; a <= 7; a++) if (inForest(bx + a, by + b) && footing(bx + a, by + b) === 0 && Math.hypot(a, b * 1.5) < 7.5) footSet(R, bx + a, by + b, 2); }
   }
   for (let i = 0; i < 640; i++) {                       // stumps, fallen logs, rocks
-    const X = 8 + hash2(i, 1, 731) * 186 | 0, Y = 14 + hash2(i, 2, 731) * 985 | 0, n = hash2(i, 3, 731); if (FOBJ.low > 74 || footing(X, Y) || footing(X - 12, Y) || footing(X + 12, Y) || footing(X, Y - 5) || footing(X - 7, Y + 4) || footing(X + 7, Y + 4) || footing(X - 7, Y - 5) || footing(X + 7, Y - 5) || road(Y) || clear(X, Y) || clear(X + 9, Y) || clear(X - 9, Y) || !dry(X, Y) || !dry(X + 9, Y) || !dry(X - 9, Y) || T.some(t => Math.abs(t[0] - X) < 13 && Math.abs(t[1] - Y) < 7)) continue;
-    if (n < .34) put('log', X, Y, i % 3, [[-6, -1, 2.4], [-2, -1, 2.4], [2, -1, 2.4], [6, -1, 2.4]]); else if (n < .68) put('stump', X, Y, i % 2, [[0, -1, 2.6]]); else put('rock', X, Y, i % 2, [[0, -1, 3.4]]); T.push([X, Y]); FOBJ.low = (FOBJ.low || 0) + 1;
+    const X = W0 ? 8 + hash2(i, 1, 731) * 186 | 0 : 1300 + hash2(i, 1, 732) * 288 | 0, Y = W0 ? 14 + hash2(i, 2, 731) * 985 | 0 : 1066 + hash2(i, 2, 732) * 128 | 0, n = hash2(i, 3, 731); if (R.low > (W0 ? 74 : 22) || footing(X, Y) || footing(X - 12, Y) || footing(X + 12, Y) || footing(X, Y - 5) || footing(X - 7, Y + 4) || footing(X + 7, Y + 4) || footing(X - 7, Y - 5) || footing(X + 7, Y - 5) || road(Y) || clear(X, Y) || clear(X + 9, Y) || clear(X - 9, Y) || !dry(X, Y) || !dry(X + 9, Y) || !dry(X - 9, Y) || T.some(t => Math.abs(t[0] - X) < 13 && Math.abs(t[1] - Y) < 7)) continue;
+    if (n < .34) put('log', X, Y, i % 3, [[-6, -1, 2.4], [-2, -1, 2.4], [2, -1, 2.4], [6, -1, 2.4]]); else if (n < .68) put('stump', X, Y, i % 2, [[0, -1, 2.6]]); else put('rock', X, Y, i % 2, [[0, -1, 3.4]]); T.push([X, Y]); R.low = (R.low || 0) + 1;
   }
-  for (let i = 0; i < 620; i++) {                       // small stuff, painted on the floor: ferns, toadstools, twigs, acorns
-    const X = 4 + hash2(i, 1, 741) * 194 | 0, Y = 6 + hash2(i, 2, 741) * 1000 | 0, n = i % 11; if (FMASK[Y * FW + X] === 1 || road(Y) || clear(X, Y) || wet(X, Y)) continue;
+  for (let i = 0; i < (W0 ? 620 : 190); i++) {                       // small stuff, painted on the floor: ferns, toadstools, twigs, acorns
+    const X = W0 ? 4 + hash2(i, 1, 741) * 194 | 0 : 1294 + hash2(i, 1, 742) * 300 | 0, Y = W0 ? 6 + hash2(i, 2, 741) * 1000 | 0 : 1062 + hash2(i, 2, 742) * 134 | 0, n = i % 11; if (footing(X, Y) === 1 || road(Y) || clear(X, Y) || wet(X, Y)) continue;
     if (n === 0) { P(x, X, Y, '#c8c0aa', 1, 1); P(x, X - 1, Y - 1, '#a8342a', 3, 1); } else if (n < 7) { const c = n < 4 ? '#35562f' : '#2c4a2a'; P(x, X, Y - 2, c, 1, 3); P(x, X - 2, Y - 2, c, 2, 1); P(x, X + 1, Y - 2, c, 2, 1); P(x, X - 3, Y - 1, c); P(x, X + 3, Y - 1, c); P(x, X, Y - 3, '#4a7040'); } else P(x, X, Y, n < 9 ? '#54432c' : '#6a5638', 3 + i % 3, 1);
   }
-  for (let X = 108; X < 124; X++) { P(x, X, 249, X % 2 ? '#6b5034' : '#5a4128', 1, 9); } P(x, 108, 248, '#3b2c20', 16, 1); P(x, 108, 258, '#3b2c20', 16, 1);      // the plank bridge
+  if (W0) for (let X = 108; X < 124; X++) { P(x, X, 249, X % 2 ? '#6b5034' : '#5a4128', 1, 9); } if (W0) { P(x, 108, 248, '#3b2c20', 16, 1); P(x, 108, 258, '#3b2c20', 16, 1); }      // the plank bridge
   FOBJ.sort((a, b) => a.y - b.y);
 }
 // ---- what they look like: a few of each, drawn once, with a snowy set for when it's lying
@@ -1864,7 +1881,9 @@ function fspr(o) {
     const line = (x0, y0, x1, y1, w, c) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let i = 0; i <= n; i++) { const a = Math.round(x0 + (x1 - x0) * i / n), b = Math.round(y0 + (y1 - y0) * i / n); P(g, a, b, c, w, 1); px.push([a, b, w]); if (w > 1) P(g, a, b, B[3], 1, 1); } };
     const grow = (x0, y0, an, len, w, d) => { const x1 = x0 + Math.cos(an) * len, y1 = y0 + Math.sin(an) * len; line(x0, y0, x1, y1, Math.max(1, w), d > 1 ? B[4] : d ? B[3] : B[2]); if (d < 4) { const n = d ? 2 : 3; for (let i = 0; i < n; i++) grow(x1, y1, an + (i - (n - 1) / 2) * (.75 + R() * .3) + (R() - .5) * .3, len * (.6 + R() * .16), w - 1, d + 1); } };
     const th = H0 * (oak ? .36 : .42); P(g, X - (tw >> 1) - 1, Y, B[1], tw + 2, 1); for (let i = 0; i < th; i++) { P(g, X - (tw >> 1), Y - i, B[1], tw, 1); P(g, X - (tw >> 1), Y - i, B[3], 1, 1); if (tw > 3) { P(g, X - (tw >> 1) + 1, Y - i, B[2], 2, 1); if (hash2(i, 3, 5) > .7) P(g, X, Y - i, B[0], 2, 1); } }
-    if (oak) { P(g, X - 5, Y, B[1], 12, 1); P(g, X, Y - 9, '#0c0a08', 2, 4); for (const a of [-2.5, -1.95, -1.3, -.65]) grow(X, Y - th, a, 11, 3, 1); } else { grow(X, Y - th, -1.57 + (R() - .5) * .3, H0 * .2, 2, 0); grow(X, Y - th + 2, -2.5, H0 * .2, 1, 1); grow(X, Y - th, -.65, H0 * .22, 1, 1); }
+    if (oak) { P(g, X - 5, Y, B[1], 12, 1); P(g, X, Y - 9, '#0c0a08', 2, 4); for (const a of [-2.5, -1.95, -1.3, -.65]) grow(X, Y - th, a, 11, 3, 1);
+      if (o.v === 1) { for (let i = 0; i < 17; i += 3) P(g, X - 6, Y - 1 - i, '#8a6a44', 3, 1); P(g, X - 13, Y - 19, '#4a3420', 27, 2); P(g, X - 13, Y - 20, '#8a6a44', 27, 1); P(g, X - 9, Y - 31, '#6b5034', 18, 11); for (let i = 0; i < 18; i += 3) P(g, X - 9 + i, Y - 31, '#574028', 1, 11); P(g, X - 11, Y - 34, '#7a3a2e', 22, 3); P(g, X - 11, Y - 34, '#96503e', 22, 1); P(g, X - 7, Y - 28, '#1a1410', 5, 8); P(g, X + 2, Y - 28, '#22333b', 5, 4); P(g, X + 4, Y - 28, '#574028', 1, 4); for (const a of [-13, -8, 9, 13]) P(g, X + a, Y - 24, '#574028', 1, 4); P(g, X + 9, Y - 24, '#6b5034', 5, 1); P(g, X - 13, Y - 24, '#6b5034', 4, 1); }
+      } else { grow(X, Y - th, -1.57 + (R() - .5) * .3, H0 * .2, 2, 0); grow(X, Y - th + 2, -2.5, H0 * .2, 1, 1); grow(X, Y - th, -.65, H0 * .22, 1, 1); }
     if (!WINTER) { const pal = FALL_LEAVES[o.v % FALL_LEAVES.length]; for (const [a, b] of px) if (b < Y - th - 1) for (let k = 0; k < 3; k++) { const u = a + (hash2(a, b, k + 760) * 5 - 2 | 0), v = b + (hash2(b, a, k + 763) * 4 - 2 | 0); P(g, u, v, pal[hash2(u, v, 766) * 3 | 0]); } }
     else for (let k = 0; k < 4 + o.v; k++) { const q2 = px[R() * px.length | 0]; if (q2 && q2[1] < Y - th) P(g, q2[0], q2[1] + 1, k % 2 ? '#8a5c34' : '#6e4a2c'); }                     // the last few leaves hanging on
     if (snow) for (const [a, b, w] of px) if (hash2(a, b, 768) > .72) P(g, a, b - 1, hash2(a, b, 769) > .5 ? wh2 : '#94a2b4', w, 1);
@@ -1904,7 +1923,7 @@ function drawForestObj(o) {
   f.globalAlpha = 1;
 }
 function treePush(e) {                                  // round the trunk, never through it. True if one was in the way
-  if (!inForest(e.x, e.y)) return false; const l = FGRID.get((e.x >> 4) + (e.y >> 4) * 64); if (!l) return false; let hit = false;
+  if (!inForest(e.x, e.y)) return false; const l = FGRID.get((e.x >> 4) + (e.y >> 4) * 128); if (!l) return false; let hit = false;
   for (const [x, y, w] of l) { const dx = e.x - x, dy = (e.y - y) * 1.35, R = w + 1.7, d = Math.hypot(dx, dy); if (d >= R) continue; hit = true; const a = d < .01 ? 0 : Math.atan2(dy, dx), turn = .05; e.x = x + Math.cos(a + turn) * R; e.y = y + Math.sin(a + turn) * R / 1.35; }
   return hit;
 }
@@ -1918,12 +1937,13 @@ function forestStep(e, moved) {                         // while you play: brush
   sfx('twig', e.x, e.y); SCAV.floats.push({ x: e.x, y: e.y - 15, s: 'SNAP', col: '#d8c89a', life: 60 }); flushBirds(e.x, e.y);
   if (!PLAY.loud) { PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 1600, reach: 95 }; PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.max(PLAY.reach, 95); }
 }
-const F_FOG = Array.from({ length: 22 }, (_, i) => [hash2(i, 1, 781) * 230, 10 + i * 46 + hash2(i, 2, 781) * 24, .5 + hash2(i, 3, 781) * .8]); let FOGC = null;
+const F_FOG = Array.from({ length: 22 }, (_, i) => [hash2(i, 1, 781) * 230, 10 + i * 46 + hash2(i, 2, 781) * 24, .5 + hash2(i, 3, 781) * .8]); let FOGC = null; const F_FOG2 = Array.from({ length: 9 }, (_, i) => [hash2(i, 1, 783) * 330, 1060 + i * 13 + hash2(i, 2, 783) * 12, .5 + hash2(i, 3, 783) * .8]);
 function forestOver(inView, dark) {                     // birds, the HIDDEN tag, and ground fog in the deep woods after dark
   for (let i = FLUSH.length - 1; i >= 0; i--) { const b = FLUSH[i]; b.x += b.vx; b.y += b.vy; if (++b.t > 190) { FLUSH.splice(i, 1); continue; } if (inView(b.x, b.y)) { const up = (b.t >> 2) & 1, X = b.x | 0, Y = b.y | 0; P(f, X, Y, '#14141a'); P(f, X - 1, Y - up, '#14141a'); P(f, X + 1, Y - up, '#14141a'); } }
   const k = clamp((dark - .25) * 1.8, 0, 1); if (k > 0) {
     if (!FOGC) { const [c, g] = mk(96, 34); for (let y = 0; y < 34; y++) for (let X = 0; X < 96; X++) { const d = Math.hypot((X - 48) / 48, (y - 17) / 17), a = (1 - d) * .5 + (vn2(X / 11, y / 6, 782) - .5) * .5; if (a > .04) P(g, X, y, `rgba(176,192,206,${Math.min(.5, a).toFixed(2)})`); } FOGC = c; }
-    const e = PLAY.on && PLAY.e; for (const [x0, y0, sp] of F_FOG) { const X = (x0 + performance.now() / 1000 * sp * 2) % 230 - 70, cx = X + 48; if (!inView(cx, y0 + 17, 60)) continue; const near = e ? clamp((Math.hypot(e.x - cx, (e.y - y0 - 17) * 1.4) - 16) / 46, .25, 1) : 1, edge = clamp((190 - cx) / 50, 0, 1); f.globalAlpha = .62 * k * near * edge; if (f.globalAlpha > .02) f.drawImage(FOGC, X | 0, y0 | 0); } f.globalAlpha = 1; }
+    const e = PLAY.on && PLAY.e; for (const [x0, y0, sp] of F_FOG) { const X = (x0 + performance.now() / 1000 * sp * 2) % 230 - 70, cx = X + 48; if (!inView(cx, y0 + 17, 60)) continue; const near = e ? clamp((Math.hypot(e.x - cx, (e.y - y0 - 17) * 1.4) - 16) / 46, .25, 1) : 1, edge = clamp((190 - cx) / 50, 0, 1); f.globalAlpha = .62 * k * near * edge; if (f.globalAlpha > .02) f.drawImage(FOGC, X | 0, y0 | 0); }
+    if (inView(1450, 1130, 170)) for (const [x0, y0, sp] of F_FOG2) { const X = 1250 + (x0 + performance.now() / 1000 * sp * 2) % 330, cx = X + 48, near = e ? clamp((Math.hypot(e.x - cx, (e.y - y0 - 17) * 1.4) - 16) / 46, .25, 1) : 1; f.globalAlpha = .55 * k * near * clamp((cx - 1290) / 40, 0, 1); if (f.globalAlpha > .02) f.drawImage(FOGC, X | 0, y0 | 0); } f.globalAlpha = 1; }
   if (PLAY.on && PLAY.hid && PLAY.e) { const X = Math.round(PLAY.e.x), Y = Math.round(PLAY.e.y) - 22; P(f, X - 13, Y - 1, 'rgba(0,0,0,.7)', 26, 7); text(f, 'HIDDEN', X - 11, Y, '#a8d87a'); }
 }
 
@@ -3242,7 +3262,7 @@ function buildBG() {
 
   // ---- woods with a small pond south of the radio tower; the rail line runs through on its embankment
   for (let y = 1058; y < 1200; y++) for (let X = 1288; X < 1600; X++) { const n = hash2(X, y, 190), m = hash2(X >> 3, y >> 3, 191); P(x, X, y, m < .3 ? '#1d2818' : n < .5 ? '#212d1b' : '#26331f'); }
-  trackH(1112, 1288, W); trackH(1128, 1288, W);
+  forestFloor(x, F_POND); trackH(1112, 1288, W); trackH(1128, 1288, W);
   for (let i = 0; i < 5; i++) tankcar(1330 + i * 34, 1128, '#2a2a2e');
   for (let i = 0; i < 26; i++) P(x, 1506 + i, 1134 + Math.round(i * .45), '#141416', 1, 6); P(x, 1506, 1135, '#5a5a62', 26, 1); P(x, 1512, 1146, '#2a1a10', 18, 3);
   const PC = [1452, 1170, 36, 17];
@@ -3257,15 +3277,7 @@ function buildBG() {
   P(x, 1484, 1166, '#6b5034', 12, 3); for (let X = 1484; X < 1496; X += 2) P(x, X, 1166, '#5a4128', 1, 3); P(x, 1478, 1171, '#7a5a3a', 8, 3); P(x, 1479, 1172, '#4a3420', 6, 1);
   P(x, 1496, 1162, '#6a4a2e', 3, 3); for (let i = 0; i < 5; i++) P(x, 1492 - i, 1162 - i, '#3a3a3a'); P(x, 1487, 1157, '#9aa0a4', 1, 6);
   DRY.push([1476, 1162, 22, 14]);
-  // trees, keeping clear of the rail bed and the pond
-  const wtrees = [];
-  for (let y = 1062; y < 1204; y += 8) for (let X = 1290; X < 1604; X += 8) {
-    const px = X + (hash2(X, y, 201) * 7 | 0), py = y + (hash2(X, y, 202) * 7 | 0);
-    if ((py > 1100 && py < 1146) || inPond(px, py, 8) || px > 1598 || (px > 1476 && px < 1502 && py > 1150 && py < 1180)) continue;
-    wtrees.push([px, py]);
-  }
-  for (let i = 0; i < 30; i++) P(x, 1290 + (hash2(i, 1, 203) * 300 | 0), 1060 + (hash2(i, 2, 203) * 38 | 0), '#2e5a2e', 2, 1);
-  wtrees.sort((a, b) => a[1] - b[1]).forEach(([px, py], i) => (hash2(px, py, 204) > .5 ? leafTree(px, py, px * 3 + py) : pine(x, px, py, 7 + (hash2(px, py, 205) * 5 | 0), px + py)));
+  forestPlant(x, (X, Y) => Y > 1100 && Y < 1140 || X > 1498 && X < 1542 && Y > 1100 && Y < 1160 || X > 1474 && X < 1503 && Y > 1150 && Y < 1180, (X, Y) => inPond(X, Y, 7), F_POND);      // clear of the rail bed, the derailed car and the dock
 
   // ---- KOAK 88.1 radio tower on the hill
   town(155, 1288, 920, 312, 104);
@@ -5141,12 +5153,12 @@ function drawCrawler(z) {
 const inTrench = (x, y) => x > FENCE.x0 - 9 && x < FENCE.x1 + 9 && y > FENCE.y0 - 9 && y < FENCE.y1 + 9 && !(x > FENCE.x0 && x < FENCE.x1 && y > FENCE.y0 && y < FENCE.y1) && !(y > FENCE.y1 - 1 && x > GATE.x0 - 9 && x < GATE.x1 + 9);
 function moveToward(e, tx, ty, spd) {
   if (TRENCH_ON && e.kind === 'z' && e.ztype !== 'twin' && inTrench(e.x, e.y)) spd *= .35;      // the ditch and the stakes: the dead wade through it
-  if (e.kind === 'z' && e.x < FW) { const g = footing(e.x, e.y); if (g !== 1) spd *= g === 2 ? .55 : .85; }      // off the trails it's slower going
+  if (e.kind === 'z' && (e.x < FW || e.x > 1287)) { const g = footing(e.x, e.y); if (g !== 1) spd *= g === 2 ? .55 : .85; }      // off the trails it's slower going
   if (e.ztype === 'crawler') { e.cyc = (e.cyc || 0) + spd; spd *= CRAWL_PULL[(e.cyc / CRAWL_STEP | 0) % 4]; }
   const dx = tx - e.x, dy = ty - e.y, dist = Math.hypot(dx, dy);
   if (dist < spd + .2) { e.x = tx; e.y = ty; return true; }
   e.x += dx / dist * spd; e.y += dy / dist * spd; if (Math.abs(dx) > .3) e.flip = dx < 0; e.step += spd; e.moving = true;
-  if (e.x < FW) { if (e.fpass > 0) e.fpass--; else { const ox = e.x - dx / dist * spd, oy = e.y - dy / dist * spd; if (treePush(e)) { if (dist < 7) return true; e.fs = Math.hypot(e.x - ox, e.y - oy) < spd * .4 || (e.x - ox) * dx + (e.y - oy) * dy < 0 ? (e.fs || 0) + 1 : Math.max(0, (e.fs || 0) - .25); if (e.fs > 24) { e.fs = 0; e.fpass = Math.ceil(9 / spd); } } } }      // round the trunks; wedged in a corner, it climbs over
+  if (e.x < FW || e.x > 1287) { if (e.fpass > 0) e.fpass--; else { const ox = e.x - dx / dist * spd, oy = e.y - dy / dist * spd; if (treePush(e)) { if (dist < 7) return true; e.fs = Math.hypot(e.x - ox, e.y - oy) < spd * .4 || (e.x - ox) * dx + (e.y - oy) * dy < 0 ? (e.fs || 0) + 1 : Math.max(0, (e.fs || 0) - .25); if (e.fs > 24) { e.fs = 0; e.fpass = Math.ceil(9 / spd); } } } }      // round the trunks; wedged in a corner, it climbs over
   return false;
 }
 // in the yard, people walk round things instead of over them (the laundromat, the generator, Victoria's kitchen, the woodpile, the
@@ -5730,7 +5742,7 @@ function draw() {
   const iaNow = interiorAlpha();                     // looking into the laundromat: whoever is crowding the doorway goes see-through, so the room reads
   const dimF = a => iaNow > .5 && !(PLAY.on && a === PLAY.e) && a !== selected && a.x > 396 && a.x < 452 && a.y > 470 && a.y < 502 ? .3 : 1;
   forestSee(); let fi = 0; const fNext = y => { for (; fi < FOBJ.length && FOBJ[fi].y <= y; fi++) { const o = FOBJ[fi]; if (o.x > VX - 22 && o.x < VX + VW + 22 && o.y > VY - 2 && o.y < VY + VH + 48) drawForestObj(o); } };
-  const fSeen = VX < FW + 20 && VY < FH + 40;
+  const fSeen = VX < FW + 20 && VY < FH + 40 || VX + VW > 1268 && VY + VH > 1000;
   for (const a of actors) {
     if (fSeen) fNext(a.y);
     if (a.kind === 'dog') { drawDog(a); continue; }
@@ -7890,7 +7902,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 63, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 64, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8640,7 +8652,7 @@ function huntFire() {
 function huntStep(e, moving) {                              // called every frame while you play
   const a = HUNT.a; if (HUNT.aim && (moving || !a || a.state !== 'graze' && a.state !== 'alert')) huntAimEnd();
   if (HUNT.aim) { const el = $('pAim'); el.querySelector('.an').style.left = (huntAimPos() * 100).toFixed(1) + '%'; const k = el.querySelector('.ak'), tx = matchMedia('(pointer:coarse)').matches ? 'Tap SHOOT when the line crosses the green' : 'SPACE or F when the line crosses the green'; if (k.textContent !== tx) k.textContent = tx; }
-  const sn = !!SCAV.run && inWoods(e.x, e.y) && !inFence(e.x, e.y), b = $('pSneak'); if (b.hidden === sn) b.hidden = !sn;
+  const sn = !!SCAV.run && inForest(e.x, e.y) && !inFence(e.x, e.y), b = $('pSneak'); if (b.hidden === sn) b.hidden = !sn;
   if (!a) return;
   if (!SCAV.run || inFence(e.x, e.y)) { HUNT.a = null; return; }   // home (or lost the run): whatever was out there stays out there
   const sp = HUNT_SP[a.sp], d = Math.hypot(a.x - e.x, a.y - e.y), now = performance.now();
