@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="booting">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Oakhaven: a dead city, one survivor, and every Instagram follower moves in. Comment your name and job to join.">
@@ -921,6 +921,8 @@ footer a{color:var(--muted)}
 @keyframes ccshine{from{background-position:120% 0}to{background-position:-120% 0}}
 #catchCard.shiny .cc-lb{color:#ffce54}
 #catchCard .cc-note{margin:6px 0 0;font:500 13px/1.2 'Chakra Petch',system-ui,sans-serif;color:#dcc8ff}
+/* until the camp's own numbers are in, show none (never the placeholders) */
+html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip { visibility: hidden; }
 </style>
 
 <header class="topbar gut">
@@ -8088,7 +8090,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 66, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 67, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10105,19 +10107,35 @@ window.oakEpisode = {
 })();
 </script>
 <script>
-// Loader: look for data.json next to this page (the nightly script keeps it current). Use it if found, otherwise the sample data
-// built into the game. Either way the game starts within a few seconds.
+// Loader: get data.json from next to this page (the nightly script keeps it current) and start the game with it. On the site it keeps trying until
+// it has it: a slow phone must never be shown the built-in sample game as if the camp had been wiped. The sample is only for a copy opened off a disk
+// or a local server with no data.json.
 (function () {
   let started = false;
   const start = live => {
-    if (started) return; started = true;
+    if (started) return; started = true; document.documentElement.classList.remove('booting');
     if (live && typeof live === 'object') window.LIVE_DATA = live;
     const s = document.createElement('script'); s.textContent = document.getElementById('game').textContent; document.body.appendChild(s);
   };
-  setTimeout(() => start(null), 2500);
-  try {
-    if (!/^https?:$/.test(location.protocol)) return start(null);
-    fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(start, () => start(null));
-  } catch (e) { start(null); }
+  if (!/^https?:$/.test(location.protocol)) return start(null);
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  let n = 0, note = null;
+  const say = t => {
+    if (started) return;
+    if (!note) { note = document.createElement('div'); note.setAttribute('role', 'status'); note.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9999;max-width:86vw;padding:14px 20px;background:#101418;border:2px solid #e2a32a;border-radius:6px;color:#f0ece2;font:600 16px/1.4 system-ui,sans-serif;text-align:center'; document.body.appendChild(note); }
+    note.textContent = t;
+  };
+  setTimeout(() => { if (!n) say('Reaching the camp\u2026'); }, 2500);
+  const go = async () => {
+    const ac = window.AbortController ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), Math.min(45000, 15000 + n * 10000));      // a longer wait each time, so a very slow line gets there in the end
+    let live = null, missing = false;
+    try { const q = await fetch('data.json?t=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined }); missing = q.status === 404; if (q.ok) live = await q.json(); } catch (e) {}
+    clearTimeout(t);
+    if (live && live.day && Array.isArray(live.survivors)) { if (note) note.remove(); return start(live); }
+    if (local && missing) { if (note) note.remove(); return start(null); }
+    n++; say('Reconnecting to camp\u2026 The signal is weak. Still trying.');
+    setTimeout(go, Math.min(6000, 700 * 2 ** Math.min(n - 1, 4)));
+  };
+  go();
 })();
 </script>
