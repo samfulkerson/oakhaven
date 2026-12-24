@@ -132,7 +132,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 59;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 60;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -503,10 +503,11 @@ const dayTry = async (env, op, b) => { for (let i = 0; i < (op === 'event' && !b
 // Up to four people sit at one table and play the same hand against the dealer.
 // House rules: a fresh 52-card deck every hand, the dealer stands on 17, blackjack pays 3 to 2, double on your first two cards.
 const RULES = { dealer: 'Jaylozy', relief: 'Officer Reyes', seats: 4, betSec: 10, turnSec: 15, chips: 200, bets: [5, 10, 25, 50, 100], stake: 50, bjPay: 1.5, soft17: false, cap: 100, ch3: 30 };      // the house rules: the page reads them from here, so this is the only place to change them
-// the lost-and-found: [slot, price]. xh = on your head, xf = on your face, xo = the whole outfit. The page draws them (index.html, FITS).
+// the lost-and-found: [slot, price]. xh = on your head, xf = on your face, xg = on your hands, xo = the whole outfit. The page draws them (index.html, FITS).
 const SHOP = { straw: ['xh', 120], hardhat: ['xh', 120], santa: ['xh', 180], cowboy: ['xh', 300], pirate: ['xh', 450], tophat: ['xh', 600], cone: ['xh', 750], viking: ['xh', 900], crown: ['xh', 2500],
   patch: ['xf', 120], clown: ['xf', 160], goggles: ['xf', 240], gasmask: ['xf', 650],
-  hivis: ['xo', 200], flannel: ['xo', 220], raincoat: ['xo', 300], hawaii: ['xo', 380], stripes: ['xo', 420], suit: ['xo', 700], hazmat: ['xo', 1000], goldsuit: ['xo', 2000] };
+  gloves: ['xg', 150],
+  hivis: ['xo', 200], flannel: ['xo', 220], raincoat: ['xo', 300], hawaii: ['xo', 380], stripes: ['xo', 420], fatigues: ['xo', 500], suit: ['xo', 700], hazmat: ['xo', 1000], goldsuit: ['xo', 2000] };
 const cardsAsk = async (env, op, b) => (await env.ROOM.get(env.ROOM.idFromName('cards')).fetch('https://room/cards', { method: 'POST', headers: { 'X-Cards': op }, body: JSON.stringify(b) })).json();
 function newDeck() {                               // 52 cards ('AS', 'TD', '7H'...), shuffled with real randomness
   const d = []; for (const s of 'SHDC') for (const r of 'A23456789TJQK') d.push(r + s);
@@ -819,14 +820,14 @@ async function lookSave(body, env, key, game) {
   if (L.hat) { if (!LOOK_OK.hat.includes(L.hat) || !LOOK_OK.hatc.includes(L.hatc)) return [{ error: 'Pick from the hats in the mirror.' }, 400]; out.hat = L.hat; out.hatc = L.hatc; }
   if (L.glasses) out.glasses = 1;
   if (L.jobfit) out.jobfit = 1;
-  const looks = JSON.parse(await env.SCAV.get('looks') || '{}'); for (const k of ['xh', 'xf', 'xo']) if (looks[who] && looks[who][k]) out[k] = looks[who][k]; looks[who] = out;      // what they bought stays on
+  const looks = JSON.parse(await env.SCAV.get('looks') || '{}'); for (const k of ['xh', 'xf', 'xo', 'xg']) if (looks[who] && looks[who][k]) out[k] = looks[who][k]; looks[who] = out;      // what they bought stays on
   await env.SCAV.put('looks', JSON.stringify(looks)); await env.SCAV.put('lookday:' + who, String(game.day), { expirationTtl: 86400 * 3 });
   return [{ ok: true, look: out }];
 }
 // put on (or take off) something you bought from the lost-and-found: any time, as often as you like
 async function wearSave(body, env, key, game) {
   const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'Sign in with your own link first.' }, 403];
-  const slot = String(body.slot || ''), id = String(body.id || ''); if (!['xh', 'xf', 'xo'].includes(slot)) return [{ error: 'not found' }, 404];
+  const slot = String(body.slot || ''), id = String(body.id || ''); if (!['xh', 'xf', 'xo', 'xg'].includes(slot)) return [{ error: 'not found' }, 404];
   if (id) { const it = Object.hasOwn(SHOP, id) && SHOP[id]; if (!it || it[0] !== slot) return [{ error: 'not found' }, 404]; const w = await cardsAsk(env, 'purse', { day: game.day, who }); if (!w.own.includes(id)) return [{ error: "You haven't bought that one." }, 400]; }
   const looks = JSON.parse(await env.SCAV.get('looks') || '{}'), l = { ...(looks[who] || {}) };
   if (id) l[slot] = id; else l[slot] = ''; looks[who] = l;
