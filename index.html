@@ -1043,6 +1043,10 @@ footer a{color:var(--muted)}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 47 · Oakhaven is overgrown</h4>
+                    <p class="hand">Seven weeks with nobody to mow, sweep or paint. The town is going back to the woods.</p>
+                    <ul><li>Weeds in the road cracks, moss in the lots, ivy on the walls and leaves blown up against everything.</li>
+                    <li>Every tree in town stands up now, like the ones in the woods. Walk behind it, not over it.</li></ul>
                     <h4>Day 47 · The pond woods, too</h4>
                     <p class="hand">The woods in the south-east corner got the same treatment as the west side.</p>
                     <ul><li>Trails run from the street, along the highway, over the tracks and all the way round the fishing pond. Tall grass hides you there as well.</li>
@@ -1733,6 +1737,7 @@ function ambulance(x, X, Y) {
   P(x, X + 5, Y + 1, '#c03a2e', 3, 1); P(x, X + 6, Y, '#c03a2e', 1, 3); P(x, X + 2, Y + 6, '#0b0b0b', 3, 2); P(x, X + 14, Y + 6, '#0b0b0b', 3, 2); P(x, X + 8, Y - 1, '#c8322a'); P(x, X + 10, Y - 1, '#2a52c8');
 }
 function deadTree(x, X, Y) {
+  { townTree(x, X, Y, 'snag', X * 3 + Y); return; }
   const c = '#3b3129';
   P(x, X, Y - 10, c, 1, 10); P(x, X - 1, Y - 1, c, 3, 1);
   P(x, X - 3, Y - 8, c, 3, 1); P(x, X - 3, Y - 10, c, 1, 2); P(x, X + 1, Y - 6, c, 3, 1); P(x, X + 3, Y - 8, c, 1, 2); P(x, X - 2, Y - 12, c, 1, 2); P(x, X + 1, Y - 13, c, 1, 3);
@@ -1754,7 +1759,13 @@ function bareTree(x, X, Y, seed) {
   P(x, X, top - 1, lt, 2, 3); P(x, X - 1, top - 2, tw); P(x, X + 2, top - 1, tw); P(x, X, top - 3, tw);           // the leader and its twigs
   if (r() < .18) for (let i = 0; i < 3; i++) P(x, X + ((r() - .5) * R * 2 | 0), top + 2 + (r() * R | 0), pick(r, ['#7a5434', '#6a4a30']));   // a few dead leaves hanging on
 }
+// trees in town stand in the world like the ones in the woods: a shade on the ground here, and the tree itself goes in with the forest's
+function townTree(x, X, Y, k, seed) {
+  X += AT[0]; Y += AT[1]; const R = k === 'tleaf' ? 6 : 3; for (let b = -2; b <= 3; b++) for (let a = -R; a <= R + 2; a++) if (Math.hypot(a - 1, b * 2) < R * (.7 + hash2(X + a, Y + b, 716) * .35)) P(x, X + a - AT[0], Y + b - AT[1], 'rgba(8,8,6,.3)');
+  FOBJ.push({ k, x: X, y: Y, v: Math.abs(seed | 0) % 6, town: 1 });
+}
 function fallTree(x, X, Y, seed) {
+  { const q = rngOf(seed)(); if (seed === 7500) return; townTree(x, X, Y, q < .14 ? 'snag' : q > .9 ? 'tpine' : 'tleaf', seed); return; }
   if (WINTER) return bareTree(x, X, Y, seed);
   const r = rngOf(seed); if (r() < .12) { deadTree(x, X, Y + 3); return; }
   const pal = pick(r, FALL_LEAVES);
@@ -1867,8 +1878,8 @@ function fspr(o) {
   const snow = wxNow() === 'snow', key = o.k + o.v + (snow ? 's' : ''); let q = FSPR.get(key); if (q) return q;
   const [c, g] = mk(48, 56), X = 24, Y = 50, R = rngOf(o.v * 977 + o.k.length * 131 + o.k.charCodeAt(0)), wh = '#dfe6ee', wh2 = '#b8c4d2';
   const G = WINTER ? ['#16241c', '#1f3326', '#2a4231', '#3a5640', '#4d6b50'] : ['#16281a', '#1f3a24', '#2a4c2e', '#3a643a', '#4f7c48'], B = ['#1c1611', '#33281e', '#4a3b2c', '#64523d', '#7d6a52'];
-  if (o.k === 'pine' || o.k === 'sap') {
-    const H0 = o.k === 'sap' ? 13 + o.v % 3 : 28 + o.v * 1.4 | 0, W0 = o.k === 'sap' ? 4 : 7.6 + o.v * .35, tr = o.k === 'sap' ? 1 : 2, foot = o.k === 'sap' ? 2 : 5;
+  if (o.k === 'pine' || o.k === 'sap' || o.k === 'tpine') {
+    const tp = o.k === 'tpine', H0 = tp ? 20 + o.v % 4 : o.k === 'sap' ? 13 + o.v % 3 : 28 + o.v * 1.4 | 0, W0 = tp ? 5.6 : o.k === 'sap' ? 4 : 7.6 + o.v * .35, tr = o.k === 'sap' ? 1 : 2, foot = o.k === 'sap' ? 2 : 5;
     P(g, X - 1, Y - foot - 2, B[1], tr + 1, foot + 3); P(g, X - 1, Y - foot, B[3], 1, foot); if (tr > 1) { P(g, X - 2, Y, B[1], 5, 1); }
     const rows = H0 - foot, tier = o.k === 'sap' ? 4 : 6;
     for (let i = 0; i < rows; i++) { const t = i / rows, k = (i % tier) / tier, half = Math.max(.4, W0 * t * (.62 + .5 * k)), y = Y - H0 + i, last = i % tier === tier - 1 || i === rows - 1;
@@ -1876,8 +1887,8 @@ function fspr(o) {
         let z = 2 + (a < -half * .25 ? 1 : a > half * .35 ? -1 : 0) + (k < .2 ? -1 : 0) + (n > .86 ? 1 : n < .14 ? -1 : 0); if (last) z--; P(g, X + a, y, G[clamp(z, 0, 4)]);
         if (snow && k > .28 && k < .75 && n > (a < 0 ? .45 : .74)) P(g, X + a, y, n > .84 ? wh : n > .66 ? wh2 : '#8fa0b0'); } }
     P(g, X, Y - H0 - 1, snow ? wh : G[3], 1, 2);
-  } else if (o.k === 'leaf' || o.k === 'oak') {
-    const oak = o.k === 'oak', H0 = oak ? 44 : 27 + o.v * 1.5 | 0, tw = oak ? 6 : 2 + (o.v > 3 ? 1 : 0), px = [];
+  } else if (o.k === 'leaf' || o.k === 'tleaf' || o.k === 'oak') {
+    const oak = o.k === 'oak', H0 = oak ? 44 : o.k === 'tleaf' ? 20 + o.v | 0 : 27 + o.v * 1.5 | 0, tw = oak ? 6 : 2 + (o.v > 3 ? 1 : 0), px = [];
     const line = (x0, y0, x1, y1, w, c) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let i = 0; i <= n; i++) { const a = Math.round(x0 + (x1 - x0) * i / n), b = Math.round(y0 + (y1 - y0) * i / n); P(g, a, b, c, w, 1); px.push([a, b, w]); if (w > 1) P(g, a, b, B[3], 1, 1); } };
     const grow = (x0, y0, an, len, w, d) => { const x1 = x0 + Math.cos(an) * len, y1 = y0 + Math.sin(an) * len; line(x0, y0, x1, y1, Math.max(1, w), d > 1 ? B[4] : d ? B[3] : B[2]); if (d < 4) { const n = d ? 2 : 3; for (let i = 0; i < n; i++) grow(x1, y1, an + (i - (n - 1) / 2) * (.75 + R() * .3) + (R() - .5) * .3, len * (.6 + R() * .16), w - 1, d + 1); } };
     const th = H0 * (oak ? .36 : .42); P(g, X - (tw >> 1) - 1, Y, B[1], tw + 2, 1); for (let i = 0; i < th; i++) { P(g, X - (tw >> 1), Y - i, B[1], tw, 1); P(g, X - (tw >> 1), Y - i, B[3], 1, 1); if (tw > 3) { P(g, X - (tw >> 1) + 1, Y - i, B[2], 2, 1); if (hash2(i, 3, 5) > .7) P(g, X, Y - i, B[0], 2, 1); } }
@@ -1904,26 +1915,26 @@ function fspr(o) {
     if (o.v % 2) for (let k = 0; k < 3; k++) P(g, X - 5 + k * 5, Y - 3 - k % 2, WINTER ? '#7a2e24' : '#a8342a');      // a few berries
   }
   // a dark edge all the way round, so each one reads against the next
-  const im = g.getImageData(0, 0, 48, 56), D = im.data, on = (a, b) => a >= 0 && b >= 0 && a < 48 && b < 56 && D[(b * 48 + a) * 4 + 3] > 200, ed = []; if (o.k !== 'leaf') for (let b = 0; b < 56; b++) for (let a = 0; a < 48; a++) if (!on(a, b) && (on(a - 1, b) || on(a, b - 1) || on(a + 1, b))) ed.push([a, b]);
+  const im = g.getImageData(0, 0, 48, 56), D = im.data, on = (a, b) => a >= 0 && b >= 0 && a < 48 && b < 56 && D[(b * 48 + a) * 4 + 3] > 200, ed = []; if (o.k !== 'leaf' && o.k !== 'tleaf') for (let b = 0; b < 56; b++) for (let a = 0; a < 48; a++) if (!on(a, b) && (on(a - 1, b) || on(a, b - 1) || on(a + 1, b))) ed.push([a, b]);
   for (const [a, b] of ed) P(g, a, b, 'rgba(8,10,6,.6)');
-  q = { c, x: X, y: Y, h: { pine: 36, leaf: 38, oak: 50, snag: 22, sap: 18 }[o.k] || 9, w: { pine: 8, leaf: 8, oak: 18 }[o.k] || 5 }; FSPR.set(key, q); return q;
+  q = { c, x: X, y: Y, h: { pine: 36, tpine: 25, leaf: 38, tleaf: 28, oak: 50, snag: 22, sap: 18 }[o.k] || 9, w: { pine: 8, tpine: 6, leaf: 8, tleaf: 8, oak: 18 }[o.k] || 5 }; FSPR.set(key, q); return q;
 }
 let F_SEE = [];                                         // whoever has to stay visible this frame: [x, y, how faint the branches go]
 function forestSee() {
-  F_SEE = []; if (epiOn()) return; const e = PLAY.on ? PLAY.e : follow && selected; if (!e || !inForest(e.x, e.y)) return;
+  F_SEE = []; if (epiOn()) return; const e = PLAY.on ? PLAY.e : follow && selected; if (!e) return;
   F_SEE.push([e.x, e.y, PLAY.on ? .26 : .4]); if (!PLAY.on) return; if (HUNT.a && HUNT.a.state !== 'gone') F_SEE.push([HUNT.a.x, HUNT.a.y, .5]);
   for (const z of zombies) if (!z.dying && z.state === 'chase' && Math.abs(z.x - e.x) < 46 && Math.abs(z.y - e.y) < 46) F_SEE.push([z.x, z.y, .5]);
 }
 function drawForestObj(o) {
   const q = fspr(o); let al = 1; if (o.k !== 'brush') for (const [x, y, a] of F_SEE) if (y < o.y + 1 && y > o.y - q.h - 2 && Math.abs(x - o.x) < q.w + 4) al = Math.min(al, a);
   o.al = o.al == null ? al : o.al + (al - o.al) * .16; if (o.al < .99) f.globalAlpha = o.al;
-  const X = o.x - q.x, Y = o.y - q.y, tall = o.k === 'pine' || o.k === 'leaf' || o.k === 'sap' || o.k === 'brush';
+  const X = o.x - q.x, Y = o.y - q.y, tall = o.k === 'pine' || o.k === 'leaf' || o.k === 'tleaf' || o.k === 'tpine' || o.k === 'sap' || o.k === 'brush';
   if (tall && vw() < 300 && Math.sin(frame * .017 + o.x * .11 + o.y * .05) > .72) { const cut = o.k === 'brush' ? 46 : 34; f.drawImage(q.c, 0, 0, 48, cut, X + 1, Y, 48, cut); f.drawImage(q.c, 0, cut, 48, 56 - cut, X, Y + cut, 48, 56 - cut); }      // a breath of wind in the tops
   else f.drawImage(q.c, X, Y);
   f.globalAlpha = 1;
 }
 function treePush(e) {                                  // round the trunk, never through it. True if one was in the way
-  if (!inForest(e.x, e.y)) return false; const l = FGRID.get((e.x >> 4) + (e.y >> 4) * 128); if (!l) return false; let hit = false;
+  const l = FGRID.get((e.x >> 4) + (e.y >> 4) * 128); if (!l) return false; let hit = false;
   for (const [x, y, w] of l) { const dx = e.x - x, dy = (e.y - y) * 1.35, R = w + 1.7, d = Math.hypot(dx, dy); if (d >= R) continue; hit = true; const a = d < .01 ? 0 : Math.atan2(dy, dx), turn = .05; e.x = x + Math.cos(a + turn) * R; e.y = y + Math.sin(a + turn) * R / 1.35; }
   return hit;
 }
@@ -1947,6 +1958,28 @@ function forestOver(inView, dark) {                     // birds, the HIDDEN tag
   if (PLAY.on && PLAY.hid && PLAY.e) { const X = Math.round(PLAY.e.x), Y = Math.round(PLAY.e.y) - 22; P(f, X - 13, Y - 1, 'rgba(0,0,0,.7)', 26, 7); text(f, 'HIDDEN', X - 11, Y, '#a8d87a'); }
 }
 
+const LOOK = !/[?&]look=0/.test(location.search);
+// the town, a year on: weeds up through the cracks, ivy on the walls, moss in the lots, leaves blown up against everything
+function overgrow(x) {
+  const A = x.getImageData(0, 0, W, H).data, M = new Uint8Array(W * H), lum = i => A[i * 4] + A[i * 4 + 1] + A[i * 4 + 2], sat = i => Math.max(A[i * 4], A[i * 4 + 1], A[i * 4 + 2]) - Math.min(A[i * 4], A[i * 4 + 1], A[i * 4 + 2]);
+  const box = (b, v, p = 0) => { for (let y = Math.max(0, b[1] - p); y < Math.min(H, b[1] + b[3] + p); y++) for (let X = Math.max(0, b[0] - p); X < Math.min(W, b[0] + b[2] + p); X++) M[y * W + X] = v; };
+  for (const b of SOLIDS) if (!(b[0] === FENCE.x0 && b[1] === FENCE.y0)) box(b, 1); box([FENCE.x0 - 8, FENCE.y0 - 8, FENCE.x1 - FENCE.x0 + 16, FENCE.y1 - FENCE.y0 + 16], 2);
+  for (const R of [F_WEST, F_POND]) box([R.x0, R.y0, R.w, R.h], 2); for (let i = 0; i < W * H; i++) if (WATER[i] === 1) M[i] = 2; for (const p of Object.values(POIS)) if (p.door) box([p.door[0] - 6, p.door[1] - 8, 12, 18], 2);
+  const G = ['#27351f', '#35472a', '#455a32', '#586e3c', '#6d8448'], LF = ['#523820', '#6c4826', '#83592e', '#5e4026', '#94703a'], ok = (X, y) => X >= 1 && y >= 1 && X < W - 1 && y < H - 1 && M[y * W + X] === 0, plain = (X, y) => { const i = y * W + X; if (!ok(X, y) || lum(i) > 330 || sat(i) > 34 || lum(i) < 70) return false; for (const d of [2, -2, 2 * W, -2 * W, 3 + W, -3 - W]) if (Math.abs(lum(i + d) - lum(i)) > 74 || sat(i + d) > 44) return false; return true; };      // bare ground only: never over a car, a sign or anything else that's been put there
+  const road = new Uint8Array(W * H); for (const s of STREETS) { const hw = s.wide ? 14 : 8; for (let t = s.a0 - 8; t < s.a1 + 8; t++) for (let o = -hw; o < hw; o++) { const X = s.axis === 'v' ? s.c + o : t, y = s.axis === 'v' ? t : s.c + o; if (X >= 0 && y >= 0 && X < W && y < H) road[y * W + X] = Math.abs(o) > hw - 3 ? 2 : 1; } }
+  for (let y = 1; y < H - 1; y++) for (let X = 1; X < W - 1; X++) { if (!plain(X, y)) continue; const i = y * W + X, rd = road[i], n = hash2(X, y, 801), v = vn2(X / 15, y / 13, 802), w = vn2(X / 5, y / 5, 803), lf = vn2(X / 22, y / 19, 804);
+    if (rd === 1) { if (v > .74 && w > .6 && n > .45) P(x, X, y, G[n > .8 ? 1 : 0]); else if (lf > .72 && n > .93) P(x, X, y, LF[n * 977 % 5 | 0]); continue; }
+    const e = rd === 2 ? .12 : 0; if (v + e > .6 && n < (v + e - .5) * 2.1) P(x, X, y, G[clamp((w * 3.4 + (n < .1 ? 1 : 0)) | 0, 0, 3)]); else if (lf + e > .58 && n > .86 - (lf + e - .58) * .5) P(x, X, y, LF[n * 977 % 5 | 0]); }
+  for (let k = 0; k < 420; k++) {                       // long cracks with grass in them, wandering over the roads and lots
+    let X = hash2(k, 1, 811) * W, y = hash2(k, 2, 811) * H, an = hash2(k, 3, 811) * 6.283; for (let i = 0; i < 26 + hash2(k, 4, 811) * 46; i++) { an += (hash2(k, i, 812) - .5) * .9; X += Math.cos(an); y += Math.sin(an); const a = X | 0, b = y | 0; if (!plain(a, b)) break; const n = hash2(a, b, 813); P(x, a, b, n > .5 ? G[1] : '#1c1c1a'); if (n > .8) { P(x, a, b - 1, G[2]); if (n > .92) P(x, a + 1, b - 2, G[3]); } } }
+  const tuft = (X, y, h, s) => { for (let a = -1; a <= 1; a++) { const q = Math.max(1, h - Math.abs(a) - (hash2(X + a, y, s) * 2 | 0)); for (let i = 0; i < q; i++) P(x, X + a, y - i, G[clamp(1 + i + (hash2(X + a, y - i, s) > .6 ? 1 : 0), 0, 4)]); } };
+  for (let k = 0; k < 5200; k++) { const X = hash2(k, 5, 821) * W | 0, y = hash2(k, 6, 821) * H | 0; if (plain(X, y) && plain(X, y - 3) && road[y * W + X] !== 1 && vn2(X / 15, y / 13, 802) > .52) tuft(X, y, 2 + hash2(k, 7, 821) * 3 | 0, k); }
+  for (const b of SOLIDS) {                             // along the foot of every wall, and ivy up the corners
+    if (b[2] < 36 || b[3] < 16 || M[(b[1] + 2) * W + b[0] + 2] !== 1) continue; const by = b[1] + b[3], face = Math.min(16, b[3] * .42 | 0);
+    for (let X = b[0]; X < b[0] + b[2]; X++) { const n = hash2(X, by, 831); if (n > .62 && ok(X, by + 1)) tuft(X, by + 1, 2 + (n * 40 | 0) % 3, 832); if (hash2(X, by, 833) > .5) for (let i = 1; i < 4; i++) if (ok(X, by + i) && hash2(X, by + i, 834) > .45 + i * .1) P(x, X, by + i, LF[(X + i) % 5]); }
+    for (const [cx, dir] of [[b[0], 1], [b[0] + b[2] - 1, -1]]) { if (hash2(cx, by, 835) < .42) continue; const wd = 5 + hash2(cx, by, 836) * 9 | 0, ht = face + (hash2(cx, by, 837) * 9 | 0);
+      for (let i = 0; i < ht; i++) for (let a = 0; a < wd * (1 - i / ht * .7); a++) { const X = cx + a * dir, y = by - 1 - i, n = hash2(X, y, 838); if (M[y * W + X] !== 1 || n < .2 + a / wd * .5) continue; P(x, X, y, n > .93 ? '#8a3a24' : G[clamp((n * 4.2 | 0) - (a > wd * .6 ? 1 : 0), 0, 4)]); } } }
+}
 // ------------------------------------------------------------------ background (drawn once)
 function buildBG() {
   const [c, x] = mk(W, H);
@@ -3900,6 +3933,7 @@ function buildBG() {
     const img = x.getImageData(0, 0, W, H).data, GR = new Set(['58,64,48', '63,70,52', '68,75,56']);
     const bare = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) bare[i] = GR.has(img[i * 4] + ',' + img[i * 4 + 1] + ',' + img[i * 4 + 2]) ? 1 : 0;
+    for (const o of FOBJ) if (o.town) for (let y = o.y - 14; y <= o.y + 5; y++) for (let X = o.x - 10; X <= o.x + 11; X++) if (X >= 0 && y >= 0 && X < W && y < H) bare[y * W + X] = 0;      // one's already standing here
     const clear = (X, Y) => { for (let y = Y - 14; y <= Y + 4; y++) for (let x0 = X - 7; x0 <= X + 9; x0++) if (x0 < 0 || y < 0 || x0 >= W || y >= H || !bare[y * W + x0]) return false; return true; };
     const take = (X, Y) => { for (let y = Y - 16; y <= Y + 6; y++) for (let x0 = X - 9; x0 <= X + 11; x0++) if (x0 >= 0 && y >= 0 && x0 < W && y < H) bare[y * W + x0] = 0; };
     for (let Y = 8; Y < H - 6; Y += 11) for (let X = 8; X < W - 10; X += 11) {
@@ -3912,6 +3946,8 @@ function buildBG() {
   // solids for the named places and Sam's fence
   for (const p of Object.values(POIS)) if (!p.nosolid) solid(p.box);
   solid([FENCE.x0, FENCE.y0, FENCE.x1 - FENCE.x0 + 1, FENCE.y1 - FENCE.y0 + 1]);
+  for (const o of FOBJ) if (o.town && !Object.values(POIS).some(p => p.door && Math.hypot(p.door[0] - o.x, p.door[1] + 4 - o.y) < 9)) fcol(o.x, o.y, 1.7);      // round the trunk (but never in the way of a door)
+  FOBJ.sort((a, b) => a.y - b.y);
   for (const [lx, ly] of STREETLIGHTS) LIGHTS.push([lx, ly + 2, 20, .65, '255,225,160', 'flicker', 'substation']);
   LIGHTS.push([150, 722, 20, .6, '230,235,255', 'steady', 'substation']);
   if (WINTER) {                      // winter: the whole town goes cold and gray. Grass dies to a dull gray-brown with frost in it,
@@ -3925,13 +3961,15 @@ function buildBG() {
         const h = ((p * 2654435761) >>> 0) / 4294967296;      // a little frost caught in the dead grass
         if (h < .03) { R0 = R0 * .5 + 62; G0 = G0 * .5 + 64; B0 = B0 * .5 + 68; }
       } else {
-        const k = pine ? .3 : .2;                           // everything else: drained of color
+        const k = LOOK ? -.1 : pine ? .3 : .2;                           // everything else: drained of color
         R0 += (L - R0) * k; G0 += (L - G0) * k; B0 += (L - B0) * k;
       }
+      if (LOOK) { R0 = Math.max(0, Math.min(255, R0 * 1.06)); G0 = Math.max(0, Math.min(255, G0 * 1.04)); B0 = Math.max(0, B0 * 1.02); }
       d[i] = R0 * .95; d[i + 1] = G0 * .97; d[i + 2] = Math.min(255, B0 + 2);   // colder and a little darker
     }
     x.putImageData(id, 0, 0);
   }
+  if (LOOK) overgrow(x);
   return c;
 }
 
@@ -5158,7 +5196,7 @@ function moveToward(e, tx, ty, spd) {
   const dx = tx - e.x, dy = ty - e.y, dist = Math.hypot(dx, dy);
   if (dist < spd + .2) { e.x = tx; e.y = ty; return true; }
   e.x += dx / dist * spd; e.y += dy / dist * spd; if (Math.abs(dx) > .3) e.flip = dx < 0; e.step += spd; e.moving = true;
-  if (e.x < FW || e.x > 1287) { if (e.fpass > 0) e.fpass--; else { const ox = e.x - dx / dist * spd, oy = e.y - dy / dist * spd; if (treePush(e)) { if (dist < 7) return true; e.fs = Math.hypot(e.x - ox, e.y - oy) < spd * .4 || (e.x - ox) * dx + (e.y - oy) * dy < 0 ? (e.fs || 0) + 1 : Math.max(0, (e.fs || 0) - .25); if (e.fs > 24) { e.fs = 0; e.fpass = Math.ceil(9 / spd); } } } }      // round the trunks; wedged in a corner, it climbs over
+  { if (e.fpass > 0) e.fpass--; else { const ox = e.x - dx / dist * spd, oy = e.y - dy / dist * spd; if (treePush(e)) { if (dist < 7) return true; e.fs = Math.hypot(e.x - ox, e.y - oy) < spd * .4 || (e.x - ox) * dx + (e.y - oy) * dy < 0 ? (e.fs || 0) + 1 : Math.max(0, (e.fs || 0) - .25); if (e.fs > 24) { e.fs = 0; e.fpass = Math.ceil(9 / spd); } } } }      // round the trunks; wedged in a corner, it climbs over
   return false;
 }
 // in the yard, people walk round things instead of over them (the laundromat, the generator, Victoria's kitchen, the woodpile, the
@@ -5741,8 +5779,8 @@ function draw() {
   const swingers = [];
   const iaNow = interiorAlpha();                     // looking into the laundromat: whoever is crowding the doorway goes see-through, so the room reads
   const dimF = a => iaNow > .5 && !(PLAY.on && a === PLAY.e) && a !== selected && a.x > 396 && a.x < 452 && a.y > 470 && a.y < 502 ? .3 : 1;
-  forestSee(); let fi = 0; const fNext = y => { for (; fi < FOBJ.length && FOBJ[fi].y <= y; fi++) { const o = FOBJ[fi]; if (o.x > VX - 22 && o.x < VX + VW + 22 && o.y > VY - 2 && o.y < VY + VH + 48) drawForestObj(o); } };
-  const fSeen = VX < FW + 20 && VY < FH + 40 || VX + VW > 1268 && VY + VH > 1000;
+  forestSee(); let fi = 0; { let a = 0, b = FOBJ.length; while (a < b) { const m = a + b >> 1; if (FOBJ[m].y < VY - 2) a = m + 1; else b = m; } fi = a; } const fEnd = VY + VH + 48; const fNext = y => { for (; fi < FOBJ.length && FOBJ[fi].y <= y && FOBJ[fi].y < fEnd; fi++) { const o = FOBJ[fi]; if (o.x > VX - 22 && o.x < VX + VW + 22 && o.y > VY - 2 && o.y < VY + VH + 48) drawForestObj(o); } };
+  const fSeen = true;
   for (const a of actors) {
     if (fSeen) fNext(a.y);
     if (a.kind === 'dog') { drawDog(a); continue; }
@@ -7902,7 +7940,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 64, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 65, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
