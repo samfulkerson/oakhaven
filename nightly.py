@@ -1220,6 +1220,44 @@ def boat_settle(data, notes, day):
         if top: notes.append("Who fixed the tugboat: " + ", ".join(n for n, _ in top) + (" and others" if len(b["by"]) > 5 else "") + ".")
         return
     notes.append("Tugboat: " + (("aboard today: " + ", ".join(f"{n} {k.lower()}" for k, n in new.items()) + (f" (from {', '.join(who)})" if who else "")) if new else "nothing went aboard today") + ". Still needed: " + ", ".join(left) + ".")
+MILL_MISSIONS = [      # Millbrook's four locked buildings, once the town is open to everyone. The camp can vote a squad in, or players can clear them by hand
+    ("clinic", "millclinic", "Millbrook clinic", 2, "Cross the bay, get the clinic's doors open and clear it room by room.", "A clinic nobody's emptied: medicine for everyone who crosses", {"Medicine": 6}),
+    ("sheriff", "millsheriff", "Millbrook sheriff's office", 2, "Break into the sheriff's office and clear the cells.", "The gun locker, and somewhere to find ammo for good", {"Ammo": 40}),
+    ("cannery", "millcannery", "Bay State Cannery", 2, "Clear the cannery floor. It's full of them, and it's full of tins.", "More food than the camp has seen in a month", {"Food": 45}),
+    ("high", "millschool", "Millbrook High", 3, "Clear the high school, where the Guard set up before they left.", "Whatever the Guard left behind", {"Medicine": 4, "Ammo": 25}),
+]
+
+def mill_settle(data, notes, day):
+    """Millbrook's locked buildings (data.json "millbrook"): what the players cleared today, what the squad cleared, and the next one for the ballot. Does nothing until the town is open."""
+    M = data.get("millbrook") or {}
+    if not M.get("open"): return
+    done = M.setdefault("cleared", [])
+    try:
+        import requests
+        live = (requests.get(f"{SCAV_API}/mill", timeout=20).json() or {})
+    except Exception as e:
+        log(f"!! Millbrook unavailable: {e}"); live = {}
+    byid = {q[0]: q for q in MILL_MISSIONS}
+    for k, v in (live.get("cleared") or {}).items():
+        if k in byid and k not in done:
+            done.append(k); who = sorted((live.get("by") or {}).get(k, {}).items(), key=lambda kv: -kv[1])
+            notes.append(f"CLEARED: {byid[k][2]}, over in Millbrook. It's open to everyone now. Holding the doorway: " + ", ".join(n for n, _ in who[:5]) + (" and others" if len(who) > 5 else "") + ".")
+    ms = data.setdefault("missions", [])
+    for k, poi, name, days, goal, reward, gain in MILL_MISSIONS:
+        m = next((q for q in ms if q.get("poi") == poi), None)
+        if m and m.get("status") == "done" and k not in done:
+            done.append(k); notes.append(f"{name} is clear, over in Millbrook. It's open to everyone now.")
+        if k in done:
+            if m and m.get("status") != "done": m["status"] = "done"; m.pop("pin", None); m["done_note"] = f"{name} is clear."
+        elif not m and not any(q[0] not in done for q in MILL_MISSIONS[:[q[0] for q in MILL_MISSIONS].index(k)]):      # one at a time
+            ms.append({"poi": poi, "name": name, "area": "Millbrook", "at": [930, 846], "difficulty": "hard", "days": days, "goal": goal, "crew": "The tugboat + 4 fighters", "reward": reward, "gain": gain})
+    left = [q for q in MILL_MISSIONS if q[0] not in done]
+    for q in MILL_MISSIONS:                        # the next one is on every ballot until somebody clears it, one way or the other
+        m = next((x for x in ms if x.get("poi") == q[1]), None)
+        if m: m.pop("pin", None)
+        if m and left and q is left[0] and not any(x.get("pin") and x.get("status") != "done" for x in ms if x is not m): m["pin"] = True
+    if left and (live.get("holds") or {}): notes.append("Millbrook doorways held so far: " + ", ".join(f"{q[2]} {live['holds'].get(q[0], 0)}/{(live.get('need') or {}).get(q[0], '?')}" for q in left if live["holds"].get(q[0])) + ".") if any(live["holds"].get(q[0]) for q in left) else None
+
 def crafts_settle(data, notes, day):
     """Orders placed at the workbench today: Hudson builds them tonight, if the parts and the weapon are still there."""
     try:
@@ -1662,6 +1700,7 @@ def keep_stockpile(data, outings, rng, new_day):
     parts_banked(data, runs, notes)              # parts for Hudson's workbench
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
     boat_settle(data, notes, new_day - 1)        # the tugboat to Millbrook
+    mill_settle(data, notes, new_day - 1)        # Millbrook's locked buildings, once it's open
     crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
     streaks_settle(data, notes, new_day - 1, add)   # the day's kill streaks: a shoutout, and scrap for the big ones
     looks_sync(data)                             # the camp mirror
@@ -1815,7 +1854,7 @@ def power_wants(data):
 
 # ---------------------------------------------------------------- 7. tomorrow's vote
 # the word people comment for each place (must be easy to type and not contain another option's word)
-LABELS = {"watertower": "WATER TOWER", "gunshop": "GUN SHOP", "port": "PIER", "firestation": "FIRE STATION", "cold": "COLD STORAGE", "airfreight": "AIR FREIGHT",
+LABELS = {"millclinic": "CLINIC", "millsheriff": "SHERIFF", "millcannery": "CANNERY", "millschool": "SCHOOL", "watertower": "WATER TOWER", "gunshop": "GUN SHOP", "port": "PIER", "firestation": "FIRE STATION", "cold": "COLD STORAGE", "airfreight": "AIR FREIGHT",
           "showbarn": "SHOW BARN", "hunter": "CABIN", "harbor": "HARBOR", "storage": "STORAGE UNITS", "surplus": "SURPLUS"}
 EMOJI = {"twins": "🪓", "pharmacy": "💊", "diner": "🍳", "gas": "⛽", "market": "🛒", "hardware": "🔨", "gunshop": "🔫", "port": "⚓", "ranger": "🌲",
          "hangar": "🛩", "firestation": "🚒", "maple": "🏘", "storage": "📦", "mall": "🛍", "freight": "🚂", "farm": "🌾", "fair": "🎡",

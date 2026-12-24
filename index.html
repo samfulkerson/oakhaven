@@ -555,7 +555,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .screen.inmill .dpills,.screen.inmill .playbtn,.screen.onboat .atk,.screen.onboat .shoot,.screen.onboat .sneak,.screen.onboat .stick,.screen.onboat .srch,.screen.mbtalk .atk,.screen.mbtalk .shoot,.screen.mbtalk .stick,.screen.mbtalk .srch,.screen.mbtalk .bpbtn,.screen.mbtalk .hint{display:none}
 #mbTalk{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:9;box-sizing:border-box;width:min(680px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:#efe6d0;color:#2a2118;border:3px solid #5a4128;display:grid;grid-template-columns:92px 1fr;gap:4px 14px;padding:14px;font-family:var(--f-body);touch-action:manipulation}
 #mbTalk canvas{width:92px;height:92px;image-rendering:pixelated;background:#7a5a3a;border:2px solid #5a4128}#mbTalk b{font:700 20px/1.1 var(--f-head);color:#7a2e3a}#mbTalk p{margin:4px 0 0;font-size:18px;line-height:1.35;min-height:50px;color:#2a2118}
-#mbTalk .ops{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#mbTalk button{min-height:44px;background:#fffaf0;color:#2a2118;border:1px solid #8a6a46;border-radius:3px;text-align:left;font:500 16px/1.25 var(--f-body);padding:8px 12px;cursor:pointer}#mbTalk button:hover{background:#f0d9a8}#mbTalk button.said{color:#6a5a46}#mbTalk button.go{grid-column:1/-1;background:#7a2e3a;color:#fff;border-color:#5a1e28;text-align:center}
+#mbTalk .ops{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#mbTalk button{min-height:44px;background:#fffaf0;color:#2a2118;border:1px solid #8a6a46;border-radius:3px;text-align:left;font:500 16px/1.25 var(--f-body);padding:8px 12px;cursor:pointer}#mbTalk button:hover{background:#f0d9a8}#mbTalk button:disabled{color:#8a7c68;background:#e6dcc6;border-style:dashed;cursor:default}#mbTalk button.said{color:#6a5a46}#mbTalk button.go{grid-column:1/-1;background:#7a2e3a;color:#fff;border-color:#5a1e28;text-align:center}
 @media(max-width:560px){#mbTalk{grid-template-columns:60px 1fr;padding:9px;gap:4px 10px}#mbTalk canvas{width:60px;height:60px}#mbTalk p{font-size:16px;min-height:64px}#mbTalk .ops{grid-template-columns:1fr;gap:4px}#mbTalk button{font-size:15px;min-height:42px;padding:6px 10px}}
 #roomCv{position:absolute;inset:0;width:100%;height:100%;z-index:1;image-rendering:pixelated;touch-action:none;background:#0a0b0e}#roomCv[hidden],#roomBack[hidden],#roomCard[hidden]{display:none}
 #roomCard{position:absolute;left:10px;top:90px;z-index:3;max-width:min(300px,calc(100% - 20px));pointer-events:none;font:500 14px/1.35 var(--f-body);color:#f0ece2}@media(max-width:600px){.screen.playing #roomCard{top:138px;max-width:58%}}#roomCard.has{background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:8px 12px}#roomCard b{display:block;font-family:var(--f-head);font-size:14px;letter-spacing:.03em;color:#e8c069}
@@ -698,7 +698,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .aimbar b{font-size:11px;letter-spacing:.08em}.playui .aimbar small{display:block;font-size:10px;color:#cfd6da;margin-top:4px}
 .playui .aimbar .at{position:relative;height:14px;margin-top:6px;background:#1f2a2e;border-radius:3px;overflow:hidden}
 .playui .aimbar .az{position:absolute;top:0;bottom:0;background:rgba(90,209,106,.55)}.playui .aimbar .an{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#fff6c8}
-.playui .party .pg{background:rgba(10,13,15,.82);border:1px solid rgba(90,209,106,.45);border-radius:4px;padding:4px 7px;color:var(--fg)}
+.playui .party .pg{position:static;display:block;min-width:132px;background:rgba(10,13,15,.82);border:1px solid rgba(90,209,106,.45);border-radius:4px;padding:4px 7px;color:var(--fg)}
 .playui .party .pg b{color:#5ad16a;font-weight:700;letter-spacing:.04em}
 .playui .party .pg p{margin:2px 0 0;white-space:nowrap}.playui .party .pg p.dn{color:#ff6a50}
 .playui .party button{font:inherit;font-weight:700;border-radius:3px;border:1px solid rgba(255,255,255,.25);background:rgba(90,209,106,.85);color:#0b140c;padding:4px 8px;cursor:pointer;text-align:left}
@@ -5028,6 +5028,7 @@ function sfx(name, x, y, opt = {}) {
     case 'hurt': sNoise(b, .16, .7, 'lowpass', 700, 200); sTone(b, 'sine', 95, 48, .22, .8); sTone(b, 'triangle', 320 * v, 170, .12, .18); break;
     case 'pop': { const f = opt.f || 523; sTone(b, 'square', f, f * 1.5, .07, .36); sTone(b, 'sine', f * 2, f * 2, .12, .3, .01); break; }
     case 'nothing': sTone(b, 'triangle', 190, 120, .13, .4); break;
+    case 'bell': [[.5, .5, 3.6], [1, .6, 3], [1.19, .32, 2.4], [1.5, .2, 2], [2, .28, 1.7], [2.74, .12, 1.1], [4.1, .06, .6]].forEach(([q, g0, d]) => sTone(b, 'sine', 262 * q, 261 * q, d, g0, 0, .006)); sNoise(b, .05, .3, 'bandpass', 2400, 1500, 2); break;      // the church bell, struck
     case 'rare': [523, 659, 784, 1047, 1319].forEach((f, i) => { sTone(b, 'triangle', f, f, .32, .26, i * .075); sTone(b, 'sine', f * 2, f * 2, .2, .06, i * .075 + .02); }); sTone(b, 'sine', 2093, 2093, .7, .07, .38, .05); break;
     case 'part': sTone(b, 'square', 880, 880, .06, .28); sTone(b, 'square', 1175, 1175, .1, .28, .07); break;
     case 'paper': sNoise(b, .22, .25, 'bandpass', 2500, 4200, 1.5); sTone(b, 'sine', 660, 660, .25, .12, .08, .02); break;
@@ -6996,12 +6997,12 @@ function roomStep(e) {                                 // one sixtieth of a seco
   const p = roomProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show); }
 }
 function roomZoom() { const w = ROOM.c.clientWidth || 640, h = ROOM.c.clientHeight || 400; return Math.max(1, Math.min(8, Math.round(Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0)) + ROOM.zAdj)); }
-function roomWho(g, L, x, y, v, mv, step) { const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x); y = Math.round(y); ROOM.L.shadow(g, x, y, 7); g.save(); g.translate(x, y); g.scale(f ? -ROOM_SC : ROOM_SC, ROOM_SC); g.drawImage(s, -5, 1 - GH); g.restore(); }
+function roomWho(g, L, x, y, v, mv, step, q = 1) { const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x * q) / q; y = Math.round(y * q) / q; ROOM.L.shadow(g, x, y, 7); g.save(); g.translate(x, y); g.scale(f ? -ROOM_SC : ROOM_SC, ROOM_SC); g.drawImage(s, -5, 1 - GH); g.restore(); }
 const ROOM_SC = 1.5;      // people stand half again as big in here: the room's drawn close up, and at map size they were lost among the washing machines
 function roomDraw() {
   const M = ROOM.M, c = ROOM.c, g = ROOM.g, m = ROOM.me, z = roomZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * (devicePixelRatio || 1))), S = zd % 4 === 0 && zd > 4 ? zd / 2 : zd; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
   if (ROOM.next) { ROOM.fade = Math.min(1, ROOM.fade + .09); if (ROOM.fade >= 1) { roomClose(); return; } } else ROOM.fade = Math.max(0, ROOM.fade - .07);
-  if (ROOM.play) { ROOM.cam[0] += (m.x - ROOM.cam[0]) * .12; ROOM.cam[1] += (m.y - 6 - ROOM.cam[1]) * .12; } const pad = 18, cl = (v, V, S) => V >= S + pad * 2 ? (S - V) / 2 : clamp(v - V / 2, -pad, S + pad - V), cx = Math.round(cl(ROOM.cam[0], w, M.W)), cy = Math.round(cl(ROOM.cam[1], h, M.H)); if (!ROOM.play) { ROOM.cam[0] = clamp(ROOM.cam[0], 0, M.W); ROOM.cam[1] = clamp(ROOM.cam[1], 0, M.H); } ROOM.o = [cx, cy, z];
+  if (ROOM.play) { ROOM.cam[0] += (m.x - ROOM.cam[0]) * .12; ROOM.cam[1] += (m.y - 6 - ROOM.cam[1]) * .12; } const pad = 18, cl = (v, V, S) => V >= S + pad * 2 ? (S - V) / 2 : clamp(v - V / 2, -pad, S + pad - V), rx = cl(ROOM.cam[0], w, M.W), ry = cl(ROOM.cam[1], h, M.H), q = ROOM.play ? S : 1, cx = Math.round(rx * q) / q, cy = Math.round(ry * q) / q; ROOM.at = ROOM.play ? [cx + Math.round((m.x - rx) * q) / q, cy + Math.round((m.y - ry) * q) / q, q] : null; if (!ROOM.play) { ROOM.cam[0] = clamp(ROOM.cam[0], 0, M.W); ROOM.cam[1] = clamp(ROOM.cam[1], 0, M.H); } ROOM.o = [cx, cy, z];
   g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); roomPaint(g, t);
   const bob = Math.round(Math.sin(t * 4.3) * .8); for (const p of ROOM_PROPS) { if (p.k === 'pantry') continue; const [x, y0] = p.at, y = y0 + bob; g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = '#ffd23a'; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); g.fillStyle = '#fff3b0'; g.fillRect(x, y, 1, 1); }
   if (ROOM.fade > .01) { g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = `rgba(8,9,12,${ROOM.fade})`; g.fillRect(0, 0, w, h); }
@@ -7010,7 +7011,7 @@ function roomDraw() {
 function roomPaint(g, t) {                            // the room, everyone in it, and the light. g is in room pixels
   const M = ROOM.M, m = ROOM.me; g.drawImage(M.c, 0, 0);
   const L = [...M.cars.map(q => [q.by, 0, q]), ...ROOM.folk.map(f => [f.y, 1, f])]; if (ROOM.play) L.push([m.y, 2]); L.sort((a, b) => a[0] - b[0]);
-  for (const [, k, q] of L) if (!k) g.drawImage(q.c, q.x, q.y, q.c.width * (q.s || 1), q.c.height * (q.s || 1)); else if (k === 1) roomWho(g, q.e.look, q.x, q.y, q.v, q.mv, q.step); else roomWho(g, PLAY.e.look, m.x, m.y, m.v, m.mv, m.step);
+  for (const [, k, q] of L) if (!k) g.drawImage(q.c, q.x, q.y, q.c.width * (q.s || 1), q.c.height * (q.s || 1)); else if (k === 1) roomWho(g, q.e.look, q.x, q.y, q.v, q.mv, q.step); else roomWho(g, PLAY.e.look, ...(ROOM.at || [m.x, m.y]).slice(0, 2), m.v, m.mv, m.step, ROOM.at ? ROOM.at[2] : 1);
   for (const [x, y] of M.smoke) for (let i = 0; i < 6; i++) { const q = (t * .35 + i / 6) % 1; g.fillStyle = `rgba(210,212,214,${.3 * (1 - q)})`; const s = 1 + q * 3 | 0; g.fillRect(Math.round(x + Math.sin(t + i) * 2), Math.round(y - q * 16), s, s); }
   const hr = hourNow(); ROOM.L.draw(g, t, hr, darkness(hr) / .78, { clear: 1, wind: 1 }[wxNow()] || .35, ROOM.play ? [m.x, m.y] : null);
 }
@@ -7850,11 +7851,11 @@ setTimeout(liveConnect, 1500);
 // ---- group runs (live multiplayer, phase 2): run with other players who are online. Everyone keeps their own runs and finds;
 // a group shows in a little party list, with arrows to teammates off screen. Go down with a teammate out there and you lie
 // there ten seconds: they stand over you for two and you're back up, still carrying everything. The worker only relays.
-const GRP = { id: '', inv: null, sentTo: {} }, GRP_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk'], GRP_MAX = 4, GRP_BLEED = 10000, GRP_REV = 2000;
+const GRP = { id: '', inv: null, sentTo: {} }, GRP_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk', 'mb'], GRP_MAX = 4, GRP_BLEED = 10000, GRP_REV = 2000;
 function grpSend(t, to, g, d) { const ws = NET.ws; if (!ws || ws.readyState !== 1) return false; try { ws.send(JSON.stringify(d === undefined ? { t, to, g: g || '' } : { t, to, d })); return true; } catch (err) { return false; } }
 function grpMates() { return GRP.id ? [...NET.others.values()].filter(o => o.g === GRP.id && o.st !== 'look') : []; }
 function grpSize(g) { return [...NET.others.values()].filter(o => o.g === g && o.st !== 'look').length + (GRP.id === g ? 1 : 0); }
-function grpHelp() { return grpMates().some(o => o.st === 'town' && !o.dn && !o.h); }   // a teammate out in town who could get to you
+function grpHelp() { return grpMates().some(o => (MB.on ? o.st === 'mill' && o.x > 0 && o.x < 2000 : o.st === 'town') && !o.dn && !o.h); }   // a teammate out in town who could get to you
 function grpCanAsk(o) { return PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && o.st !== 'look' && !(GRP.id && o.g === GRP.id) && !o.g && grpSize(GRP.id || NET.as) < GRP_MAX; }
 function grpInvite(n) {
   const o = NET.others.get(n); if (!o || !grpCanAsk(o)) return;
@@ -7863,6 +7864,7 @@ function grpInvite(n) {
 }
 function grpGot(m) {
   if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }
+  if (m.t === 'mb') { mbHeard(m); return; }
   if (!PLAY.on || !PLAY.e || PLAY.e.d.name !== NET.as) { if (m.t === 'inv') grpSend('no', m.from); return; }
   const first = m.from.split(' ')[0];
   if (m.t === 'inv') { if (GRP.id && GRP.id === m.g) return; GRP.inv = { from: m.from, g: m.g, at: Date.now() }; }
@@ -7870,7 +7872,8 @@ function grpGot(m) {
   else if (m.t === 'no') { if (GRP.sentTo[m.from]) { delete GRP.sentTo[m.from]; scavToast(`${first} can't run right now.`, 2400); } }
   else if (m.t === 'rev') {
     if (!PLAY.bleed) return; const o = NET.others.get(m.from); if (!o || o.g !== GRP.id) return;
-    PLAY.bleed = 0; PLAY.e.lying = false; PLAY.hp = Math.min(PLAY.max, 3); PLAY.grace = performance.now() + 2500;   // a moment to get your feet under you playHud(); const d = $('pDown'); d.style.opacity = 0; d.textContent = 'Knocked down'; d.dataset.s = '';
+    PLAY.bleed = 0; PLAY.e.lying = false; PLAY.hp = Math.min(PLAY.max, 3); PLAY.grace = performance.now() + 2500;   // a moment to get your feet under you
+    playHud(); const d = $('pDown'); d.style.opacity = 0; d.textContent = 'Knocked down'; d.dataset.s = '';
     scavToast(`${first} got you up. Everything you were carrying is still on you.`, 3400);
   }
 }
@@ -7882,7 +7885,7 @@ function grpJoin() {
 function grpLeave(quiet) { if (!GRP.id && !GRP.inv) return; GRP.id = ''; GRP.inv = null; GRP.sentTo = {}; if (!quiet) scavToast('You left the group.', 1800); grpUI(); }
 // stand over a downed teammate for two seconds to get them up
 function grpReviveStep(e) {
-  let best = null; for (const o of grpMates()) if (o.dn && Math.hypot(o.x - e.x, o.y - e.y) < 10) { best = o; break; }
+  let best = null; for (const o of grpMates()) if (o.dn && (o.st === 'mill') === MB.on && Math.hypot(o.x - e.x, o.y - e.y) < 10) { best = o; break; }
   if (!best || e.hidden) { PLAY.revT = null; return; }
   if (!PLAY.revT || PLAY.revT.n !== best.n) PLAY.revT = { n: best.n, t0: performance.now(), sent: false };
   if (!PLAY.revT.sent && performance.now() - PLAY.revT.t0 >= GRP_REV) { PLAY.revT.sent = grpSend('rev', best.n); if (PLAY.revT.sent) { scavToast(`You got ${best.n.split(' ')[0]} back up.`, 2400); best.dn = 0; } }
@@ -7920,8 +7923,9 @@ function grpDraw(VX, VY, VW, VH, inView) {
 var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map(), off: null, jit: [], del: 170 };   // var: the frame loop asks before this line has run
 const SHARE_R = 150, SHARE_HZ = 100, SHARE_MAX = 32, SHARE_DELAY = 170;
 const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute'];
-function shareMe() { return !MB.on && PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
-function shareNear(e) { return [...NET.others.values()].filter(o => o.st === 'town' && Math.hypot(o.x - e.x, o.y - e.y) < SHARE_R); }
+const shareLot = () => MB.on ? MB.dead : zombies;      // whose dead we're sharing: Oakhaven's or Millbrook's
+function shareMe() { if (MB.on) return MB.A && MB.map === 'town' && !MB.ride && !MB.lift && PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down ? MB.me : null; return PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
+function shareNear(e) { return [...NET.others.values()].filter(o => (MB.on ? o.st === 'mill' && o.x > 0 && o.x < 2000 : o.st === 'town') && Math.hypot(o.x - e.x, o.y - e.y) < SHARE_R); }
 function shareChasers(list) {                     // running them: they come for the other players out here too
   if (!SHARE || SHARE.mode !== 'host' || !PLAY.e) return list;
   const out = [...list]; for (const o of shareNear(PLAY.e)) { if (o.dn || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e && e.mode === 'remote' && !e.hidden) { e.hs = (e.hs || 0) * .9 + Math.hypot(e.x - (e.hx ?? e.x), e.y - (e.hy ?? e.y)) * .1; e.hx = e.x; e.hy = e.y; e.hid = footing(e.x, e.y) === 2 && e.hs < .27; out.push(e); } }      // a friend creeping through brush is hidden too
@@ -7929,11 +7933,12 @@ function shareChasers(list) {                     // running them: they come for
 }
 function shareable(z) { return !z.ghost && !z.dying && !z.vanish && z.twin == null && !z.horde && z !== EPI_BRUTE && z.hp !== Infinity && !z.own; }
 function shareAdopt() {                           // the ghosts become ours to run, right where they stand
-  for (const z of SHARE.ghosts.values()) { z.ghost = false; z.fade = 1; if (!z.dying) { z.state = 'roam'; z.free = null; nearestStreet(z); } }
+  for (const z of SHARE.ghosts.values()) { z.ghost = false; z.fade = 1; if (!z.dying) { z.state = 'roam'; z.free = null; z.to = null; if (!z.mb) nearestStreet(z); } }
   SHARE.ghosts.clear(); SHARE.pend.clear();
 }
 function shareEnd() { if (SHARE.ghosts.size) shareAdopt(); SHARE.mode = ''; SHARE.host = ''; SHARE.last = 0; }
 setInterval(() => {
+  if (SHARE.mb !== MB.on) { shareEnd(); SHARE.mb = MB.on; }
   const me = shareMe(); if (!me) { shareEnd(); return; }
   const near = shareNear(me); if (!near.length) { shareEnd(); return; }
   // a computer runs them if there is one, and the one keeping up best. Whoever's running them now holds on unless someone's clearly smoother.
@@ -7945,11 +7950,11 @@ setInterval(() => {
     if (SHARE.mode !== 'host' && SHARE.ghosts.size) shareAdopt();     // the last one running them left: we take over
     SHARE.mode = 'host'; SHARE.host = NET.as;
     const pts = [me, ...near], list = [];
-    for (const z of zombies) if (shareable(z) || (z.dying && z.dying < 30 && !z.ghost && z.twin == null && !z.horde)) {
+    for (const z of shareLot()) if (shareable(z) || (z.dying && z.dying < 30 && !z.ghost && z.twin == null && !z.horde)) {
       let d = 1e9; for (const q of pts) d = Math.min(d, Math.hypot(q.x - z.x, q.y - z.y)); if (d < 140) list.push([d, z]);
     }
     list.sort((a, b) => a[0] - b[0]);
-    const d = list.slice(0, SHARE_MAX).map(([, z]) => [z.id, Math.round(z.x * 10), Math.round(z.y * 10), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(0, z.hp), z.flip ? 1 : 0, z.dying ? 1 : 0]);
+    const d = list.slice(0, SHARE_MAX).map(([, z]) => [z.id, Math.round(z.x * 10), Math.round(z.y * 10), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(0, z.hp), z.flip || z.fall < 0 && z.mb ? 1 : 0, z.dying ? 1 : 0]);
     d.unshift([-1, Math.round(performance.now())]);      // our clock, so a late one still lands at the right moment (older pages skip this row)
     grpSend('z', near.map(o => o.n).slice(0, 3), '', d);
   } else {
@@ -7958,12 +7963,12 @@ setInterval(() => {
     SHARE.mode = 'guest'; SHARE.host = host;
     if (SHARE.last && performance.now() - SHARE.last > 1500 && SHARE.ghosts.size) shareAdopt();   // nothing from them for a while
     if (SHARE.last && performance.now() - SHARE.last < 1500)        // only once theirs are actually coming in: ours fade out and give way
-      for (const z of zombies) if (shareable(z) && !z.vanish && Math.hypot(z.x - me.x, z.y - me.y) < SHARE_R) z.vanish = 1;
+      for (const z of shareLot()) if (shareable(z) && !z.vanish && Math.hypot(z.x - me.x, z.y - me.y) < SHARE_R) z.vanish = 1;
   }
 }, SHARE_HZ);
 function shareGot(m) {
   if (m.t === 'zh' || m.t === 'zk') {             // a hit from someone else on one we run
-    if (SHARE.mode !== 'host' || !m.d || typeof m.d !== 'object') return; const z = zombies.find(q => q.id === +m.d.i && !q.ghost); if (!z || z.dying) return;
+    if (SHARE.mode !== 'host' || !m.d || typeof m.d !== 'object') return; const z = shareLot().find(q => q.id === +m.d.i && !q.ghost); if (!z || z.dying) return;
     z.flash = 6; if (m.t === 'zk') z.dying = 1; else if ((z.hp -= Math.max(0, Math.min(5, +m.d.h || 0))) <= 0) z.dying = 1;
     return;
   }
@@ -7979,10 +7984,11 @@ function shareGot(m) {
     const [id, x, y, t, b, hp, fl, dy] = r; seen.add(id); let z = SHARE.ghosts.get(id);
     if (!z) {
       if (dy) continue;
+      if (MB.on) { z = { ...mbZed(x / 10, y / 10, b), id: zId++, rid: id, ghost: true, fade: 0, hp, look: mbZLook(id, b) }; SHARE.ghosts.set(id, z); MB.dead.push(z); } else {
       const zt = SHARE_ZT[t] || '';
       z = { kind: 'z', id: zId++, rid: id, ghost: true, fade: 0, wait: 0, state: 'chase', spd: zt === 'runner' ? .16 : zt === 'bloater' || zt === 'crawler' ? .035 : .09, step: 0, flip: !!fl, hp, brute: !!b, dying: 0, bang: 60, stuck: 0, x: x / 10, y: y / 10, look: lookFor('z' + (id + 1) + (b ? 'b' : ''), '', true) };
       if (zt) { z.ztype = zt; z.look.ztype = zt; }
-      zOutfit(z); SHARE.ghosts.set(id, z); zombies.push(z);
+      zOutfit(z); SHARE.ghosts.set(id, z); zombies.push(z); }
     }
     ghostHit(z); if (z.dying) continue;
     z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl;
@@ -7991,7 +7997,7 @@ function shareGot(m) {
     z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;
     if (dy) z.dying = 1;
   }
-  for (const [id, z] of SHARE.ghosts) if (!seen.has(id)) { if (!z.dying) z.dying = CORPSE + 1; SHARE.ghosts.delete(id); }   // walked off out of everyone's sight
+  for (const [id, z] of SHARE.ghosts) if (!seen.has(id)) { if (z.mb) { if (!z.dying) z.gone = 1; } else if (!z.dying) z.dying = CORPSE + 1; SHARE.ghosts.delete(id); }   // walked off out of everyone's sight
 }
 function ghostHit(z) {                            // tell whoever runs it about a hit we landed (before anything overwrites it)
   if (z.lastHp == null || !(z.hp < z.lastHp)) return;
@@ -8025,7 +8031,7 @@ function grpUI() {
   const mates = grpMates();
   if (GRP.id) h += `<div class="pg"><b>YOUR GROUP</b>${mates.map(o => `<p class="${o.dn ? 'dn' : ''}">${esc(o.n.split(' ')[0])} · ${o.dn ? 'DOWN' : LIVE_WHERE[o.st]}</p>`).join('') || '<p>Waiting for them…</p>'}<button type="button" class="x" data-g="leave" style="margin:4px 0 0">Leave group</button></div>`;
   if (!PLAY.bleed && !GRP.inv && NET.as === PLAY.e.d.name) {
-    let near = null, bd = 28; for (const o of NET.others.values()) { const dd = Math.hypot(o.x - PLAY.e.x, o.y - PLAY.e.y); if (dd < bd && grpCanAsk(o)) { bd = dd; near = o; } }
+    let near = null, bd = 28; const at = MB.on ? { x: MB.me.x + (MB_LAT[MB.map] || 0), y: MB.me.y } : PLAY.e; for (const o of NET.others.values()) { if ((o.st === 'mill') !== MB.on) continue; const dd = Math.hypot(o.x - at.x, o.y - at.y); if (dd < bd && grpCanAsk(o)) { bd = dd; near = o; } }
     if (near) h += `<button type="button" data-runw="${esc(near.n)}">RUN WITH ${esc(near.n.split(' ')[0].toUpperCase())}</button>`;
   }
   if (b.innerHTML !== h) b.innerHTML = h;
@@ -8532,7 +8538,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 79, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 80, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9239,10 +9245,10 @@ draw(c,cx,cy,vw,vh,T,dark){const g=this.g,k=this.k,u=this.u;if(k.width!==vw||k.h
 // street. Same survivor, same health, rounds, pack and run: what you find still has to come home, over the water and back to the yard.
 const MB = { on: false, map: 'town', A: null, me: { x: 1500, y: 1262, v: 'n', step: 0, mv: 0, sw: 0 }, dead: [], looked: null, srch: null, ride: null, next: null, fade: 0, zAdj: 0, cam: [1500, 1262], bits: [], shots: [], talk: null, met: 0, saved: 0, card: '', T: 0 };
 const mbDone = () => !!DATA.boat && (DATA.boat.status === 'done' || !!(BOAT.v && BOAT.v.status === 'done')), mbTester = () => !!ACCT.me && ((DATA.millbrook || {}).testers || []).includes(ACCT.me) && (!PLAY.e || PLAY.e.d.name === ACCT.me), mbReady = () => mbTester() || mbDone() && !!(DATA.millbrook && DATA.millbrook.open);      // testers: named in data.json, they can cross before it opens
-const MB_KIND = { clinic: 'mb_med', fire: 'med', sheriff: 'mb_ammo', pawn: 'cop', market: 'mb_food', cannery: 'mb_food', hardware: 'mb_scrap', lumber: 'mb_scrap', boatshop: 'mb_scrap', truckstop: 'shelf', depot: 'bags', motel: 'bags', high: 'mb_med', lodge: 'mb_food', brewery: 'shelf', lindas: 'bags' };
+const MB_KIND = { clinic: 'mb_med', fire: 'med', sheriff: 'mb_ammo', pawn: 'cop', market: 'mb_food', cannery: 'mb_food', hardware: 'mb_scrap', lumber: 'mb_scrap', boatshop: 'mb_scrap', truckstop: 'shelf', depot: 'bags', motel: 'bags', high: 'mb_med', lodge: 'mb_food', brewery: 'shelf', lindas: 'bags', cabin1: 'bags', cabin2: 'mb_scrap' };
 const MB_DOORS = [['town', 948, 774, 24, 13, 'hall', 184, 250, 'n'], ['hall', 170, 257, 28, 8, 'town', 960, 800, 's'], ['hall', 113, 26, 24, 15, 'up', 125, 62, 's'], ['up', 112, 30, 26, 16, 'hall', 125, 56, 's']];
 const MB_DOCK = [1500, 1262], MB_SAFE = [960, 800], MB_LAT = { town: 0, hall: 2000, up: 2500 };
-const mbOpenSite = s => !s[5] || ((DATA.millbrook || {}).cleared || []).includes(s[0]);
+const mbOpenSite = s => !s[5] || ((DATA.millbrook || {}).cleared || []).includes(s[0]) || !!(MB.v && MB.v.cleared[s[0]]);
 const mbImg = src => new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = src; });
 function mbLoad() {
   return MB.loading || (MB.loading = (async () => {
@@ -9251,6 +9257,7 @@ function mbLoad() {
       if (m.wet) { const wr = atob(m.wet); m.w = new Uint8Array(n); for (let z = 0; z < n; z++) m.w[z] = wr.charCodeAt(z >> 3) >> (z & 7) & 1; }
       const [lc, lg] = mk(m.W / 4, m.H / 4); lg.fillStyle = 'rgb(48,54,98)'; lg.fillRect(0, 0, m.W / 4, m.H / 4); lg.globalCompositeOperation = 'lighter'; for (const [x, y, r, a, c] of m.lights) mbSpot(lg, x / 4, y / 4, r * .42, a, c); m.lit = lc;
       m.folk = m.folk.map(([n2, x, y, v, look]) => ({ n: n2, x, y, v, look })); });
+    { const w = A.town.folk.find(f => f.n === 'r7'); if (w) w.n = 'Walt'; A.town.folk.push({ n: 'Odell', x: 1060, y: 834, v: 's', look: { ...lookFor('mill-odell', 'Hauler'), hat: '', hair: '#8a8a86', jacket: '#3a5a4a', pants: '#4a3a2a', weapon: '' } }); }
     A.sea = im[6]; MB.A = A; MB_SEA.init(); return A;
   })().catch(err => { MB.loading = null; throw err; }));
 }
@@ -9261,15 +9268,15 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 function mbBoard(home) {
   if (MB.ride || !PLAY.on || PLAY.down || PLAY.bleed) return; if (!home && !mbReady()) return;
   if (FISH.on || FISH.idle) fishEnd('', 0, true); const e = PLAY.e; packShut(); PLAY.keys.clear(); if (GOV.boat) govClose('boat'); mbCanvas(); MB.on = true; MB.ride = { t: performance.now(), home: !!home, dots: 0 }; MB.fade = 1; PLAY.noise = null; PLAY.loud = null; e.hidden = true; e.x = 930; e.y = 848; MB.srch = null; screenEl.classList.add('inmill', 'onboat');
-  sfx('door', null, null, { vol: .5 }); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
+  sfx('door', null, null, { vol: .5 }); MB.hold = MB.lift = null; if (!home) mbState(); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
 }
 function mbArrive() {
   const home = MB.ride.home; MB.ride = null; screenEl.classList.remove('onboat'); MB.fade = 1;
   if (home) { mbClose(); scavToast('Back at Seaview pier. Get what you found home to the yard.', 4200); return; }
-  MB.map = 'town'; Object.assign(MB.me, { x: MB_DOCK[0], y: MB_DOCK[1], v: 'n', mv: 0, sw: 0 }); MB.cam = [...MB_DOCK]; mbDead(); PLAY.grace = performance.now() + 2500; scavToast('Millbrook. They\u2019re on every street. The museum has its lights on: follow the road from the dock.', 5600);
+  MB.map = 'town'; Object.assign(MB.me, { x: MB_DOCK[0], y: MB_DOCK[1], v: 'n', mv: 0, sw: 0 }); MB.cam = [...MB_DOCK]; MB.hold = MB.lift = null; mbDead(); PLAY.grace = performance.now() + 2500; scavToast('Millbrook. They\u2019re on every street. The museum has its lights on: follow the road from the dock.', 5600);
 }
 function mbCanvas() {
-  if (!MB.c) { const c = MB.c = document.createElement('canvas'); c.id = 'mbCv'; c.setAttribute('aria-label', 'Millbrook'); view.parentNode.insertBefore(c, view.nextSibling); MB.g = c.getContext('2d'); const k = MB.cardEl = document.createElement('div'); k.id = 'mbCard'; k.setAttribute('aria-live', 'polite'); c.after(k); const t = MB.talkEl = document.createElement('div'); t.id = 'mbTalk'; t.hidden = true; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Talking to Dottie'); t.innerHTML = '<canvas width="23" height="23"></canvas><div><b>Dottie</b><p aria-live="polite"></p></div><div class="ops"></div>'; $('playUI').after(t); for (const n of ['pointerdown', 'wheel', 'touchstart']) t.addEventListener(n, ev => ev.stopPropagation(), { passive: true }); [MB.tc, MB.tg] = mk(1, 1);
+  if (!MB.c) { const c = MB.c = document.createElement('canvas'); c.id = 'mbCv'; c.setAttribute('aria-label', 'Millbrook'); view.parentNode.insertBefore(c, view.nextSibling); MB.g = c.getContext('2d'); const k = MB.cardEl = document.createElement('div'); k.id = 'mbCard'; k.setAttribute('aria-live', 'polite'); c.after(k); const t = MB.talkEl = document.createElement('div'); t.id = 'mbTalk'; t.hidden = true; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Talking'); t.innerHTML = '<canvas width="23" height="23"></canvas><div><b>Dottie</b><p aria-live="polite"></p></div><div class="ops"></div>'; $('playUI').after(t); for (const n of ['pointerdown', 'wheel', 'touchstart']) t.addEventListener(n, ev => ev.stopPropagation(), { passive: true }); [MB.tc, MB.tg] = mk(1, 1);
     c.addEventListener('wheel', ev => { ev.preventDefault(); const n = Date.now(); if (n - (MB.wt || 0) < 140) return; MB.wt = n; MB.zAdj = clamp(MB.zAdj + (ev.deltaY < 0 ? 1 : -1), -2, 3); }, { passive: false }); }
   MB.c.hidden = MB.cardEl.hidden = false;
 }
@@ -9277,7 +9284,8 @@ function mbClose() {                                  // back on the Oakhaven si
   if (!MB.on) return; if (MB.talk) mbShut(); if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { e.hidden = false; e.x = 930; e.y = 848; if (follow) centerOn(e.x, e.y - 6); }
 }
 // ---- the dead: about 340 of them, thickest downtown. They keep off the museum steps, where Millbrook's guards stand
-function mbZed(x, y) { const big = rand() < .035; return { kind: 'z', x, y, v: 's', step: rand() * 10, wait: rand() * 5, to: null, mv: 0, hp: big ? 3 : 1, brute: big, spd: big ? .06 : .06 + rand() * .06, look: lookFor('mb' + (rand() * 40 | 0) + (big ? 'b' : ''), '', true), dying: 0, bite: 0, kx: 0, ky: 0 }; }
+const mbZLook = (id, big) => lookFor('mb' + (id % 40) + (big ? 'b' : ''), '', true);      // by number, so everyone sees the same one
+function mbZed(x, y, brute) { const big = brute == null ? rand() < .035 : !!brute, id = zId++; return { kind: 'z', mb: true, id, x, y, v: 's', step: rand() * 10, wait: rand() * 5, to: null, mv: 0, hp: big ? 3 : 1, brute: big, spd: big ? .06 : .06 + rand() * .06, look: mbZLook(id, big), dying: 0, bite: 0, kx: 0, ky: 0 }; }
 // the museum yard: planks, wire and two buses all the way round, and one gate out front. People go through it; the dead don't, ever
 const MB_YARD = [836, 574, 1086, 853], MB_GATE = [951, 969, 850];
 const mbYard = (x, y, p = 0) => MB.map === 'town' && x > MB_YARD[0] - p && x < MB_YARD[2] + p && y > MB_YARD[1] - p && y < MB_YARD[3] + p;
@@ -9291,26 +9299,40 @@ function mbGate(g) {                                  // swings in for anybody w
     for (let i = 0; i < w; i++) { const n = i / w, lift = Math.round(up * (s ? 1 - n : n)), k = Math.floor(n * 4.5) % 2, X = s ? x0 + i : x0 + i; g.fillStyle = k ? '#7a5a38' : '#8f6c44'; g.fillRect(X, y - 13 - lift, 1, 14); g.fillStyle = '#a8844f'; g.fillRect(X, y - 13 - lift, 1, 1); g.fillStyle = '#4a4e54'; g.fillRect(X, y - 10 - lift, 1, 2); g.fillRect(X, y - 3 - lift, 1, 2); g.fillStyle = '#7e848a'; g.fillRect(X, y - 10 - lift, 1, 1); g.fillRect(X, y - 3 - lift, 1, 1); } }
   if (q < .05) { g.fillStyle = '#23262a'; g.fillRect(960, y - 13, 1, 14); g.fillStyle = '#aab0b4'; for (let i = -3; i < 4; i++) if (i % 2) g.fillRect(960 + i, y - 6, 1, 1); g.fillStyle = '#c9a24a'; g.fillRect(959, y - 6, 3, 3); g.fillStyle = '#5a4420'; g.fillRect(960, y - 5, 1, 1); }
 }
-function mbPlace(far) { const T = MB.A.town; for (let k = 0; k < 60; k++) { const d = rand() < .62, x = d ? 640 + rand() * 640 : 30 + rand() * (T.W - 60), y = d ? 560 + rand() * 840 : 30 + rand() * (T.H - 60); if (T.g[(y >> 2) * T.cw + (x >> 2)] || mbYard(x, y, 14) || Math.hypot(x - MB_DOCK[0], y - MB_DOCK[1]) < 80) continue; if (far && Math.hypot(x - MB.me.x, y - MB.me.y) < 260) continue; return mbZed(x, y); } return null; }
-function mbDead() { if (MB.dead.length) return; for (let i = 0; i < 340; i++) { const z = mbPlace(); if (z) MB.dead.push(z); } }
+// where they gather: packed round the four places nobody's cleared, thin at the campground and the docks, none by the boat
+const MB_CALM = [[225, 320, 230, .12], [385, 585, 110, .3], [1500, 1230, 210, .15], [1838, 1120, 120, .1], [575, 470, 110, .4]], MB_NEST = { clinic: 26, sheriff: 26, cannery: 30, high: 40 };
+const mbLocked = () => MB.A.town.sites.filter(q => q[5] && !mbOpenSite(q));
+function mbPlace(far, nest) {
+  const T = MB.A.town, L = far && !nest && rand() < .35 ? mbLocked() : null; if (L && L.length) nest = L[rand() * L.length | 0];
+  for (let k = 0; k < 60; k++) {
+    const d = rand() < .62, an = rand() * 6.283, rr = 22 + rand() * (nest && nest[0] === 'high' ? 150 : 95), x = nest ? nest[2] + Math.cos(an) * rr * 1.2 : d ? 640 + rand() * 640 : 30 + rand() * (T.W - 60), y = nest ? nest[3] + 8 + Math.sin(an) * rr * .8 : d ? 560 + rand() * 840 : 30 + rand() * (T.H - 60);
+    if (x < 12 || y < 12 || x > T.W - 12 || y > T.H - 12 || T.g[(y >> 2) * T.cw + (x >> 2)] || mbYard(x, y, 14) || Math.hypot(x - MB_DOCK[0], y - MB_DOCK[1]) < 80) continue; if (far && Math.hypot(x - MB.me.x, y - MB.me.y) < 260) continue;
+    if (!nest) { const c = MB_CALM.find(q => Math.hypot(x - q[0], y - q[1]) < q[2]); if (c && rand() > c[3]) continue; }
+    return mbZed(x, y); }
+  return null; }
+function mbDead() { if (MB.dead.length) return; for (const q of mbLocked()) for (let i = 0; i < MB_NEST[q[0]]; i++) { const z = mbPlace(false, q); if (z) MB.dead.push(z); } while (MB.dead.length < 340) { const z = mbPlace(); if (z) MB.dead.push(z); } }
 function mbWalk(e, dx, dy, sp) { const l = Math.hypot(dx, dy) || 1, x = e.x, y = e.y, mx = dx / l * sp, my = dy / l * sp, ok = e === MB.me ? mbFree : mbDeadFree, stuck = !mbFree(x, y); if (stuck || ok(x + mx, y)) e.x += mx; if (stuck || ok(e.x, y + my)) e.y += my; const d = Math.hypot(e.x - x, e.y - y); if (d > .02) { e.v = mbFace(dx, dy); e.step += d; e.mv = 1; } return d; }
 function mbDeadStep(reach, noise) {
-  const m = MB.me, dt = 1 / 60, chase = PLAY.T.chase; let hit = false; const out = PLAY.down || PLAY.grace > performance.now() || MB.srch && !noise;
-  const home = mbYard(m.x, m.y); for (const z of MB.dead) { z.mv = 0; if (z.dying) { z.dying++; if (z.dying < 6 && !mbYard(z.x + z.kx, z.y + z.ky, 2)) { z.x += z.kx; z.y += z.ky; } continue; } const dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 620) continue; if (z.kt > 0) { z.kt--; if (mbDeadFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
+  const m = MB.me, dt = 1 / 60, chase = PLAY.T.chase; let hit = false; const out = PLAY.down || PLAY.bleed || MB.lift || PLAY.grace > performance.now() || MB.srch && !noise;
+  const now = performance.now(), bell = MB.bell && now - MB.bell < MB_BELL_MS, pals = SHARE.mode === 'host' ? shareNear(m).filter(o => !o.dn && !o.h && !mbYard(o.x, o.y)) : []; if (bell) reach *= .55; shareClock();
+  if (MB.dead.some(z => z.vanish || z.gone)) MB.dead = MB.dead.filter(z => !z.vanish && !z.gone);
+  const home = mbYard(m.x, m.y); for (const z of MB.dead) { z.mv = 0;
+    if (z.ghost && !z.dying) { const px = z.x, py = z.y; ghostStep(z); if (z.moving) { z.mv = 1; if (Math.hypot(z.x - px, z.y - py) > .04) z.v = mbFace(z.x - px, z.y - py); } if (!out && Math.hypot(m.x - z.x, m.y - z.y) < 7 && !MB.srch && (z.bite = z.bite - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; } if (z.dying) { z.dying++; if (z.dying < 6 && !mbYard(z.x + z.kx, z.y + z.ky, 2)) { z.x += z.kx; z.y += z.ky; } continue; } const dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 620 && !bell) continue; if (z.kt > 0) { z.kt--; if (mbDeadFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
     const safe = Math.hypot(z.x - 960, z.y - 862) < (home ? 52 : 0);      // you're behind the fence: they lose you, and drift off from the gate
-    if (!out && !home && d < (z.on ? reach * 1.5 : reach)) { z.on = 1; if (d > 5) mbWalk(z, dx, dy, z.spd * chase); else z.v = mbFace(dx, dy); if (d < 7 && !MB.srch && (z.bite = z.bite - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; }
-    z.on = 0; if (safe) { mbWalk(z, z.x - 960 || .5, Math.max(.3, z.y - 850), z.spd); continue; }
+    if (pals.length) { let o = null, od = Math.min(z.rush ? 400 : z.on ? PLAY.T.reach * 1.5 : PLAY.T.reach, out || home ? 1e9 : d); for (const q of pals) { const w = Math.hypot(q.x - z.x, q.y - z.y); if (w < od) { od = w; o = q; } } if (o) { z.on = 1; if (od > 5) mbWalk(z, o.x - z.x, o.y - z.y, z.spd * chase); else z.v = mbFace(o.x - z.x, o.y - z.y); continue; } }      // we run them, so they go for whoever's nearest, not only us
+    if (!out && !home && d < (z.rush ? 400 : z.on ? reach * 1.5 : reach)) { z.on = 1; if (d > 5) mbWalk(z, dx, dy, z.spd * chase); else z.v = mbFace(dx, dy); if (d < 7 && !MB.srch && (z.bite = z.bite - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; }
+    z.on = 0; if (bell && Math.hypot(z.x - MB_BELL[0], z.y - MB_BELL[1]) < 620) { const bx = MB_BELL[0] - z.x, by = MB_BELL[1] - z.y; if (Math.hypot(bx, by) > 14 + z.id % 26 && mbWalk(z, bx, by, z.spd * 2.4) > .02) continue; z.v = 's'; continue; } if (d > 620) continue; if (safe) { mbWalk(z, z.x - 960 || .5, Math.max(.3, z.y - 850), z.spd); continue; }
     if (z.to) { const a = z.to[0] - z.x, b = z.to[1] - z.y; if (Math.hypot(a, b) < 2 || (z.wait -= dt) < -11) { z.to = null; z.wait = 1 + rand() * 5; } else if (mbWalk(z, a, b, z.spd) < .02) z.to = null; } else if ((z.wait -= dt) < 0) { const a = rand() * 6.28, x = z.x + Math.cos(a) * 30, y = z.y + Math.sin(a) * 30; if (mbDeadFree(x, y)) z.to = [x, y]; z.wait = z.to ? 0 : 2; } }
-  if (PLAY.tick % 30 === 0) { MB.dead = MB.dead.filter(z => z.dying < 1500); if (PLAY.tick % 360 === 0 && MB.dead.filter(z => !z.dying).length < (isNight() ? 380 : 320)) { const z = mbPlace(true); if (z) MB.dead.push(z); } }
+  if (PLAY.tick % 30 === 0) { MB.dead = MB.dead.filter(z => !(z.dying >= 1500)); if (PLAY.tick % 360 === 0 && MB.dead.filter(z => !z.dying).length < (isNight() ? 380 : 320)) { const z = mbPlace(true); if (z) MB.dead.push(z); } }
   return hit;
 }
-function mbHurt(z, kb, n) { z.flash = 6; const dx = z.x - MB.me.x, dy = z.y - MB.me.y, d = Math.hypot(dx, dy) || 1; if (!z.brute) { z.kx = dx / d * kb; z.ky = dy / d * kb; z.kt = 4; } z.fall = dx < 0 ? -1 : 1; sfx('hit'); for (let i = 0; i < 4; i++) MB.bits.push({ x: z.x, y: z.y - 6, vx: dx / d * (.3 + rand() * .5), vy: (rand() - .7) * .5, t: 14 + rand() * 10 | 0, k: rand() < .6 ? '#4a1a14' : '#2e2a24' }); if ((z.hp -= n) <= 0) { z.dying = 1; sfx('kill'); return true; } return false; }
+function mbHurt(z, kb, n) { z.flash = 6; const dx = z.x - MB.me.x, dy = z.y - MB.me.y, d = Math.hypot(dx, dy) || 1; if (!z.brute) { z.kx = dx / d * kb; z.ky = dy / d * kb; z.kt = 4; } z.fall = dx < 0 ? -1 : 1; sfx('hit'); for (let i = 0; i < 4; i++) MB.bits.push({ x: z.x, y: z.y - 6, vx: dx / d * (.3 + rand() * .5), vy: (rand() - .7) * .5, t: 14 + rand() * 10 | 0, k: rand() < .6 ? '#4a1a14' : '#2e2a24' }); const dead = (z.hp -= n) <= 0; if (z.ghost) { z.lastHp = z.lastHp == null ? z.hp + n : z.lastHp; ghostHit(z); } if (dead) { z.dying = 1; sfx('kill'); return true; } return false; }
 function mbSwing() {
-  if (PLAY.down || PLAY.atkCool > 0 || MB.map !== 'town' || MB.srch || MB.ride || MB.talk || MB.next) return; const m = MB.me; PLAY.atkCool = PLAY.T.cd; sfx('swing', null, null, { vol: .8 }); m.sw = 12; let t = null, td = PLAY.T.atkReach;
+  if (PLAY.down || PLAY.bleed || PLAY.atkCool > 0 || MB.map !== 'town' || MB.srch || MB.ride || MB.lift || MB.talk || MB.next) return; const m = MB.me; PLAY.atkCool = PLAY.T.cd; sfx('swing', null, null, { vol: .8 }); m.sw = 12; let t = null, td = PLAY.T.atkReach;
   for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td) { td = d; t = z; } } if (!t) return; m.v = mbFace(t.x - m.x, t.y - m.y); if (rand() < PLAY.T.hit && mbHurt(t, 1.8, 1)) killAdd(t, true);
 }
 function mbShoot() {
-  if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || MB.map !== 'town' || MB.srch || MB.ride || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
+  if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || PLAY.bleed || MB.map !== 'town' || MB.srch || MB.ride || MB.lift || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
   const clear = z => { const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
   let t = null, td = g.range; for (const z of MB.dead) if (!z.dying) { const q = Math.hypot(z.x - m.x, z.y - m.y); if (q < td && clear(z)) { td = q; t = z; } } if (!t) { scavToast('Nothing in range to shoot at.', 2000); return; }
   roundsSpend(d); PLAY.shotCool = g.cd; m.gunT = frame + 55; m.v = mbFace(t.x - m.x, t.y - m.y); const quiet = modsOn(d, 'gun').has('suppressor'); sfx(g.bow ? 'bow' : g.name, null, null, { vol: quiet ? .35 : 1 }); const hit = rand() < (td < g.range * .5 ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
@@ -9326,6 +9348,11 @@ function mbStep(e) {
   if (MB.ride) { if (performance.now() - MB.ride.t > 5200 && (MB.ride.home || MB.A)) mbArrive(); return; } if (!MB.A) return;
   if (PLAY.loud && performance.now() > PLAY.loud.until) PLAY.loud = null;
   if (PLAY.down) { if (++PLAY.down === 70) { MB.map = 'hall'; Object.assign(m, { x: 150, y: 218, v: 'e' }); MB.cam = [m.x, m.y]; MB.saved = 1; PLAY.hp = PLAY.max; playHud(); } if (PLAY.down > 110) { PLAY.down = 0; $('pDown').style.opacity = 0; scavToast('Millbrook\u2019s guards dragged you in off the street. You lost what you were carrying.', 5200); } return; }
+  if (PLAY.bleed) {                                 // down with a teammate near: ten seconds for them to reach you
+    const left = GRP_BLEED - (performance.now() - PLAY.bleed), pd = $('pDown'), sec = Math.max(0, Math.ceil(left / 1000)); if (pd.dataset.s !== String(sec)) { pd.dataset.s = sec; pd.textContent = `Down \u00b7 ${sec}`; }
+    mbDeadStep(0, true); if (left <= 0 || !grpHelp()) { PLAY.bleed = 0; pd.textContent = 'Knocked down'; pd.dataset.s = ''; PLAY.down = 1; pd.style.opacity = .92; MB.hold = null; scavDropped(); } return;
+  }
+  if (MB.lift) { mbLiftStep(); mbDeadStep(0, true); mbPrompt(); return; }
   const inn = MB.map !== 'town', K = PLAY.keys; PLAY.sneak = K.has('shift') || !!PLAY.sneakTog;
   if (MB.next) { mbPrompt(); return; }
   let vx = PLAY.ax, vy = PLAY.ay; if (K.has('a') || K.has('arrowleft')) vx -= 1; if (K.has('d') || K.has('arrowright')) vx += 1; if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1; const l = Math.hypot(vx, vy);
@@ -9333,18 +9360,20 @@ function mbStep(e) {
   if (l > .15 && !FISH.on && !MB.srch && !MB.talk && !ovOpen()) { const sp = (inn ? .85 : .6 * PLAY.T.spd * carrySlow() * (PLAY.sneak ? .45 : 1)) * Math.min(1, l); if (mbWalk(m, vx, vy, sp) > .05) sfxStep(e); m.v = mbFace(vx, vy); }
   if (K.has(' ') && !FISH.on && !FISH.idle) mbSwing();
   if (!inn && !SCAV.run) scavLeave();
-  if (!inn) { let r = PLAY.T.reach * (PLAY.sneak ? .5 : 1) * (MB.srch ? 1.9 : 1); if (PLAY.loud) r = Math.max(r, PLAY.loud.reach); if (FISH.on || FISH.idle) r = Math.max(r, FISH.on ? PLAY.reach : PLAY.T.reach * Math.min(3.4, 1.4 + (performance.now() - FISH.since) / 12000)); if (mbDeadStep(r, true)) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); } if (PLAY.hp <= 0) { if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.srch = null; PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; } }
+  if (!inn) { let r = PLAY.T.reach * (PLAY.sneak ? .5 : 1) * (MB.srch ? 1.9 : 1); if (PLAY.loud) r = Math.max(r, PLAY.loud.reach); if (FISH.on || FISH.idle) r = Math.max(r, FISH.on ? PLAY.reach : PLAY.T.reach * Math.min(3.4, 1.4 + (performance.now() - FISH.since) / 12000)); if (mbDeadStep(r, true)) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); } if (PLAY.hp <= 0 && grpHelp()) { if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.srch = null; PLAY.bleed = performance.now(); PLAY.keys.clear(); $('pDown').style.opacity = .6; scavToast('You\u2019re down. Hang on: a teammate has 10 seconds to get you up.', 4000); return; } if (PLAY.hp <= 0) { MB.hold = null; if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.srch = null; PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; } }
   if (PLAY.hp < PLAY.max && ((inn && ++PLAY.heal % PLAY.T.yardHeal === 0) || (!inn && PLAY.T.fieldHeal && ++PLAY.heal % PLAY.T.fieldHeal === 0))) { PLAY.hp++; playHud(); }
+  if (!inn) { grpReviveStep(m); mbHoldStep(); }
   const S = MB.srch; if (S) { const el = performance.now() - S.t0; if (S.res && !S.shown && el > PLAY.T.search * .35) { S.shown = true; scavShow(S.p, S.res); } if (S.shown && el > PLAY.T.search && !LOOT.on) { MB.srch = null; PLAY.grace = performance.now() + 700; } }
   if (!MB.srch) for (const D of MB_DOORS) if (D[0] === MB.map && m.x > D[1] && m.x < D[1] + D[3] && m.y > D[2] && m.y < D[2] + D[4]) { MB.next = D.slice(5); sfx('door', null, null, { vol: .55 }); break; }
   mbPrompt();
 }
 function mbSite() { if (MB.map !== 'town' || !MB.A) return null; let b = null, q = 17; for (const s of MB.A.town.sites) { const d = Math.hypot(MB.me.x - s[2], MB.me.y - s[3] - 5); if (d < q) { q = d; b = s; } } return b; }
-const mbDot = () => MB.map === 'hall' && MB.A.hall.folk.find(f => f.n === 'Dottie' && Math.hypot(MB.me.x - f.x, MB.me.y - f.y) < 40);
+const mbDot = () => { const m = MB.me, F = MB.A[MB.map].folk; for (const [n, d] of MB.map === 'hall' ? [['Dottie', 40]] : MB.map === 'town' ? [['Odell', 24], ['Walt', 20]] : []) { const f = F.find(q => q.n === n && Math.hypot(m.x - q.x, m.y - q.y) < d); if (f) return f; } return null; };
 function mbProp() {                                   // what the button does right here
-  if (!MB.on || !MB.A || MB.ride || MB.next || MB.srch || MB.talk || PLAY.down) return null; if (mbDot()) return { k: 'dottie', lbl: 'TALK', open: mbTalk };
+  if (!MB.on || !MB.A || MB.ride || MB.next || MB.srch || MB.talk || MB.lift || MB.hold || PLAY.down || PLAY.bleed) return null; const f0 = mbDot(); if (f0) return { k: 'dottie', lbl: f0.n === 'Odell' ? 'TRADE' : 'TALK', open: mbTalk };
   if (MB.map === 'town' && Math.hypot(MB.me.x - MB_DOCK[0], MB.me.y - MB_DOCK[1]) < 14) return { k: 'mbhome', lbl: 'BOARD', open: () => mbBoard(true) };
-  const s = mbSite(); if (s && mbOpenSite(s) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) return { k: 'mbs', lbl: 'SEARCH', open: () => mbSearch(s) };
+  if (MB.map === 'town') { const n = MB_NOTES.findIndex(q => Math.hypot(MB.me.x - q[0], MB.me.y - q[1]) < 12); if (n >= 0) return { k: 'mbn', lbl: 'READ', open: () => mbNote(n) }; if (Math.hypot(MB.me.x - MB_LIFT[0], MB.me.y - MB_LIFT[1]) < 13) return { k: 'mbl', lbl: 'RIDE', open: mbRideUp }; if (Math.hypot(MB.me.x - 1176, MB.me.y - 665) < 13) return { k: 'mbb', lbl: 'RING', open: mbRing }; }
+  const s = mbSite(); if (s && !mbOpenSite(s)) return { k: 'mbh', lbl: 'CLEAR', open: () => mbHold(s) }; if (s && mbOpenSite(s) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) return { k: 'mbs', lbl: 'SEARCH', open: () => mbSearch(s) };
   return !FISH.on && mbShore() ? { k: 'fish', lbl: FISH.idle ? 'CAST' : 'FISH', open: fishStart } : null;
 }
 function mbPrompt() { const p = mbProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show && lbl !== 'SEARCH'); } }
@@ -9365,23 +9394,121 @@ const BYE=[["Go on, then. Mind the steps."],["Come back with all your fingers."]
 
 const MB_HELLO_SAVED = ["Easy. The boys on the steps dragged you in off the green.", "You'll live. Whatever you had in your arms won't. Sit till your hands stop shaking."];
 function mbTalk() {
-  const d = mbDot(); if (!d || MB.talk) return; PLAY.keys.clear(); const n = MB.met, lines = MB.saved ? MB_HELLO_SAVED : n === 0 ? HELLO.first : isNight() ? HELLO.night[n % 2] : HELLO.again[n % 3]; MB.saved = 0; MB.met++; MB.said = MB.said || new Set(); try { localStorage.setItem('oak-dottie', MB.met); } catch (e) {}
-  MB.me.v = mbFace(d.x - MB.me.x, d.y - MB.me.y); d.v = mbFace(MB.me.x - d.x, MB.me.y - d.y); const g = MB.talkEl.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 23, 23); g.drawImage(sprite(d.look, 'stand:s'), 0, 2, 22, 26); MB.talk = { q: [], full: '', n: 0, t: performance.now() }; GOV.mbt = true; ovSync(); MB.talkEl.hidden = false; screenEl.classList.add('mbtalk'); mbSay(lines);
+  const d = mbDot(); if (!d || MB.talk) return; if (d.n !== 'Dottie') return mbTalkTo(d); PLAY.keys.clear(); const n = MB.met, lines = MB.saved ? MB_HELLO_SAVED : n === 0 ? HELLO.first : isNight() ? HELLO.night[n % 2] : HELLO.again[n % 3]; MB.saved = 0; MB.met++; MB.said = MB.said || new Set(); try { localStorage.setItem('oak-dottie', MB.met); } catch (e) {}
+  MB.me.v = mbFace(d.x - MB.me.x, d.y - MB.me.y); d.v = mbFace(MB.me.x - d.x, MB.me.y - d.y); const g = MB.talkEl.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 23, 23); g.drawImage(sprite(d.look, 'stand:s'), 0, 2, 22, 26); MB.talk = { q: [], full: '', n: 0, t: performance.now(), who: 'Dottie' }; MB.talkEl.querySelector('b').textContent = 'Dottie'; mbState(); GOV.mbt = true; ovSync(); MB.talkEl.hidden = false; screenEl.classList.add('mbtalk'); mbSay(lines);
 }
 function mbSay(l) { MB.talk.q = l.slice(); mbLine(); }
 function mbLine() { const t = MB.talk; t.full = t.q.shift(); t.n = -1; t.t = performance.now(); mbType(); mbOps(); }
 function mbType() { const t = MB.talk; if (!t) return; const n = Math.min(t.full.length, (performance.now() - t.t) / 1000 * 42 | 0); if (n !== t.n) { t.n = n; MB.talkEl.querySelector('p').textContent = t.full.slice(0, n); } }
-function mbOps() { const o = MB.talkEl.querySelector('.ops'), t = MB.talk; o.textContent = ''; const add = (s, f, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; if (k) b.className = k; b.addEventListener('click', f); o.append(b); return b; }; if (t.q.length) { add('Go on', mbLine, 'go').focus({ preventScroll: true }); return; } if (t.bye) { add('Leave', mbShut, 'go').focus({ preventScroll: true }); return; } ASK.forEach((a, i) => add(a[0], () => { MB.said.add(i); mbSay(a[1]); }, MB.said.has(i) ? 'said' : '')); add('Goodbye', () => { t.bye = 1; mbSay(BYE[MB.met % BYE.length]); }, 'go'); }
+function mbOps() { const o = MB.talkEl.querySelector('.ops'), t = MB.talk; o.textContent = ''; const add = (s, f, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; if (k) b.className = k; b.addEventListener('click', f); o.append(b); return b; }; if (t.q.length) { add('Go on', mbLine, 'go').focus({ preventScroll: true }); return; } if (t.bye) { add('Leave', mbShut, 'go').focus({ preventScroll: true }); return; } if (mbOpsMore(t, add)) return; ASK.forEach((a, i) => add(a[0], () => { MB.said.add(i); mbSay(a[1]); }, MB.said.has(i) ? 'said' : '')); mbJobAsk(add, 'dottie'); add('Goodbye', () => { t.bye = 1; mbSay(BYE[MB.met % BYE.length]); }, 'go'); }
 function mbShut() { MB.talk = null; GOV.mbt = false; ovSync(); MB.talkEl.hidden = true; screenEl.classList.remove('mbtalk'); PLAY.keys.clear(); }
 try { MB.met = +localStorage.getItem('oak-dottie') || 0; } catch (e) {}
-window.addEventListener('keydown', ev => { if (!MB.talk) return; const k = ev.key.toLowerCase(), o = MB.talkEl.querySelector('.ops'); if (k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); mbShut(); } else if (/^[1-7]$/.test(k)) { ev.stopImmediatePropagation(); const b = o.children[k - 1]; if (b) b.click(); } else if (k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat && (MB.talk.q.length || MB.talk.bye)) o.querySelector('.go').click(); } else if (PLAY_KEYS.has(k) && k !== ' ') ev.stopImmediatePropagation(); }, true);
+// ---- what the camp's done over there, and what the townspeople want: the server keeps all of it (GET/POST /mill)
+async function mbState() { try { const mine = ACCT.me && ACCT.key, r = await scavCall('/mill', mine ? { do: 'get', survivor: ACCT.me, key: ACCT.key } : null); if (r && r.cleared) { MB.v = r; if (MB.talk) mbOps(); } } catch (err) {} }
+async function mbAct(what, x = {}) {                // one at a time with the searches: a trade or a job changes what the run is carrying
+  if (!ACCT.me || !ACCT.key || !PLAY.e || PLAY.e.d.name !== ACCT.me) return { error: 'You need your own survivor link for that.' };
+  const run = SCAV.run, carries = what === 'trade' || what === 'job'; if (carries) { if (!run) return { error: 'You\u2019re not on a run.' }; await runReady(run); if (!run.token) return { error: 'No signal to the camp right now. Try again in a minute.' }; }
+  const go = (carries && run.q || Promise.resolve()).then(() => scavCall('/mill', { do: what, survivor: ACCT.me, key: ACCT.key, ...(carries ? { token: run.token } : {}), ...x })); if (carries) run.q = go.catch(() => {});
+  let r; try { r = await go; } catch (err) { return { error: 'No signal to the camp right now. Try again in a minute.' }; }
+  if (r.token && run && SCAV.run === run) { run.token = r.token; run.finds = (r.finds || []).map(q => [...q]); run.parts = [...(r.parts || [])]; scavHud(); } if (r.cleared) MB.v = r; return r;
+}
+const mbHas = it => ((SCAV.run && SCAV.run.finds) || []).filter(q => q[0] === it).reduce((a, q) => a + q[1], 0), MB_PARTS = { Batteries: 'batteries', Springs: 'springs', 'Small fuel canister': 'a small fuel canister', 'Oil filter': 'an oil filter', 'Insulated wire': 'insulated wire' }, mbLow = q => MB_PARTS[q[0]] || `${q[1]} ${q[0].toLowerCase()}`;
+const WALT = { hello: ["Walt. I've got the gate.", "In or out, pull it behind you."], again: [["Quiet so far."], ["Gate's yours. Mind the wire."], ["You walk like somebody who's done this before."]], ask: [
+  ["How do you keep them out?", ["Two school buses, a mile of wire and every door in town.", "They lean on it at night. It leans back."]],
+  ["What about the locked places?", ["Clinic, sheriff's, cannery, the high school. Packed. Somebody shut the doors on them in the first week.", "Open one up, hold the doorway a minute and they thin out. Do it enough times and it's done.", "Don't go alone if you can help it."]],
+  ["Is anywhere safe out there?", ["The campground, mostly. The docks. They like the streets.", "And if they're thick somewhere you need to be, ring the church bell. They all go and look."]]] };
+const ODELL = { hello: ["Odell. You bring it, I'll find somebody who wants it."], again: [["Let's see what you've got."], ["New list today. Same prices, which is to say high."], ["Hands full? Good. That's how I like people."]] };
+const MB_WHERE = { fire: 'the fire house', pawn: 'the pawn shop', market: 'Valley Market', hardware: 'the hardware store', lumber: 'the lumber mill', boatshop: 'the boat repair place', truckstop: 'the truck stop', depot: 'the bus depot', motel: 'the motel', lodge: 'the ski lodge', brewery: 'the brewery', lindas: "Linda's house", cabin1: 'the first cabin at the campground' };
+function mbTalkTo(f) {
+  PLAY.keys.clear(); const o = f.n === 'Walt' ? WALT : ODELL, n = (MB.knows = MB.knows || {})[f.n] || 0; MB.knows[f.n] = n + 1; MB.me.v = mbFace(f.x - MB.me.x, f.y - MB.me.y); f.v = mbFace(MB.me.x - f.x, MB.me.y - f.y);
+  mbPanel(f.n, f.look, n ? o.again[n % o.again.length] : o.hello); mbState();
+}
+function mbPanel(name, look, lines) {
+  const c = MB.talkEl.querySelector('canvas'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 23, 23); if (look) g.drawImage(sprite(look, 'stand:s'), 0, 2, 22, 26); else { g.fillStyle = '#4a3826'; g.fillRect(0, 0, 23, 23); g.fillStyle = '#efe6d0'; g.fillRect(5, 3, 13, 17); g.fillStyle = '#d8ccb0'; g.fillRect(15, 3, 3, 3); g.fillStyle = '#7a6a54'; for (let i = 0; i < 5; i++) g.fillRect(7, 7 + i * 2, i % 2 ? 6 : 9, 1); }
+  MB.talkEl.querySelector('b').textContent = name; MB.talk = { q: [], full: '', n: 0, t: performance.now(), who: name }; GOV.mbt = true; ovSync(); MB.talkEl.hidden = false; screenEl.classList.add('mbtalk'); mbSay(lines);
+}
+const mbJobOf = w => MB.v && MB.v.jobs && MB.v.jobs[w], mbJobDone = w => !!(MB.v && MB.v.me && MB.v.me.j.includes(w));
+function mbJobText(w) { const J = mbJobOf(w); return J.look ? [`Somebody ought to look in on ${MB_WHERE[J.look]}. Go through it, and come back and tell me what you saw.`, `There's ${J.pay} tokens in it. Same trip, mind. I want it fresh.`] : J.fish ? ["What I'd like is a fish. Not a tin of one. A fish.", `Off the dam, off the docks, I don't mind. ${J.pay} tokens for whoever brings it.`] : [`We're short on ${J.bring[0].toLowerCase()}. ${J.bring[1]} would see us through.`, `I can give you ${J.pay} tokens for it. That laundromat of yours will take them.`]; }
+function mbJobReady(w) { const J = mbJobOf(w), R = SCAV.run; return !!R && (J.look ? R.searched.has('m:' + J.look) : J.fish ? (R.stringer || []).length > 0 : mbHas(J.bring[0]) >= J.bring[1]); }
+function mbJobAsk(add, w) { if (!mbJobOf(w) || !(MB.v.me)) return; if (mbJobDone(w)) return; add(w === 'walt' ? 'Got anything needs doing?' : 'Do you need anything?', () => { MB.talk.job = w; mbSay(mbJobText(w)); }); }
+function mbOpsMore(t, add) {                         // the choices that aren't Dottie's questions
+  if (t.job) { const w = t.job, J = mbJobOf(w), ok = mbJobReady(w); if (ok) add(J.look ? 'I\u2019ve been. Here\u2019s what I saw' : J.fish ? 'Here\u2019s your fish' : `Hand over ${mbLow(J.bring)}`, async () => { t.job = null; mbSay(['Let\u2019s see, then.']); const r = await mbAct('job', { who: w }); if (MB.talk !== t) return; if (r.paid) { sfx('part'); const R = SCAV.run; if (J.fish && R && R.stringer) R.stringer.shift(); mbSay([w === 'walt' ? 'Good. That\u2019s one less thing.' : 'That\u2019s a kindness. Thank you.', `(${r.paid} tokens. They\u2019re in your pocket for the lost and found.)`]); scavHud(); } else mbSay([r.error || 'You\u2019ve had your tokens for that one already.']); }, 'go'); add(ok ? 'Not yet' : 'I\u2019ll see what I can do', () => { t.job = null; mbOps(); }, ok ? '' : 'go'); return true; }
+  if (t.note != null) { add('Put it back', mbShut, 'go').focus({ preventScroll: true }); return true; }
+  if (t.who === 'Walt') { WALT.ask.forEach(a => add(a[0], () => mbSay(a[1]))); mbJobAsk(add, 'walt'); add('Goodbye', mbShut, 'go'); return true; }
+  if (t.who === 'Odell') {
+    const V = MB.v, me = V && V.me; if (!V) add('(He\u2019s still writing up today\u2019s list)', mbState); else if (!me) add('(He only trades with people who\u2019ve signed in)', mbShut);
+    else V.offers.forEach((q, i) => { const id = i, done = me.t.length >= me.trades, gone = (MB.traded = MB.tradeDay === V.day ? MB.traded : (MB.tradeDay = V.day, new Set())).has(i), ok = mbHas(q[0]) >= q[1] && !done && !gone, b = add(`${mbLow(q)} for ${mbLow([q[2], q[3]])}${gone ? ' (traded)' : ok ? '' : ` (you have ${mbHas(q[0])})`}`, async () => { if (!ok) return; mbSay(['Hold on.']); const r = await mbAct('trade', { i: id }); if (MB.talk !== t) return; if (r.ok) { MB.traded.add(i); sfx('pop'); { const g = mbLow([q[2], q[3]]); mbSay([`${g[0].toUpperCase() + g.slice(1)}. Pleasure.`]); } } else { if (/gone/.test(r.error || '')) MB.traded.add(i); mbSay([r.error || 'Not today.']); } }); b.disabled = !ok; });
+    add('That\u2019s all', mbShut, 'go'); return true; }
+  return false;
+}
+// ---- the notes: what people left behind the week the last bus went. Find all eight and there's something in it for you
+const MB_NOTES = [[1166, 1270, 'Taped to the depot window', ["LAST BUS LEAVES FRIDAY AT NOON. One bag each. No pets. No exceptions.", "Somebody's written under it in pen: Then I'm staying with the cat."]],
+  [558, 1290, 'A page from a notebook, motel', ["They came round with a list on Wednesday. If your name's on it, you get a seat.", "Ours isn't on it. We drove two days to get here."]],
+  [150, 1390, 'A clipboard on the football field', ["Seats: 41. Names: 211.", "And at the bottom: Sir, what do I tell them?"]],
+  [758, 662, 'Pinned to the missing board', ["Ruth, if you're reading this: I got on because they said you'd gone on the one before.", "If you hadn't, stay where you are. I'll come back to it."]],
+  [1010, 1386, 'Inside the drive-in\u2019s snack bar', ["Showed a picture Thursday night for whoever was left. Nineteen cars. Nobody honked.", "I've left the lamp burning. Somebody might want a light to walk to."]],
+  [1294, 346, 'The dam keeper\u2019s log', ["Friday. Watched the bus go over the river from up here. It stopped halfway, a minute or so, with the door open.", "Then it went on. I've thought about that minute a lot."]],
+  [222, 330, 'A trail map with a pencil line on it', ["Creek to the brewery, brewery to the road, road to the depot. Be there by noon.", "On the back: Heard the horn from up here. We were still packing the tent."]],
+  [1306, 570, 'A driver\u2019s tally card, under a stone on the bridge', ["Forty-one at the depot. Forty at the bridge.", "He thanked me and got off. Said he'd told somebody he'd walk home. I didn't write his name down, and I should have."]]];
+const MB_READ = new Set(), mbNoteGot = i => !!(MB.v && MB.v.me && MB.v.me.notes.includes(i)) || MB_READ.has(i);
+async function mbNote(i) {
+  const q = MB_NOTES[i], had = mbNoteGot(i); MB_READ.add(i); sfx('paper'); mbPanel(q[2], null, q[3]); MB.talk.note = i; if (had) return; const r = await mbAct('note', { i }), n = r.me ? r.me.notes.length : MB_READ.size;
+  scavToast(r.all && r.paid ? `That's all eight. You know what happened to the last bus, or most of it. +${r.paid} tokens.` : `${n} of 8 notes found.`, r.all ? 6500 : 3000);
+}
+// ---- clearing a building: get the doors open, then hold the doorway for a minute while they come out
+const MB_HOLD_MS = 60000, MB_HOLD_R = 150;
+function mbHoldLine(s) { const V = MB.v, need = V && V.need[s[0]], n = V && V.holds[s[0]] || 0; return `. Packed with them. Open the doors and hold the doorway for a minute${need ? `: the camp has done ${n} of ${need}` : ''}. Bring friends.`; }
+const mbNearMe = (r = 170) => [...NET.others.values()].filter(o => o.st === 'mill' && o.x > 0 && o.x < 2000 && !o.dn && Math.hypot(o.x - MB.me.x, o.y - MB.me.y) < r);
+async function mbHold(s, late) {
+  if (MB.hold) return; MB.hold = { id: s[0], name: s[1], x: s[2], y: s[3] + 8, t0: performance.now(), wave: 0, off: 0, wait: true }; const r = await mbAct('begin', { id: s[0] }); if (!MB.hold) return; if (r.error) { MB.hold = null; scavToast(r.error, 3600); return; }
+  Object.assign(MB.hold, { t0: performance.now() - (late || 0), wait: false }); if (late == null) { const to = mbNearMe().map(o => o.n).slice(0, 3); if (to.length) grpSend('mb', to, '', { k: 'hold', id: s[0] }); }
+  sfx('door'); PLAY.loud = { x: MB.me.x, y: MB.me.y, until: performance.now() + 4000, reach: 170 }; scavToast(`The doors are open. Hold ${/^Mill/.test(s[1]) ? '' : 'the '}${s[1].toLowerCase().replace(/^millbrook/, 'Millbrook').replace(/^bay state/, 'Bay State')} for one minute. Don\u2019t leave the doorway.`, 4600);
+}
+function mbHoldStep() {
+  const H = MB.hold; if (!H || H.wait) return; const el = performance.now() - H.t0, away = Math.hypot(MB.me.x - H.x, MB.me.y - H.y) > MB_HOLD_R; if (away) { if (!H.off) { H.off = performance.now(); scavToast('Get back to the doorway!', 2200); } else if (performance.now() - H.off > 5000) { MB.hold = null; scavToast('You left the doorway, so that one doesn\u2019t count.', 3600); return; } } else H.off = 0;
+  if (H.wave < 6 && el > H.wave * 9000) { H.wave++; if (SHARE.mode !== 'guest') { const n = 5 + 3 * Math.min(3, mbNearMe().length); for (let i = 0; i < n; i++) for (let k = 0; k < 14; k++) { const x = H.x + (rand() - .5) * 34, y = H.y + rand() * 14; if (!mbDeadFree(x, y)) continue; const z = mbZed(x, y); z.rush = 1; z.on = 1; MB.dead.push(z); break; } } sfx('groan'); }
+  if (el >= MB_HOLD_MS) { MB.hold = null; mbHeld(H); }
+}
+async function mbHeld(H) {
+  const r = await mbAct('hold', { id: H.id }), need = r.need && r.need[H.id], n = r.holds && r.holds[H.id]; if (r.error) { scavToast(r.error, 3600); return; }
+  if (r.done || r.late) banner({ k: 'gold', top: 'CLEARED', big: H.name, sub: 'It\u2019s open to everyone now. Go and see what\u2019s in there.', snd: 'walkout', gold: 1 }); else scavToast(`You held it. That\u2019s ${n} of ${need} for the camp.`, 4600);
+}
+// ---- the church bell: every one of them within earshot goes to look, for most of a minute
+const MB_BELL = [1176, 584], MB_BELL_MS = 45000, MB_BELL_GAP = 120000;
+function mbRing() { const now = performance.now(); if (MB.bell && now - MB.bell < MB_BELL_GAP) { scavToast('The rope\u2019s still swinging. Give it a minute or two.', 2600); return; } mbBellGo(); const to = [...NET.others.values()].filter(o => o.st === 'mill' && o.x > 0 && o.x < 2000).map(o => o.n).slice(0, 3); if (to.length) grpSend('mb', to, '', { k: 'bell' }); scavToast('The bell carries right across town. They\u2019re coming to the back of the church. Go out the front, quietly.', 5200); }
+function mbBellGo() { MB.bell = performance.now(); [0, 1500, 3000, 4500, 6000].forEach(t => setTimeout(() => { if (MB.on && MB.map === 'town') sfx('bell', 1176, 560, { reach: 1500, vol: 1 }); }, t)); }
+function mbHeard(m) {                                // from another player over here
+  if (!MB.on || !MB.A || MB.map !== 'town' || !m.d) return; const o = NET.others.get(m.from); if (!o || o.st !== 'mill') return; const first = m.from.split(' ')[0];
+  if (m.d.k === 'bell' && !(MB.bell && performance.now() - MB.bell < MB_BELL_GAP - 8000)) { mbBellGo(); scavToast(`${first} is ringing the church bell. They\u2019ll all go and look.`, 4200); }
+  if (m.d.k === 'hold' && !MB.hold && !MB.srch && !PLAY.down) { const s = MB.A.town.sites.find(q => q[0] === m.d.id); if (s && s[5] && Math.hypot(MB.me.x - s[2], MB.me.y - s[3]) < MB_HOLD_R) { mbHold(s, 0); } }
+}
+// ---- the chairlift: up over the hill, a good look at the whole town, and back down
+const MB_LIFT = [1870, 698], MB_UP = 9500, MB_LOOK = 9000;
+const mbLiftAt = t => [1889 - 36 * t, 690 - 134 * t - 24 + Math.sin((t * 4 % 1) * 3.1416) * 2.5];
+function mbRideUp() { MB.lift = { t0: performance.now() }; PLAY.keys.clear(); mbCard('', ''); sfx('door', null, null, { vol: .5 }); scavToast('Sit back. It\u2019s the only one still running.', 3000); }
+function mbLiftStep() { const L = MB.lift, el = performance.now() - L.t0; if (el > MB_UP && !L.top) { L.top = 1; scavToast('The top of the run. The whole town, from the dam to the bay.', 5000); } if (el > MB_UP * 2 + MB_LOOK) { MB.lift = null; Object.assign(MB.me, { x: MB_LIFT[0], y: MB_LIFT[1], v: 's' }); PLAY.grace = performance.now() + 1500; } }
+function mbLiftPos() { const el = performance.now() - MB.lift.t0, up = el < MB_UP + MB_LOOK, k = up ? Math.min(1, el / MB_UP) : Math.max(0, 1 - (el - MB_UP - MB_LOOK) / MB_UP), [x, y] = mbLiftAt(k * .97 + .015), q = el - MB_UP, look = q > 0 && q < MB_LOOK ? Math.sin(Math.min(1, q / MB_LOOK) * Math.PI) : 0; return { x: x + (up ? -6 : 6), y, look: Math.min(1, look * 1.6), up }; }
+function mbLiftDraw(g, p) {
+  const x = p.x, y = p.y; g.fillStyle = '#4a4e54'; g.fillRect(x, y, 1, 7); g.fillRect(x - 5, y + 6, 11, 1); g.fillRect(x - 5, y + 6, 1, 9); g.fillRect(x + 5, y + 6, 1, 9); mbWho(g, PLAY.e.look, x, y + 21, p.look > 0 || !p.up ? 'sw' : 'nw', 0, 0, 1);
+  g.fillStyle = '#c8362a'; g.fillRect(x - 5, y + 15, 11, 3); g.fillStyle = '#e8705a'; g.fillRect(x - 5, y + 15, 11, 1); g.fillStyle = '#4a4e54'; g.fillRect(x - 5, y + 19, 11, 1);
+}
+// ---- things drawn over the street: paper to read, rings off the bell, the count on a doorway, somebody who needs picking up
+function mbOver(g, t, see) {
+  MB_NOTES.forEach((q, i) => { if (!see(q[0], q[1])) return; const got = mbNoteGot(i), x = q[0], y = q[1]; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - 2, y + 1, 5, 1); g.fillStyle = got ? '#a89c84' : '#f4eedc'; g.fillRect(x - 2, y - 3, 4, 4); g.fillStyle = '#8a7a60'; g.fillRect(x - 1, y - 2, 2, 1); g.fillRect(x - 1, y, 2, 1); if (!got && (t * 1.6 + i) % 2 < .35) { g.fillStyle = '#fffbe0'; g.fillRect(x + 1, y - 7, 1, 5); g.fillRect(x - 1, y - 5, 5, 1); } });
+  if (MB.bell) { const el = performance.now() - MB.bell; if (el < 7600 && see(1176, 560, 120)) for (let k = 0; k < 5; k++) { const q = (el - k * 1500) / 1400; if (q < 0 || q > 1) continue; g.strokeStyle = `rgba(255,232,150,${(.7 * (1 - q)).toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.arc(1176, 562, 10 + q * 70, 0, 6.283); g.stroke(); } }
+  for (const q of [...NET.others.values()]) if (q.dn && q.st === 'mill' && q.x > 0 && q.x < 2000 && GRP.id && q.g === GRP.id && see(q.x, q.y)) { const k = PLAY.revT && PLAY.revT.n === q.n && !PLAY.revT.sent ? Math.min(1, (performance.now() - PLAY.revT.t0) / GRP_REV) : 0; g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(q.x, q.y - 4, 9, 0, 6.283); g.stroke(); g.strokeStyle = '#ff8a70'; g.beginPath(); g.arc(q.x, q.y - 4, 9, -1.571, -1.571 + 6.283 * Math.max(.04, k)); g.stroke(); const w = textW('REVIVE'); P(g, Math.round(q.x - w / 2) - 1, Math.round(q.y) - 33, 'rgba(0,0,0,.7)', w + 2, 7); text(g, 'REVIVE', Math.round(q.x - w / 2), Math.round(q.y) - 32, '#ff8a70'); }
+  const H = MB.hold; if (H && !H.wait) { const left = Math.max(0, Math.ceil((MB_HOLD_MS - performance.now() + H.t0) / 1000)), s = 'HOLD ' + left, w = textW(s), x = Math.round(H.x - w / 2), y = Math.round(H.y) - 44; P(g, x - 3, y - 2, H.off ? 'rgba(150,30,20,.9)' : 'rgba(0,0,0,.8)', w + 6, 14); text(g, s, x, y, '#ffe08a'); P(g, x - 1, y + 7, '#4a3a20', w + 2, 3); P(g, x - 1, y + 7, '#ffc040', Math.round((w + 2) * (1 - left / 60)), 3); }
+}
+// the Roxy's bulbs, chasing round the marquee
+function mbMarquee(g, t) { if (CALM.matches) t = 0; const X = 859, Y = 934, w = 82, h = 16, n = Math.floor(t * 5); let k = 0; const dot = (x, y) => { const on = (k++ + n) % 3 === 0; g.fillStyle = on ? '#fff2b0' : '#a8742a'; g.fillRect(x, y, 1, 1); if (on) { g.fillStyle = 'rgba(255,220,120,.35)'; g.fillRect(x - 1, y - 1, 3, 3); } }; for (let i = 0; i < w; i += 3) dot(X + i, Y); for (let i = 0; i < h; i += 3) dot(X + w - 1, Y + i); for (let i = w - 1; i >= 0; i -= 3) dot(X + i, Y + h - 1); for (let i = h - 1; i > 0; i -= 3) dot(X, Y + i); }
+window.addEventListener('keydown', ev => { if (!MB.talk) return; const k = ev.key.toLowerCase(), o = MB.talkEl.querySelector('.ops'); if (k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); mbShut(); } else if (/^[1-9]$/.test(k)) { ev.stopImmediatePropagation(); const b = o.children[k - 1]; if (b) b.click(); } else if (k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat && (MB.talk.q.length || MB.talk.bye)) o.querySelector('.go').click(); } else if (PLAY_KEYS.has(k) && k !== ' ') ev.stopImmediatePropagation(); }, true);
 // ---- other players over there: the live room carries which floor they're on in the x they send
-const mbLive = () => ({ x: Math.round((MB.me.x + MB_LAT[MB.map]) * 10) / 10, y: Math.round(MB.me.y * 10) / 10, h: MB.srch || MB.ride ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.down ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 });
+const mbLive = () => ({ x: MB.ride || MB.lift ? 0 : Math.round((MB.me.x + MB_LAT[MB.map]) * 10) / 10, y: Math.round(MB.me.y * 10) / 10, h: MB.srch || MB.ride || PLAY.down ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 });
 function mbOthers() { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000) continue; const map = o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = o.x - MB_LAT[map]; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - o.y) > 60) { o.mx = x; o.my = o.y; o.mm = map; } const dx = x - o.mx, dy = o.y - o.my, d = Math.hypot(dx, dy), v = Math.min(d, Math.max(.5, d * .14)); o.mmv = 0; if (d > .3) { o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } if (map !== MB.map || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
 // ---- drawing it
-const mbZoom = () => { const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj + ((FISH.on || FISH.idle) && MB.on && !MB.ride ? 2 : 0))); };
+const mbZoom = () => { if (MB.lift && MB.A) return mbLiftPos().look > .08 ? 1 : Math.max(2, Math.round((MB.c.clientWidth || 640) / 420)); const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj + ((FISH.on || FISH.idle) && MB.on && !MB.ride ? 2 : 0))); };
 function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
-  const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x); y = Math.round(y);
+  const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)), q = MB.S || 1; x = Math.round(x * q) / q; y = Math.round(y * q) / q;
   if (o.lie) { g.save(); g.globalAlpha = o.a; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 7, y, 14, 1); g.translate(x, y - 2); g.rotate(o.lie * Math.PI / 2 * Math.min(1, o.d / 10)); g.scale(sc, sc); g.drawImage(s, -5, -7); g.restore(); return; }
   g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - Math.round(3 * sc), y, Math.round(7 * sc), sc > 1 ? 2 : 1); g.save(); g.translate(x, y); g.scale(f ? -sc : sc, sc); g.drawImage(s, -5, 1 - GH); if (o.flash) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(s, -5, 1 - GH); } g.restore();
 }
@@ -9423,15 +9550,16 @@ function mbRideDraw(g, w, h, t) {                     // the crossing: open wate
   for (let i = 0; i < 9; i++) { const q = (t * .5 + i / 9) % 1; g.fillStyle = `rgba(190,196,200,${(.4 * (1 - q)).toFixed(2)})`; const s = 1 + q * 5 | 0; g.fillRect(cx + Math.sin(t * 2 + i) * 2 + q * 9 | 0, cy - (R.home ? 14 : 5) - q * 20 | 0, s, s); }
 }
 function mbDraw() {
-  const c = MB.c, g = MB.g, m = MB.me, z = mbZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * Math.min(2, devicePixelRatio || 1))), inn = MB.map !== 'town', S = MB.ride || !inn ? Math.max(1, Math.min(zd, z)) : zd; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
+  const c = MB.c, g = MB.g, m = MB.me, z = mbZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * Math.min(2, devicePixelRatio || 1))), inn = MB.map !== 'town', S = MB.ride || !inn ? Math.max(1, Math.min(zd, z)) : zd; MB.S = S; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
   g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; const hr = hourNow(), dark = darkness(hr) / .78;
   if (MB.ride) { mbRideDraw(g, w, h, t); if (dark > .02) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(48,54,98,${dark})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } MB.fade = t * 1000 - MB.ride.t < 700 ? Math.max(0, 1 - (t * 1000 - MB.ride.t) / 700) : t * 1000 - MB.ride.t > 4700 ? Math.min(1, (t * 1000 - MB.ride.t - 4700) / 450) : 0; mbCard(MB.ride.home ? 'Seaview pier' : 'Millbrook', MB.ride.home ? 'Back across the bay to Oakhaven.' : 'Across the bay, past the lighthouse.'); mbFade(g, S, w, h); return; }
   if (!MB.A) return; const A = MB.A[MB.map]; if (MB.next) { MB.fade = Math.min(1, MB.fade + .1); if (MB.fade >= 1) { const n = MB.next; MB.next = null; MB.map = n[0]; Object.assign(m, { x: n[1], y: n[2], v: n[3] }); MB.cam = [m.x, m.y]; if (n[0] === 'town') PLAY.grace = performance.now() + 1200; mbDraw(); return; } } else MB.fade = Math.max(0, MB.fade - .06);
-  const fb = (FISH.on || FISH.idle) && FISH.s && !inn ? FISH.s.bob : null; MB.cam[0] += ((fb ? (m.x + fb[0]) / 2 : m.x) - MB.cam[0]) * .14; MB.cam[1] += ((fb ? (m.y + fb[1]) / 2 : m.y - 6) - MB.cam[1]) * .14; const pad = inn ? 18 : 0, at = (v, V, N) => V >= N + pad * 2 ? (N - V) / 2 : clamp(v - V / 2, -pad, N + pad - V), cx = Math.round(at(MB.cam[0], w, A.W)), cy = Math.round(at(MB.cam[1], h, A.H)), see = (x, y, p = 14) => x > cx - p && x < cx + w + p && y > cy - 4 && y < cy + h + 24;
-  g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); { const X = Math.max(0, cx), Y = Math.max(0, cy), ww = Math.min(A.W, cx + w) - X, hh = Math.min(A.H, cy + h) - Y; g.drawImage(A.base, X, Y, ww, hh, X, Y, ww, hh); }
-  if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, cx, cy, w, h, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
-  const L = []; for (const o of A.objs) if (o[1] > cx - 60 && o[1] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); const oth = mbOthers(); for (const q of oth) L.push([q.o.my, 3, q]); if (!MB.srch && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
-  for (const [, k, q] of L) { if (k === 5) mbGate(g); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, q.brute ? 1.35 : 1, q.dying ? { lie: q.fall || 1, d: q.dying, a: Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down) mbWho(g, PLAY.e.look, m.x, m.y, 's', 0, 0, sc, { lie: 1, d: PLAY.down, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), m.x, m.y, FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else { mbWho(g, m.sw > 0 ? PLAY.e.look : gunUp({ look: PLAY.e.look, gunT: m.gunT }), m.x, m.y, m.v, m.mv, m.step, sc); if (m.sw > 0) mbArc(g, m); } }
+  const lp = MB.lift ? mbLiftPos() : null; if (lp) { const k = lp.look; MB.cam[0] = lp.x + (1130 - lp.x) * k; MB.cam[1] = lp.y + 10 + (740 - lp.y) * k; Object.assign(m, { x: MB.lift && lp.x, y: lp.y + 40 }); }
+  const fb = (FISH.on || FISH.idle) && FISH.s && !inn ? FISH.s.bob : null; if (!lp) { MB.cam[0] += ((fb ? (m.x + fb[0]) / 2 : m.x) - MB.cam[0]) * .14; MB.cam[1] += ((fb ? (m.y + fb[1]) / 2 : m.y - 6) - MB.cam[1]) * .14; } const pad = inn ? 18 : 0, at = (v, V, N) => V >= N + pad * 2 ? (N - V) / 2 : clamp(v - V / 2, -pad, N + pad - V), rx = at(MB.cam[0], w, A.W), ry = at(MB.cam[1], h, A.H), cx = Math.round(rx * S) / S, cy = Math.round(ry * S) / S, me = [cx + Math.round((m.x - rx) * S) / S, cy + Math.round((m.y - ry) * S) / S], see = (x, y, p = 14) => x > cx - p && x < cx + w + p && y > cy - 4 && y < cy + h + 24;
+  g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); { const X = Math.max(0, Math.floor(cx)), Y = Math.max(0, Math.floor(cy)), ww = Math.min(A.W, Math.ceil(cx + w)) - X, hh = Math.min(A.H, Math.ceil(cy + h)) - Y; g.drawImage(A.base, X, Y, ww, hh, X, Y, ww, hh); }
+  if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, Math.floor(cx), Math.floor(cy), w + 1, h + 1, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
+  const L = []; for (const o of A.objs) if (o[1] > cx - 60 && o[1] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); const oth = mbOthers(); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) L.push([lp.y + 34, 7]); else if (!MB.srch && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
+  for (const [, k, q] of L) { if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, q.brute ? 1.35 : 1, q.dying ? { lie: q.fall || 1, d: q.dying, a: Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), me[0], me[1], FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else { mbWho(g, m.sw > 0 ? PLAY.e.look : gunUp({ look: PLAY.e.look, gunT: m.gunT }), me[0], me[1], m.v, m.mv, m.step, sc); if (m.sw > 0) mbArc(g, m); } }
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
   if (!inn && see(1300, 400, 90)) mbMist(g, t, dark);
@@ -9439,14 +9567,73 @@ function mbDraw() {
   const dk = inn ? .42 + .58 * dark : dark; if (dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = 'rgb(48,54,98)'; tg.fillRect(0, 0, W4, H4); tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, inn ? 9 : 17, inn ? .4 : .75, '255,220,160'); for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
     if (!inn) { const a = t * .5, lx = 1824 / 4 - ox, ly = 1103 / 4 - oy; for (const s of [0, Math.PI]) { tg.save(); tg.translate(lx, ly); tg.rotate(a + s); const q = tg.createLinearGradient(0, 0, 95, 0); q.addColorStop(0, 'rgba(255,240,190,.6)'); q.addColorStop(1, 'rgba(255,240,190,0)'); tg.fillStyle = q; tg.beginPath(); tg.moveTo(0, -1); tg.lineTo(95, -13); tg.lineTo(95, 13); tg.lineTo(0, 1); tg.fill(); tg.restore(); } }
     g.imageSmoothingEnabled = true; g.globalAlpha = dk; g.globalCompositeOperation = 'multiply'; g.drawImage(tc, ox * 4, oy * 4, W4 * 4, H4 * 4); g.globalCompositeOperation = 'source-over'; for (const [x, y, a, b, k] of A.glow) if (see(x, y)) { g.fillStyle = k; g.fillRect(x, y, a, b); } g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
+  if (!inn) { if (see(900, 942, 50)) mbMarquee(g, t); mbOver(g, t, see); }
   for (const q of oth) mbName(g, q.o.n, q.o.mx, q.o.my - 23 * (inn ? 1.35 : 1));
   const bob = Math.round(Math.sin(t * 4.3) * .8), mark = (x, y, k) => { g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = k; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); };
-  if (!inn) { for (const s of A.sites) if (see(s[2], s[3]) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) mark(s[2], s[3] - 19 + bob, mbOpenSite(s) ? '#ffd23a' : '#e0564a'); mark(MB_DOCK[0], MB_DOCK[1] - 24 + bob, '#ffd23a'); } else if (MB.map === 'hall') { const d = A.folk.find(f => f.n === 'Dottie'); if (!MB.talk) mark(d.x, d.y - 34 + bob, '#ffd23a'); }
+  if (!inn) { for (const s of A.sites) if (see(s[2], s[3]) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) mark(s[2], s[3] - 19 + bob, mbOpenSite(s) ? '#ffd23a' : '#e0564a'); mark(MB_DOCK[0], MB_DOCK[1] - 24 + bob, '#ffd23a'); for (const f of A.folk) if (f.n === 'Odell' || f.n === 'Walt' && mbJobOf('walt') && !mbJobDone('walt') && MB.v.me) mark(f.x, f.y - 26 + bob, '#ffd23a'); } else if (MB.map === 'hall') { const d = A.folk.find(f => f.n === 'Dottie'); if (!MB.talk) mark(d.x, d.y - 34 + bob, '#ffd23a'); }
   for (let i = SCAV.floats.length - 1; i >= 0; i--) { const fl = SCAV.floats[i]; fl.life--; fl.y -= .08; if (fl.life <= 0) { SCAV.floats.splice(i, 1); continue; } g.globalAlpha = Math.min(1, fl.life / 30); const q = textW(fl.s); P(g, Math.round(fl.x - q / 2) - 1, Math.round(fl.y) - 1, 'rgba(0,0,0,.6)', q + 2, 7); text(g, fl.s, Math.round(fl.x - q / 2), Math.round(fl.y), fl.col); g.globalAlpha = 1; }
   mbType(); mbNear(); mbFade(g, S, w, h);
 }
 // the dam: four gates of water come down hard enough to throw spray, and the mist hangs about and drifts off with the wind
 const CALM = matchMedia('(prefers-reduced-motion:reduce)');
+// the green outside the museum: the flag on its pole, two fires, steam off the coffee and the kettle, the dog's tail. Each is drawn at its own depth, so people walk in front of and behind it
+function mbFlag(g, t) {
+  const X = 1046, Y = 781, gust = 1 + .45 * Math.sin(t * .37);
+  for (let i = 0; i < 24; i++) {
+    const a = t * 5.2 - i * .52, amp = i / 24 * 2.6 * gust, dy = Math.round(Math.sin(a) * amp + i * .06), s = Math.cos(a) * (.35 + i / 30);
+    for (let b = 0; b < 14; b++) {
+      const star = i < 11 && b < 8; let k = star ? (b % 2 === 1 && (i + (b >> 1) * 2) % 4 === 1 && i < 10 ? '#f0f2f8' : '#28386e') : (b >> 1) % 2 ? '#efeade' : '#b8302a';
+      if (i === 23 && (b === 5 || b === 13)) continue;                      // a year of weather on the edge of it
+      g.fillStyle = k; g.fillRect(X + i, Y + b + dy, 1, 1);
+      if (Math.abs(s) > .28) { g.fillStyle = s > 0 ? `rgba(255,255,255,${Math.min(.26, s * .24).toFixed(2)})` : `rgba(10,12,34,${Math.min(.36, -s * .34).toFixed(2)})`; g.fillRect(X + i, Y + b + dy, 1, 1); }
+    }
+  }
+}
+function mbFlame(g, t, x, y, w, h, seed) {
+  const T = t * 7 + seed * 13.7, C = ['#7a1a10', '#b8301a', '#e8642a', '#f6a43a', '#ffd86a', '#fff4c8'];
+  for (let i = -w; i <= w; i++) {
+    const e = Math.abs(i) / (w + .6), hh = Math.max(1, Math.round(h * (1 - e * e) * (.6 + .24 * Math.sin(T + i * 1.9) + .18 * Math.sin(T * 1.7 - i * 2.6 + seed))));
+    for (let j = 0; j < hh; j++) { const q = (1 - j / hh) * (1 - e * .8); let k = q > .78 ? 5 : q > .6 ? 4 : q > .42 ? 3 : q > .22 ? 2 : 1; if (j === hh - 1) k = Math.min(k, 2); g.fillStyle = C[k]; g.fillRect(x + i, y - j, 1, 1); }
+  }
+  for (let i = 0; i < 5; i++) { const v = t * (.5 + hash2(i, seed, 711) * .3) + hash2(i, seed, 712), q = v % 1, n = Math.floor(v); if (q > .85) continue; g.fillStyle = q < .5 ? '#ffb04a' : '#c8502a'; g.fillRect(Math.round(x + (hash2(i, n, 713) - .5) * w * 2 + Math.sin(t * 3 + i) * 1.5 + q * 5), Math.round(y - h * .6 - q * 24), 1, 1); }
+  mbSteam(g, t, x, y - h - 4, 26, .13, seed);
+}
+function mbSteam(g, t, x, y, up, a, seed) { for (let i = 0; i < 5; i++) { const q = (t * .32 + i / 5 + seed * .37) % 1, s = 1 + (q * 3 | 0); g.fillStyle = `rgba(226,230,232,${(a * 1.6 * Math.sin(q * 3.1416)).toFixed(3)})`; g.fillRect(Math.round(x + Math.sin(t * 1.3 + i * 2 + seed) * 1.4 + q * 6), Math.round(y - q * up), s, s); } }
+// the brewery's spring: a sheet of water out of the arch, foam where it lands, and more where it slips over the sill
+function mbSpring(g, t) {
+  if (CALM.matches) t = 3;
+  for (let x = 555; x < 566; x++) for (let y = 462; y < 470; y++) { const n = hash2(x, Math.floor(y - t * 16 + hash2(x, 1, 721) * 9) >> 1, 722); g.fillStyle = n > .72 ? '#e6f4f6' : n > .42 ? '#8fc4d0' : '#4f8ea0'; g.fillRect(x, y, 1, 1); }
+  for (let i = 0; i < 22; i++) { const v = t * (1.2 + hash2(i, 3, 721)) + hash2(i, 4, 721), q = v % 1, n = Math.floor(v); g.fillStyle = `rgba(236,248,250,${(.95 - q * .8).toFixed(2)})`; g.fillRect(Math.round(554 + hash2(i, n, 723) * 12 + (hash2(i, n, 724) - .5) * q * 6), Math.round(470 + hash2(i, n, 725) * 2 + q * 2 - 3 * q * (1 - q) * 4 * (i % 3 ? 0 : 1)), i % 4 ? 1 : 2, 1); }
+  for (let i = 0; i < 16; i++) { const v = t * (1.4 + hash2(i, 5, 721)) + hash2(i, 6, 721), q = v % 1, n = Math.floor(v); g.fillStyle = `rgba(228,244,248,${(.9 - q * .85).toFixed(2)})`; g.fillRect(Math.round(590 + q * 8), Math.round(473 + hash2(i, n, 726) * 9 + q), 1 + (i % 3 ? 0 : 1), 1); }
+}
+// the old mill's wheel: the creek pushes the paddles along the bottom, so it turns against the clock. A quarter-turn between spokes is drawn once and reused
+let WHEEL = null;
+function mbWheel(g, t) {
+  const X = 694, Y = 481, N = 24, S = 45;
+  if (!WHEEL) WHEEL = Array.from({ length: N }, (_, f) => { const c = document.createElement('canvas'); c.width = c.height = 41; const q = c.getContext('2d'), rot = -f / N * Math.PI / 4;
+    for (let y = -20; y <= 20; y++) for (let x = -20; x <= 20; x++) {
+      const d = Math.hypot(x, y), a = Math.atan2(y, x) - rot, m8 = Math.abs(((a / (Math.PI / 4)) % 1 + 1.5) % 1 - .5) * d * Math.PI / 4, m16 = Math.abs(((a / (Math.PI / 8)) % 1 + 1.5) % 1 - .5) * d * Math.PI / 8, lit = y < -x * .4; let k = null;
+      if (d <= 2.2) k = d < 1 ? '#8a9096' : '#2a2a2c';
+      else if (d < 3.6) k = '#5a4028';
+      else if (d >= 12 && d < 15.6) k = d < 12.9 || d > 14.8 ? '#24170d' : m16 < .8 ? '#3a2818' : lit ? '#b88a58' : '#8a6440';
+      else if (d < 12.4 && m8 < 1.05) k = m8 < .55 ? (lit ? '#c09462' : '#a87e50') : '#4a3420';
+      else if (d >= 7 && d < 8.1) k = '#5a3e24';
+      else if (d >= 11 && d < 19 && m16 < .95) k = d > 17.6 && y > 6 ? '#7ab4c2' : lit ? '#a87e50' : '#7a5836';
+      if (k) { q.fillStyle = k; q.fillRect(x + 20, y + 20, 1, 1); }
+    } return c; });
+  const u = (CALM.matches ? 0 : t * .75) / (Math.PI / 4), f = Math.floor((u % 1) * N);
+  g.fillStyle = '#4a3420'; for (let i = 0; i < 6; i++) { g.fillRect(X - 1 - i, Y + i, 2, 1); g.fillRect(X + i, Y + i, 2, 1); }       // the far legs, on the bank behind
+  g.drawImage(WHEEL[f], X - 20, Y - 20);
+  g.fillStyle = '#3a2818'; g.fillRect(X + 1, Y - 1, 18, 3); g.fillStyle = '#7a5836'; g.fillRect(X + 1, Y - 1, 18, 1);                   // the shaft, into the wall
+  for (let i = 0; i <= 22; i++) { const o = Math.round(i * .36); g.fillStyle = '#1e140c'; g.fillRect(X - 1 - o, Y + i, 3, 1); g.fillRect(X + o - 1, Y + i, 3, 1); g.fillStyle = '#6e6656'; g.fillRect(X - 1 - o, Y + i, 2, 1); g.fillRect(X + o, Y + i, 2, 1); }
+  g.fillStyle = '#54504a'; g.fillRect(X - 11, Y + 21, 6, 3); g.fillRect(X + 6, Y + 21, 6, 3); g.fillStyle = '#8b877c'; g.fillRect(X - 11, Y + 21, 6, 1); g.fillRect(X + 6, Y + 21, 6, 1); g.fillStyle = '#2a2a2c'; g.fillRect(X - 2, Y - 2, 4, 4); g.fillStyle = '#8a9096'; g.fillRect(X - 1, Y - 1, 2, 1);
+  if (CALM.matches) return;
+  for (let i = 0; i < 18; i++) { const v = t * (1.1 + hash2(i, 1, 731) * .6) + hash2(i, 2, 731), q = v % 1, n = Math.floor(v); g.fillStyle = `rgba(230,245,248,${(.95 - q * .8).toFixed(2)})`; g.fillRect(Math.round(X - 6 + hash2(i, n, 732) * 14 + q * 9), Math.round(Y + 13 + hash2(i, n, 733) * 3 - 12 * q * (1 - q)), i % 4 ? 1 : 2, 1); }       // the paddles hitting the creek
+  for (let i = 0; i < 9; i++) { const v = t * (.8 + hash2(i, 3, 731) * .4) + hash2(i, 4, 731), q = v % 1, n = Math.floor(v), a = .1 + hash2(i, n, 734) * .9; g.fillStyle = `rgba(190,226,234,${(.85 - q * .4).toFixed(2)})`; g.fillRect(Math.round(X + Math.cos(a) * 17), Math.round(Math.min(Y + 15, Y + Math.sin(a) * 17 + q * q * 16)), 1, 1 + (q > .4 ? 1 : 0)); }       // and dripping off as they lift out
+}
+const MB_LIVELY = [[816, (g, t) => mbFlame(g, t, 944, 815, 4, 8, 1)], [821, (g, t) => mbSteam(g, t, 943, 800, 16, .3, 2)], [836, (g, t) => mbFlame(g, t, 984, 835, 5, 7, 3)], [839, (g, t) => mbSteam(g, t, 984, 822, 14, .3, 4)],
+  [827, (g, t) => { mbSteam(g, t, 1001, 802, 14, .3, 5); mbSteam(g, t, 1008, 810, 8, .26, 6); }], [833, mbFlag],
+  [793, (g, t) => { const on = Math.sin(t * .8) > -.2, u = on ? Math.round(Math.sin(t * 13) * 1.2) : 0; g.fillStyle = '#a8743e'; g.fillRect(1031, 787, 2, 1); g.fillRect(1030, 786 + Math.min(0, u), 1, 1 + Math.abs(u)); g.fillStyle = '#e8dcc4'; g.fillRect(1030, 785 + u, 1, 1); }]];
 function mbMist(g, t, dark) {
   if (CALM.matches) t = 40;
   for (let i = 0; i < 52; i++) {                       // spray: thrown up off the foot of each fall, and straight back down
@@ -9465,7 +9652,8 @@ function mbMist(g, t, dark) {
 function mbFade(g, S, w, h) { if (MB.fade > .01) { g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = `rgba(8,9,12,${MB.fade})`; g.fillRect(0, 0, w, h); } }
 function mbCard(t, s) { const k = t + '|' + s; if (k === MB.card || !MB.cardEl) return; MB.card = k; const el = MB.cardEl; el.textContent = ''; el.classList.toggle('has', !!t); if (t) { const b = document.createElement('b'); b.textContent = t; el.append(b, s); } }
 function mbNear() {                                   // what you're standing by
-  if (MB.talk || MB.srch || (MB.c.clientWidth < 600 && $('pToast').style.opacity === '1')) return mbCard('', ''); const m = MB.me, s = mbSite(); if (s) return mbCard(s[1], mbOpenSite(s) ? `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}.` : `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}. Too many of them in there for one person. This one takes a squad.`);
+  { const pc = GRP.id && $('pParty').lastElementChild, pb = pc && pc.getBoundingClientRect(), y = pb && pb.height ? Math.round(pb.bottom - MB.c.getBoundingClientRect().top + 8) + 'px' : ''; if (MB.cardEl.style.top !== y) MB.cardEl.style.top = y; }
+  if (MB.talk || MB.srch || (MB.c.clientWidth < 600 && $('pToast').style.opacity === '1')) return mbCard('', ''); const m = MB.me, s = mbSite(); if (s) return mbCard(s[1], mbOpenSite(s) ? `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}.` : `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}${mbHoldLine(s)}`); if (MB.map === 'town' && Math.hypot(m.x - 1176, m.y - 665) < 13) return mbCard('Church', 'The bell rope hangs just inside the door. Ring it and every one of them for blocks comes to look.'); if (MB.map === 'town' && Math.hypot(m.x - MB_LIFT[0], m.y - MB_LIFT[1]) < 13) return mbCard('Chairlift', 'The motor still turns over. Ride it up for a look at the town.');
   const A = MB.A[MB.map], inn = MB.map !== 'town'; let b = null, q = inn ? 14 : 24; for (const p of A.places) { if (!A.say[p[0]]) continue; const d = rdist(m.x, m.y, p.slice(1)) + (inn && p[3] * p[4] > 2200 ? 7 : 0); if (d < q) { q = d; b = p[0]; } } b ? mbCard(b, A.say[b]) : mbCard('', '');
 }
 // ?millbrook in the address, for testers: start playing, standing on the pier by the boat
