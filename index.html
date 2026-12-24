@@ -1234,7 +1234,8 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <tr><td>Wrapped grip</td><td>duct tape + wire</td><td>hand weapons: swing 20% faster</td></tr>
                     <tr><td>Sharpened edge</td><td>fuel canister + duct tape</td><td>hand weapons: miss less (+8% to hit)</td></tr></table>
                     <h4>Fishing</h4>
-                    <ul><li><b>15 casts</b> a run, and the stringer holds <b>5 fish</b>.</li>
+                    <ul><li><b>Fish anywhere.</b> Any shore, bank, dock or bridge with open water in reach: press FISH (or E).</li>
+                    <li><b>15 casts</b> a run, and the stringer holds <b>5 fish</b>.</li>
                     <li>Bay: nothing 15% · 1 food 40% · 2 food 30% · 3 food 12% · a tackle box with shells 3%. Pond: nothing 8% · 1 food 45% · 2 food 33% · 3 food 14%.</li>
                     <li>13 kinds of fish. About 1 cast in 30 is a trophy. <b>1 fish in 500 comes up shiny</b>: a different colour, huge, and +6 food.</li></ul>
                     <h4>Hunting</h4>
@@ -7516,7 +7517,7 @@ window.addEventListener('keydown', ev => {
   if (k === 'escape') { if (PACK.open) packShut(); else stopPlay(); return; }
   if (PLAY_KEYS.has(k)) { ev.preventDefault(); PLAY.keys.add(k); }
   if (k === 'e' && PLAY.bleed) return;
-  if (k === 'e') { const pr = !scavNear(PLAY.e) && propNear(PLAY.e); if (pr) { if (!ev.repeat) pr.open(); } else scavTrySearch(); }                  // a quick tap counts too
+  if (k === 'e') { const pr = !scavNear(PLAY.e) && propNear(PLAY.e); if (pr) { if (!ev.repeat) pr.open(); } else if (!MB.on && !ROOM.on && !scavNear(PLAY.e) && fishNear(PLAY.e)) { if (!ev.repeat) fishStart(); } else scavTrySearch(); }                  // a quick tap counts too
   if (k === 'f' && !ev.repeat) playShoot();
   if (k === ' ' && HUNT.aim && !ev.repeat) { huntFire(); PLAY.noSwing = performance.now() + 500; }
   if (k === ' ' && FISH.on && !ev.repeat) fishTap();   // Space sets the hook on a bite (and is too early before one)
@@ -8493,7 +8494,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 77, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 78, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9195,6 +9196,7 @@ function mbLoad() {
   return MB.loading || (MB.loading = (async () => {
     const q = '?v=' + ((DATA.millbrook || {}).v || 1), A = await (await fetch('millbrook/map.json' + q)).json(), names = ['town', 'hall', 'up'], im = await Promise.all([...names.flatMap(k => [k, k + '_a']), 'sea'].map(k => mbImg(`millbrook/${k}.webp${q}`)));
     names.forEach((k, i) => { const m = A[k], n = m.W * m.H / 16, raw = atob(m.grid); m.base = im[i * 2]; m.atlas = im[i * 2 + 1]; m.cw = m.W / 4; m.g = new Uint8Array(n); for (let z = 0; z < n; z++) m.g[z] = raw.charCodeAt(z >> 3) >> (z & 7) & 1;
+      if (m.wet) { const wr = atob(m.wet); m.w = new Uint8Array(n); for (let z = 0; z < n; z++) m.w[z] = wr.charCodeAt(z >> 3) >> (z & 7) & 1; }
       const [lc, lg] = mk(m.W / 4, m.H / 4); lg.fillStyle = 'rgb(48,54,98)'; lg.fillRect(0, 0, m.W / 4, m.H / 4); lg.globalCompositeOperation = 'lighter'; for (const [x, y, r, a, c] of m.lights) mbSpot(lg, x / 4, y / 4, r * .42, a, c); m.lit = lc;
       m.folk = m.folk.map(([n2, x, y, v, look]) => ({ n: n2, x, y, v, look })); });
     A.sea = im[6]; MB.A = A; MB_SEA.init(); return A;
@@ -9206,7 +9208,7 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // ---- the ride
 function mbBoard(home) {
   if (MB.ride || !PLAY.on || PLAY.down || PLAY.bleed) return; if (!home && !mbReady()) return;
-  const e = PLAY.e; packShut(); PLAY.keys.clear(); if (GOV.boat) govClose('boat'); mbCanvas(); MB.on = true; MB.ride = { t: performance.now(), home: !!home, dots: 0 }; MB.fade = 1; PLAY.noise = null; PLAY.loud = null; e.hidden = true; e.x = 930; e.y = 848; MB.srch = null; screenEl.classList.add('inmill', 'onboat');
+  if (FISH.on || FISH.idle) fishEnd('', 0, true); const e = PLAY.e; packShut(); PLAY.keys.clear(); if (GOV.boat) govClose('boat'); mbCanvas(); MB.on = true; MB.ride = { t: performance.now(), home: !!home, dots: 0 }; MB.fade = 1; PLAY.noise = null; PLAY.loud = null; e.hidden = true; e.x = 930; e.y = 848; MB.srch = null; screenEl.classList.add('inmill', 'onboat');
   sfx('door', null, null, { vol: .5 }); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
 }
 function mbArrive() {
@@ -9220,10 +9222,10 @@ function mbCanvas() {
   MB.c.hidden = MB.cardEl.hidden = false;
 }
 function mbClose() {                                  // back on the Oakhaven side (or play stopped)
-  if (!MB.on) return; if (MB.talk) mbShut(); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { e.hidden = false; e.x = 930; e.y = 848; if (follow) centerOn(e.x, e.y - 6); }
+  if (!MB.on) return; if (MB.talk) mbShut(); if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { e.hidden = false; e.x = 930; e.y = 848; if (follow) centerOn(e.x, e.y - 6); }
 }
 // ---- the dead: about 340 of them, thickest downtown. They keep off the museum steps, where Millbrook's guards stand
-function mbZed(x, y) { const big = rand() < .035; return { kind: 'z', x, y, v: 's', step: rand() * 10, wait: rand() * 5, to: null, mv: 0, hp: big ? 3 : 1, brute: big, spd: big ? .2 : .26 + rand() * .1, look: lookFor('mb' + (rand() * 40 | 0) + (big ? 'b' : ''), '', true), dying: 0, bite: 0, kx: 0, ky: 0 }; }
+function mbZed(x, y) { const big = rand() < .035; return { kind: 'z', x, y, v: 's', step: rand() * 10, wait: rand() * 5, to: null, mv: 0, hp: big ? 3 : 1, brute: big, spd: big ? .06 : .06 + rand() * .06, look: lookFor('mb' + (rand() * 40 | 0) + (big ? 'b' : ''), '', true), dying: 0, bite: 0, kx: 0, ky: 0 }; }
 // the museum yard: planks, wire and two buses all the way round, and one gate out front. People go through it; the dead don't, ever
 const MB_YARD = [836, 574, 1086, 853], MB_GATE = [951, 969, 850];
 const mbYard = (x, y, p = 0) => MB.map === 'town' && x > MB_YARD[0] - p && x < MB_YARD[2] + p && y > MB_YARD[1] - p && y < MB_YARD[3] + p;
@@ -9241,12 +9243,12 @@ function mbPlace(far) { const T = MB.A.town; for (let k = 0; k < 60; k++) { cons
 function mbDead() { if (MB.dead.length) return; for (let i = 0; i < 340; i++) { const z = mbPlace(); if (z) MB.dead.push(z); } }
 function mbWalk(e, dx, dy, sp) { const l = Math.hypot(dx, dy) || 1, x = e.x, y = e.y, mx = dx / l * sp, my = dy / l * sp, ok = e === MB.me ? mbFree : mbDeadFree, stuck = !mbFree(x, y); if (stuck || ok(x + mx, y)) e.x += mx; if (stuck || ok(e.x, y + my)) e.y += my; const d = Math.hypot(e.x - x, e.y - y); if (d > .02) { e.v = mbFace(dx, dy); e.step += d; e.mv = 1; } return d; }
 function mbDeadStep(reach, noise) {
-  const m = MB.me, dt = 1 / 60, chase = PLAY.T.chase / 1.6; let hit = false; const out = PLAY.down || PLAY.grace > performance.now() || MB.srch && !noise;
+  const m = MB.me, dt = 1 / 60, chase = PLAY.T.chase; let hit = false; const out = PLAY.down || PLAY.grace > performance.now() || MB.srch && !noise;
   const home = mbYard(m.x, m.y); for (const z of MB.dead) { z.mv = 0; if (z.dying) { z.dying++; if (z.dying < 6 && !mbYard(z.x + z.kx, z.y + z.ky, 2)) { z.x += z.kx; z.y += z.ky; } continue; } const dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 620) continue; if (z.kt > 0) { z.kt--; if (mbDeadFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
     const safe = Math.hypot(z.x - 960, z.y - 862) < (home ? 52 : 0);      // you're behind the fence: they lose you, and drift off from the gate
-    if (!out && !home && d < (z.on ? reach * 1.5 : reach)) { z.on = 1; if (d > 5) mbWalk(z, dx, dy, z.spd * chase * (z.brute ? 1.15 : 1)); else z.v = mbFace(dx, dy); if (d < 7 && !MB.srch && (z.bite = z.bite - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; }
-    z.on = 0; if (safe) { mbWalk(z, z.x - 960 || .5, Math.max(.3, z.y - 850), .16); continue; }
-    if (z.to) { const a = z.to[0] - z.x, b = z.to[1] - z.y; if (Math.hypot(a, b) < 2 || (z.wait -= dt) < -6) { z.to = null; z.wait = 1 + rand() * 5; } else if (mbWalk(z, a, b, .1) < .02) z.to = null; } else if ((z.wait -= dt) < 0) { const a = rand() * 6.28, x = z.x + Math.cos(a) * 30, y = z.y + Math.sin(a) * 30; if (mbDeadFree(x, y)) z.to = [x, y]; z.wait = z.to ? 0 : 2; } }
+    if (!out && !home && d < (z.on ? reach * 1.5 : reach)) { z.on = 1; if (d > 5) mbWalk(z, dx, dy, z.spd * chase); else z.v = mbFace(dx, dy); if (d < 7 && !MB.srch && (z.bite = z.bite - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; }
+    z.on = 0; if (safe) { mbWalk(z, z.x - 960 || .5, Math.max(.3, z.y - 850), z.spd); continue; }
+    if (z.to) { const a = z.to[0] - z.x, b = z.to[1] - z.y; if (Math.hypot(a, b) < 2 || (z.wait -= dt) < -11) { z.to = null; z.wait = 1 + rand() * 5; } else if (mbWalk(z, a, b, z.spd) < .02) z.to = null; } else if ((z.wait -= dt) < 0) { const a = rand() * 6.28, x = z.x + Math.cos(a) * 30, y = z.y + Math.sin(a) * 30; if (mbDeadFree(x, y)) z.to = [x, y]; z.wait = z.to ? 0 : 2; } }
   if (PLAY.tick % 30 === 0) { MB.dead = MB.dead.filter(z => z.dying < 1500); if (PLAY.tick % 360 === 0 && MB.dead.filter(z => !z.dying).length < (isNight() ? 380 : 320)) { const z = mbPlace(true); if (z) MB.dead.push(z); } }
   return hit;
 }
@@ -9256,7 +9258,7 @@ function mbSwing() {
   for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td) { td = d; t = z; } } if (!t) return; m.v = mbFace(t.x - m.x, t.y - m.y); if (rand() < PLAY.T.hit && mbHurt(t, 1.8, 1)) killAdd(t, true);
 }
 function mbShoot() {
-  if (PLAY.down || (PLAY.shotCool || 0) > 0 || MB.map !== 'town' || MB.srch || MB.ride || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
+  if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || MB.map !== 'town' || MB.srch || MB.ride || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
   const clear = z => { const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
   let t = null, td = g.range; for (const z of MB.dead) if (!z.dying) { const q = Math.hypot(z.x - m.x, z.y - m.y); if (q < td && clear(z)) { td = q; t = z; } } if (!t) { scavToast('Nothing in range to shoot at.', 2000); return; }
   roundsSpend(d); PLAY.shotCool = g.cd; m.v = mbFace(t.x - m.x, t.y - m.y); const quiet = modsOn(d, 'gun').has('suppressor'); sfx(g.bow ? 'bow' : g.name, null, null, { vol: quiet ? .35 : 1 }); const hit = rand() < (td < g.range * .5 ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
@@ -9275,10 +9277,11 @@ function mbStep(e) {
   const inn = MB.map !== 'town', K = PLAY.keys; PLAY.sneak = K.has('shift') || !!PLAY.sneakTog;
   if (MB.next) { mbPrompt(); return; }
   let vx = PLAY.ax, vy = PLAY.ay; if (K.has('a') || K.has('arrowleft')) vx -= 1; if (K.has('d') || K.has('arrowright')) vx += 1; if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1; const l = Math.hypot(vx, vy);
-  if (l > .15 && !MB.srch && !MB.talk && !ovOpen()) { const sp = (inn ? .85 : .6 * PLAY.T.spd * carrySlow() * (PLAY.sneak ? .45 : 1)) * Math.min(1, l); if (mbWalk(m, vx, vy, sp) > .05) sfxStep(e); m.v = mbFace(vx, vy); }
-  if (K.has(' ')) mbSwing();
+  if (FISH.on) fishStep(m, l > .15, K.has(' ') || PLAY.reelHeld); else if (FISH.idle && l > .15) fishLeave(); fishKeys();
+  if (l > .15 && !FISH.on && !MB.srch && !MB.talk && !ovOpen()) { const sp = (inn ? .85 : .6 * PLAY.T.spd * carrySlow() * (PLAY.sneak ? .45 : 1)) * Math.min(1, l); if (mbWalk(m, vx, vy, sp) > .05) sfxStep(e); m.v = mbFace(vx, vy); }
+  if (K.has(' ') && !FISH.on && !FISH.idle) mbSwing();
   if (!inn && !SCAV.run) scavLeave();
-  if (!inn) { let r = PLAY.T.reach * (PLAY.sneak ? .5 : 1) * (MB.srch ? 1.9 : 1); if (PLAY.loud) r = Math.max(r, PLAY.loud.reach); if (mbDeadStep(r, true)) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); } if (PLAY.hp <= 0) { MB.srch = null; PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; } }
+  if (!inn) { let r = PLAY.T.reach * (PLAY.sneak ? .5 : 1) * (MB.srch ? 1.9 : 1); if (PLAY.loud) r = Math.max(r, PLAY.loud.reach); if (FISH.on || FISH.idle) r = Math.max(r, FISH.on ? PLAY.reach : PLAY.T.reach * Math.min(3.4, 1.4 + (performance.now() - FISH.since) / 12000)); if (mbDeadStep(r, true)) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); } if (PLAY.hp <= 0) { if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.srch = null; PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; } }
   if (PLAY.hp < PLAY.max && ((inn && ++PLAY.heal % PLAY.T.yardHeal === 0) || (!inn && PLAY.T.fieldHeal && ++PLAY.heal % PLAY.T.fieldHeal === 0))) { PLAY.hp++; playHud(); }
   const S = MB.srch; if (S) { const el = performance.now() - S.t0; if (S.res && !S.shown && el > PLAY.T.search * .35) { S.shown = true; scavShow(S.p, S.res); } if (S.shown && el > PLAY.T.search && !LOOT.on) { MB.srch = null; PLAY.grace = performance.now() + 700; } }
   if (!MB.srch) for (const D of MB_DOORS) if (D[0] === MB.map && m.x > D[1] && m.x < D[1] + D[3] && m.y > D[2] && m.y < D[2] + D[4]) { MB.next = D.slice(5); break; }
@@ -9289,7 +9292,8 @@ const mbDot = () => MB.map === 'hall' && MB.A.hall.folk.find(f => f.n === 'Dotti
 function mbProp() {                                   // what the button does right here
   if (!MB.on || !MB.A || MB.ride || MB.next || MB.srch || MB.talk || PLAY.down) return null; if (mbDot()) return { k: 'dottie', lbl: 'TALK', open: mbTalk };
   if (MB.map === 'town' && Math.hypot(MB.me.x - MB_DOCK[0], MB.me.y - MB_DOCK[1]) < 14) return { k: 'mbhome', lbl: 'BOARD', open: () => mbBoard(true) };
-  const s = mbSite(); return s && mbOpenSite(s) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0])) ? { k: 'mbs', lbl: 'SEARCH', open: () => mbSearch(s) } : null;
+  const s = mbSite(); if (s && mbOpenSite(s) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) return { k: 'mbs', lbl: 'SEARCH', open: () => mbSearch(s) };
+  return !FISH.on && mbShore() ? { k: 'fish', lbl: FISH.idle ? 'CAST' : 'FISH', open: fishStart } : null;
 }
 function mbPrompt() { const p = mbProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show && lbl !== 'SEARCH'); } }
 function mbSearch(s) { const run = SCAV.run; if (!run) return; if (armsFull()) return scavToast(scavFullMsg().replace('to the yard', 'to the boat')); if (run.searched.size >= 8) return scavToast("That's as far as one trip goes. Head back to the boat."); const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .7 }); scavRoll(p).then(r => { S.res = r; }); }
@@ -9323,7 +9327,7 @@ window.addEventListener('keydown', ev => { if (!MB.talk) return; const k = ev.ke
 const mbLive = () => ({ x: Math.round((MB.me.x + MB_LAT[MB.map]) * 10) / 10, y: Math.round(MB.me.y * 10) / 10, h: MB.srch || MB.ride ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.down ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 });
 function mbOthers() { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000) continue; const map = o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = o.x - MB_LAT[map]; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - o.y) > 60) { o.mx = x; o.my = o.y; o.mm = map; } const dx = x - o.mx, dy = o.y - o.my, d = Math.hypot(dx, dy), v = Math.min(d, Math.max(.5, d * .14)); o.mmv = 0; if (d > .3) { o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } if (map !== MB.map || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
 // ---- drawing it
-const mbZoom = () => { const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj)); };
+const mbZoom = () => { const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj + ((FISH.on || FISH.idle) && MB.on && !MB.ride ? 2 : 0))); };
 function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
   const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x); y = Math.round(y);
   if (o.lie) { g.save(); g.globalAlpha = o.a; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 7, y, 14, 1); g.translate(x, y - 2); g.rotate(o.lie * Math.PI / 2 * Math.min(1, o.d / 10)); g.scale(sc, sc); g.drawImage(s, -5, -7); g.restore(); return; }
@@ -9371,11 +9375,11 @@ function mbDraw() {
   g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; const hr = hourNow(), dark = darkness(hr) / .78;
   if (MB.ride) { mbRideDraw(g, w, h, t); if (dark > .02) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(48,54,98,${dark})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } MB.fade = t * 1000 - MB.ride.t < 700 ? Math.max(0, 1 - (t * 1000 - MB.ride.t) / 700) : t * 1000 - MB.ride.t > 4700 ? Math.min(1, (t * 1000 - MB.ride.t - 4700) / 450) : 0; mbCard(MB.ride.home ? 'Seaview pier' : 'Millbrook', MB.ride.home ? 'Back across the bay to Oakhaven.' : 'Across the bay, past the lighthouse.'); mbFade(g, S, w, h); return; }
   if (!MB.A) return; const A = MB.A[MB.map]; if (MB.next) { MB.fade = Math.min(1, MB.fade + .1); if (MB.fade >= 1) { const n = MB.next; MB.next = null; MB.map = n[0]; Object.assign(m, { x: n[1], y: n[2], v: n[3] }); MB.cam = [m.x, m.y]; if (n[0] === 'town') PLAY.grace = performance.now() + 1200; mbDraw(); return; } } else MB.fade = Math.max(0, MB.fade - .06);
-  MB.cam[0] += (m.x - MB.cam[0]) * .14; MB.cam[1] += (m.y - 6 - MB.cam[1]) * .14; const pad = inn ? 18 : 0, at = (v, V, N) => V >= N + pad * 2 ? (N - V) / 2 : clamp(v - V / 2, -pad, N + pad - V), cx = Math.round(at(MB.cam[0], w, A.W)), cy = Math.round(at(MB.cam[1], h, A.H)), see = (x, y, p = 14) => x > cx - p && x < cx + w + p && y > cy - 4 && y < cy + h + 24;
+  const fb = (FISH.on || FISH.idle) && FISH.s && !inn ? FISH.s.bob : null; MB.cam[0] += ((fb ? (m.x + fb[0]) / 2 : m.x) - MB.cam[0]) * .14; MB.cam[1] += ((fb ? (m.y + fb[1]) / 2 : m.y - 6) - MB.cam[1]) * .14; const pad = inn ? 18 : 0, at = (v, V, N) => V >= N + pad * 2 ? (N - V) / 2 : clamp(v - V / 2, -pad, N + pad - V), cx = Math.round(at(MB.cam[0], w, A.W)), cy = Math.round(at(MB.cam[1], h, A.H)), see = (x, y, p = 14) => x > cx - p && x < cx + w + p && y > cy - 4 && y < cy + h + 24;
   g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); { const X = Math.max(0, cx), Y = Math.max(0, cy), ww = Math.min(A.W, cx + w) - X, hh = Math.min(A.H, cy + h) - Y; g.drawImage(A.base, X, Y, ww, hh, X, Y, ww, hh); }
   if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, cx, cy, w, h, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
   const L = []; for (const o of A.objs) if (o[1] > cx - 60 && o[1] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); const oth = mbOthers(); for (const q of oth) L.push([q.o.my, 3, q]); if (!MB.srch && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
-  for (const [, k, q] of L) { if (k === 5) mbGate(g); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, q.brute ? 1.35 : 1, q.dying ? { lie: q.fall || 1, d: q.dying, a: Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down) mbWho(g, PLAY.e.look, m.x, m.y, 's', 0, 0, sc, { lie: 1, d: PLAY.down, a: 1 }); else { mbWho(g, PLAY.e.look, m.x, m.y, m.v, m.mv, m.step, sc); if (m.sw > 0) mbArc(g, m); } }
+  for (const [, k, q] of L) { if (k === 5) mbGate(g); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, q.brute ? 1.35 : 1, q.dying ? { lie: q.fall || 1, d: q.dying, a: Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down) mbWho(g, PLAY.e.look, m.x, m.y, 's', 0, 0, sc, { lie: 1, d: PLAY.down, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), m.x, m.y, FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else { mbWho(g, PLAY.e.look, m.x, m.y, m.v, m.mv, m.step, sc); if (m.sw > 0) mbArc(g, m); } }
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
   for (const [x, y] of A.smoke) if (see(x, y, 40)) for (let i = 0; i < 7; i++) { const q = (t * .35 + i / 7) % 1; g.fillStyle = `rgba(200,204,210,${.34 * (1 - q)})`; const s = 2 + q * 5 | 0; g.fillRect(Math.round(x + q * 14 + Math.sin(t + i) * 2), Math.round(y - q * 30), s, s); }
@@ -9385,6 +9389,7 @@ function mbDraw() {
   for (const q of oth) mbName(g, q.o.n, q.o.mx, q.o.my - 23 * (inn ? 1.35 : 1));
   const bob = Math.round(Math.sin(t * 4.3) * .8), mark = (x, y, k) => { g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = k; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); };
   if (!inn) { for (const s of A.sites) if (see(s[2], s[3]) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) mark(s[2], s[3] - 19 + bob, mbOpenSite(s) ? '#ffd23a' : '#e0564a'); mark(MB_DOCK[0], MB_DOCK[1] - 24 + bob, '#ffd23a'); } else if (MB.map === 'hall') { const d = A.folk.find(f => f.n === 'Dottie'); if (!MB.talk) mark(d.x, d.y - 34 + bob, '#ffd23a'); }
+  for (let i = SCAV.floats.length - 1; i >= 0; i--) { const fl = SCAV.floats[i]; fl.life--; fl.y -= .08; if (fl.life <= 0) { SCAV.floats.splice(i, 1); continue; } g.globalAlpha = Math.min(1, fl.life / 30); const q = textW(fl.s); P(g, Math.round(fl.x - q / 2) - 1, Math.round(fl.y) - 1, 'rgba(0,0,0,.6)', q + 2, 7); text(g, fl.s, Math.round(fl.x - q / 2), Math.round(fl.y), fl.col); g.globalAlpha = 1; }
   mbType(); mbNear(); mbFade(g, S, w, h);
 }
 function mbFade(g, S, w, h) { if (MB.fade > .01) { g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = `rgba(8,9,12,${MB.fade})`; g.fillRect(0, 0, w, h); } }
@@ -9590,13 +9595,41 @@ function fishKeys() {                                       // desktop: what the
 }
 function fishNear(e) {
   if (!e || !SCAV.run || inFence(e.x, e.y)) return null;
-  return FISH_SPOTS.find(s => Math.hypot(s.stand[0] - e.x, s.stand[1] - e.y) < 12) || null;
+  if ((FISH.on || FISH.idle) && FISH.s && Math.hypot(FISH.s.stand[0] - e.x, FISH.s.stand[1] - e.y) < 3) return FISH.s;      // between casts it's still the same spot
+  return FISH_SPOTS.find(s => Math.hypot(s.stand[0] - e.x, s.stand[1] - e.y) < 12) || shoreSpot(e);
+}
+// ---- fish anywhere: any bank, beach, dock or bridge with open water in reach will do. Look round for the nearest stretch of it,
+// leaning toward the way they're facing, and drop the bobber a fair way out (or in the middle, if it's only a creek)
+const FACE_A = { e: 0, se: .785, s: 1.571, sw: 2.356, w: 3.142, nw: -2.356, n: -1.571, ne: -.785 }, BANKS = { k: '', s: null };
+function castSpot(x, y, face, wet, wall, lim = 12) {
+  let best = null, bs = -1e9;
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * 6.2832, dx = Math.cos(a), dy = Math.sin(a) * .85; let near = 0, run = 0;
+    for (let d = 2; d <= lim + 38; d++) { const w = wet(x + dx * d, y + dy * d); if (!near) { if (w) near = d; else if (d > lim || wall && wall(x + dx * d, y + dy * d)) break; } if (near) { if (!w) break; run++; } }
+    if (!near || run < 8) continue; const reach = near + Math.min(28, run * .62); if (reach < 9) continue;
+    const off = Math.abs(((a - face + 9.4248) % 6.2832) - 3.1416), sc = Math.min(run, 34) - near * 1.5 - off * 4; if (sc > bs) { bs = sc; best = [Math.round(x + dx * reach), Math.round(y + dy * reach)]; }
+  }
+  return best;
+}
+const openWater = (x, y) => isWater(x, y) && !PIER_DECK.some(r => inRect(x, y, r, 2)) && !DRY.some(r => inRect(x, y, r));
+function shoreSpot(e) {
+  if (e.hidden) return null; const k = [Math.round(e.x), Math.round(e.y), e.view || '', e.flip ? 1 : 0].join(); if (k === BANKS.k) return BANKS.s; BANKS.k = k; BANKS.s = null;
+  if (PROPS.some(p => p.near(e))) return null;      // something else to do right here comes first
+  const v = (e.view || 's'), b = castSpot(e.x, e.y, FACE_A[e.flip ? { e: 'w', se: 'sw', ne: 'nw' }[v] || v : v], openWater, inSolid); if (!b) return null;
+  const pond = b[0] > 1300 && b[1] > 1000; return BANKS.s = { id: pond ? 'fish:pondside' : 'fish:shore', name: pond ? 'the woods pond' : 'the shore', water: pond ? 'pond' : 'bay', stand: [e.x, e.y], bob: b, flip: b[0] < e.x };
+}
+// over in Millbrook: the creek, the lake and the river above Main Street are fresh water; below that it's the bay
+const mbWet = (x, y) => { const m = MB.A.town; return x > 0 && y > 0 && x < m.W && y < m.H && !!m.w && !!m.w[(y >> 2) * m.cw + (x >> 2)]; };
+function mbShore() {
+  if (MB.map !== 'town' || !MB.A.town.w || !SCAV.run) return null; const m = MB.me; if ((FISH.on || FISH.idle) && FISH.s) return FISH.s;
+  const k = ['m', m.x | 0, m.y | 0, m.v].join(); if (k === BANKS.k) return BANKS.s; BANKS.k = k; BANKS.s = null; const deck = [[1246, 542, 86, 36], [1300, 871, 84, 19], [951, 476, 18, 32]].some(r => inRect(m.x, m.y, r)), b = castSpot(m.x, m.y, FACE_A[m.v] || 0, mbWet, null, deck ? 32 : 12); if (!b) return null;      // off a bridge you cast over the rail
+  const fresh = b[1] < 870; return BANKS.s = { id: fresh ? 'fish:millfresh' : 'fish:millbay', name: 'the water', water: fresh ? 'pond' : 'bay', stand: [m.x, m.y], bob: b, flip: b[0] < m.x };
 }
 function fishStart() {
-  const e = PLAY.e, s = fishNear(e), run = SCAV.run; if (!s || FISH.on || SCAV.srch || !run) return;
+  const e = MB.on ? MB.me : PLAY.e, s = MB.on ? mbShore() : fishNear(e), run = SCAV.run; if (!s || FISH.on || SCAV.srch || MB.srch || !run) return;
   run.stringer = run.stringer || [];
-  if (run.stringer.length >= STRINGER) { scavToast('Your stringer is full. Take the fish back to the yard.'); return; }
-  if ((run.casts || 0) >= 15) { scavToast("Out of bait for this trip. Head back to the yard."); return; }
+  if (run.stringer.length >= STRINGER) { scavToast(`Your stringer is full. Take the fish back to the ${MB.on ? 'boat' : 'yard'}.`); return; }
+  if ((run.casts || 0) >= 15) { scavToast(`Out of bait for this trip. Head back to the ${MB.on ? 'boat' : 'yard'}.`); return; }
   run.casts = (run.casts || 0) + 1;
   const again = FISH.idle && FISH.s === s;                    // still standing at the same spot: keep the zoom and the noise
   if (!again) { PLAY.fishZi = zi; FISH.since = performance.now(); }
@@ -9614,7 +9647,7 @@ function fishEnd(msg, ms, leave) {
 }
 function fishLeave() {                                       // walking off the pier: zoom back out, and the noise fades
   FISH.idle = false; CAM_W = 0; fishKeys();
-  if (PLAY.fishZi != null && PLAY.e) setZoom(PLAY.fishZi, PLAY.e.x, PLAY.e.y);
+  if (PLAY.fishZi != null && PLAY.e && !MB.on) setZoom(PLAY.fishZi, PLAY.e.x, PLAY.e.y);
   setTimeout(() => { if (!FISH.on && !FISH.idle && !SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
 }
 async function fishRoll(s) {                                 // what's on the line: asked the moment it's hooked
@@ -9692,10 +9725,7 @@ function huntDress() {                                      // DRESS: it comes h
   HUNT.a = null;
   if (a.server && run.token) run.landing = (run.landing || Promise.resolve()).then(() => runCall(run, '/land', { hunt: 1 }).then(x => { if (x && x.token) run.token = x.token; }).catch(() => {}));
   (run.game = run.game || []).push(['Food', a.g.food, a.g.species, a.g.lb]);
-  SCAV.floats.push({ x: e.x, y: e.y - 16, s: `${a.g.lb} LB · +${a.g.food} FOOD`, col: '#d8c89a', life: 160 });
   huntCard(a.g); scavHud();
-  const n = run.game.length;
-  scavToast(`${a.g.shiny ? 'The white stag. Nobody in Oakhaven will believe this.' : `A ${a.g.lb} lb ${a.g.species}.`} ${n >= HUNT_BAG ? "That's all you can carry: take it home." : `${n} of ${HUNT_BAG} you can carry. Look for more tracks, or head home.`}`, 4200);
 }
 function huntCard(g) {                                      // the catch card, for game
   fishCard({ species: g.species, lb: g.lb, shiny: g.shiny, art: GAME_ART[g.species] || GAME_ART.rabbit }, g.food);
@@ -9796,6 +9826,7 @@ const SHINY_TITLE = { mackerel: 'Gold mackerel', 'sea bass': 'Electric blue sea 
   'yellow perch': 'Blue yellow perch', crappie: 'Golden crappie', 'common carp': 'Koi carp' };
 const fishTitle = (sp, shiny) => shiny ? (SHINY_TITLE[sp] || 'Shiny ' + sp) : (FISH_TITLE[sp] || sp.charAt(0).toUpperCase() + sp.slice(1));
 function fishCard(fish, amt) {
+  clearTimeout(SCAV.toastT); $('pToast').style.opacity = 0;      // the card is the message
   sfx('catch', null, null, { shiny: !!(fish && fish.shiny) });
   let c = $('catchCard');
   if (!c) { c = document.createElement('div'); c.id = 'catchCard'; screenEl.appendChild(c); c.addEventListener('click', () => c.classList.remove('on')); }
@@ -9818,21 +9849,21 @@ function fishStep(e, moving, held) {
   const F = FISH, s = F.s, now = performance.now(), dt = now - F.t0;
   if (moving && F.phase !== 'walk') return fishEnd(F.phase === 'reel' ? 'You let it go.' : '', 0, true);
   if (F.phase === 'walk') { if (moveToward(e, s.stand[0], s.stand[1], .5)) { e.flip = s.flip; F.phase = 'cast'; F.t0 = now; F.since = now; } return; }
-  CAM_W = fishZoom(); centerOn((e.x + s.bob[0]) / 2, (e.y + s.bob[1]) / 2 - 3);
+  const sfx2 = (n, x, y, o) => sfx(n, MB.on ? null : x, MB.on ? null : y, o); if (!MB.on) { CAM_W = fishZoom(); centerOn((e.x + s.bob[0]) / 2, (e.y + s.bob[1]) / 2 - 3); }
   e.fh = Math.atan2(s.bob[1] - e.y, s.bob[0] - e.x);         // at night the flashlight points at the bobber
   // the zombie twist: the splashing carries, and it carries further the longer you're out there
   PLAY.noise = { x: e.x, y: e.y };
   PLAY.reach = Math.round(PLAY.T.reach * Math.min(3.4, (F.phase === 'reel' ? 2 : 1.4) + (now - F.since) / 12000));
-  if (F.phase === 'cast') { if (!F.castS) { F.castS = 1; sfx('cast', e.x, e.y); } if (dt > 650) { F.castS = 0; sfx('plop', s.bob[0], s.bob[1]); F.phase = 'wait'; F.t0 = now; } return; }
+  if (F.phase === 'cast') { if (!F.castS) { F.castS = 1; sfx2('cast', e.x, e.y); } if (dt > 650) { F.castS = 0; sfx2('plop', s.bob[0], s.bob[1]); F.phase = 'wait'; F.t0 = now; } return; }
   if (F.phase === 'wait') {
     if (!F.nibble && rand() < .006) F.nibble = 18;                      // a nibble: the bobber twitches, nothing more
     if (F.nibble) F.nibble--;
-    if (dt > F.wait) { F.phase = 'bite'; F.t0 = now; sfx('bite', s.bob[0], s.bob[1]); SCAV.floats.push({ x: s.bob[0], y: s.bob[1] - 8, s: '!', col: '#ffffff', life: 40 }); }
+    if (dt > F.wait) { F.phase = 'bite'; F.t0 = now; sfx2('bite', s.bob[0], s.bob[1]); SCAV.floats.push({ x: s.bob[0], y: s.bob[1] - 8, s: '!', col: '#ffffff', life: 40 }); }
     return;
   }
   if (F.phase === 'bite') { if (dt > 900) fishEnd('It stole the bait.'); return; }
   if (F.phase === 'reel') {
-    if ((F.clk = (F.clk || 0) + 1 + (held ? 1 : 0)) % 6 === 0) sfx('click', e.x, e.y, { vol: .7 });
+    if ((F.clk = (F.clk || 0) + 1 + (held ? 1 : 0)) % 6 === 0) sfx2('click', e.x, e.y, { vol: .7 });
     const str = F.str;
     if (F.surge <= 0 && rand() < .02 * str) F.surge = 25 + rand() * 40 * str;     // the fish runs: the line pulls hard for a moment
     const pull = F.surge > 0 ? .012 * str : .002; if (F.surge > 0) F.surge--;
@@ -9849,25 +9880,26 @@ function fishStep(e, moving, held) {
       if (run && r.server && r.item) run.landing = (run.landing || Promise.resolve()).then(() => runCall(run, '/land', {}).then(x => { if (x && x.token) run.token = x.token; if (x && x.daily) setTimeout(() => dayResult(x.daily), 1800); }).catch(() => {}));
       if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt, r.fish && r.fish.species, r.fish && r.fish.lb]);
       else if (run && r.item && r.amt) run.finds.push([r.item, r.amt]);          // the tackle box's shells go in your arms
-      SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.fish ? `${r.fish.lb} LB · +${r.amt} FOOD` : r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
+      if (!r.fish) SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
       if (r.fish && run) (run.catches = run.catches || []).push(r.fish);
       if (r.fish) fishCard(r.fish, r.amt);
       if (r.gear && run) { run.gear = r.gear; SCAV.floats.push({ x: e.x, y: e.y - 26, s: `RARE: ${r.gear.name.toUpperCase()}`, col: '#ff9a3c', life: 220 }); }
       const n = run ? run.stringer.length : 0;
       if (r.gear && run) return fishEnd(`Rare find on the line: a ${r.gear.name.toLowerCase()}! Get it home and it's ${PLAY.e.d.name}'s for good.`, 6000);   // don't let the catch message cover it
+      if (r.fish) return fishEnd('');
       return fishEnd((r.item ? `You landed ${what}!` : `You reeled in ${what}.`) + (n >= STRINGER ? ' Your stringer is full: take them home.' : r.item === 'Food' ? ` ${n} of ${STRINGER} on the stringer.` : ''), 3800);
     }
   }
 }
-function drawFish(inView) {
+function drawFish(inView, c = f, e = PLAY.e) {
   const F = FISH; if (!F.on || !F.s || F.phase === 'walk') return;
-  const e = PLAY.e, t = performance.now() / 1000, s = F.s, dir = s.flip ? -1 : 1;
+  const t = performance.now() / 1000, s = F.s, dir = s.flip ? -1 : 1;
   // the rod: from his hands up and out over the water, bending when something's on the line
   const hx = Math.round(e.x) + dir * 2, hy = Math.round(e.y) - 6, bend = F.phase === 'reel' ? 2 + F.tension * 3 + (F.surge > 0 ? Math.sin(t * 40) : 0) : 0;
   const vx = s.bob[0] - hx, vy = s.bob[1] - hy, vl = Math.hypot(vx, vy) || 1;
   const tip = [Math.round(hx + vx / vl * 8 + dir * 2), Math.round(hy + vy / vl * 8 - 6 + bend * .6)];   // out toward the water, and up
-  for (let i = 0; i <= 12; i++) { const k = i / 12; P(f, Math.round(hx + (tip[0] - hx) * k), Math.round(hy + (tip[1] - hy) * k + bend * k * k * .8), i < 3 ? '#3a2414' : i < 9 ? '#b8935a' : '#e2c890'); }
-  P(f, hx, hy, '#d0d4d8'); P(f, hx - dir, hy + 1, '#7a7e82');   // the reel
+  for (let i = 0; i <= 12; i++) { const k = i / 12; P(c, Math.round(hx + (tip[0] - hx) * k), Math.round(hy + (tip[1] - hy) * k + bend * k * k * .8), i < 3 ? '#3a2414' : i < 9 ? '#b8935a' : '#e2c890'); }
+  P(c, hx, hy, '#d0d4d8'); P(c, hx - dir, hy + 1, '#7a7e82');   // the reel
   // the bobber: arcs out on the cast, floats and bobs, twitches at a nibble, goes under on a bite, skates toward you on the reel
   let bx = s.bob[0], by = s.bob[1], under = false;
   if (F.phase === 'cast') { const k = Math.min(1, (performance.now() - F.t0) / 650); bx = tip[0] + (s.bob[0] - tip[0]) * k; by = tip[1] + (s.bob[1] - tip[1]) * k - Math.sin(k * Math.PI) * 10; }
@@ -9876,17 +9908,17 @@ function drawFish(inView) {
   bx = Math.round(bx); by = Math.round(by); F.bpos = [bx, by];
   // the line, sagging a little between the tip and the bobber
   const n = Math.max(6, Math.hypot(bx - tip[0], by - tip[1]) | 0);
-  f.globalAlpha = .75;
-  for (let i = 1; i < n; i++) { const k = i / n; P(f, Math.round(tip[0] + (bx - tip[0]) * k), Math.round(tip[1] + (by - tip[1]) * k + Math.sin(k * Math.PI) * (F.phase === 'reel' ? .5 : 2.5)), '#e8ecee'); }
-  f.globalAlpha = 1;
+  c.globalAlpha = .75;
+  for (let i = 1; i < n; i++) { const k = i / n; P(c, Math.round(tip[0] + (bx - tip[0]) * k), Math.round(tip[1] + (by - tip[1]) * k + Math.sin(k * Math.PI) * (F.phase === 'reel' ? .5 : 2.5)), '#e8ecee'); }
+  c.globalAlpha = 1;
   if (F.phase !== 'cast') {                                    // rings spreading out from the bobber
     const rp = (t * .7) % 1, rr = 1.5 + rp * 5;
-    f.globalAlpha = (1 - rp) * (F.phase === 'bite' || F.phase === 'reel' ? .7 : .35);
-    for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283; P(f, Math.round(bx + Math.cos(an) * rr), Math.round(by + 1 + Math.sin(an) * rr * .45), '#cfe6f0'); }
-    f.globalAlpha = 1;
+    c.globalAlpha = (1 - rp) * (F.phase === 'bite' || F.phase === 'reel' ? .7 : .35);
+    for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283; P(c, Math.round(bx + Math.cos(an) * rr), Math.round(by + 1 + Math.sin(an) * rr * .45), '#cfe6f0'); }
+    c.globalAlpha = 1;
   }
-  if (under) { f.globalAlpha = .9; P(f, bx - 1, by, '#f4f8fa', 3, 1); P(f, bx - 2, by + 1, '#cfe6f0', 1, 1); P(f, bx + 2, by + 1, '#cfe6f0', 1, 1); f.globalAlpha = 1; }   // a splash where it went under
-  else { P(f, bx - 1, by - 1, '#d8302a', 3, 2); P(f, bx, by - 2, '#ff5a4a'); P(f, bx - 1, by + 1, '#f4f4ee', 3, 1); P(f, bx, by - 3, '#2a2a2a'); }   // the red bobber, white underside, a tiny stem
+  if (under) { c.globalAlpha = .9; P(c, bx - 1, by, '#f4f8fa', 3, 1); P(c, bx - 2, by + 1, '#cfe6f0', 1, 1); P(c, bx + 2, by + 1, '#cfe6f0', 1, 1); c.globalAlpha = 1; }   // a splash where it went under
+  else { P(c, bx - 1, by - 1, '#d8302a', 3, 2); P(c, bx, by - 2, '#ff5a4a'); P(c, bx - 1, by + 1, '#f4f4ee', 3, 1); P(c, bx, by - 3, '#2a2a2a'); }   // the red bobber, white underside, a tiny stem
 }
 function drawScav(inView) {
   const t = performance.now() / 1000, run = SCAV.run;
