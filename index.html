@@ -1099,8 +1099,10 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <h4>Day 47 · The airport terminal is open</h4>
                     <p class="hand">Everyone packed for somewhere else. Nobody got to go.</p>
                     <ul><li><b>Search the luggage.</b> A bit of everything: food, water, scrap and now and then medicine.</li>
+                    <li><b>Go in.</b> Walk up to the doors on a run and tap <b>ENTER</b>. Downstairs: check-in, security, the café and the baggage carousel. Upstairs: the boarding lounge, Gate 4, duty free and the crew room.</li>
+                    <li><b>The unclaimed baggage room is locked.</b> The key is on the Gate 4 desk.</li>
                     <li><b>The best place for a backpack.</b> You're three times as likely to find a bigger pack here as anywhere else.</li>
-                    <li><b>It's dangerous.</b> Every search brings seven of the dead out of the boarding lounge after you, at least two of them runners.</li></ul>
+                    <li><b>It's dangerous.</b> The boarding lounge was full and they're still in there. Every search makes noise.</li></ul>
                     <h4>Day 47 · The whole town stands up</h4>
                     <p class="hand">Crows on the rooftops, rats along the walls, and a paper bag that has crossed Main Street four times today.</p>
                     <ul><li>Cars, signs, street lamps, hydrants and mailboxes are solid now. Walk round them, or duck behind them.</li>
@@ -1206,7 +1208,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <tr><td>Medical</td><td>15%<br><small>×1</small></td><td>25%<br><small>×1</small></td><td>35%<br><small>×1</small></td><td>–</td><td>–</td><td>25%</td></tr>
                     <tr><td>Stores</td><td>40%<br><small>×1–3</small></td><td>30%<br><small>×1–2</small></td><td>10%<br><small>×1</small></td><td>5%<br><small>×1</small></td><td>–</td><td>15%</td></tr>
                     <tr><td>Other</td><td>25%<br><small>×1–2</small></td><td>20%<br><small>×1–2</small></td><td>–</td><td>20%<br><small>×1–2</small></td><td>15%<br><small>×2–4</small></td><td>20%</td></tr></table>
-                    <p class="hand key"><b>Mercy Hospital</b> is for its medical cabinets: inside, each thing you search has its own odds, and every one you open makes more noise. The <b>airport terminal</b> brings seven. <b>Medical:</b> pharmacy, fire station. <b>Stores:</b> diner, market, mall, gas station, farm, greenhouse, hunting shop. <b>Other:</b> houses and everywhere else.</p>
+                    <p class="hand key"><b>Mercy Hospital</b> is for its medical cabinets: inside, each thing you search has its own odds, and every one you open makes more noise. <b>Medical:</b> pharmacy, fire station. <b>Stores:</b> diner, market, mall, gas station, farm, greenhouse, hunting shop. <b>Other:</b> houses and everywhere else.</p>
                     <h4>Rare finds</h4>
                     <ul><li>Every search has a <b>1 in 40</b> chance of real gear, at most one per run. The whole camp can find <b>2 a day</b>.</li>
                     <li>What it is: crowbar 30% · machete 20% · fire axe 15% · boat hook 10% · Kevlar vest 10% · revolver 10% · hunting rifle 5%.</li>
@@ -8564,7 +8566,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 85, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 86, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9296,8 +9298,18 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1'];               // add new floors at the end, never reorder (at most 20)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1'];               // add new floors at the end, never reorder (at most 20)
 const INDOOR = {
+  terminal: {
+    name: 'Airport terminal', where: 'in the airport terminal', door: [490, 168], out: [490, 175], spot: [490, 173], floors: ['t0', 't1'], start: ['t0', 224, 292, 'n'],
+    doors: [['t0', 208, 304, 32, 12, 'out', 224, 292, 's'], ['t0', 206, 44, 36, 12, 't1', 244, 74, 's'], ['t1', 226, 44, 36, 12, 't0', 224, 74, 's']],
+    beams: { t0: [[41, 68, 312], [151, 178, 312], [206, 223, 308], [225, 242, 308], [269, 296, 312]], t1: [[161, 188, 312], [209, 236, 312], [257, 284, 312]] },
+    dead: { t0: 12, t1: 17 }, from: { t0: [224, 292], t1: [244, 74] }, wear: ['', 'crew', '', 'ramp', '', ''],
+    dark: { t0: [.45, .3, 16], t1: [.55, .3, 16] },
+    lock: { map: 't0', bar: [356, 199, 34, 25], at: [350, 182, 46, 18], led: [0, 0, 0, 0], item: 'Baggage key', opens: 'The lock turns.', name: 'Unclaimed baggage', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is kept at the Gate 4 desk, upstairs.',
+      have: 'You\u2019ve got the baggage key. The best of the luggage is in there.', hook: 'A key on a long orange tag: BAGGAGE ROOM.', got: 'The baggage key. The unclaimed baggage room is downstairs.' },
+    mark: {}, hello: 'Airport terminal. Search what\u2019s marked, and keep it short: every search makes noise.',
+    fun: { chk1: 'bags', chk2: 'bags', belt1: 'bags', belt2: 'bags', xray: 'crate', tray: 'crate', cafe: 'shelf', vend: 'shelf', lost1: 'bags', lost2: 'bags', card: 'bags', seat1: 'bags', seat2: 'bags', duty1: 'shelf', duty2: 'shelf', crew: 'bags', cart: 'shelf' }, any: 'bags' },
   police: {
     name: 'Police station', where: 'in the police station', door: [276, 494], out: [276, 501], spot: [276, 499], floors: ['p0', 'p1'], start: ['p0', 224, 292, 'n'],
     doors: [['p0', 208, 304, 32, 12, 'out', 224, 292, 's'], ['p0', 206, 44, 36, 12, 'p1', 244, 74, 's'], ['p1', 226, 44, 36, 12, 'p0', 224, 74, 's']],
@@ -9459,7 +9471,7 @@ function hsHear(x, y) {
   if (performance.now() > SND.groanAt) { let z = null, bd = 120; for (const q of MB.dead) { if (q.dying) continue; const w = Math.hypot(q.x - x, q.y - y); if (w < bd) { bd = w; z = q; } } if (z) { SND.groanAt = performance.now() + 1400 + Math.random() * 2600; sfx('groan', z.x, z.y, { big: z.brute || z.ztype === 'bloater', reach: 160 }); } }
 }
 { const [c, g] = mk(32, 32), R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; R(6, 9, 20, 15, '#1a2026'); R(7, 10, 18, 13, '#e8eef0'); R(7, 10, 18, 4, '#2f6a62'); R(9, 15, 5, 6, '#8ab0c0'); R(10, 16, 3, 2, '#5a4a3a'); R(16, 16, 7, 1, '#8a969c'); R(16, 18, 5, 1, '#8a969c'); R(16, 21, 7, 1, '#1a2026'); R(14, 6, 4, 4, '#8a969c'); R(15, 2, 2, 5, '#c83a2a'); setTimeout(() => { LOOT_ART.Keycard = c.toDataURL(); }, 0); }
-{ const [c, g] = mk(32, 32), R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; R(4, 10, 12, 12, '#1a2026'); R(5, 11, 10, 10, '#d9b02a'); R(8, 14, 4, 4, '#1a2026'); R(15, 14, 14, 4, '#1a2026'); R(15, 15, 13, 2, '#d9b02a'); R(22, 17, 3, 5, '#d9b02a'); R(26, 17, 2, 4, '#d9b02a'); setTimeout(() => { LOOT_ART['Cage key'] = c.toDataURL(); }, 0); }
+{ const [c, g] = mk(32, 32), R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; R(4, 10, 12, 12, '#1a2026'); R(5, 11, 10, 10, '#d9b02a'); R(8, 14, 4, 4, '#1a2026'); R(15, 14, 14, 4, '#1a2026'); R(15, 15, 13, 2, '#d9b02a'); R(22, 17, 3, 5, '#d9b02a'); R(26, 17, 2, 4, '#d9b02a'); setTimeout(() => { LOOT_ART['Cage key'] = LOOT_ART['Baggage key'] = c.toDataURL(); }, 0); }
 // ---- the ride
 function mbBoard(home) {
   if (MB.ride || !PLAY.on || PLAY.down || PLAY.bleed) return; if (!home && !mbReady()) return;
