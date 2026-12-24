@@ -1900,7 +1900,9 @@
     "Toast",
     "Spenz"
    ],
-   "status": "done"
+   "status": "done",
+   "search": true,
+   "done_note": "The gates are clear and the way to the planes is open. Hundreds of bags still sit where people dropped them. The terminal is open to search now."
   },
   {
    "poi": "ship",
