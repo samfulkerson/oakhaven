@@ -39,12 +39,23 @@ const LOOT = {
   mb_med:   [['none', 0, 0, 15], ['Medicine', 1, 2, 55], ['Water', 1, 2, 15], ['Food', 1, 2, 15]],
   mb_ammo:  [['none', 0, 0, 15], ['Ammo', 3, 6, 60], ['Scrap', 1, 2, 15], ['Medicine', 1, 1, 10]],
   mb_scrap: [['none', 0, 0, 12], ['Scrap', 2, 4, 62], ['Water', 1, 2, 13], ['Food', 1, 2, 13]],
+  // inside a building, one cabinet at a time (INSIDE below)
+  in_scrap: [['none', 0, 0, 20], ['Scrap', 1, 2, 60], ['Water', 1, 1, 10], ['Ammo', 1, 3, 10]],
+  in_vault: [['none', 0, 0, 4], ['Medicine', 2, 3, 80], ['Water', 1, 2, 16]],
+  in_guard: [['none', 0, 0, 4], ['Medicine', 1, 3, 56], ['Ammo', 3, 6, 40]],
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
   fish_bay:  [['none', 0, 0, 15], ['Food', 1, 1, 40], ['Food', 2, 2, 30], ['Food', 3, 3, 12], ['Ammo', 2, 4, 3]],
   fish_pond: [['none', 0, 0, 8], ['Food', 1, 1, 45], ['Food', 2, 2, 33], ['Food', 3, 3, 14]],
 };
 // Millbrook's doors, and what each turns up. They only count once the tugboat runs and data.json "millbrook" is open; the ones marked 1 need clearing first (millbrook.cleared)
 const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pawn: ['cop'], market: ['mb_food'], cannery: ['mb_food', 1], hardware: ['mb_scrap'], lumber: ['mb_scrap'], boatshop: ['mb_scrap'], truckstop: ['shelf'], depot: ['bags'], motel: ['bags'], high: ['mb_med', 1], lodge: ['mb_food'], brewery: ['shelf'], lindas: ['bags'], cabin1: ['bags'], cabin2: ['mb_scrap'], roxy: ['shelf'] };
+// buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
+// The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
+const INSIDE = { hospital: { desk: ['bags'], vend: ['shelf'], crash: ['hosp'], er: ['hosp'], pharm1: ['hosp'], pharm2: ['hosp'], fridge: ['med'], lock: ['cop'], serve: ['shelf'], cool: ['shelf'], xray: ['in_scrap'],
+  bed1: ['bags'], bed2: ['bags'], bed3: ['bags'], card: ['bags'], surg: ['hosp'], p201: ['bags'], p202: ['bags'], linen: ['in_scrap'], vault1: ['in_vault', 1], vault2: ['in_guard', 1],
+  boil: ['in_scrap'], bench: ['in_scrap'], tools: ['in_scrap'], lab: ['hosp'], wash: ['bags'], store: ['shelf'] } };
+const PICK_INSIDE = 5;                // a cabinet is a lot smaller than a building: picked clean sooner
+const placeOf = spot => spot.replace(/^p:/, '').replace(/^i:([a-z]+):.*/, '$1');      // the building a spot is in, for challenges, notes, parts and infestations
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
 const RARE_P = 0.025, RARE_PER_DAY = 2;
 // backpacks: their own, more common kind of find (a few a day across the camp). A bigger pack carries more finds per trip;
@@ -132,7 +143,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 61;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 62;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -253,7 +264,8 @@ const worker = {
           run.ph = ['Food', g.food, g.species, g.lb, g.shiny ? 1 : 0];
           return json({ game: g, token: await sign(key, run) });
         }
-        const spot = String(body.spot || '').slice(0, 40), mill = /^m:/.test(spot) ? MILL[spot.slice(2)] : null, kind = mill ? mill[0] : LOOT[body.kind] && !/^mb_/.test(body.kind) ? body.kind : 'crate';
+        const spot = String(body.spot || '').slice(0, 40), mill = /^m:/.test(spot) ? MILL[spot.slice(2)] : null, inq = /^i:([a-z]+):([a-z0-9]+)$/.exec(spot), inside = inq && Object.hasOwn(INSIDE, inq[1]) && Object.hasOwn(INSIDE[inq[1]], inq[2]) ? INSIDE[inq[1]][inq[2]] : null, kind = mill ? mill[0] : inside ? inside[0] : LOOT[body.kind] && !/^(mb|in)_/.test(body.kind) ? body.kind : 'crate';
+        if (/^i:/.test(spot) && !inside) return json({ error: 'bad spot' }, 400); if (inside && inside[1] && !(run.kc || []).includes(inq[1])) return json({ error: 'locked' }, 400);
         if (/^m:/.test(spot)) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!mill || !M || !(M.open || tester) || (mill[1] && !(await millCleared(env, game)).includes(spot.slice(2)))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
@@ -261,9 +273,10 @@ const worker = {
         if (fish && ((run.fc || 0) >= FISH_CASTS || (run.fk || 0) >= STRINGER)) return json({ full: true, why: (run.fk || 0) >= STRINGER ? 'stringer' : 'casts', token: body.token });
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
+        const card = inside && inq[2] === 'card' ? 1 : 0; if (card) (run.kc = run.kc || []).push(inq[1]);
         run.last = Date.now(); run.g = run.g || []; const t = await tally(env, game.day);
-        const dl = fish ? null : await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':' + spot, pr: 1, ev: { at: [spot.replace(/^p:/, '')] } });   // today's challenges: a search counts the moment it's done
-        const picked = fish ? 0 : Math.min(1, ((t.picked || {})[spot] || 0) / PICK_CLEAN);   // how picked over this spot is today
+        const dl = fish ? null : await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':' + spot, pr: 1, ev: { at: [placeOf(spot)] } });   // today's challenges: a search counts the moment it's done
+        const picked = fish ? 0 : Math.min(1, ((t.picked || {})[spot] || 0) / (inside ? PICK_INSIDE : PICK_CLEAN));   // how picked over this spot is today
         const [item, lo, hi] = Math.random() < picked ? ['none', 0, 0] : roll(LOOT[kind]); let amt = item === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1));
         let catchOf = null;
         if (amt && fish) {                                      // a fish is only yours once it's landed: it waits on the line until /land
@@ -272,16 +285,16 @@ const worker = {
           if (catchOf && !run.x && Math.random() < SHINY_P) { catchOf.shiny = 1; catchOf.lb = Math.round(sp[2] * (1.3 + Math.random() * .5) * 10) / 10; amt = SHINY_FOOD; }
           run.pf = [item, amt, catchOf ? catchOf.species : null, catchOf ? catchOf.lb : null, catchOf && catchOf.shiny ? 1 : 0];
         } else if (amt) run.f.push([item, amt]);
-        if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, daily: dl, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
         let gear = null, note = null;
-        if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
+        if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: placeOf(spot) }; run.g.push(gear); }
         else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P * (PACK_AT[spot] || 1)) {
           const have = geared(game, await usesToday(env, game)).packs[run.w] || 3, bigger = PACKS.filter(([g]) => g.carry > have);
-          if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: spot.replace(/^p:/, '') }; run.g.push(gear); }
+          if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: placeOf(spot) }; run.g.push(gear); }
         }
-        const dest = spot.replace(/^p:/, ''), nid = game.notes[dest];
+        const dest = placeOf(spot), nid = game.notes[dest];
         let part = null;                                        // a part for Hudson's workbench: takes a slot in your arms like any find
-        if (!fish && (run.pt || []).length < PARTS_PER_RUN && (t.parts || 0) < PARTS_PER_DAY && Math.random() < PART_P) { part = partPick(dest); (run.pt = run.pt || []).push(part); }
+        if (!fish && (run.pt || []).length < PARTS_PER_RUN && (t.parts || 0) < PARTS_PER_DAY && Math.random() < PART_P * (inside && inside[0] === 'in_scrap' ? 1.5 : 1)) { part = partPick(dest); (run.pt = run.pt || []).push(part); }
         let bpart = null;                                       // something for the tugboat: only what she still needs, counting what's in your arms
         if (!fish && !part && boatOf(game) && (run.bp || []).length < BOAT_PER_RUN) {
           const B = boatOf(game), st = await boatLoad(env);
@@ -293,7 +306,7 @@ const worker = {
         }
         let inf = null;
         if (!fish) {                                            // walked into an infestation: the pile they've been guarding pays double, if you get it home
-          const st = await infest(env, game), site = st.sites.find(x => x.p === dest);
+          const st = await infest(env, game), site = inside && run.s.slice(0, -1).some(x => placeOf(x) === dest) ? null : st.sites.find(x => x.p === dest);      // indoors, only the first thing you open
           if (site) {
             inf = site.found ? 'known' : 'found';
             if (!site.found) { site.found = { by: run.w, day: game.day }; await env.SCAV.put('infest', JSON.stringify(st)); }
@@ -301,7 +314,7 @@ const worker = {
           }
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
-        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
+        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
       }
       if (path === '/land' && body.hunt) {                       // the animal is down and dressed: it comes home with you
         if (!run.ph || (run.hk || 0) >= HUNT_BAG) return json({ token: body.token });
@@ -365,7 +378,7 @@ const worker = {
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
         t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}), ...((run.gw || []).length ? { game: run.gw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
-        const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, rid: run.id, ev: { runs: 1, at: run.s.map(x => x.replace(/^p:/, '')), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
+        const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, rid: run.id, ev: { runs: 1, at: run.s.map(placeOf), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
         return json({ daily: dl, counted: true, credited, cached, bonus: 0, gear, note, parts, aboard, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
       return json({ error: 'not found' }, 404);
