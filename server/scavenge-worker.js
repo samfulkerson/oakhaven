@@ -44,7 +44,7 @@ const LOOT = {
   fish_pond: [['none', 0, 0, 8], ['Food', 1, 1, 45], ['Food', 2, 2, 33], ['Food', 3, 3, 14]],
 };
 // Millbrook's doors, and what each turns up. They only count once the tugboat runs and data.json "millbrook" is open; the ones marked 1 need clearing first (millbrook.cleared)
-const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pawn: ['cop'], market: ['mb_food'], cannery: ['mb_food', 1], hardware: ['mb_scrap'], lumber: ['mb_scrap'], boatshop: ['mb_scrap'], truckstop: ['shelf'], depot: ['bags'], motel: ['bags'], high: ['mb_med', 1], lodge: ['mb_food'], brewery: ['shelf'], lindas: ['bags'] };
+const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pawn: ['cop'], market: ['mb_food'], cannery: ['mb_food', 1], hardware: ['mb_scrap'], lumber: ['mb_scrap'], boatshop: ['mb_scrap'], truckstop: ['shelf'], depot: ['bags'], motel: ['bags'], high: ['mb_med', 1], lodge: ['mb_food'], brewery: ['shelf'], lindas: ['bags'], cabin1: ['bags'], cabin2: ['mb_scrap'], roxy: ['shelf'] };
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
 const RARE_P = 0.025, RARE_PER_DAY = 2;
 // backpacks: their own, more common kind of find (a few a day across the camp). A bigger pack carries more finds per trip;
@@ -132,7 +132,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 60;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 61;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -199,11 +199,13 @@ const worker = {
       if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method === 'GET' && path === '/boat') return json(boatPublic(game, await boatLoad(env)));   // how far along the tugboat is (the page and the nightly read this)
+      if (req.method === 'GET' && path === '/mill') return json(await millAsk(env, 'get', { mode: millMode(game), day: +url.searchParams.get('day') || game.day }));   // how clearing Millbrook's going (the nightly reads this too)
       if (req.method === 'GET' && path === '/candles') return json({ candles: JSON.parse(await env.SCAV.get('candles') || '{}') });   // who lit one, at whose grave
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
       if (path === '/link' || path.startsWith('/admin/')) return json(...await links(path, body, env, key, game));
       if (path.startsWith('/swap/')) return json(...await swapAct(path.slice(6), body, env, key, game));
+      if (path === '/mill') return json(...await millAct(body, env, key, game));
       if (path === '/candle') return json(...await candleLight(body, env, key, game));
       if (path === '/wear') return json(...await wearSave(body, env, key, game));
       if (path === '/look') return json(...await lookSave(body, env, key, game));
@@ -252,7 +254,7 @@ const worker = {
           return json({ game: g, token: await sign(key, run) });
         }
         const spot = String(body.spot || '').slice(0, 40), mill = /^m:/.test(spot) ? MILL[spot.slice(2)] : null, kind = mill ? mill[0] : LOOT[body.kind] && !/^mb_/.test(body.kind) ? body.kind : 'crate';
-        if (/^m:/.test(spot)) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!mill || !M || !(M.open || tester) || (mill[1] && !(M.cleared || []).includes(spot.slice(2)))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
+        if (/^m:/.test(spot)) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!mill || !M || !(M.open || tester) || (mill[1] && !(await millCleared(env, game)).includes(spot.slice(2)))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
         if (!fish && run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
@@ -526,6 +528,10 @@ async function cardsOp(S, op, q) {
   }
   const wallet = extra => ({ tok: W.tok, own: W.own, prices: SHOP, rules: RULES, ...(late ? { late } : {}), ...extra });
   if (op === 'tok') { if (W.ch !== day) { W.ch = day; W.tok += RULES.ch3; await S.put('w:' + who, W); } return wallet(); }      // all three challenges: once a day
+  if (op === 'pay') {                              // a job done over in Millbrook: tokens, once for each job, and only so many a day
+    W.refs = W.refs || []; if (W.refs.includes(q.ref)) return wallet({ paid: 0 }); if (W.jd !== day) { W.jd = day; W.jn = 0; } const n = Math.max(0, Math.floor(q.n)), got = /notes$/.test(q.ref) ? n : Math.min(n, JOB_CAP - W.jn);
+    W.refs.push(q.ref); if (W.refs.length > 60) W.refs = [...W.refs.filter(x => /notes$/.test(x)), ...W.refs.filter(x => !/notes$/.test(x)).slice(-40)]; if (!/notes$/.test(q.ref)) W.jn += got; W.tok += got; await S.put('w:' + who, W); return wallet({ paid: got });
+  }
   if (op === 'purse') return wallet();
   if (op === 'buy') {
     const it = Object.hasOwn(SHOP, q.id) && SHOP[q.id]; if (!it) return wallet({ error: "That isn't in the box." });
@@ -981,7 +987,80 @@ async function live(req, url, env) {
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
 const LIVE_ST = ['town', 'camp', 'look', 'mill'];      // mill: over in Millbrook
-const LIVE_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
+const LIVE_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk', 'mb'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
+// ---- Millbrook's own book, kept in one place (the room named 'mill'): the four buildings the camp has to clear, the trade stall, the jobs, the notes.
+// Until Millbrook opens to everyone the testers have a copy of their own ('test'), so trying it out doesn't open anything for real.
+// Clearing: hold the door for a minute while they pour out. Every hold counts for the whole camp, and when a building's had enough it's open to all.
+const MILL_NEED = { clinic: 4, sheriff: 5, cannery: 5, high: 6 }, MILL_NAME = { clinic: 'the clinic', sheriff: "the sheriff's office", cannery: 'the cannery', high: 'Millbrook High' };
+const HOLD_SEC = 60, HOLDS_PER_DAY = 6, TRADES_PER_DAY = 3, MILL_NOTES = 8, MILL_NOTE_PAY = 60, JOB_CAP = 40;
+// [what you hand over, how many, what you get, how many]; a part goes in your parts pouch
+const MILL_TRADES = [['Scrap', 3, 'Medicine', 1], ['Food', 3, 'Ammo', 5], ['Scrap', 2, 'Batteries', 1], ['Food', 2, 'Springs', 1], ['Ammo', 4, 'Medicine', 2], ['Medicine', 1, 'Food', 4], ['Scrap', 4, 'Small fuel canister', 1],
+  ['Food', 4, 'Oil filter', 1], ['Water', 3, 'Scrap', 4], ['Water', 2, 'Insulated wire', 1], ['Scrap', 3, 'Water', 4], ['Medicine', 2, 'Ammo', 9]];
+const MILL_JOBS = { dottie: [{ bring: ['Medicine', 2], pay: 15 }, { bring: ['Food', 3], pay: 12 }, { bring: ['Water', 3], pay: 12 }, { fish: 1, pay: 15 }, { bring: ['Medicine', 1], pay: 10 }, { bring: ['Food', 4], pay: 15 }],
+  walt: ['fire', 'pawn', 'market', 'hardware', 'lumber', 'boatshop', 'truckstop', 'depot', 'motel', 'lodge', 'brewery', 'lindas', 'cabin1'].map(at => ({ look: at, pay: ['lodge', 'lumber', 'cabin1', 'truckstop', 'boatshop', 'brewery'].includes(at) ? 15 : 10 })) };
+function dayRand(day, salt) { let x = (day * 2654435761 + salt * 40503 + 12345) >>> 0; return () => { x = (Math.imul(x ^ (x >>> 15), 2246822519) + 1013904223) >>> 0; return ((x ^ (x >>> 13)) >>> 0) / 4294967296; }; }
+function millOffers(day) { const R = dayRand(day, 7), p = MILL_TRADES.map((q, i) => i), out = []; while (out.length < 4) out.push(p.splice(Math.floor(R() * p.length), 1)[0]); return out; }
+function millJobs(day) { const R = dayRand(day, 11); return { dottie: Math.floor(R() * MILL_JOBS.dottie.length), walt: Math.floor(R() * MILL_JOBS.walt.length) }; }
+const millMode = game => game.mill && game.mill.open ? 'live' : 'test';
+const millIn = (game, who) => !!game.mill && (!!game.mill.open || (game.mill.testers || []).includes(who));
+async function millAsk(env, op, b) { return (await env.ROOM.get(env.ROOM.idFromName('mill')).fetch('https://room/mill', { method: 'POST', headers: { 'X-Mill': op }, body: JSON.stringify(b) })).json(); }
+async function millCleared(env, game) { const m = game.mill; if (!m) return []; let l = m.cleared || []; try { l = [...new Set([...l, ...Object.keys((await millAsk(env, 'get', { mode: millMode(game), day: game.day })).cleared)])]; } catch (err) {} return l; }
+async function millOp(S, op, q) {                 // only the room named 'mill'
+  const K = q.mode + ':', st = (await S.get(K + 'st')) || { cleared: {}, holds: {}, by: {}, log: [] }, D = (await S.get(K + 'd:' + q.day)) || {}, who = q.who, me = who ? D[who] || (D[who] = { h: 0, t: [], j: [] }) : null;
+  const save = () => S.put({ [K + 'st']: st, [K + 'd:' + q.day]: D });
+  const pub = async x => ({ cleared: st.cleared, holds: st.holds, by: st.by, need: MILL_NEED, offers: millOffers(q.day).map(i => MILL_TRADES[i]), jobs: (j => ({ dottie: MILL_JOBS.dottie[j.dottie], walt: MILL_JOBS.walt[j.walt] }))(millJobs(q.day)), day: q.day, log: st.log.slice(-12), me: me && { ...me, holds: HOLDS_PER_DAY, trades: TRADES_PER_DAY, notes: (await S.get(K + 'n:' + who)) || [] }, ...x });
+  if (op === 'get') return pub();
+  if (op === 'begin') {
+    if (!Object.hasOwn(MILL_NEED, q.id)) return pub({ error: 'There is nothing to clear there.' }); if (st.cleared[q.id] || (q.done || []).includes(q.id)) return pub({ error: "It's already clear." });
+    if (me.h >= HOLDS_PER_DAY) return pub({ error: `You've done ${HOLDS_PER_DAY} of these today. Let somebody else have a turn.` });
+    await S.put(K + 'b:' + who, { id: q.id, at: q.now }); return pub({ ok: true });
+  }
+  if (op === 'hold') {
+    const b = await S.get(K + 'b:' + who), t = b ? q.now - b.at : 0; if (!b || b.id !== q.id || t < (HOLD_SEC - 6) * 1000 || t > 15 * 60000) return pub({ error: 'That one didn\u2019t count.' });
+    await S.delete(K + 'b:' + who); if (st.cleared[q.id]) return pub({ ok: true, late: 1 }); if (me.h >= HOLDS_PER_DAY) return pub({ error: 'That one didn\u2019t count.' });
+    me.h++; st.holds[q.id] = (st.holds[q.id] || 0) + 1; const by = st.by[q.id] || (st.by[q.id] = {}); by[who] = (by[who] || 0) + 1; let done = 0;
+    if (st.holds[q.id] >= MILL_NEED[q.id]) { st.cleared[q.id] = { day: q.day, by: who, at: q.now }; done = 1; }
+    st.log.push({ day: q.day, who, id: q.id, ...(done ? { done: 1 } : {}) }); if (st.log.length > 200) st.log.shift(); await save(); return pub({ ok: true, done });
+  }
+  if (op === 'trade') {                            // the haul itself is in the run's signed token; this only says whether they may, and that they have
+    const i = millOffers(q.day)[q.i]; if (i === undefined || me.t.includes(i)) return pub({ error: 'That one\u2019s gone for today.' }); if (me.t.length >= TRADES_PER_DAY) return pub({ error: 'That\u2019s all he\u2019ll trade with one person in a day.' });
+    me.t.push(i); await save(); return pub({ ok: true, t: MILL_TRADES[i] });
+  }
+  if (op === 'job') { if (me.j.includes(q.i)) return pub({ error: 'You already did that one today.' }); me.j.push(q.i); await save(); return pub({ ok: true }); }
+  if (op === 'note') {
+    const n = (await S.get(K + 'n:' + who)) || []; if (!(q.i >= 0 && q.i < MILL_NOTES)) return pub({ error: 'no note' }); if (n.includes(q.i)) return pub({ ok: true, had: 1 });
+    n.push(q.i); await S.put(K + 'n:' + who, n); return pub({ ok: true, all: n.length === MILL_NOTES ? 1 : 0 });
+  }
+  return { error: 'bad op' };
+}
+async function millAct(body, env, key, game) {    // POST /mill {do, survivor, key, ...}
+  const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'You need your own link for that.' }, 403]; if (!millIn(game, who)) return [{ error: 'Millbrook isn\u2019t open yet.' }, 400];
+  const base = { mode: millMode(game), day: game.day, who, now: Date.now(), done: (game.mill.cleared || []) }, op = String(body.do || '');
+  if (op === 'get') return [await millAsk(env, 'get', base)];
+  if (op === 'begin') return [await millAsk(env, 'begin', { ...base, id: String(body.id || '') })];
+  if (op === 'note') { const r = await millAsk(env, 'note', { ...base, i: Math.floor(+body.i) }); if (r.all) { try { const w = await cardsAsk(env, 'pay', { day: game.day, who, n: MILL_NOTE_PAY, ref: base.mode + ':notes' }); r.paid = w.paid; } catch (err) {} } return [r]; }
+  if (op === 'hold') { const id = String(body.id || ''), r = await millAsk(env, 'hold', { ...base, id });
+    if (r.done && base.mode === 'live') { try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'feed', l: [{ id: 'mc-' + id, at: Date.now(), day: game.day, who, s: `cleared ${MILL_NAME[id]} in Millbrook. It's open to everyone now`, b: 'CLEARED' }] }) }); } catch (err) {} }
+    return [r]; }
+  if (op !== 'trade' && op !== 'job') return [{ error: 'bad op' }, 400];
+  const run = await verify(key, body.token); if (!run || run.w !== who || Date.now() - run.t0 > RUN_TTL_MS) return [{ error: 'run expired' }, 400]; if (run.x) return [{ error: 'This trip isn\u2019t one of your counted runs, so there\u2019s nothing to hand over.' }, 400];
+  const has = it => run.f.filter(x => x[0] === it).reduce((a, x) => a + x[1], 0), take = (it, n) => { const left = has(it) - n; run.f = run.f.filter(x => x[0] !== it); if (left > 0) run.f.push([it, left]); };
+  if (op === 'trade') {
+    const i = Math.floor(+body.i), t = MILL_TRADES[millOffers(game.day)[i]]; if (!t) return [{ error: 'no such trade' }, 400]; if (has(t[0]) < t[1]) return [{ error: `You\u2019re not carrying ${t[1]} ${t[0].toLowerCase()}.` }, 400];
+    if (PARTS.includes(t[2]) && (run.pt || []).length >= PARTS_PER_RUN + 1) return [{ error: 'You can\u2019t carry any more parts this trip.' }, 400];
+    const r = await millAsk(env, 'trade', { ...base, i }); if (!r.ok) return [r, 400];
+    take(t[0], t[1]); if (PARTS.includes(t[2])) (run.pt = run.pt || []).push(t[2]); else run.f.push([t[2], t[3]]);
+    return [{ ...r, token: await sign(key, run), finds: run.f, parts: run.pt || [] }];
+  }
+  const w = body.who === 'walt' ? 'walt' : 'dottie', J = MILL_JOBS[w][millJobs(game.day)[w]];
+  if (J.look && !run.s.includes('m:' + J.look)) return [{ error: 'You haven\u2019t been in there on this trip yet.' }, 400]; if (J.fish && !(run.fw || []).length) return [{ error: 'You haven\u2019t got a fish on you.' }, 400]; if (J.bring && has(J.bring[0]) < J.bring[1]) return [{ error: `You\u2019re not carrying ${J.bring[1]} ${J.bring[0].toLowerCase()}.` }, 400];
+  if (J.fish && has('Food') < 1) return [{ error: 'You haven\u2019t got a fish on you.' }, 400];
+  const r = await millAsk(env, 'job', { ...base, i: w }); if (!r.ok) return [r, 400];
+  if (J.bring) take(...J.bring); if (J.fish) { take('Food', 1); run.fw = run.fw.slice(1); }
+  let paid = 0; for (let i = 0; i < 3 && !paid; i++) { try { paid = (await cardsAsk(env, 'pay', { day: game.day, who, n: J.pay, ref: `${game.day}:${w}` })).paid || 0; } catch (err) {} }
+  return [{ ...r, paid, token: await sign(key, run), finds: run.f, parts: run.pt || [] }];
+}
+
 export class Room {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; this.line = Promise.resolve(); }
   async bookGet(k) {                              // the latest copy; the first time, whatever KV had
@@ -1014,6 +1093,7 @@ export class Room {
     const kq = req.headers.get('X-Kills'); if (kq) return this.kills(kq, req);
     const dq = req.headers.get('X-Daily'); if (dq) return Response.json(await dailyOp(this.ctx.storage, dq, await req.json()));   // only the copy named 'today'
     const cq = req.headers.get('X-Cards'); if (cq) { const b = await req.json(), run = (this.cardq || Promise.resolve()).then(async () => { b.off = await this.dealerOn(); return cardsOp(this.ctx.storage, cq, b); }); this.cardq = run.catch(() => {}); return Response.json(await run); }   // only the copy named 'cards'
+    const mq = req.headers.get('X-Mill'); if (mq) { const b = await req.json(), go = (this.millq || Promise.resolve()).then(() => millOp(this.ctx.storage, mq, b)); this.millq = go.catch(() => {}); return Response.json(await go); }   // only the copy named 'mill'
     if (req.headers.get('X-Cast')) { this.cast(await req.json()); return Response.json({ ok: true }); }                            // the town: big moments, from the worker only
     const oq = req.headers.get('X-On'); if (oq) return Response.json({ on: this.ctx.getWebSockets(decodeURIComponent(oq)).length > 0 });      // is this survivor on the site right now?
     const wq = req.headers.get('X-Where'); if (wq) { const w = this.ctx.getWebSockets(decodeURIComponent(wq))[0], a = w && w.deserializeAttachment(); return Response.json({ at: a && a.st !== 'look' && a.x ? [a.x, a.y] : null }); }
