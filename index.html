@@ -550,6 +550,13 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .hud{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
 .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;padding:5px 10px;border-radius:var(--r);background:rgba(10,13,15,.78);border:1px solid rgba(255,255,255,.08);color:var(--fg);-webkit-;font-variant-numeric:tabular-nums}
 .chip b{font-weight:500;color:var(--bad)}
+#mbCv{position:absolute;inset:0;width:100%;height:100%;z-index:1;image-rendering:pixelated;touch-action:none;background:#0a0b0e}#mbCv[hidden],#mbCard[hidden],#mbTalk[hidden]{display:none}
+#mbCard{position:absolute;left:10px;top:90px;z-index:3;max-width:min(300px,calc(100% - 20px));pointer-events:none;font:500 14px/1.35 var(--f-body);color:#f0ece2}@media(max-width:600px){#mbCard{top:138px;max-width:58%}}#mbCard.has{background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:8px 12px}#mbCard b{display:block;font-family:var(--f-head);font-size:14px;letter-spacing:.03em;color:#e8c069}
+.screen.inmill .dpills,.screen.inmill .playbtn,.screen.onboat .atk,.screen.onboat .shoot,.screen.onboat .sneak,.screen.onboat .stick,.screen.onboat .srch,.screen.mbtalk .atk,.screen.mbtalk .shoot,.screen.mbtalk .stick,.screen.mbtalk .srch,.screen.mbtalk .bpbtn,.screen.mbtalk .hint{display:none}
+#mbTalk{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:9;box-sizing:border-box;width:min(680px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:#efe6d0;color:#2a2118;border:3px solid #5a4128;display:grid;grid-template-columns:92px 1fr;gap:4px 14px;padding:14px;font-family:var(--f-body);touch-action:manipulation}
+#mbTalk canvas{width:92px;height:92px;image-rendering:pixelated;background:#7a5a3a;border:2px solid #5a4128}#mbTalk b{font:700 20px/1.1 var(--f-head);color:#7a2e3a}#mbTalk p{margin:4px 0 0;font-size:18px;line-height:1.35;min-height:50px;color:#2a2118}
+#mbTalk .ops{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#mbTalk button{min-height:44px;background:#fffaf0;color:#2a2118;border:1px solid #8a6a46;border-radius:3px;text-align:left;font:500 16px/1.25 var(--f-body);padding:8px 12px;cursor:pointer}#mbTalk button:hover{background:#f0d9a8}#mbTalk button.said{color:#6a5a46}#mbTalk button.go{grid-column:1/-1;background:#7a2e3a;color:#fff;border-color:#5a1e28;text-align:center}
+@media(max-width:560px){#mbTalk{grid-template-columns:60px 1fr;padding:9px;gap:4px 10px}#mbTalk canvas{width:60px;height:60px}#mbTalk p{font-size:16px;min-height:64px}#mbTalk .ops{grid-template-columns:1fr;gap:4px}#mbTalk button{font-size:15px;min-height:42px;padding:6px 10px}}
 #roomCv{position:absolute;inset:0;width:100%;height:100%;z-index:1;image-rendering:pixelated;touch-action:none;background:#0a0b0e}#roomCv[hidden],#roomBack[hidden],#roomCard[hidden]{display:none}
 #roomCard{position:absolute;left:10px;top:90px;z-index:3;max-width:min(300px,calc(100% - 20px));pointer-events:none;font:500 14px/1.35 var(--f-body);color:#f0ece2}@media(max-width:600px){.screen.playing #roomCard{top:138px;max-width:58%}}#roomCard.has{background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:8px 12px}#roomCard b{display:block;font-family:var(--f-head);font-size:14px;letter-spacing:.03em;color:#e8c069}
 #roomBack{position:absolute;left:10px;top:46px;white-space:nowrap;z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;min-height:36px;padding:8px 14px;cursor:pointer}
@@ -1553,7 +1560,7 @@ const DATA = {
 // live data: when the page is hosted next to data.json (GitHub Pages), the loader at the bottom of the page fetches it and the
 // nightly script's numbers replace the sample data above. With no data.json (or offline), the sample data is used as is.
 const LIVE = !!window.LIVE_DATA;
-if (LIVE) for (const k of ['trades', 'surplus', 'boat']) if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
+if (LIVE) for (const k of ['trades', 'surplus', 'boat', 'millbrook']) if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
 if (LIVE) document.querySelectorAll('.sample').forEach(e => e.remove());   // real numbers: drop the 'Sample data' badge
 if (LIVE) for (const k of ['handle', 'day', 'followers', 'timezone', 'stock', 'stock_change', 'cache', 'hungry_days', 'horde', 'broadcast', 'day_runs', 'features', 'highlights', 'zombie_types', 'milestones_hit', 'undead', 'survivors', 'runs', 'vote', 'power', 'missions', 'milestones', 'log', 'weather', 'twins', 'dog', 'npcs', 'lamps_out'])
   if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
@@ -1642,6 +1649,7 @@ const isWater = (x, y) => { x = x | 0; y = y | 0; return x >= 0 && y >= 0 && x <
 const BX0 = 820, BX1 = 1244, BY1 = 912, BW = BX1 - BX0;
 const SD = new Uint8Array(BW * BY1).fill(255);
 let SHORE = [], SHORE2 = [];
+let TUG_ART = null;       // the tugboat cut out of the map: she's the ride to Millbrook
 const DRY = [];   // piers, jetties, boats: no water shimmer under them
 const FISH_SPOTS = [], PIER_DECK = [];   // where you can stand and fish, and the pier planks you can walk out on
 (() => {
@@ -4054,6 +4062,7 @@ function buildBG() {
     Q(-7, 43, '#c8a868', 3, 3); Q(-6, 44, '#6a4e2e'); Q(4, 42, '#7a5a34', 4, 4); Q(4, 42, '#a87c4a', 4, 1); Q(4, 44, '#5a4024', 4, 1); Q(-7, 39, '#c03a2e', 2, 3); Q(-7, 39, '#1a1a1c', 1, 1);
     // a ring buoy on the deckhouse, rust and scrapes down the bulwark
     for (const [X, Y] of [[-9, 26], [-10, 34], [9, 19], [8, 48], [-8, 9], [10, 40]]) Q(X, Y, '#6e3a22', 1, 2);
+    { const [tc, tg] = mk(27, L + 8), sx = cx - 13, sy = y0 - 3; tg.drawImage(x.canvas, sx, sy, 27, L + 8, 0, 0, 27, L + 8); const im = tg.getImageData(0, 0, 27, L + 8); for (let Y = 0; Y < L + 8; Y++) for (let X = 0; X < 27; X++) { const r = Y - 3, w = r < 0 ? 3 + r * .5 : r < L ? row(r) + 1 : row(L - 1), a = Math.abs(X - 13), tyre = [13, 21, 29, 37, 45].some(q => r >= q && r < q + 5) && a <= row(r) + 2; if (a > w && !tyre) im.data[(Y * 27 + X) * 4 + 3] = 0; } tg.putImageData(im, 0, 0); TUG_ART = tc; }
     // two lines ashore, and the plank
     const line = (X0, Y0, X1, Y1) => { const n = Math.abs(X1 - X0); for (let i = 0; i <= n; i++) Q(X0 + i, Y0 + Math.round((Y1 - Y0) * i / n + Math.sin(i / n * 3.14) * 2), i % 2 ? '#d0bc8c' : '#a08c5e'); };
     line(6, 13, 20, 15); line(8, 47, 20, 50);
@@ -7316,7 +7325,7 @@ function startPlay(e) {
 function stopPlay() {
   document.body.classList.remove('playing');
   if (FISH.on || FISH.idle) fishEnd('', 0, true);
-  if (!PLAY.on) return; if (ROOM.on) { ROOM.play = false; roomClose(); PLAY.e.hidden = false; PLAY.e.x = HOME.door[0]; PLAY.e.y = INSIDE_HOME.y + 14; }      // left off indoors: they stay in
+  if (!PLAY.on) return; if (MB.on) mbClose(); if (ROOM.on) { ROOM.play = false; roomClose(); PLAY.e.hidden = false; PLAY.e.x = HOME.door[0]; PLAY.e.y = INSIDE_HOME.y + 14; }      // left off indoors: they stay in
   const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset(); killFlush(); killHud();
   if (PLAY.bleed) { PLAY.bleed = 0; scavDropped(); } e.lying = false; grpLeave(true);
   HUNT.a = null; huntAimEnd(); PLAY.sneakTog = false; $('pSneak').classList.remove('on');
@@ -7372,7 +7381,7 @@ function clearShot(x0, y0, x1, y1) {              // no shooting through walls
   for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (inSolid(x, y)) return false; }
   return true;
 }
-function playShoot() { if (ROOM.on) return;
+function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot(); return; }
   if (!PLAY.on || PLAY.down || PLAY.bleed || !PLAY.e) return;
   if (!FISH.on && !SCAV.srch && !PLAY.e.hidden && huntShootTry()) return;   // hunting: an animal in range gets the shot
   const e = PLAY.e, d = e.d, g = gunOf(d);
@@ -7415,7 +7424,7 @@ function protectTwin(tw) {
   for (let i = 0; i < 6; i++) parts.push({ x: tw.x + (rand() - .5) * 4, y: tw.y - 6 + (rand() - .5) * 4, vx: (rand() - .5) * .4, vy: -.2 - rand() * .2, life: 18, col: '#5a2a2a' });
   scavToast(n ? `The cut closes before you can pull back. And every one of them on the street is coming for you. Run.` : 'The cut closes before you can pull back. He doesn\'t even turn around.', 3600);
 }
-function playSwing() { if (ROOM.on) return;
+function playSwing() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbSwing(); return; }
   if (!PLAY.on || PLAY.down || PLAY.bleed || PLAY.atkCool > 0) return;
   const e = PLAY.e; PLAY.atkCool = PLAY.T.cd; sfx('swing', e.x, e.y, { vol: .8 });
   let t = null, td = PLAY.T.atkReach;
@@ -7433,6 +7442,7 @@ function playStep() {
   selected = e; follow = true;
   if (++PLAY.tick % 30 === 0) playTune();
   if (ROOM.on) { roomStep(e); return; }            // indoors
+  if (MB.on) { mbStep(e); return; }                // over the water
   if (!PLAY.down && !PLAY.bleed && Math.abs(e.x - HOME.door[0]) < 6 && e.y > HOME.door[1] - 12 && e.y < HOME.door[1] + 1.5) { roomOpen(true); return; }      // through the front door
   if (PLAY.atkCool > 0) PLAY.atkCool--;
   if (PLAY.shotCool > 0) PLAY.shotCool--;
@@ -7694,7 +7704,7 @@ function livePut(a) {
   const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, pc: a.pc ? 1 : 0, q: a.q, ho: a.ho ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
   const e = people.find(p => p.d && p.d.name === a.n);
   if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
-  if (a.st === 'look' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
+  if (a.st === 'look' || a.st === 'mill' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
   if (e.mode !== 'remote') { e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
   e.rx = a.x; e.ry = a.y; e.hidden = !!a.h; e.lying = !!a.dn;
   if (a.ts) {                      // keep a short trail of where they've been, stamped with their own clock (see liveStep)
@@ -7759,7 +7769,7 @@ setInterval(() => {
   if (NET.ws && NET.as !== liveWant()) { liveDrop(); liveConnect(); return; }    // just signed in (or out): rejoin as the right person
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
   const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
-  const m = mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
+  const m = mine && MB.on ? mbLive() : mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
   m.ts = Math.round(performance.now());
   const was = NET.sent, now = Date.now();
   const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || was.pc !== m.pc || was.q !== m.q || was.ho !== m.ho || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
@@ -7779,7 +7789,7 @@ function liveBox() {
       const rw = ev.target.closest('[data-runw]'); if (rw) { grpInvite(rw.dataset.runw); return; }
       if (nm) { const e = people.find(p => p.d && p.d.name === nm.dataset.live); if (e && !e.hidden && (e.mode === 'remote' || PLAY.e === e)) { setZoom(Math.max(zi, 4), e.x, e.y); centerOn(e.x, e.y); } return; }
       b.classList.toggle('open'); }); }
-  const me = NET.as && NET.ws ? [{ n: NET.as, st: PLAY.on && PLAY.e && PLAY.e.d.name === NET.as ? (inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town') : 'look', you: 1 }] : [];
+  const me = NET.as && NET.ws ? [{ n: NET.as, st: PLAY.on && PLAY.e && PLAY.e.d.name === NET.as ? (MB.on ? 'mill' : inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town') : 'look', you: 1 }] : [];
   const list = [...me, ...NET.others.values()].sort((a, b) => LIVE_ORDER[a.st] - LIVE_ORDER[b.st] || a.n.localeCompare(b.n));
   const n = list.length, v = NET.visitors;
   b.hidden = !NET.on || (!NET.ws && !NET.gone);
@@ -7788,7 +7798,7 @@ function liveBox() {
   if (b._html !== html) { b._html = html; b.innerHTML = html; }   // positions arrive many times a second: only touch the page when the list changed
 }
 const LIVE_PC = matchMedia('(pointer:fine)').matches && !matchMedia('(pointer:coarse)').matches ? 1 : 0;   // a computer, not a phone
-const LIVE_ORDER = { town: 0, camp: 1, look: 2 }, LIVE_WHERE = { town: 'out in town', camp: 'in camp', look: 'looking around' };
+const LIVE_ORDER = { mill: 0, town: 0, camp: 1, look: 2 }, LIVE_WHERE = { mill: 'in Millbrook', town: 'out in town', camp: 'in camp', look: 'looking around' };
 setInterval(() => { if ($('liveBox') && $('liveBox').classList.contains('open')) liveBox(); }, 2000);
 setTimeout(liveConnect, 1500);
 
@@ -7865,7 +7875,7 @@ function grpDraw(VX, VY, VW, VH, inView) {
 var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map(), off: null, jit: [], del: 170 };   // var: the frame loop asks before this line has run
 const SHARE_R = 150, SHARE_HZ = 100, SHARE_MAX = 32, SHARE_DELAY = 170;
 const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute'];
-function shareMe() { return PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
+function shareMe() { return !MB.on && PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
 function shareNear(e) { return [...NET.others.values()].filter(o => o.st === 'town' && Math.hypot(o.x - e.x, o.y - e.y) < SHARE_R); }
 function shareChasers(list) {                     // running them: they come for the other players out here too
   if (!SHARE || SHARE.mode !== 'host' || !PLAY.e) return list;
@@ -8154,6 +8164,7 @@ function scavDropped() {
   SCAV.run = null; scavHud();
 }
 function scavNear(e) {
+  if (MB.on) return null;
   if (!SCAV.run || inFence(e.x, e.y)) return null;
   let best = null, bd = 12;
   for (const p of scavSpots()) { if (SCAV.run.searched.has(p.id)) continue; const d = Math.hypot(p.x - e.x, p.y - e.y); if (d < bd) { bd = d; best = p; } }
@@ -8476,7 +8487,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 74, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 75, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8599,14 +8610,14 @@ const PROPS = [
   { k: 'tracks', lbl: 'TRACKS', near: e => !!huntTrackNear(e), open: () => huntRead() },
   { k: 'dress', lbl: 'DRESS', near: e => huntBodyNear(e), open: () => huntDress() },
   { k: 'grave', lbl: 'VISIT', near: e => !!graveNear(e), open: () => graveOpen(graveNear(PLAY.e)) },
-  { k: 'boat', get lbl() { return BOAT.v && BOAT.v.status === 'done' ? 'LOOK' : 'REPAIR'; }, near: e => boatHere(e), open: () => boatOpen() },
+  { k: 'boat', get lbl() { return mbReady() ? 'BOARD' : BOAT.v && BOAT.v.status === 'done' ? 'LOOK' : 'REPAIR'; }, near: e => boatHere(e), open: () => boatOpen() },
   { k: 'bench', lbl: 'USE', near: e => hasFeature('workshop') && inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - 442, e.y - 510) < 11, open: () => benchOpen() }];
-const boatHere = e => !!DATA.boat && DATA.day >= (DATA.boat.from_day || 0) && e.x > 921 && e.x < 938 && e.y > 837 && e.y < 860;      // on the pier, by the plank
+const boatHere = e => !!DATA.boat && (DATA.day >= (DATA.boat.from_day || 0) || mbTester()) && e.x > 921 && e.x < 938 && e.y > 837 && e.y < 860;      // on the pier, by the plank
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) PROP_MARKS.push([930, 834]);
-const propNear = e => ROOM.on ? roomProp() : PROPS.find(p => p.near(e)) || null;
-const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.cards || GOV.shop || GOV.boat;
-var GOV = { map: false, gen: false, look: false, bench: false, grave: false, cards: false, shop: false, boat: false };
-const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.cards || GOV.shop || GOV.boat || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
+const propNear = e => MB.on ? mbProp() : ROOM.on ? roomProp() : PROPS.find(p => p.near(e)) || null;
+const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.cards || GOV.shop || GOV.boat || GOV.mbt;
+var GOV = { map: false, gen: false, look: false, bench: false, grave: false, cards: false, shop: false, boat: false, mbt: false };
+const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.cards || GOV.shop || GOV.boat || GOV.mbt || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
 
 // the radio: calls type themselves out on the little screen as they come in
 var RD = { open: false, typing: null };   // var: radio() can run before this line does
@@ -9117,8 +9128,9 @@ function boatRender() {
   const box = $('boatBody'), v = BOAT.v || boatSaved(); if (!box || !v) return;
   const done = v.status === 'done', run = SCAV.run, at = PLAY.on && PLAY.e && boatHere(PLAY.e), mine = (run && run.boat) || [], sc = run ? run.finds.filter(q => q[0] === 'Scrap').reduce((a, q) => a + q[1], 0) : 0;
   const left = n => { const q = v.needs.find(z => z.name === n); return q ? Math.max(0, q.n - q.have) : 0; }, on = {}; for (const p of mine) on[p] = (on[p] || 0) + 1; if (Math.min(sc, left('Scrap'))) on.Scrap = Math.min(sc, left('Scrap'));
-  let h = `<h3>${done ? 'She runs' : 'Fix the tugboat'}</h3><p class="sub">${done ? 'Every part is aboard and the engine turns over. Millbrook is across the bay. The crossing opens soon.' : esc(DATA.boat.goal || '')}</p>`;
+  let h = `<h3>${done ? 'She runs' : 'Fix the tugboat'}</h3><p class="sub">${done ? 'Every part is aboard and the engine turns over. Millbrook is across the bay. ' + (mbReady() ? (PLAY.on && PLAY.e && boatHere(PLAY.e) ? 'Your health, your rounds and your pack come with you. Whatever you find still has to make it home.' : 'Play as your survivor and walk out to Seaview pier to board.') : 'The crossing opens soon.') : esc(DATA.boat.goal || '')}</p>`;
   h += `<div class="prog" role="img" aria-label="${boatPct(v)} percent done"><i style="width:${boatPct(v)}%"></i></div><p class="sub"><b>${boatPct(v)}%</b> of the way there, all of us together.</p>`;
+  if (at && mbReady()) h += '<button type="button" class="load" id="mbGo">Cross the bay to Millbrook</button>';
   if (BOAT.ok) h += `<p class="msg">${esc(BOAT.ok)}</p>`; if (BOAT.err) h += `<p class="msg no">${esc(BOAT.err)}</p>`;
   if (!done && at && Object.keys(on).length && run.counted) h += `<button type="button" class="load" id="boatGo"${BOAT.busy ? ' disabled' : ''}>${BOAT.busy ? 'Loading…' : `Load ${esc(boatList(on))}`}</button><p class="sub">This counts as one of your 3 runs today. You keep anything else you're carrying.</p>`;
   else if (!done && at && Object.keys(on).length) h += '<p class="sub"><b>This trip isn\u2019t one of your counted runs,</b> so nothing can go aboard from it.</p>';
@@ -9129,6 +9141,7 @@ function boatRender() {
   box.innerHTML = h;
 }
 $('boatBody').addEventListener('click', async ev => {
+  if (ev.target.closest('#mbGo')) return mbBoard();
   if (!ev.target.closest('#boatGo') || BOAT.busy) return; const run = SCAV.run; if (!run || !run.token) return;
   BOAT.busy = true; BOAT.ok = BOAT.err = ''; boatRender();
   let r = null; try { r = await (run.q = (run.q || Promise.resolve()).then(() => scavCall('/boat', { token: run.token })).catch(() => null)); } catch (err) {}
@@ -9147,6 +9160,195 @@ function boatCard() {                                 // on the map table, with 
 }
 $('boatCard').addEventListener('click', ev => { if (ev.target.closest('[data-boat]')) setTimeout(() => campGo('boat'), 0); });
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) { document.querySelectorAll('[data-go="boat"]').forEach(b => { b.hidden = false; }); boatCard(); setTimeout(boatLoad, 2500); setInterval(() => { if (!document.hidden) boatLoad(); }, 120000); }
+const MB_SEA={ok:false,init(){try{const k=this.k=document.createElement('canvas'),g=this.g=k.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true});if(!g)return;const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o},p=g.createProgram();
+g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform sampler2D uB,uM;uniform vec2 uO,uS,uV;uniform float uT,uD;
+float hash(vec2 p){p=fract(mod(p,289.0)*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
+void main(){vec2 w=floor(vec2(gl_FragCoord.x,uV.y-gl_FragCoord.y))+uO,uv=(w+.5)/uS;vec3 m=texture2D(uM,uv).rgb;if(w.x<0.||w.y<0.||w.x>=uS.x||w.y>=uS.y||dot(m,vec3(1.))<.1){gl_FragColor=vec4(0.);return;}
+if(m.r<.5){vec3 k;if(m.g>.5){float a=noise(vec2(w.x*.62,w.y*.14-uT*3.2)),b=noise(vec2(w.x*.75+9.,w.y*.2-uT*4.4));k=a>.42?(b>.5?vec3(.91,.957,.957):vec3(.66,.816,.831)):vec3(.165,.353,.4);}
+else{float n=noise(vec2(w.x*.45+sin(uT*.9+w.y*.2)*.6,w.y*.55-uT*1.7))*.65+hash(w+floor(uT*5.+hash(w)*3.))*.35,q=(m.b-.157)/.843;k=n>1.12-q*.8?vec3(.894,.949,.949):n>1.-q*.8?vec3(.61,.784,.8):n>.86-q*.8?vec3(.29,.525,.565):vec3(.05,.2,.29);}gl_FragColor=vec4(k,1.);return;}vec3 c=texture2D(uB,uv).rgb;
+float sw=noise(w/54.0+vec2(uT*0.05,uT*0.02))*0.6+noise(w/23.0-vec2(uT*0.03,0.0))*0.4;c*=0.84+0.32*sw;
+float ph=w.y*0.78+noise(vec2(w.x*0.045,w.y*0.07))*7.0+noise(vec2(w.x*0.12+uT*0.15,w.y*0.21))*1.4-uT*1.1,br=noise(vec2(w.x*0.085-uT*0.22,w.y*0.33+uT*0.05));
+float cr=step(0.94,sin(ph))*step(0.36,br),sd=step(0.94,sin(ph+0.78))*step(0.36,br);c+=vec3(0.16,0.265,0.235)*cr*(0.35+0.5*uD+0.3*sw);c*=1.0-0.13*sd;
+float gl=hash(w+floor(uT*2.5+hash(w)*7.0)),gs=step(0.9975-0.003*cr,gl)*(0.3+0.7*uD)*step(0.5,sw);c+=vec3(0.30,0.36,0.36)*gs;c*=1.0+0.9*gs;
+float a=uT*1.6-w.x*.13-w.y*.11,f=sin(a+hash(w)*1.5);if(m.g>.5&&f>.3)c=f>.78?vec3(.878,.925,.925):vec3(.659,.784,.8);if(m.b>.5&&sin(a+1.4)>.86)c=vec3(.541,.706,.737);
+gl_FragColor=vec4(clamp(c,0.,1.),1.);}`));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return;g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(p,0,'a');g.vertexAttribPointer(g.getAttribLocation(p,'a'),2,g.FLOAT,false,0,0);
+const I=MB.A.town;[I.base,MB.A.sea].forEach((im,n)=>{g.activeTexture(g.TEXTURE0+n);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);for(const[a,b]of[[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,b)});const u=this.u={};for(const n of['uB','uM','uO','uS','uV','uT','uD'])u[n]=g.getUniformLocation(p,n);g.uniform1i(u.uB,0);g.uniform1i(u.uM,1);g.uniform2f(u.uS,MB.A.town.W,MB.A.town.H);k.addEventListener('webglcontextlost',()=>{this.ok=false});this.ok=true}catch(e){console.log('water: still picture only',e.message)}},
+draw(c,cx,cy,vw,vh,T,dark){const g=this.g,k=this.k,u=this.u;if(k.width!==vw||k.height!==vh){k.width=vw;k.height=vh;g.viewport(0,0,vw,vh)}g.uniform2f(u.uO,cx,cy);g.uniform2f(u.uV,vw,vh);g.uniform1f(u.uT,matchMedia('(prefers-reduced-motion:reduce)').matches?0:T);g.uniform1f(u.uD,1-dark);g.drawArrays(g.TRIANGLES,0,3);c.drawImage(k,cx,cy)}};
+// ------------------------------------------------------------------ Millbrook: the town across the bay. Once the tugboat runs, you board her at Seaview
+// pier while you're playing. It's a map of its own (millbrook/map.json and its pictures, fetched the first time you cross), with the dead on every
+// street. Same survivor, same health, rounds, pack and run: what you find still has to come home, over the water and back to the yard.
+const MB = { on: false, map: 'town', A: null, me: { x: 1500, y: 1262, v: 'n', step: 0, mv: 0, sw: 0 }, dead: [], looked: null, srch: null, ride: null, next: null, fade: 0, zAdj: 0, cam: [1500, 1262], bits: [], shots: [], talk: null, met: 0, saved: 0, card: '', T: 0 };
+const mbDone = () => !!DATA.boat && (DATA.boat.status === 'done' || !!(BOAT.v && BOAT.v.status === 'done')), mbTester = () => !!ACCT.me && ((DATA.millbrook || {}).testers || []).includes(ACCT.me) && (!PLAY.e || PLAY.e.d.name === ACCT.me), mbReady = () => mbTester() || mbDone() && !!(DATA.millbrook && DATA.millbrook.open);      // testers: named in data.json, they can cross before it opens
+const MB_KIND = { clinic: 'mb_med', fire: 'med', sheriff: 'mb_ammo', pawn: 'cop', market: 'mb_food', cannery: 'mb_food', hardware: 'mb_scrap', lumber: 'mb_scrap', boatshop: 'mb_scrap', truckstop: 'shelf', depot: 'bags', motel: 'bags', high: 'mb_med', lodge: 'mb_food', brewery: 'shelf', lindas: 'bags' };
+const MB_DOORS = [['town', 948, 774, 24, 13, 'hall', 184, 250, 'n'], ['hall', 170, 257, 28, 8, 'town', 960, 800, 's'], ['hall', 113, 26, 24, 15, 'up', 125, 62, 's'], ['up', 112, 30, 26, 16, 'hall', 125, 56, 's']];
+const MB_DOCK = [1500, 1262], MB_SAFE = [960, 800], MB_LAT = { town: 0, hall: 2000, up: 2500 };
+const mbOpenSite = s => !s[5] || ((DATA.millbrook || {}).cleared || []).includes(s[0]);
+const mbImg = src => new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = src; });
+function mbLoad() {
+  return MB.loading || (MB.loading = (async () => {
+    const q = '?v=' + ((DATA.millbrook || {}).v || 1), A = await (await fetch('millbrook/map.json' + q)).json(), names = ['town', 'hall', 'up'], im = await Promise.all([...names.flatMap(k => [k, k + '_a']), 'sea'].map(k => mbImg(`millbrook/${k}.webp${q}`)));
+    names.forEach((k, i) => { const m = A[k], n = m.W * m.H / 16, raw = atob(m.grid); m.base = im[i * 2]; m.atlas = im[i * 2 + 1]; m.cw = m.W / 4; m.g = new Uint8Array(n); for (let z = 0; z < n; z++) m.g[z] = raw.charCodeAt(z >> 3) >> (z & 7) & 1;
+      const [lc, lg] = mk(m.W / 4, m.H / 4); lg.fillStyle = 'rgb(48,54,98)'; lg.fillRect(0, 0, m.W / 4, m.H / 4); lg.globalCompositeOperation = 'lighter'; for (const [x, y, r, a, c] of m.lights) mbSpot(lg, x / 4, y / 4, r * .42, a, c); m.lit = lc;
+      m.folk = m.folk.map(([n2, x, y, v, look]) => ({ n: n2, x, y, v, look })); });
+    A.sea = im[6]; MB.A = A; MB_SEA.init(); return A;
+  })().catch(err => { MB.loading = null; throw err; }));
+}
+function mbSpot(g, x, y, r, a, k) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${k},${a})`); q.addColorStop(.45, `rgba(${k},${a * .42})`); q.addColorStop(1, `rgba(${k},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+const mbFree = (x, y) => { const m = MB.A[MB.map]; return x > 4 && y > 8 && x < m.W - 4 && y < m.H - 4 && !m.g[(y >> 2) * m.cw + (x >> 2)]; };
+const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8];
+// ---- the ride
+function mbBoard(home) {
+  if (MB.ride || !PLAY.on || PLAY.down || PLAY.bleed) return; if (!home && !mbReady()) return;
+  const e = PLAY.e; packShut(); PLAY.keys.clear(); if (GOV.boat) govClose('boat'); mbCanvas(); MB.on = true; MB.ride = { t: performance.now(), home: !!home, dots: 0 }; MB.fade = 1; PLAY.noise = null; PLAY.loud = null; e.hidden = true; e.x = 930; e.y = 848; MB.srch = null; screenEl.classList.add('inmill', 'onboat');
+  sfx('door', null, null, { vol: .5 }); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
+}
+function mbArrive() {
+  const home = MB.ride.home; MB.ride = null; screenEl.classList.remove('onboat'); MB.fade = 1;
+  if (home) { mbClose(); scavToast('Back at Seaview pier. Get what you found home to the yard.', 4200); return; }
+  MB.map = 'town'; Object.assign(MB.me, { x: MB_DOCK[0], y: MB_DOCK[1], v: 'n', mv: 0, sw: 0 }); MB.cam = [...MB_DOCK]; mbDead(); PLAY.grace = performance.now() + 2500; scavToast('Millbrook. They\u2019re on every street. The museum has its lights on: follow the road from the dock.', 5600);
+}
+function mbCanvas() {
+  if (!MB.c) { const c = MB.c = document.createElement('canvas'); c.id = 'mbCv'; c.setAttribute('aria-label', 'Millbrook'); view.parentNode.insertBefore(c, view.nextSibling); MB.g = c.getContext('2d'); const k = MB.cardEl = document.createElement('div'); k.id = 'mbCard'; k.setAttribute('aria-live', 'polite'); c.after(k); const t = MB.talkEl = document.createElement('div'); t.id = 'mbTalk'; t.hidden = true; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Talking to Dottie'); t.innerHTML = '<canvas width="23" height="23"></canvas><div><b>Dottie</b><p aria-live="polite"></p></div><div class="ops"></div>'; $('playUI').after(t); for (const n of ['pointerdown', 'wheel', 'touchstart']) t.addEventListener(n, ev => ev.stopPropagation(), { passive: true }); [MB.tc, MB.tg] = mk(1, 1);
+    c.addEventListener('wheel', ev => { ev.preventDefault(); const n = Date.now(); if (n - (MB.wt || 0) < 140) return; MB.wt = n; MB.zAdj = clamp(MB.zAdj + (ev.deltaY < 0 ? 1 : -1), -2, 3); }, { passive: false }); }
+  MB.c.hidden = MB.cardEl.hidden = false;
+}
+function mbClose() {                                  // back on the Oakhaven side (or play stopped)
+  if (!MB.on) return; if (MB.talk) mbShut(); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { e.hidden = false; e.x = 930; e.y = 848; if (follow) centerOn(e.x, e.y - 6); }
+}
+// ---- the dead: about 340 of them, thickest downtown. They keep off the museum steps, where Millbrook's guards stand
+function mbZed(x, y) { const big = rand() < .035; return { kind: 'z', x, y, v: 's', step: rand() * 10, wait: rand() * 5, to: null, mv: 0, hp: big ? 3 : 1, brute: big, spd: big ? .2 : .26 + rand() * .1, look: lookFor('mb' + (rand() * 40 | 0) + (big ? 'b' : ''), '', true), dying: 0, bite: 0, kx: 0, ky: 0 }; }
+function mbPlace(far) { const T = MB.A.town; for (let k = 0; k < 60; k++) { const d = rand() < .62, x = d ? 640 + rand() * 640 : 30 + rand() * (T.W - 60), y = d ? 560 + rand() * 840 : 30 + rand() * (T.H - 60); if (T.g[(y >> 2) * T.cw + (x >> 2)] || Math.hypot(x - MB_SAFE[0], y - MB_SAFE[1]) < 60 || Math.hypot(x - MB_DOCK[0], y - MB_DOCK[1]) < 80) continue; if (far && Math.hypot(x - MB.me.x, y - MB.me.y) < 260) continue; return mbZed(x, y); } return null; }
+function mbDead() { if (MB.dead.length) return; for (let i = 0; i < 340; i++) { const z = mbPlace(); if (z) MB.dead.push(z); } }
+function mbWalk(e, dx, dy, sp) { const l = Math.hypot(dx, dy) || 1, x = e.x, y = e.y, mx = dx / l * sp, my = dy / l * sp, stuck = !mbFree(x, y); if (stuck || mbFree(x + mx, y)) e.x += mx; if (stuck || mbFree(e.x, y + my)) e.y += my; const d = Math.hypot(e.x - x, e.y - y); if (d > .02) { e.v = mbFace(dx, dy); e.step += d; e.mv = 1; } return d; }
+function mbDeadStep(reach, noise) {
+  const m = MB.me, dt = 1 / 60, chase = PLAY.T.chase / 1.6; let hit = false; const out = PLAY.down || PLAY.grace > performance.now() || MB.srch && !noise;
+  for (const z of MB.dead) { z.mv = 0; if (z.dying) { z.dying++; if (z.dying < 6) { z.x += z.kx; z.y += z.ky; } continue; } const dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 620) continue; if (z.kt > 0) { z.kt--; if (mbFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
+    const safe = MB.map === 'town' && Math.hypot(z.x - MB_SAFE[0], z.y - MB_SAFE[1]) < 46;
+    if (!out && d < (z.on ? reach * 1.5 : reach) && !safe) { z.on = 1; if (d > 5) mbWalk(z, dx, dy, z.spd * chase * (z.brute ? 1.15 : 1)); else z.v = mbFace(dx, dy); if (d < 7 && !MB.srch && (z.bite = z.bite - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; }
+    z.on = 0; if (safe) { mbWalk(z, z.x - MB_SAFE[0], z.y - MB_SAFE[1] + .1, .12); continue; }
+    if (z.to) { const a = z.to[0] - z.x, b = z.to[1] - z.y; if (Math.hypot(a, b) < 2 || (z.wait -= dt) < -6) { z.to = null; z.wait = 1 + rand() * 5; } else if (mbWalk(z, a, b, .1) < .02) z.to = null; } else if ((z.wait -= dt) < 0) { const a = rand() * 6.28, x = z.x + Math.cos(a) * 30, y = z.y + Math.sin(a) * 30; if (mbFree(x, y)) z.to = [x, y]; z.wait = z.to ? 0 : 2; } }
+  if (PLAY.tick % 30 === 0) { MB.dead = MB.dead.filter(z => z.dying < 1500); if (PLAY.tick % 360 === 0 && MB.dead.filter(z => !z.dying).length < (isNight() ? 380 : 320)) { const z = mbPlace(true); if (z) MB.dead.push(z); } }
+  return hit;
+}
+function mbHurt(z, kb, n) { z.flash = 6; const dx = z.x - MB.me.x, dy = z.y - MB.me.y, d = Math.hypot(dx, dy) || 1; if (!z.brute) { z.kx = dx / d * kb; z.ky = dy / d * kb; z.kt = 4; } z.fall = dx < 0 ? -1 : 1; sfx('hit'); for (let i = 0; i < 4; i++) MB.bits.push({ x: z.x, y: z.y - 6, vx: dx / d * (.3 + rand() * .5), vy: (rand() - .7) * .5, t: 14 + rand() * 10 | 0, k: rand() < .6 ? '#4a1a14' : '#2e2a24' }); if ((z.hp -= n) <= 0) { z.dying = 1; return true; } return false; }
+function mbSwing() {
+  if (PLAY.down || PLAY.atkCool > 0 || MB.map !== 'town' || MB.srch || MB.ride || MB.talk || MB.next) return; const m = MB.me; PLAY.atkCool = PLAY.T.cd; sfx('swing', null, null, { vol: .8 }); m.sw = 12; let t = null, td = PLAY.T.atkReach;
+  for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td) { td = d; t = z; } } if (!t) return; m.v = mbFace(t.x - m.x, t.y - m.y); if (rand() < PLAY.T.hit && mbHurt(t, 1.8, 1)) killAdd(t, true);
+}
+function mbShoot() {
+  if (PLAY.down || (PLAY.shotCool || 0) > 0 || MB.map !== 'town' || MB.srch || MB.ride || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
+  const clear = z => { const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
+  let t = null, td = g.range; for (const z of MB.dead) if (!z.dying) { const q = Math.hypot(z.x - m.x, z.y - m.y); if (q < td && clear(z)) { td = q; t = z; } } if (!t) { scavToast('Nothing in range to shoot at.', 2000); return; }
+  roundsSpend(d); PLAY.shotCool = g.cd; m.v = mbFace(t.x - m.x, t.y - m.y); const quiet = modsOn(d, 'gun').has('suppressor'); sfx(g.bow ? 'bow' : g.name, null, null, { vol: quiet ? .35 : 1 }); const hit = rand() < (td < g.range * .5 ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
+  MB.shots.push([m.x, m.y - 6, t.x + (hit ? 0 : (rand() - .5) * 10), t.y - 6 + (hit ? 0 : (rand() - .5) * 8), 5, g.bow ? 1 : 0]); if (hit && mbHurt(t, g === GUNS.shotgun ? 2.6 : 1.4, g === GUNS.pistol || g.bow ? 2 : 3)) killAdd(t);
+  if (g.spread) for (const z of MB.dead) if (z !== t && !z.dying && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) { if (mbHurt(z, 2, 2)) killAdd(z); break; }
+  PLAY.loud = { x: m.x, y: m.y, until: performance.now() + 3500, reach: Math.round(g.loud * (isNight() ? 1.25 : 1) * (quiet ? .3 : 1)) }; gunHud();
+}
+const mbWall = (x, y) => { const m = MB.A[MB.map]; return !!m.g[(y >> 2) * m.cw + (x >> 2)] && !mbWater(x, y); };
+function mbWater(x, y) { if (MB.map !== 'town') return false; if (!MB.wet) { const T = MB.A.town, [c, g] = mk(T.W / 4, T.H / 4); g.imageSmoothingEnabled = false; g.drawImage(MB.A.sea, 0, 0, T.W / 4, T.H / 4); MB.wet = g.getImageData(0, 0, T.W / 4, T.H / 4).data; } const i = ((y >> 2) * (MB.A.town.W / 4) + (x >> 2)) * 4; return MB.wet[i] + MB.wet[i + 1] + MB.wet[i + 2] > 25; }
+// ---- one sixtieth of a second over there, from playStep
+function mbStep(e) {
+  if (PLAY.atkCool > 0) PLAY.atkCool--; if (PLAY.shotCool > 0) PLAY.shotCool--; const m = MB.me; m.mv = 0; if (m.sw > 0) m.sw--;
+  if (MB.ride) { if (performance.now() - MB.ride.t > 5200 && (MB.ride.home || MB.A)) mbArrive(); return; } if (!MB.A) return;
+  if (PLAY.loud && performance.now() > PLAY.loud.until) PLAY.loud = null;
+  if (PLAY.down) { if (++PLAY.down === 70) { MB.map = 'hall'; Object.assign(m, { x: 150, y: 218, v: 'e' }); MB.cam = [m.x, m.y]; MB.saved = 1; PLAY.hp = PLAY.max; playHud(); } if (PLAY.down > 110) { PLAY.down = 0; $('pDown').style.opacity = 0; scavToast('Millbrook\u2019s guards dragged you in off the street. You lost what you were carrying.', 5200); } return; }
+  const inn = MB.map !== 'town', K = PLAY.keys; PLAY.sneak = K.has('shift') || !!PLAY.sneakTog;
+  if (MB.next) { mbPrompt(); return; }
+  let vx = PLAY.ax, vy = PLAY.ay; if (K.has('a') || K.has('arrowleft')) vx -= 1; if (K.has('d') || K.has('arrowright')) vx += 1; if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1; const l = Math.hypot(vx, vy);
+  if (l > .15 && !MB.srch && !MB.talk && !ovOpen()) { const sp = (inn ? .85 : .6 * PLAY.T.spd * carrySlow() * (PLAY.sneak ? .45 : 1)) * Math.min(1, l); if (mbWalk(m, vx, vy, sp) > .05) sfxStep(e); m.v = mbFace(vx, vy); }
+  if (K.has(' ')) mbSwing();
+  if (!inn && !SCAV.run) scavLeave();
+  if (!inn) { let r = PLAY.T.reach * (PLAY.sneak ? .5 : 1) * (MB.srch ? 1.9 : 1); if (PLAY.loud) r = Math.max(r, PLAY.loud.reach); if (mbDeadStep(r, true)) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); } if (PLAY.hp <= 0) { MB.srch = null; PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; } }
+  if (PLAY.hp < PLAY.max && ((inn && ++PLAY.heal % PLAY.T.yardHeal === 0) || (!inn && PLAY.T.fieldHeal && ++PLAY.heal % PLAY.T.fieldHeal === 0))) { PLAY.hp++; playHud(); }
+  const S = MB.srch; if (S) { const el = performance.now() - S.t0; if (S.res && !S.shown && el > PLAY.T.search * .35) { S.shown = true; scavShow(S.p, S.res); } if (S.shown && el > PLAY.T.search && !LOOT.on) { MB.srch = null; PLAY.grace = performance.now() + 700; } }
+  if (!MB.srch) for (const D of MB_DOORS) if (D[0] === MB.map && m.x > D[1] && m.x < D[1] + D[3] && m.y > D[2] && m.y < D[2] + D[4]) { MB.next = D.slice(5); break; }
+  mbPrompt();
+}
+function mbSite() { if (MB.map !== 'town' || !MB.A) return null; let b = null, q = 17; for (const s of MB.A.town.sites) { const d = Math.hypot(MB.me.x - s[2], MB.me.y - s[3] - 5); if (d < q) { q = d; b = s; } } return b; }
+const mbDot = () => MB.map === 'hall' && MB.A.hall.folk.find(f => f.n === 'Dottie' && Math.hypot(MB.me.x - f.x, MB.me.y - f.y) < 40);
+function mbProp() {                                   // what the button does right here
+  if (!MB.on || !MB.A || MB.ride || MB.next || MB.srch || MB.talk || PLAY.down) return null; if (mbDot()) return { k: 'dottie', lbl: 'TALK', open: mbTalk };
+  if (MB.map === 'town' && Math.hypot(MB.me.x - MB_DOCK[0], MB.me.y - MB_DOCK[1]) < 14) return { k: 'mbhome', lbl: 'BOARD', open: () => mbBoard(true) };
+  const s = mbSite(); return s && mbOpenSite(s) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0])) ? { k: 'mbs', lbl: 'SEARCH', open: () => mbSearch(s) } : null;
+}
+function mbPrompt() { const p = mbProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show && lbl !== 'SEARCH'); } }
+function mbSearch(s) { const run = SCAV.run; if (!run) return; if (armsFull()) return scavToast(scavFullMsg().replace('to the yard', 'to the boat')); if (run.searched.size >= 8) return scavToast("That's as far as one trip goes. Head back to the boat."); const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .7 }); scavRoll(p).then(r => { S.res = r; }); }
+// ---- talking to Dottie: she says a line at a time, then you pick what to ask
+// Dottie, at her desk. [what you can ask, what she says (one line at a time)]
+const HELLO={first:["You're the ones from Oakhaven. I know that voice from the radio.","Wipe your feet. Then come and sign the book. I like to know who I'm feeding."],
+ again:[["Back again. Good. Coffee's hot."],["You came through them in one piece. Sit a minute."],["There you are. I saved you a cup."]],
+ night:[["Lights are on. That's the whole trick to this place."],["You walked here in the dark? Gene used to do things like that."]]};
+const ASK=[
+ ['Who else is here?',["Thirteen of us, counting me. It used to be a whole town.","We sleep where it's warm and we take turns at the windows.","Supper's at six. There's always one plate too many."]],
+ ['Why a museum?',["Stone walls. Two staircases, and we stacked one of them to the ceiling.","And the dam never stopped turning, so the lights never went out.","When everything else goes dark, people walk toward a light. Thirteen of them did."]],
+ ["Tell me about Asa's axe",["He called at three in the morning to ask if we had a museum. I told him we're in the museum.","It's Danish. A thousand years old, give or take. I opened the glass myself.","It was sitting there waiting for somebody to need it. Is he keeping it oiled?"]],
+ ["Who's Gene?",["My husband. He got on the last bus. One bag each was the rule.","He left me a letter. Feed the cat, it says. Keep the museum lights on.","So the cat's fed, and the lights are on."]],
+ ["What's it like out there?",["They're on every street now. The green, the school, all the way down to the docks.","Some of the shops still have things in them. Get in, get out, and don't stand around in the road.","Before you open a door, knock. If something knocks back, pick another door."]],
+ ["What's the shotgun for?",["Manners."]]];
+const BYE=[["Go on, then. Mind the steps."],["Come back with all your fingers."],["Keep to the walls. And tell Oakhaven I said good morning."]];
+
+const MB_HELLO_SAVED = ["Easy. The boys on the steps dragged you in off the green.", "You'll live. Whatever you had in your arms won't. Sit till your hands stop shaking."];
+function mbTalk() {
+  const d = mbDot(); if (!d || MB.talk) return; PLAY.keys.clear(); const n = MB.met, lines = MB.saved ? MB_HELLO_SAVED : n === 0 ? HELLO.first : isNight() ? HELLO.night[n % 2] : HELLO.again[n % 3]; MB.saved = 0; MB.met++; MB.said = MB.said || new Set(); try { localStorage.setItem('oak-dottie', MB.met); } catch (e) {}
+  MB.me.v = mbFace(d.x - MB.me.x, d.y - MB.me.y); d.v = mbFace(MB.me.x - d.x, MB.me.y - d.y); const g = MB.talkEl.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 23, 23); g.drawImage(sprite(d.look, 'stand:s'), 0, 2, 22, 26); MB.talk = { q: [], full: '', n: 0, t: performance.now() }; GOV.mbt = true; ovSync(); MB.talkEl.hidden = false; screenEl.classList.add('mbtalk'); mbSay(lines);
+}
+function mbSay(l) { MB.talk.q = l.slice(); mbLine(); }
+function mbLine() { const t = MB.talk; t.full = t.q.shift(); t.n = -1; t.t = performance.now(); mbType(); mbOps(); }
+function mbType() { const t = MB.talk; if (!t) return; const n = Math.min(t.full.length, (performance.now() - t.t) / 1000 * 42 | 0); if (n !== t.n) { t.n = n; MB.talkEl.querySelector('p').textContent = t.full.slice(0, n); } }
+function mbOps() { const o = MB.talkEl.querySelector('.ops'), t = MB.talk; o.textContent = ''; const add = (s, f, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; if (k) b.className = k; b.addEventListener('click', f); o.append(b); return b; }; if (t.q.length) { add('Go on', mbLine, 'go').focus({ preventScroll: true }); return; } if (t.bye) { add('Leave', mbShut, 'go').focus({ preventScroll: true }); return; } ASK.forEach((a, i) => add(a[0], () => { MB.said.add(i); mbSay(a[1]); }, MB.said.has(i) ? 'said' : '')); add('Goodbye', () => { t.bye = 1; mbSay(BYE[MB.met % BYE.length]); }, 'go'); }
+function mbShut() { MB.talk = null; GOV.mbt = false; ovSync(); MB.talkEl.hidden = true; screenEl.classList.remove('mbtalk'); PLAY.keys.clear(); }
+try { MB.met = +localStorage.getItem('oak-dottie') || 0; } catch (e) {}
+window.addEventListener('keydown', ev => { if (!MB.talk) return; const k = ev.key.toLowerCase(), o = MB.talkEl.querySelector('.ops'); if (k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); mbShut(); } else if (/^[1-7]$/.test(k)) { ev.stopImmediatePropagation(); const b = o.children[k - 1]; if (b) b.click(); } else if (k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat && (MB.talk.q.length || MB.talk.bye)) o.querySelector('.go').click(); } else if (PLAY_KEYS.has(k) && k !== ' ') ev.stopImmediatePropagation(); }, true);
+// ---- other players over there: the live room carries which floor they're on in the x they send
+const mbLive = () => ({ x: Math.round((MB.me.x + MB_LAT[MB.map]) * 10) / 10, y: Math.round(MB.me.y * 10) / 10, h: MB.srch || MB.ride ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.down ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 });
+function mbOthers() { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000) continue; const map = o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = o.x - MB_LAT[map]; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - o.y) > 60) { o.mx = x; o.my = o.y; o.mm = map; } const dx = x - o.mx, dy = o.y - o.my, d = Math.hypot(dx, dy), v = Math.min(d, Math.max(.5, d * .14)); o.mmv = 0; if (d > .3) { o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } if (map !== MB.map || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
+// ---- drawing it
+const mbZoom = () => { const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj)); };
+function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
+  const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x); y = Math.round(y);
+  if (o.lie) { g.save(); g.globalAlpha = o.a; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 7, y, 14, 1); g.translate(x, y - 2); g.rotate(o.lie * Math.PI / 2 * Math.min(1, o.d / 10)); g.scale(sc, sc); g.drawImage(s, -5, -7); g.restore(); return; }
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - Math.round(3 * sc), y, Math.round(7 * sc), sc > 1 ? 2 : 1); g.save(); g.translate(x, y); g.scale(f ? -sc : sc, sc); g.drawImage(s, -5, 1 - GH); if (o.flash) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(s, -5, 1 - GH); } g.restore();
+}
+function mbArc(g, m) { const k = 1 - m.sw / 12, a0 = { e: 0, se: .8, s: 1.57, sw: 2.36, w: 3.14, nw: -2.36, n: -1.57, ne: -.8 }[m.v] || 0; for (let i = 0; i < 7; i++) { const a = a0 - 1.1 + k * 2.2 - i * .13, r = 9; g.fillStyle = `rgba(240,240,232,${.85 - i * .11})`; g.fillRect(Math.round(m.x + Math.cos(a) * r), Math.round(m.y - 6 + Math.sin(a) * r), 1, 1); g.fillRect(Math.round(m.x + Math.cos(a) * (r - 1)), Math.round(m.y - 6 + Math.sin(a) * (r - 1)), 1, 1); } }
+const mbName = (g, n, x, y) => { const nm = n.split(' ')[0].toUpperCase().replace(/[^A-Z0-9 ]/g, ''), w = textW(nm), X = Math.round(x - w / 2), Y = Math.round(y); P(g, X - 4, Y - 1, 'rgba(0,0,0,.65)', w + 6, 7); P(g, X - 3, Y + 2, '#5ad16a', 2, 2); text(g, nm, X, Y, '#e8f4ff'); };
+function mbRideDraw(g, w, h, t) {                     // the crossing: open water, the wake, and the red tugboat
+  const R = MB.ride, u = Math.min(1, (t * 1000 - R.t) / 5200), dn = R.home ? 1 : -1, off = t * 34 * dn; g.fillStyle = '#0a2a48'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < w * h / 210; i++) { const X = hash2(i, 1, 601) * w, y0 = (hash2(i, 2, 601) * h - off * (.8 + hash2(i, 3, 601) * .4)) % h, y = y0 < 0 ? y0 + h : y0, L = 3 + hash2(i, 4, 601) * 9 | 0; g.fillStyle = hash2(i, 5, 601) > .8 ? '#5aa0b0' : hash2(i, 5, 601) > .4 ? '#1a4a68' : '#0e3352'; g.fillRect(X + Math.sin(t + i) * 2 | 0, y | 0, L, 1); }
+  const cx = w / 2 | 0, cy = (h / 2 + (R.home ? -1 : 1) * (u - .5) * -h * .16 + Math.sin(t * 2) * 1.2) | 0, T = TUG_ART; if (!T) return;
+  for (let i = 0; i < 90; i++) { const q = (hash2(i, 6, 601) + t * .6) % 1, s = i % 2 ? 1 : -1, back = 26 + q * h * .5; g.fillStyle = `rgba(214,236,240,${(.7 * (1 - q)).toFixed(2)})`; g.fillRect(cx + s * (6 + q * 26 + hash2(i, 7, 601) * 5) | 0, cy - dn * back | 0, 2, 1); if (i < 30) g.fillRect(cx - 7 + hash2(i, 8, 601) * 14 | 0, cy - dn * (28 + q * 40) | 0, 2, 1); }
+  g.save(); g.translate(cx, cy); if (R.home) g.scale(1, 1); g.drawImage(T, -(T.width >> 1), -(T.height >> 1)); g.restore();
+  for (let i = 0; i < 9; i++) { const q = (t * .5 + i / 9) % 1; g.fillStyle = `rgba(190,196,200,${(.4 * (1 - q)).toFixed(2)})`; const s = 1 + q * 5 | 0; g.fillRect(cx + Math.sin(t * 2 + i) * 2 + q * 9 | 0, cy - 5 - dn * q * -20 | 0, s, s); }
+}
+function mbDraw() {
+  const c = MB.c, g = MB.g, m = MB.me, z = mbZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * Math.min(2, devicePixelRatio || 1))), inn = MB.map !== 'town', S = MB.ride || !inn ? Math.max(1, Math.min(zd, z)) : zd; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
+  g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; const hr = hourNow(), dark = darkness(hr) / .78;
+  if (MB.ride) { mbRideDraw(g, w, h, t); if (dark > .02) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(48,54,98,${dark})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } MB.fade = t * 1000 - MB.ride.t < 700 ? Math.max(0, 1 - (t * 1000 - MB.ride.t) / 700) : t * 1000 - MB.ride.t > 4700 ? Math.min(1, (t * 1000 - MB.ride.t - 4700) / 450) : 0; mbCard(MB.ride.home ? 'Seaview pier' : 'Millbrook', MB.ride.home ? 'Back across the bay to Oakhaven.' : 'Across the bay, past the lighthouse.'); mbFade(g, S, w, h); return; }
+  if (!MB.A) return; const A = MB.A[MB.map]; if (MB.next) { MB.fade = Math.min(1, MB.fade + .1); if (MB.fade >= 1) { const n = MB.next; MB.next = null; MB.map = n[0]; Object.assign(m, { x: n[1], y: n[2], v: n[3] }); MB.cam = [m.x, m.y]; if (n[0] === 'town') PLAY.grace = performance.now() + 1200; mbDraw(); return; } } else MB.fade = Math.max(0, MB.fade - .06);
+  MB.cam[0] += (m.x - MB.cam[0]) * .14; MB.cam[1] += (m.y - 6 - MB.cam[1]) * .14; const pad = inn ? 18 : 0, at = (v, V, N) => V >= N + pad * 2 ? (N - V) / 2 : clamp(v - V / 2, -pad, N + pad - V), cx = Math.round(at(MB.cam[0], w, A.W)), cy = Math.round(at(MB.cam[1], h, A.H)), see = (x, y, p = 14) => x > cx - p && x < cx + w + p && y > cy - 4 && y < cy + h + 24;
+  g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); { const X = Math.max(0, cx), Y = Math.max(0, cy), ww = Math.min(A.W, cx + w) - X, hh = Math.min(A.H, cy + h) - Y; g.drawImage(A.base, X, Y, ww, hh, X, Y, ww, hh); }
+  if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, cx, cy, w, h, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
+  const L = []; for (const o of A.objs) if (o[1] > cx - 60 && o[1] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); const oth = mbOthers(); for (const q of oth) L.push([q.o.my, 3, q]); if (!MB.srch && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
+  for (const [, k, q] of L) { if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, q.brute ? 1.35 : 1, q.dying ? { lie: q.fall || 1, d: q.dying, a: Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down) mbWho(g, PLAY.e.look, m.x, m.y, 's', 0, 0, sc, { lie: 1, d: PLAY.down, a: 1 }); else { mbWho(g, PLAY.e.look, m.x, m.y, m.v, m.mv, m.step, sc); if (m.sw > 0) mbArc(g, m); } }
+  for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
+  for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
+  for (const [x, y] of A.smoke) if (see(x, y, 40)) for (let i = 0; i < 7; i++) { const q = (t * .35 + i / 7) % 1; g.fillStyle = `rgba(200,204,210,${.34 * (1 - q)})`; const s = 2 + q * 5 | 0; g.fillRect(Math.round(x + q * 14 + Math.sin(t + i) * 2), Math.round(y - q * 30), s, s); }
+  const dk = inn ? .42 + .58 * dark : dark; if (dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = 'rgb(48,54,98)'; tg.fillRect(0, 0, W4, H4); tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, inn ? 9 : 17, inn ? .4 : .75, '255,220,160'); for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
+    if (!inn) { const a = t * .5, lx = 1824 / 4 - ox, ly = 1103 / 4 - oy; for (const s of [0, Math.PI]) { tg.save(); tg.translate(lx, ly); tg.rotate(a + s); const q = tg.createLinearGradient(0, 0, 95, 0); q.addColorStop(0, 'rgba(255,240,190,.6)'); q.addColorStop(1, 'rgba(255,240,190,0)'); tg.fillStyle = q; tg.beginPath(); tg.moveTo(0, -1); tg.lineTo(95, -13); tg.lineTo(95, 13); tg.lineTo(0, 1); tg.fill(); tg.restore(); } }
+    g.imageSmoothingEnabled = true; g.globalAlpha = dk; g.globalCompositeOperation = 'multiply'; g.drawImage(tc, ox * 4, oy * 4, W4 * 4, H4 * 4); g.globalCompositeOperation = 'source-over'; for (const [x, y, a, b, k] of A.glow) if (see(x, y)) { g.fillStyle = k; g.fillRect(x, y, a, b); } g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
+  for (const q of oth) mbName(g, q.o.n, q.o.mx, q.o.my - 23 * (inn ? 1.35 : 1));
+  const bob = Math.round(Math.sin(t * 4.3) * .8), mark = (x, y, k) => { g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = k; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); };
+  if (!inn) { for (const s of A.sites) if (see(s[2], s[3]) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) mark(s[2], s[3] - 19 + bob, mbOpenSite(s) ? '#ffd23a' : '#e0564a'); mark(MB_DOCK[0], MB_DOCK[1] - 24 + bob, '#ffd23a'); } else if (MB.map === 'hall') { const d = A.folk.find(f => f.n === 'Dottie'); if (!MB.talk) mark(d.x, d.y - 34 + bob, '#ffd23a'); }
+  mbType(); mbNear(); mbFade(g, S, w, h);
+}
+function mbFade(g, S, w, h) { if (MB.fade > .01) { g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = `rgba(8,9,12,${MB.fade})`; g.fillRect(0, 0, w, h); } }
+function mbCard(t, s) { const k = t + '|' + s; if (k === MB.card || !MB.cardEl) return; MB.card = k; const el = MB.cardEl; el.textContent = ''; el.classList.toggle('has', !!t); if (t) { const b = document.createElement('b'); b.textContent = t; el.append(b, s); } }
+function mbNear() {                                   // what you're standing by
+  if (MB.talk || MB.srch || (MB.c.clientWidth < 600 && $('pToast').style.opacity === '1')) return mbCard('', ''); const m = MB.me, s = mbSite(); if (s) return mbCard(s[1], mbOpenSite(s) ? `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}.` : `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}. Too many of them in there for one person. This one takes a squad.`);
+  const A = MB.A[MB.map], inn = MB.map !== 'town'; let b = null, q = inn ? 14 : 24; for (const p of A.places) { if (!A.say[p[0]]) continue; const d = rdist(m.x, m.y, p.slice(1)) + (inn && p[3] * p[4] > 2200 ? 7 : 0); if (d < q) { q = d; b = p[0]; } } b ? mbCard(b, A.say[b]) : mbCard('', '');
+}
+// ?millbrook in the address, for testers: start playing, standing on the pier by the boat
+if (/[?&]millbrook\b/.test(location.search)) { let n = 0; const iv = setInterval(() => { if (++n > 60) return clearInterval(iv); if (!ACCT.me || PLAY.on || EPI.on) return; if (!mbTester()) return clearInterval(iv); const e = byName[ACCT.me]; if (!playable(e)) return; clearInterval(iv); document.querySelectorAll('dialog[open]').forEach(d => d.close()); startPlay(e); if (ROOM.on) { ROOM.play = false; roomClose(); } e.hidden = false; e.inside = false; e.x = 930; e.y = 848; PLAY.wasIn = undefined; centerOn(e.x, e.y); setTimeout(() => scavToast('You\u2019re on Seaview pier. Press BOARD to cross to Millbrook.', 6000), 2500); }, 500); }
 // ---- candles at a grave: every survivor can leave one, and everybody sees them all (the server keeps who lit what)
 const CNDL_C = { white: '#e8e2d2', amber: '#d8902e', red: '#c03a34', green: '#4e9a58', blue: '#4a7cc8', violet: '#8a5ab0' };
 const graveNear = (e, d = 15) => { for (const n in GRAVES) if (MARKERS[n] && Math.hypot(e.x - GRAVES[n][0], e.y - GRAVES[n][1] - 4) < d) return n; return null; };
@@ -9790,7 +9992,7 @@ function loop(t) {
   }
   const p0 = performance.now(); if (!steps) return;
   for (let i = 0; i < steps; i++) { STEP.at = p0 - (steps - 1 - i) * STEP_MS; if (HITSTOP > 0 && !EPI.on) HITSTOP--; else update(); shakeTick(); }
-  STEP.at = 0; const p1 = performance.now(); if (ROOM.on && !EPI.on) roomDraw(); else { if (ROOM.on) roomClose(); EPI.on ? epDraw() : draw(); } const p2 = performance.now(); if (EPI.on) epPost();
+  STEP.at = 0; const p1 = performance.now(); if (ROOM.on && !EPI.on) roomDraw(); else if (MB.on && !EPI.on) mbDraw(); else { if (ROOM.on) roomClose(); EPI.on ? epDraw() : draw(); } const p2 = performance.now(); if (EPI.on) epPost();
   if (PERF) perfTick(dt, p1 - p0, p2 - p1);
   if (FX_CAP < Infinity && FX.on && !FX.user && !EPI.on && dt > 0 && dt < 1000 && t > 6000) {   // not while the page is still loading, and never once you've picked FX yourself      // a phone that still can't keep up: switch the lighting effects off
     SLOW.n++; SLOW.sum += dt;
