@@ -30,8 +30,18 @@ def load_episode(path):
     return key, ep
 
 
+def indoors(cam, t):
+    """the laundromat camera at time t: [x, y, w] in room pixels, or None when the shot is out on the map. Keys look like [t, 'in', x, y, w]"""
+    i = max((n for n, k in enumerate(cam) if k[0] <= t + 1e-6), default=0)
+    if not cam or cam[i][1] != 'in': return None
+    a, b = cam[i], cam[i + 1] if i + 1 < len(cam) and cam[i + 1][1] == 'in' else cam[i]
+    f = min(1, max(0, (t - a[0]) / max(1e-6, b[0] - a[0])))
+    return [a[n] + (b[n] - a[n]) * f for n in (2, 3, 4)]
+
+
 def cam_at(cam, t):
-    """camera centre and width at time t (the renderer eases between keys; linear is close enough for a frame check)"""
+    """camera centre and width at time t on the map (the renderer eases between keys; linear is close enough for a frame check). None while it's indoors"""
+    if indoors(cam, t): return None
     keys = [k for k in cam if not isinstance(k[1], str)]
     if not keys: return None
     if t <= keys[0][0]: return keys[0][1:4]
@@ -143,8 +153,22 @@ def check_episode(js, script_path):
                 if isinstance(d, list) and len(d) >= 3: last_at[d[0]] = [d[1], d[2]]
         if kind == 'defend' and not any(e[1] == 'horde' for e in ep.get('events', [])):
             warn(f'defend (a pin) at {t} on a day with no horde: pinned people with flashlights wash out windows at night; a short walk that stops is safer')
+    placed = {}                                    # inside the laundromat: who has been put where, in room pixels
+    for ev in sorted(ep.get('events', []), key=lambda x: x[0]):
+        t, kind = ev[0], ev[1]
+        if kind == 'inside': placed = {q[0]: (q[1], q[2]) for q in ev[2] or []}
+        if kind != 'insideWalk': continue
+        x, y = ev[3][0][:2]; c = indoors(cam, t + .05); p = placed.get(ev[2])
+        if c and not (p and abs(p[0] - x) <= 3 and abs(p[1] - y) <= 3) and not (abs(x - 184) < 14 and y > 250):
+            if abs(x - c[0]) < c[2] / 2 - 4 and abs(y - c[1]) < c[2] * 8 / 9 - 4:
+                fail(f'insideWalk at {t}: {ev[2]} appears at {x},{y} inside the shot. Start where an "inside" event put them, out of frame, or at the front door (184, 256)')
+        placed[ev[2]] = tuple(ev[3][-1][:2])
+    for k in cam:
+        if k[1] == 'in' and (len(k) != 5 or not (0 <= k[2] <= 368 and 0 <= k[3] <= 272 and 60 <= k[4] <= 158)):
+            fail(f"camera key {k}: indoors it is [t, 'in', x, y, w], x 0-368, y 0-272, w 60-158 (153 shows the room top to bottom)")
     for k in ep.get('hour', []):
         hr = k[1] % 24
+        if indoors(cam, k[0]): continue               # the lamps are lit in there: any hour reads
         if 20.5 <= hr or hr < 5.5:
             warn(f'hour {k[1]} at {k[0]} is full dark; readable night is 19.0 to 19.4')
     for k in cam:

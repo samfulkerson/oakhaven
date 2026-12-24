@@ -26,7 +26,7 @@ The worst failures so far, all of which this guide prevents:
 - Scenes too dark to read. Night scenes use hour 19.0 to 19.4, not midnight.
 - Rendering from a different take than the one you aligned, or editing the script after generating the voice.
 - Real faces in the photo posts. Never: survivors are always seen from behind, hooded, masked or cropped.
-- Close-ups on the laundromat showing its interior (the roof cut away, cots and washers) when the story isn't about anyone inside. **Sam's rule: the roof stays on in a Reel unless the narration is about or highlighting someone inside.** The renderer keeps it on by default; turn the interior on only for that moment with `[t, 'interior', true]` and off again with `[t, 'interior', false]`.
+- Shots inside the laundromat when the story isn't about anyone inside. **Sam's rule: stay outside in a Reel unless the narration is about or highlighting someone inside.** When it is, film the real room with an indoor camera key (see "Inside the laundromat" below). The old see-through roof is gone.
 
 ---
 
@@ -228,6 +228,15 @@ dayN: {
 
 **Who's on screen**: at t=0 everyone is inside the laundromat. In daylight they wander out into the yard on their own; at night they go in. Use events to put people where the story needs them, and `away` to hide anyone who is out on a mission.
 
+**Inside the laundromat** (Sam, Day 48): the Reels film the same room the players walk around in, with its people, its lamps and its light. The camera says so: a `cam` key **`[t, 'in', x, y, w]`** is in room pixels, and the Reel is indoors from that key until the next ordinary one. Cut the way you cut between places on the map: an outdoor key, then an `'in'` key a moment later. Two `'in'` keys make a slow push.
+
+- The room is **368 wide, 272 high**. `w` 153 shows it top to bottom, 100 is a normal shot, 70 is close on one person (people stand 20 px tall in there). Keep `w` between 60 and 158.
+- Where things are (camera centre): infirmary `54, 66` · Victoria's kitchen `54, 190` · map table `184, 92` · Felipe's table `127, 118` · supper table `184, 150` · front door `184, 235` · radio `294, 46` · Patient Zero table `325, 92` · bunks `314, 190` · Asa's cot `327, 158`.
+- Where to stand: Seth at the radio `323, 52, 'w'` · Victoria `56, 168, 'n'` · Felipe `127, 119, 's'` · a medic `47, 66, 'w'` · Reyes `296, 180, 's'` · Kim and Tex `208, 218, 'e'` · map table `142, 100, 'e'` · supper table `166, 170, 'n'` or `178, 136, 's'` · just inside the door `184, 240, 'n'`. A clear way from the door to the map table: `[184, 256], [184, 180], [147, 180], [147, 100, 'e']`. `render_reel.py` stops if anyone is in the furniture.
+- The light follows `hour`: sunbeams through the front boards by day, orange toward evening, lamps and firelight at night. **Night reads well in here**, so the 19.0-19.4 rule is for outdoor shots only.
+- The infirmary beds fill from data.json's injured, so set those first. Someone you place on their feet isn't also in a bed.
+- `[t, 'interior', true]` from old episodes still works (it carries the map camera over to the room), but don't write new ones.
+
 **Events**:
 
 | Event | Effect |
@@ -247,7 +256,8 @@ dayN: {
 | `[t, 'brute', [x,y], [tx,ty]]` + `[t, 'hit', 'Name']` | a scripted dock brute walks to a spot; each `hit` is a sure blow from that survivor (needs 3) |
 | `[t, 'preview', true]` | the planned route of the next run, drawn on the map |
 | `[t, 'power', 'laundromat', true / false]` | a generator comes on (or goes dark) on cue, whatever data.json says. Put `[0, 'power', id, false]` first if it's running in data.json but the story turns it on later |
-| `[t, 'interior', true / false]` | show / hide the inside of the laundromat in close-ups. Off by default: only turn it on while the narration is about someone inside (Sam's rule) |
+| `[t, 'inside', [[name, x, y, 'n'], ...], {only: true}]` | who stands where in the laundromat, in room pixels, and which way they face. They're put there whatever they're doing on the map. Everyone else who is home fills the room as they do in the game; `only` leaves just the people you named. `[t, 'inside', []]` goes back to the usual crowd |
+| `[t, 'insideWalk', 'Name', [[x, y], ..., [x, y, 'n']], speed]` | they walk that path in the room and stay at the end of it (30 room px a second unless you say). Coming in: start at the front door, `[184, 256]` |
 | `[t, 'spin', ['Ryan'], seconds]` | Ryan (the Decoy) breaks into a spin on cue; he must be standing still (`defend`) |
 
 Zombies already in the world fight anyone walking outside the fence by themselves. Survivors kill them.
@@ -289,7 +299,7 @@ Day 48's horde shot sent 16 of its 30 zombies over the police station's roof. `r
 A room, a fish on the line, a hand of cards, someone at a grave: these must look **exactly like the Oakhaven map**. Never paint a separate set with its own canvas, scale, props or lighting (Day 47's hospital and Day 48's gun shop, card table, grave and pier were done that way, and Sam doesn't want it again).
 
 1. **If the place is on the map, film the place.** The card table (`CARDS_AT`), Elder's grave (`GRAVES.Elder`), every pier (`FISH_SPOTS`), the camp yard: zoom the episode camera in (60-92 wide) and put people there.
-2. **If it's inside a building, take the roof off that building on the map**, the way the laundromat does. The street and its neighbours stay in shot.
+2. **If it's inside the laundromat, use the real room** (`'in'` camera keys, see above). **If it's inside any other building, take the roof off that building on the map** with `ONMAP.room`. The street and its neighbours stay in shot.
 3. **Use `studio/on_map.js`** (put it in front of the day's own script and pass both with `--inject`): `ONMAP.room`, `ONMAP.cast`, `ONMAP.fish`, `ONMAP.light`. It draws with the game's own `P(f, ...)`, `drawSprite` and fishing code in map coordinates, so the game's light, grain and water apply to it.
 4. **Props keep the map's size**: a person is 11 px tall, a table 19 wide, a crate 6-7. Copy colours from the game's own drawings. Never enlarge a prop because the shot is about it: zoom the camera.
 5. **Light it with `ONMAP.light`** at hour 19.2, strength .5-.6 over pale things like the grave (1 burns them out). Lights hardly show before dark, and the churchyard is in the church's shadow all afternoon.

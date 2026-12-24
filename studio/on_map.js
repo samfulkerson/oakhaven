@@ -1,7 +1,7 @@
 // Scenes the ordinary recording can't stage (a room, a fish on the line, a hand of cards), drawn ON the Oakhaven map.
 // Rule (Sam, Day 48): a scene built by hand must look exactly like the map. So nothing here has its own canvas, its own scale or its own light:
 // every pixel goes through the game's own f / P() / drawSprite() in world coordinates, and the game lights it, tints it and films it like everything else.
-//   ONMAP.room({ from, to, poi, draw(R, t), actors(t) })   the roof comes off a real building (as it does on the laundromat): R is its box on the map
+//   ONMAP.room({ from, to, poi, draw(R, t), actors(t) })   the roof comes off a real building (not the laundromat: that has a room of its own, filmed with 'in' camera keys): R is its box on the map
 //   ONMAP.cast({ from, to, actors(t) })                    people placed by hand on the open map (sitting at the card table, kneeling at a grave)
 //   ONMAP.fish({ from, to, who, spot, hook, land })        someone fishes off a real pier with the game's own rod, line and bobber
 //   ONMAP.light({ from, to, at: [x, y, r, a, 'r,g,b'] })   a lamp, a lantern, a muzzle flash

@@ -70,6 +70,12 @@ async def main():
               for (let k = 0; k <= n && !hit; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; if (roof(x, y) && !(door && Math.hypot(x - door[0], y - door[1]) < 9)) hit = [Math.round(x), Math.round(y)]; } }
             if (hit) { const poi = Object.values(POIS).find(p => p.box && inRect(hit[0], hit[1], p.box, 0)); bad.push(`mob at ${ev[0]}: a zombie is on ${poi ? poi.name : 'a building'} at ${hit}`); }
           }
+          // and in the laundromat: nobody stands in, or walks through, a wall, a washer or a table
+          const rows = (EPI.ep.events || []).filter(e => e[1] === 'inside' || e[1] === 'insideWalk');
+          if (rows.length) { roomBuild([], true);
+            for (const ev of rows) if (ev[1] === 'inside') { for (const [n, x, y] of ev[2] || []) if (roomHit(x, y) && !(Math.abs(x - 323) < 3 && Math.abs(y - 52) < 3)) bad.push(`inside at ${ev[0]}: ${n} is standing in the furniture at ${x},${y}`); }
+              else for (let i = 1, hit = null; i < ev[3].length && !hit; i++) { const [x0, y0] = ev[3][i - 1], [x1, y1] = ev[3][i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
+                for (let k = 0; k <= n && !hit; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; if (roomHit(x, y)) { hit = [Math.round(x), Math.round(y)]; bad.push(`insideWalk at ${ev[0]}: ${ev[2]} walks into something at ${hit}`); } } } }
           return bad; })()""")
         if walls:
             for w in walls: print('FAIL ', w, flush=True)
@@ -84,7 +90,7 @@ async def main():
             t = n / FPS
             main, hookimg = await pg.evaluate(f"(() => {{ window.__vt += {1000 / FPS}; return oakEpisode.frames2({t}, {a.hook if hk else 0}); }})()")
             if n % 15 == 0:                      # and whatever they were told to do, nobody on screen may be standing on a roof
-                for name, x, y in await pg.evaluate("""(() => { const w = vw(), h = w * view.height / view.width, cx = camX + w / 2, cy = camY + h / 2, out = [];
+                for name, x, y in await pg.evaluate("""(() => { if (EPI.room) return []; const w = vw(), h = w * view.height / view.width, cx = camX + w / 2, cy = camY + h / 2, out = [];
                     for (const z of [...zombies, ...people]) { if (z.hidden || z.dying || z.vanish || z.inside || z.emerge > 0 || z.goIn) continue;
                       if (Math.abs(z.x - cx) > w / 2 + 6 || Math.abs(z.y - cy) > h / 2 + 12 || !inSolid(z.x, z.y)) continue;
                       if (z.x >= FENCE.x0 - 2 && z.x <= FENCE.x1 + 2 && z.y >= FENCE.y0 - 2 && z.y <= FENCE.y1 + 2) continue;
