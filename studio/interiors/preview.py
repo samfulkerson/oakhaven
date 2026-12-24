@@ -17,12 +17,13 @@ s=re.sub(r'<title>.*?</title>',f'<title>{TITLE}</title>\n<meta name="claude:sear
 head='''<script>
 // preview only: a stand-in for the game's server, so searches roll the real tables but nothing is saved
 { '''+loot+'\n'+inside+'''
-  window.INSIDE_TABLE = INSIDE; const real = window.fetch.bind(window), had = new Set(); let kc = false;
+  window.INSIDE_TABLE = INSIDE; const real = window.fetch.bind(window), keys = new Set();
   const roll = t => { let x = Math.random() * t.reduce((a, q) => a + q[3], 0); for (const q of t) if ((x -= q[3]) < 0) return q; return t[0]; };
   window.fetch = async (u, o) => { u = String(u && u.url || u); if (!/oakhaven-scav/.test(u)) return real(u, o);
     const p = new URL(u).pathname, b = o && o.body ? JSON.parse(o.body) : {}, J = r => new Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } });
-    if (p === '/start') { had.clear(); kc = false; return J({ counted: true, token: 'preview', runsLeft: 3 }); }
-    if (p === '/search') { await new Promise(z => setTimeout(z, 250)); const m = /^i:(\\w+):(\\w+)$/.exec(b.spot || ''), k = m && INSIDE[m[1]] && INSIDE[m[1]][m[2]]; const [it, lo, hi] = roll(LOOT[k ? k[0] : 'crate']); if (m && m[2] === 'card') kc = true; const amt = it === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1)); return J({ item: amt ? it : null, amt, card: m && m[2] === 'card' ? 1 : 0, picked: 0, token: 'preview' }); }
+    if (p === '/start') return J({ counted: true, token: 'preview', runsLeft: 3, keys: [...keys] });
+    if (p === '/putdown') return J({ ok: true, token: 'preview' });
+    if (p === '/search') { await new Promise(z => setTimeout(z, 250)); const m = /^i:(\\w+):(\\w+)$/.exec(b.spot || ''), k = m && INSIDE[m[1]] && INSIDE[m[1]][m[2]]; const [it, lo, hi] = roll(LOOT[k ? k[0] : 'crate']); if (m && m[2] === 'card') keys.add(m[1]); const amt = it === 'none' ? 0 : lo + Math.floor(Math.random() * (hi - lo + 1)); return J({ item: amt ? it : null, amt, card: m && m[2] === 'card' ? 1 : 0, picked: 0, token: 'preview' }); }
     if (p === '/finish') return J({ counted: true, credited: {}, cached: {}, camp: {}, cache: {}, runsLeft: 3 });
     return J({ error: 'preview' }); };
 }
@@ -30,12 +31,13 @@ head='''<script>
 '''
 s=re.sub(r'^\s*<!doctype html>','',s,flags=re.I); i=s.index('<title>'); s='<!DOCTYPE html>\n'+s[:i]+head+s[i:]
 tail='''<style>.site-header,#pvHide{display:none}#pv{position:fixed;z-index:90;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:6px}#pv button{min-height:40px;padding:0 14px;border:1px solid #6a5a34;border-radius:6px;background:rgba(16,14,10,.88);color:#f0e4c4;font:600 13px/1 system-ui,sans-serif;cursor:pointer}#pv button[aria-pressed=true]{background:#e0b44a;color:#1a140a}#pv button:focus-visible{outline:2px solid #ffd86a;outline-offset:2px}@media(max-width:600px){#pv{bottom:auto;top:calc(118px + env(safe-area-inset-top,0px));left:8px;transform:none;flex-direction:column}#pv button{min-height:36px;padding:0 10px;font-size:12px}}.playui .hint{display:none!important}</style>
-<div id="pv"><button type="button" id="pvD">Day</button><button type="button" id="pvN">Night</button><button type="button" id="pvR">Start again</button></div>
+<div id="pv"><button type="button" id="pvD">Day</button><button type="button" id="pvN">Night</button><button type="button" id="pvF">Fill my pack</button><button type="button" id="pvR">Start again</button></div>
 <script>
 const pvGo = () => { const B = INDOOR.'''+B+''', hour = h => { HOUR_OVR = h; $('pvD').setAttribute('aria-pressed', h === 12); $('pvN').setAttribute('aria-pressed', h === 23); };
   const go = async () => { if (PLAY.on) stopPlay(); await new Promise(z => setTimeout(z, 120)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (!screenEl.classList.contains('full')) screenEl.classList.add('full');
     const me = people.find(q => q.d && q.d.name === 'Sam') || people.find(q => q.d && playable(q)); me.hidden = false; me.inside = false; if (me.mode === 'inside') me.mode = 'wander'; startPlay(me); if (!PLAY.on) return setTimeout(go, 500); SCAV.run = null; PLAY.e.x = B.spot[0]; PLAY.e.y = B.spot[1] + 2; for (let i = 0; i < 40 && !SCAV.run; i++) await new Promise(z => setTimeout(z, 100)); HS.run = null; PLAY.hp = PLAY.max; await hsEnter(); };
-  $('pvD').addEventListener('click', () => hour(12)); $('pvN').addEventListener('click', () => hour(23)); $('pvR').addEventListener('click', ev => { ev.currentTarget.blur(); go(); }); hour(12); setTimeout(go, 600);
+  $('pvD').addEventListener('click', () => hour(12)); $('pvN').addEventListener('click', () => hour(23)); $('pvF').addEventListener('click', ev => { ev.currentTarget.blur(); const run = SCAV.run, l = [['Scrap', 1], ['Food', 1], ['Water', 1], ['Scrap', 2], ['Food', 2], ['Water', 2]]; for (let i = 0; run && !armsFull(); i++) run.finds.push([...l[i % 6]]); scavHud(); });
+  $('pvR').addEventListener('click', ev => { ev.currentTarget.blur(); go(); }); hour(12); setTimeout(go, 600);
 };
 { const t = setInterval(() => { if (typeof INDOOR === 'undefined' || typeof PLAY === 'undefined' || typeof people === 'undefined' || !people.length || document.documentElement.classList.contains('booting')) return; clearInterval(t); pvGo(); }, 200); }
 </script>

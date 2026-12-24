@@ -62,7 +62,7 @@ Add the building to `INDOOR` and its floors to the **end** of `INDOOR_SLOTS` (ne
 - Update the notebook's Info entry for the building.
 
 ## 3. The server (`server/scavenge-worker.js`)
-Add the same ids to `INSIDE`: `id: ['kind']`, or `['kind', 1]` behind the locked door. Kinds are in `LOOT`; new ones start with `in_` so a page can't ask for them. The keycard spot must be called `card`. Keep the building's old odds overall: what the camp can bring home in a day doesn't change, and the good room is about one better roll. Bump `SERVER_V`.
+Add the same ids to `INSIDE`: `id: ['kind']`, or `['kind', 1]` behind the locked door. Kinds are in `LOOT`; new ones start with `in_` so a page can't ask for them. The keycard spot must be called `card`. A key found today works until the nightly on every trip, and a full pack can still search (you pick what stays behind); the engine does both. Keep the building's old odds overall: what the camp can bring home in a day doesn't change, and the good room is about one better roll. Bump `SERVER_V`.
 
 ## 4. Check it
 `build.py`, then look at every floor's picture. `preview.py`, then `test.js`, then look at `play-*.png`. Watch for:
