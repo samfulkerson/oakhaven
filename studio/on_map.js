@@ -20,7 +20,7 @@ window.ONMAP = (() => {
     if (q.draw) q.draw(R, EPI.t); cast(q.actors(EPI.t), EPI.t); } };
   const fishing = drawFish; const scav = drawCards;
   const late = iv => { for (const q of C0) if (on(q, EPI.t)) cast(q.actors(EPI.t), EPI.t);
-    for (const q of F0) if (on(q, EPI.t)) { const s = FISH_SPOTS.find(z => z.id === q.spot), t = EPI.t, e = { x: s.stand[0], y: s.stand[1] }; draw1({ name: q.who, x: e.x, y: e.y, face: s.flip ? 'w' : Math.abs(s.bob[0] - e.x) > Math.abs(s.bob[1] - e.y) ? 'e' : 'n' }, t); if (q.land && t > q.land) { if (q.after) q.after(t, s); continue; }
+    for (const q of F0) if (on(q, EPI.t)) { const s = FISH_SPOTS.find(z => z.id === q.spot), t = EPI.t, e = { x: s.stand[0], y: s.stand[1] }; draw1({ name: q.who, x: e.x, y: e.y, face: q.land && t > q.land + .5 ? 's' : s.flip ? 'w' : Math.abs(s.bob[0] - e.x) > Math.abs(s.bob[1] - e.y) ? 'e' : 'n' }, t); if (q.land && t > q.land) { if (q.after) q.after(t, s); continue; }
       const keep = { ...FISH }, pe = PLAY.e; Object.assign(FISH, { on: true, s, phase: t < q.hook ? 'wait' : 'reel', prog: q.land ? clamp((t - q.hook) / (q.land - q.hook), 0, 1) : .2, tension: .7, surge: Math.sin(t * 3) > 0 ? 1 : 0, nibble: t > q.hook - .8 ? 12 : 0 }); PLAY.e = e; fishing(iv); PLAY.e = pe; for (const k of Object.keys(FISH)) if (!(k in keep)) delete FISH[k]; Object.assign(FISH, keep); } };
   return { room: q => R0.push(q), cast: q => C0.push(q), light: q => L0.push(q), fish: q => F0.push(q), late, lights: () => EPI.on ? L0.filter(q => on(q, EPI.t)).map(q => typeof q.at === 'function' ? q.at(EPI.t) : q.at) : [] };
 })();

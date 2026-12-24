@@ -62,18 +62,35 @@ async def main():
               if (hit) { const poi = Object.values(POIS).find(p => p.box && inRect(hit[0], hit[1], p.box, 0)); bad.push(`walk at ${t}: ${[].concat(who).join(', ')} crosses ${poi ? poi.name : 'a building'} at ${hit}`); break; }
             }
           }
+          // the dead keep off the roofs too (Sam, Day 48): every leg of a 'mob' path and every spot they stop at. Only a last step through a door may touch a wall
+          const roof = (x, y) => { const yard = x >= FENCE.x0 - 2 && x <= FENCE.x1 + 2 && y >= FENCE.y0 - 2 && y <= FENCE.y1 + 2; return !yard && inSolid(x, y); };
+          for (const ev of (EPI.ep.events || []).filter(e => e[1] === 'mob')) for (const [, path] of ev[2]) {
+            const z = path[path.length - 1], door = z[4] && POIS[z[4]] ? z : null; let hit = null;
+            for (let i = 0; i < path.length && !hit; i++) { const [x0, y0] = path[Math.max(0, i - 1)], [x1, y1] = path[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
+              for (let k = 0; k <= n && !hit; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; if (roof(x, y) && !(door && Math.hypot(x - door[0], y - door[1]) < 9)) hit = [Math.round(x), Math.round(y)]; } }
+            if (hit) { const poi = Object.values(POIS).find(p => p.box && inRect(hit[0], hit[1], p.box, 0)); bad.push(`mob at ${ev[0]}: a zombie is on ${poi ? poi.name : 'a building'} at ${hit}`); }
+          }
           return bad; })()""")
         if walls:
             for w in walls: print('FAIL ', w, flush=True)
-            sys.exit('walk paths go over buildings: route them along the streets (buildings keep their walls in the Reels too)')
+            sys.exit('paths go over buildings: route them along the streets (buildings keep their walls in the Reels too, for the living and the dead)')
         hk = await pg.evaluate("oakEpisode.hook()")
         print('episode', a.episode, 'dur', dur, 'hook', hk, 'errors', errs, flush=True)
         if errs: sys.exit('page errors: fix index.html first')
         hframes, hn, t0 = int(round(a.hook * FPS)), 0, time.time()
         todo = list(STILLS)
+        roofs = {}
         for n in range(int(round(dur * FPS))):
             t = n / FPS
             main, hookimg = await pg.evaluate(f"(() => {{ window.__vt += {1000 / FPS}; return oakEpisode.frames2({t}, {a.hook if hk else 0}); }})()")
+            if n % 15 == 0:                      # and whatever they were told to do, nobody on screen may be standing on a roof
+                for name, x, y in await pg.evaluate("""(() => { const w = vw(), h = w * view.height / view.width, cx = camX + w / 2, cy = camY + h / 2, out = [];
+                    for (const z of [...zombies, ...people]) { if (z.hidden || z.dying || z.vanish || z.inside || z.emerge > 0 || z.goIn) continue;
+                      if (Math.abs(z.x - cx) > w / 2 + 6 || Math.abs(z.y - cy) > h / 2 + 12 || !inSolid(z.x, z.y)) continue;
+                      if (z.x >= FENCE.x0 - 2 && z.x <= FENCE.x1 + 2 && z.y >= FENCE.y0 - 2 && z.y <= FENCE.y1 + 2) continue;
+                      if (Object.values(POIS).some(p => p.door && Math.hypot(z.x - p.door[0], z.y - p.door[1]) < 9)) continue;
+                      out.push([z.d ? z.d.name : 'a zombie', Math.round(z.x), Math.round(z.y)]); } return out; })()"""):
+                    if (name, x // 8, y // 8) not in roofs: roofs[(name, x // 8, y // 8)] = 1; print(f'FAIL  roof at {t:.1f}s: {name} is on a building at {x},{y}', flush=True)
             if STILLS:
                 if todo and t + 1e-6 >= todo[0]:
                     open(os.path.join(a.outdir, f'still_{todo[0]:06.2f}.jpg'), 'wb').write(base64.b64decode(main.split(',')[1])); todo.pop(0)

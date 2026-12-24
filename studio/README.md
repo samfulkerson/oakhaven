@@ -280,6 +280,10 @@ Rules: start a caption on the word (`s(i)`), end it at the end of that thought (
 
 ---
 
+### Nobody on the roofs, and that includes the dead (Sam, Day 48)
+
+Day 48's horde shot sent 16 of its 30 zombies over the police station's roof. `render_reel.py` now checks every `mob` path and stopping place before it renders and stops with `FAIL mob at t: a zombie is on <building>`. While it renders it also checks everyone on screen, twice a second, and prints `FAIL roof at ...`: grep the log for `FAIL` before assembling. A crowd belongs on streets and open ground. West of the camp fence that means the street, x 341-357: the police station starts just past it.
+
 ### Scenes the recording can't stage: draw them ON the map (Sam, Day 48)
 
 A room, a fish on the line, a hand of cards, someone at a grave: these must look **exactly like the Oakhaven map**. Never paint a separate set with its own canvas, scale, props or lighting (Day 47's hospital and Day 48's gun shop, card table, grave and pier were done that way, and Sam doesn't want it again).
