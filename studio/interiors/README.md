@@ -47,6 +47,12 @@ Numbers are the top left corner. Pieces marked * stand in the room: people walk 
 
 A piece two buildings will want goes in the kit and on the sheet. A one-off stays in the building's file.
 
+### Run down and dirty
+You draw the building clean. `done()` then ages all of it by itself (`weather` in the kit): dirt worn into the floors and thick along the walls, cracks, broken tiles and boards, old puddles, damp, peeling paint with the flakes under it, mould and cobwebs in the corners, grime and rust on the furniture. It's different for every building, never blocks anything, and leaves signs and lit screens readable.
+- `wear: 1` on `BUILDING` is standard. `.5` is tired, `1.4` wrecked, `0` none. `wear: [1, 1.3]` sets each floor.
+- `tidy.push([x, y, w, h])` keeps a spot clean: a place somebody still looks after, like Elder's bench.
+- Don't draw general dirt by hand. Use `paper`, `grime` and `drag` only where they tell you what happened there.
+
 ### What makes it a game map
 - `site(id, 'Name', x, y, 'medicine')`: something to search. x, y is where you stand, right in front of it. The id is letters and numbers only. 5 to 11 a floor, spread out, best ones furthest from the way in. End with `1` if it's behind the locked door.
 - `doors.push(['dn', x, y, w, h])`: stairs and the way out (`out`, `up`, `dn`). Only for the check: the game's own list is `INDOOR`.
