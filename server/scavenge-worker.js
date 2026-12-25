@@ -176,7 +176,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 68;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 69;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -257,7 +257,7 @@ const worker = {
       if (path.startsWith('/cards/')) {                              // the card table in the yard: blackjack for chips
         const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'Sign in with your own link to sit down at the table.' }, 403);
         const op = path.slice(7); if (!['sit', 'look', 'leave', 'bet', 'hit', 'stand', 'double', 'cash', 'purse', 'buy'].includes(op)) return json({ error: 'not found' }, 404);
-        const r = await cardsAsk(env, op, { day: game.day, who, bet: +body.bet || 0, n: Math.round(+body.n) || 0, id: String(body.id || '') });
+        const r = await cardsAsk(env, op, { day: game.day, who, bet: +body.bet || 0, n: Math.round(+body.n) || 0, id: String(body.id || ''), x2: x2Days(game) });
         if (r.cast) { try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'cards', b: r.cast }) }); } catch (err) {} delete r.cast; }      // everybody at the table sees it at once
         return json(r);
       }
@@ -267,6 +267,13 @@ const worker = {
         if (path === '/drop') { const w = await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/where', { headers: { 'X-Where': encodeURIComponent(who) } })).json(); at = w.at; }   // where the live map has them
         const r = await dayAsk(env, path.slice(1), { day: game.day, tz: game.tz, who, at }); return json(r);
       }
+      if (path === '/gift') {                                       // a present under the tree (data.json gifts): opened once each, on its day
+        const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
+        const g = (game.gifts || []).find(x => x.day === game.day && x.part); if (!g) return json({ error: 'There\u2019s nothing under the tree today.' }, 400);
+        const r = await dayAsk(env, 'gift', { day: game.day, tz: game.tz, who, g }); if (!r.ok) return json(r);
+        if (r.got.tok) { let paid = null; for (let i = 0; i < 3 && !paid; i++) { try { paid = await cardsAsk(env, 'gift', { day: game.day, who, n: r.got.tok, x2: x2Days(game) }); } catch (err) {} } if (!paid) return json({ error: 'Couldn\u2019t reach the camp. Tap it once more.' }, 503); r.tok = paid.tok; }
+        return json(r);
+      }
       if (path === '/craft') return json(...await craftAct(body, env, key, game));
       if (path === '/start') {
         const who = String(body.survivor || '');
@@ -275,10 +282,10 @@ const worker = {
         if (lv == null) return json({ counted: false, why: 'nolink' });
         { const l = await verify(key, body.key); if (!l || l.k !== 'l' || l.n !== who || l.v !== +lv) return json({ counted: false, why: 'owned' }); }
         const t = await tally(env, game.day);
-        if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0, keys: await keysOf(env, game.day, who),      // out of counted runs: they can still explore, and it still counts toward today's challenges (x: nothing gets banked)
+        if ((t.per[who] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', runsLeft: 0, day: game.day, keys: await keysOf(env, game.day, who),      // out of counted runs: they can still explore, and it still counts toward today's challenges (x: nothing gets banked)
           token: await sign(key, { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], x: 1, id: crypto.randomUUID().slice(0, 8) }) });
         const keys = await keysOf(env, game.day, who), run = { w: who, d: game.day, t0: Date.now(), last: 0, s: [], f: [], id: crypto.randomUUID().slice(0, 8) };
-        return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0), full: false, keys });
+        return json({ counted: true, token: await sign(key, run), runsLeft: RUNS_PER_SURVIVOR - (t.per[who] || 0), full: false, keys, day: game.day });
       }
       const run = await verify(key, body.token);
       if (!run || Date.now() - run.t0 > RUN_TTL_MS) return json({ error: 'run expired' }, 400);
@@ -495,7 +502,7 @@ async function gameData(env) {
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
-    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, at: Date.now() };
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, gifts: d.gifts || [], at: Date.now() };
   return GAME;
 }
 // ---- carrying something out of your footlocker counts right away: a 'use' in today's list moves it on everything the server checks (and on
@@ -561,6 +568,7 @@ const SHOP = { straw: ['xh', 120], hardhat: ['xh', 120], santa: ['xh', 180], cow
   patch: ['xf', 120], clown: ['xf', 160], goggles: ['xf', 240], gasmask: ['xf', 650],
   gloves: ['xg', 150],
   hivis: ['xo', 200], flannel: ['xo', 220], raincoat: ['xo', 300], hawaii: ['xo', 380], stripes: ['xo', 420], fatigues: ['xo', 500], suit: ['xo', 700], hazmat: ['xo', 1000], goldsuit: ['xo', 2000] };
+const x2Days = game => (game.gifts || []).filter(g => g.tokens === 2).map(g => g.day);
 const cardsAsk = async (env, op, b) => (await env.ROOM.get(env.ROOM.idFromName('cards')).fetch('https://room/cards', { method: 'POST', headers: { 'X-Cards': op }, body: JSON.stringify(b) })).json();
 function newDeck() {                               // 52 cards ('AS', 'TD', '7H'...), shuffled with real randomness
   const d = []; for (const s of 'SHDC') for (const r of 'A23456789TJQK') d.push(r + s);
@@ -572,9 +580,10 @@ async function cardsOp(S, op, q) {
   const { day, who } = q, T = (await S.get('t:' + day)) || {}, rec = (await S.get('rec')) || null;
   const W = (await S.get('w:' + who)) || { tok: 0, own: [], day: 0 };      // their tokens and what they've bought, for good
   const spare = x => Math.max(0, x.chips - RULES.chips - (x.staked ? RULES.stake : 0)), room = x => Math.max(0, RULES.cap - (x.banked || 0));      // winnings only: never the free chips, never the stake
+  const x2 = q.x2 || (await S.get('x2')) || [], X = d => x2.includes(d) ? 2 : 1; if (q.x2 && q.x2.length) await S.put('x2', q.x2);      // a day when winnings cash in for double (data.json gifts with tokens: 2, like Christmas)
   let late = 0;
   if (W.day !== day) {                             // yesterday's winnings, if they walked off without cashing them in
-    const o = ((await S.get('t:' + W.day)) || {})[who]; if (o) { late = Math.min(spare(o), room(o)); W.tok += late; }
+    const o = ((await S.get('t:' + W.day)) || {})[who]; if (o) { late = Math.min(spare(o), room(o)) * X(W.day); W.tok += late; }
     W.day = day; await S.put('w:' + who, W);
   }
   const wallet = extra => ({ tok: W.tok, own: W.own, prices: SHOP, rules: RULES, ...(late ? { late } : {}), ...extra });
@@ -583,6 +592,7 @@ async function cardsOp(S, op, q) {
     W.refs = W.refs || []; if (W.refs.includes(q.ref)) return wallet({ paid: 0 }); if (W.jd !== day) { W.jd = day; W.jn = 0; } const n = Math.max(0, Math.floor(q.n)), got = /notes$/.test(q.ref) ? n : Math.min(n, JOB_CAP - W.jn);
     W.refs.push(q.ref); if (W.refs.length > 60) W.refs = [...W.refs.filter(x => /notes$/.test(x)), ...W.refs.filter(x => !/notes$/.test(x)).slice(-40)]; if (!/notes$/.test(q.ref)) W.jn += got; W.tok += got; await S.put('w:' + who, W); return wallet({ paid: got });
   }
+  if (op === 'gift') { if (W.gf !== day) { W.gf = day; W.tok += Math.max(0, Math.floor(q.n) || 0); await S.put('w:' + who, W); } return wallet(); }      // tokens out of a present: once a day at most
   if (op === 'purse') return wallet();
   if (op === 'buy') {
     const it = Object.hasOwn(SHOP, q.id) && SHOP[q.id]; if (!it) return wallet({ error: "That isn't in the box." });
@@ -636,7 +646,7 @@ async function cardsOp(S, op, q) {
   const busy = () => !!(me() && me().bet && B.ph !== 'done');
   const out = async (err, extra) => {                // save it all together, and say how things stand
     const w = { ['t:' + day]: T, tbl: B }; if (news) w.rec = news; await S.put(w); const s = me();
-    return { day, chips: p.chips, best: p.best, hands: p.hands, won: p.won, bj: p.bj, n: p.n, bets: RULES.bets, rules: RULES, stake: !!p.staked, board: board(), rec: news || rec, tok: W.tok, cash: busy() ? 0 : Math.min(spare(p), room(p)), left: room(p), seat: si,
+    return { day, chips: p.chips, best: p.best, hands: p.hands, won: p.won, bj: p.bj, n: p.n, bets: RULES.bets, rules: RULES, stake: !!p.staked, board: board(), rec: news || rec, tok: W.tok, cash: busy() ? 0 : Math.min(spare(p), room(p)), left: room(p), x: X(day), seat: si,
       table: pub(), can2: !!(s && B.ph === 'play' && B.turn === si && s.hand.length === 2 && p.chips >= s.bet), ...(s && s.staked && B.ph === 'done' ? { staked: 1 } : {}), ...(late ? { late } : {}), ...(err ? { error: err } : {}), ...(B.v !== was ? { cast: pub() } : {}), ...extra };
   };
   const take = () => { if (si >= 0) return true; const i = B.seats.indexOf(null); if (i < 0) return false; B.seats[i] = { who, seen: now, bet: 0, hand: [] }; si = i; bump(); return true; };
@@ -647,7 +657,7 @@ async function cardsOp(S, op, q) {
   if (op === 'cash') {
     if (busy()) return out('Finish this hand first.');
     const amt = Math.min(spare(p), room(p)); if (!amt) return out(room(p) ? `Win something first. The first ${RULES.chips} is only for playing.` : `That's all ${RULES.cap} for today.`);
-    p.chips -= amt; p.banked = (p.banked || 0) + amt; W.tok += amt; p.n++; await S.put('w:' + who, W); return out('', { got: amt });
+    p.chips -= amt; p.banked = (p.banked || 0) + amt; W.tok += amt * X(day); p.n++; await S.put('w:' + who, W); return out('', { got: amt * X(day) });
   }
   if (op === 'bet') {
     if (!RULES.bets.includes(q.bet)) return out('Pick one of the chips on the table.');
@@ -726,10 +736,15 @@ async function dailyOp(S, op, q) {
     if (!who) return null;
     const u = await get('u:' + who, {}), c = (await get('c:' + day, {}))[who] || { p: {}, done: [] };
     const on = u.last === day || u.last === day - 1, streak = on ? u.streak : 0;
-    return { streak, claimed: u.last === day, best: u.best || 0, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, last: c.last || null, full: c.done.length >= 3 ? c.part || true : null };
+    return { streak, claimed: u.last === day, best: u.best || 0, gift: u.gf && u.gf.day === day ? u.gf : null, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, last: c.last || null, full: c.done.length >= 3 ? c.part || true : null };
   };
   if (op === 'public') return { day, drop: pubDrop, feed: feed.slice(0, 20), badges, ch: challengesFor(day), login: LOGIN, news, me: await mine() };
   if (op === 'settle') { const c = await get('c:' + day, {}); return { day, rewards: await get('r:' + day, []), badges, firsts, full: Object.keys(c).filter(w => c[w].done.length >= 3), feed: feed.filter(f => f.day === day) }; }
+  if (op === 'gift') {                            // what's inside is picked the moment it's opened, and stays picked
+    const u = await get('u:' + who, {}), again = !!(u.gf && u.gf.day === day);
+    if (!again) { const own = (q.g.only || {})[who] || {}, it = own.gear ? { gear: own.gear } : { part: own.part || (q.g.part === 'rare' ? RARE_PARTS[Math.floor(Math.random() * RARE_PARTS.length)] : q.g.part) }; u.gf = { day, ...it, tok: q.g.give || 0, ...(own.note ? { note: own.note } : {}) }; await S.put('u:' + who, u); await pay([{ who, ...it, why: 'gift' }]); }      // "only" sets one aside for somebody in particular: a part, or a piece of gear
+    return { ok: true, got: u.gf, again, news, me: await mine() };
+  }
   if (op === 'checkin') {
     const u = await get('u:' + who, {});
     if (u.last === day) return { error: 'You already picked up today\u2019s.', me: await mine() };
@@ -885,7 +900,7 @@ async function lookSave(body, env, key, game) {
 async function wearSave(body, env, key, game) {
   const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'Sign in with your own link first.' }, 403];
   const slot = String(body.slot || ''), id = String(body.id || ''); if (!['xh', 'xf', 'xo', 'xg'].includes(slot)) return [{ error: 'not found' }, 404];
-  if (id) { const it = Object.hasOwn(SHOP, id) && SHOP[id]; if (!it || it[0] !== slot) return [{ error: 'not found' }, 404]; const w = await cardsAsk(env, 'purse', { day: game.day, who }); if (!w.own.includes(id)) return [{ error: "You haven't bought that one." }, 400]; }
+  if (id) { const it = Object.hasOwn(SHOP, id) && SHOP[id]; if (!it || it[0] !== slot) return [{ error: 'not found' }, 404]; const w = await cardsAsk(env, 'purse', { day: game.day, who, x2: x2Days(game) }); if (!w.own.includes(id)) return [{ error: "You haven't bought that one." }, 400]; }
   const looks = JSON.parse(await env.SCAV.get('looks') || '{}'), l = { ...(looks[who] || {}) };
   if (id) l[slot] = id; else l[slot] = ''; looks[who] = l;
   await env.SCAV.put('looks', JSON.stringify(looks)); return [{ ok: true, look: l }];
@@ -1089,7 +1104,7 @@ async function millAct(body, env, key, game) {    // POST /mill {do, survivor, k
   const base = { mode: millMode(game), day: game.day, who, now: Date.now(), done: (game.mill.cleared || []) }, op = String(body.do || '');
   if (op === 'get') return [await millAsk(env, 'get', base)];
   if (op === 'begin') return [await millAsk(env, 'begin', { ...base, id: String(body.id || '') })];
-  if (op === 'note') { const r = await millAsk(env, 'note', { ...base, i: Math.floor(+body.i) }); if (r.all) { try { const w = await cardsAsk(env, 'pay', { day: game.day, who, n: MILL_NOTE_PAY, ref: base.mode + ':notes' }); r.paid = w.paid; } catch (err) {} } return [r]; }
+  if (op === 'note') { const r = await millAsk(env, 'note', { ...base, i: Math.floor(+body.i) }); if (r.all) { try { const w = await cardsAsk(env, 'pay', { day: game.day, who, x2: x2Days(game), n: MILL_NOTE_PAY, ref: base.mode + ':notes' }); r.paid = w.paid; } catch (err) {} } return [r]; }
   if (op === 'hold') { const id = String(body.id || ''), r = await millAsk(env, 'hold', { ...base, id });
     if (r.done && base.mode === 'live') { try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'feed', l: [{ id: 'mc-' + id, at: Date.now(), day: game.day, who, s: `cleared ${MILL_NAME[id]} in Millbrook. It's open to everyone now`, b: 'CLEARED' }] }) }); } catch (err) {} }
     return [r]; }
@@ -1108,7 +1123,7 @@ async function millAct(body, env, key, game) {    // POST /mill {do, survivor, k
   if (J.fish && has('Food') < 1) return [{ error: 'You haven\u2019t got a fish on you.' }, 400];
   const r = await millAsk(env, 'job', { ...base, i: w }); if (!r.ok) return [r, 400];
   if (J.bring) take(...J.bring); if (J.fish) { take('Food', 1); run.fw = run.fw.slice(1); }
-  let paid = 0; for (let i = 0; i < 3 && !paid; i++) { try { paid = (await cardsAsk(env, 'pay', { day: game.day, who, n: J.pay, ref: `${game.day}:${w}` })).paid || 0; } catch (err) {} }
+  let paid = 0; for (let i = 0; i < 3 && !paid; i++) { try { paid = (await cardsAsk(env, 'pay', { day: game.day, who, x2: x2Days(game), n: J.pay, ref: `${game.day}:${w}` })).paid || 0; } catch (err) {} }
   return [{ ...r, paid, token: await sign(key, run), finds: run.f, parts: run.pt || [] }];
 }
 
