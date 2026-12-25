@@ -56,7 +56,11 @@ const LOOT = {
 const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pawn: ['cop'], market: ['mb_food'], cannery: ['mb_food', 1], hardware: ['mb_scrap'], lumber: ['mb_scrap'], boatshop: ['mb_scrap'], truckstop: ['shelf'], depot: ['bags'], motel: ['bags'], high: ['mb_med', 1], lodge: ['mb_food'], brewery: ['shelf'], lindas: ['bags'], cabin1: ['bags'], cabin2: ['mb_scrap'], roxy: ['shelf'] };
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
-const INSIDE = { hospital: { desk: ['bags'], vend: ['shelf'], crash: ['hosp'], er: ['hosp'], pharm1: ['hosp'], pharm2: ['hosp'], fridge: ['med'], lock: ['cop'], serve: ['shelf'], cool: ['shelf'], xray: ['in_scrap'],
+const INSIDE = {
+  mall: { elec1: ['in_scrap'], elec2: ['in_scrap'], stall1: ['shelf'], stall2: ['shelf'], freez: ['shelf'], cot1: ['bags'], cot2: ['bags'], xmas1: ['crate'], xmas2: ['crate'], lk1: ['in_riot', 1], lk2: ['in_lost', 1],
+    seats1: ['shelf'], seats2: ['shelf'], card: ['bags'], lockr: ['cop'], cloth1: ['bags'], cloth2: ['bags'], dress: ['bags'], vend: ['shelf'],
+    book: ['bags'], rx: ['med'], shoe: ['bags'], toys: ['in_scrap'], arc: ['in_scrap'], salon: ['med'], pet: ['shelf'], candy: ['shelf'],
+    bake: ['shelf'], tools: ['in_scrap'], music: ['bags'], camp: ['crate'], jewel: ['bags'], gym: ['in_cooler'], photo: ['bags'], office: ['bags'] }, hospital: { desk: ['bags'], vend: ['shelf'], crash: ['hosp'], er: ['hosp'], pharm1: ['hosp'], pharm2: ['hosp'], fridge: ['med'], lock: ['cop'], serve: ['shelf'], cool: ['shelf'], xray: ['in_scrap'],
   bed1: ['bags'], bed2: ['bags'], bed3: ['bags'], card: ['bags'], surg: ['hosp'], p201: ['bags'], p202: ['bags'], linen: ['in_scrap'], vault1: ['in_vault', 1], vault2: ['in_guard', 1],
   boil: ['in_scrap'], bench: ['in_scrap'], tools: ['in_scrap'], lab: ['hosp'], wash: ['bags'], store: ['shelf'] },
   police: { frontd: ['cop'], cool: ['in_cooler'], desk1: ['cop'], desk2: ['cop'], card: ['bags'], files: ['in_scrap'], cell1: ['bags'], cell3: ['bags'], disp: ['cop'], lk1: ['cop'], lk2: ['cop'],
@@ -154,7 +158,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 65;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 66;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1162,7 +1166,7 @@ export class Room {
       for (const n of to) for (const w of this.ctx.getWebSockets(n.slice(0, 40))) { try { w.send(out); } catch (err) {} }
       return;
     }
-    const num = v => Math.max(0, Math.min(4000, Math.round(+v * 10) / 10 || 0));
+    const num = v => Math.max(0, Math.min(5000, Math.round(+v * 10) / 10 || 0));
     a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
     a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0; a.q = Math.max(0, Math.min(3, Math.round(+m.q) || 0)); a.ho = m.ho ? 1 : 0;   // on a computer: better at running the shared zombies than a phone   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
