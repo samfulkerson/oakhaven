@@ -59,6 +59,14 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  fort: { t1: ['bags'], t2: ['bags'], t3: ['bags'], red: ['med'], mess: ['in_pantry'], water: ['in_cooler'], supply: ['in_stock'], wreck: ['in_scrap'], cot1: ['bags'], cot2: ['bags'], cot3: ['bags'], cot4: ['bags'], bleach: ['crate'], card: ['bags'],
+  nurse: ['med'], sheet: ['bags'], lock: ['in_lost'], lk1: ['in_armory', 1], lk2: ['in_armory', 1], lk3: ['in_guard', 1], heli: ['med'], flight: ['bags'], hum1: ['in_scrap'], hum2: ['in_guard'], gen: ['in_scrap'], fuel: ['crate'] },
+  ship: { c1: ['crate'], c2: ['crate'], c3: ['crate'], bosun: ['in_scrap'], raft: ['med'], paint: ['in_scrap'], lk1: ['in_armory', 1], lk2: ['in_stock', 1], seabag: ['bags'], sick: ['med'], fridge: ['in_cooler'],
+  dry: ['in_pantry'], vend: ['shelf'], chart: ['bags'], flags: ['crate'], flare: ['cop'], tools: ['in_scrap'], bench: ['in_scrap'], tank: ['in_scrap'], card: ['bags'], cr1: ['crate'], cr2: ['crate'], cr3: ['crate'], drum: ['in_cooler'] },
+  prison: { desk: ['bags'], bins: ['in_scrap'], cell2: ['bags'], cell5: ['bags'], cell8: ['bags'], cell10: ['bags'], vend: ['shelf'], booth: ['crate'], weights: ['in_scrap'], line: ['bags'], glock: ['cop'],
+  serve: ['shelf'], pantry: ['in_cooler'], stores: ['shelf'], card: ['bags'], box: ['bags'], lk1: ['in_armory', 1], lk2: ['in_riot', 1] },
+  firestation: { gear1: ['bags'], gear2: ['bags'], comp: ['med'], pump: ['in_scrap'], bench: ['in_scrap'], air: ['in_scrap'], watch: ['bags'], lk1: ['in_vault', 1], lk2: ['in_lost', 1],
+  bunk1: ['bags'], bunk2: ['bags'], bunk3: ['bags'], fridge: ['shelf'], pantry: ['shelf'], card: ['bags'], files: ['crate'], rx: ['med'] },
   pharmacy: {'card': ['bags'], 'vend': ['shelf'], 'lk1': ['in_vault', 1], 'lk2': ['in_vault', 1], 'aisle1': ['shelf'], 'aisle2': ['shelf'], 'rx1': ['med'], 'rx2': ['hosp']},
   diner: {'card': ['bags'], 'pantry': ['shelf'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1], 'bar': ['shelf'], 'booth1': ['bags'], 'booth2': ['bags'], 'cool': ['in_cooler']},
   gas: {'card': ['bags'], 'rest': ['med'], 'lk1': ['in_lost', 1], 'lk2': ['in_stock', 1], 'snack1': ['shelf'], 'snack2': ['shelf'], 'cooler': ['in_cooler'], 'cooler2': ['in_cooler'], 'till': ['crate']},
@@ -78,6 +86,7 @@ const INSIDE = {
   card: ['bags'], seat1: ['bags'], seat2: ['bags'], duty1: ['shelf'], duty2: ['shelf'], crew: ['bags'], cart: ['in_cooler'] } };
 // a key found today opens that building's locked door for that person until the nightly, on any trip
 const keysOf = async (env, day, who) => { try { return JSON.parse(await env.SCAV.get(`keys:${day}:${who}`)) || []; } catch (e) { return []; } };
+const SHUT = ['prison', 'ship', 'fort'];      // inside these, nothing can be searched until the story opens them (game.open, the same rule as the page's SEARCHED_PLACES)
 const PICK_INSIDE = 5;                // a cabinet is a lot smaller than a building: picked clean sooner
 const placeOf = spot => spot.replace(/^p:/, '').replace(/^i:([a-z]+):.*/, '$1');      // the building a spot is in, for challenges, notes, parts and infestations
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
@@ -167,7 +176,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 67;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 68;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -289,7 +298,7 @@ const worker = {
           return json({ game: g, token: await sign(key, run) });
         }
         const spot = String(body.spot || '').slice(0, 40), mill = /^m:/.test(spot) ? MILL[spot.slice(2)] : null, inq = /^i:([a-z]+):([a-z0-9]+)$/.exec(spot), inside = inq && Object.hasOwn(INSIDE, inq[1]) && Object.hasOwn(INSIDE[inq[1]], inq[2]) ? INSIDE[inq[1]][inq[2]] : null, kind = mill ? mill[0] : inside ? inside[0] : LOOT[body.kind] && !/^(mb|in)_/.test(body.kind) ? body.kind : 'crate';
-        if (/^i:/.test(spot) && !inside) return json({ error: 'bad spot' }, 400); if (inside && inside[1] && !(run.kc || []).includes(inq[1]) && (await keysOf(env, game.day, run.w)).includes(inq[1])) (run.kc = run.kc || []).push(inq[1]); if (inside && inside[1] && !(run.kc || []).includes(inq[1])) return json({ error: 'locked' }, 400);
+        if (/^i:/.test(spot) && !inside) return json({ error: 'bad spot' }, 400); if (inside && SHUT.includes(inq[1]) && !(game.open || []).includes(inq[1])) return json({ error: 'closed' }, 400); if (inside && inside[1] && !(run.kc || []).includes(inq[1]) && (await keysOf(env, game.day, run.w)).includes(inq[1])) (run.kc = run.kc || []).push(inq[1]); if (inside && inside[1] && !(run.kc || []).includes(inq[1])) return json({ error: 'locked' }, 400);
         if (/^m:/.test(spot)) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!mill || !M || !(M.open || tester) || (mill[1] && !(await millCleared(env, game)).includes(spot.slice(2)))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
@@ -485,7 +494,7 @@ async function gameData(env) {
     arms[s.name] = (s.gear || []).filter(g => g.kind === 'weapon').map(g => ({ name: g.name, icon: g.icon, mods: g.mods || [] }));
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
-  GAME = { day: d.day, tz: d.timezone, names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
+  GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, at: Date.now() };
   return GAME;
 }
@@ -1175,7 +1184,7 @@ export class Room {
       for (const n of to) for (const w of this.ctx.getWebSockets(n.slice(0, 40))) { try { w.send(out); } catch (err) {} }
       return;
     }
-    const num = v => Math.max(0, Math.min(5000, Math.round(+v * 10) / 10 || 0));
+    const num = v => Math.max(0, Math.min(8000, Math.round(+v * 10) / 10 || 0));      // 8000: floors inside buildings are sent as x from 3000 up, 1000 to every ten floors
     a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
     a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0; a.q = Math.max(0, Math.min(3, Math.round(+m.q) || 0)); a.ho = m.ho ? 1 : 0;   // on a computer: better at running the shared zombies than a phone   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
