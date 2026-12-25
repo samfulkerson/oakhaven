@@ -34,6 +34,7 @@ tail='''<style>.site-header,#pvHide{display:none}#pv{position:fixed;z-index:90;l
 <div id="pv"><button type="button" id="pvD">Day</button><button type="button" id="pvN">Night</button><button type="button" id="pvF">Fill my pack</button><button type="button" id="pvR">Start again</button></div>
 <script>
 const pvGo = () => { const B = INDOOR.'''+B+''', hour = h => { HOUR_OVR = h; $('pvD').setAttribute('aria-pressed', h === 12); $('pvN').setAttribute('aria-pressed', h === 23); };
+  SEARCHED_PLACES.add("'''+B+'''");
   const go = async () => { if (PLAY.on) stopPlay(); await new Promise(z => setTimeout(z, 120)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (!screenEl.classList.contains('full')) screenEl.classList.add('full');
     const me = people.find(q => q.d && q.d.name === 'Sam') || people.find(q => q.d && playable(q)); me.hidden = false; me.inside = false; if (me.mode === 'inside') me.mode = 'wander'; startPlay(me); if (!PLAY.on) return setTimeout(go, 500); SCAV.run = null; PLAY.e.x = B.spot[0]; PLAY.e.y = B.spot[1] + 2; for (let i = 0; i < 40 && !SCAV.run; i++) await new Promise(z => setTimeout(z, 100)); HS.run = null; PLAY.hp = PLAY.max; await hsEnter(); };
   $('pvD').addEventListener('click', () => hour(12)); $('pvN').addEventListener('click', () => hour(23)); $('pvF').addEventListener('click', ev => { ev.currentTarget.blur(); const run = SCAV.run, l = [['Scrap', 1], ['Food', 1], ['Water', 1], ['Scrap', 2], ['Food', 2], ['Water', 2]]; for (let i = 0; run && !armsFull(); i++) run.finds.push([...l[i % 6]]); scavHud(); });
