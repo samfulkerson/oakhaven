@@ -46,6 +46,8 @@ const LOOT = {
   in_armory: [['none', 0, 0, 4], ['Ammo', 4, 8, 80], ['Scrap', 1, 2, 16]],
   in_riot: [['none', 0, 0, 4], ['Ammo', 3, 6, 66], ['Scrap', 1, 2, 30]],
   in_lost: [['none', 0, 0, 4], ['Food', 1, 3, 32], ['Water', 1, 3, 26], ['Medicine', 1, 2, 24], ['Scrap', 2, 3, 14]],
+  in_pantry: [['none', 0, 0, 4], ['Food', 2, 3, 76], ['Water', 1, 2, 20]],
+  in_stock: [['none', 0, 0, 4], ['Scrap', 2, 4, 80], ['Water', 1, 2, 16]],
   in_cooler: [['none', 0, 0, 10], ['Water', 1, 3, 90]],
   in_evidence: [['none', 0, 0, 25], ['Food', 1, 2, 30], ['Scrap', 1, 2, 25], ['Ammo', 1, 3, 10], ['Medicine', 1, 1, 10]],
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
@@ -57,6 +59,13 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  pharmacy: {'card': ['bags'], 'vend': ['shelf'], 'lk1': ['in_vault', 1], 'lk2': ['in_vault', 1], 'aisle1': ['shelf'], 'aisle2': ['shelf'], 'rx1': ['med'], 'rx2': ['hosp']},
+  diner: {'card': ['bags'], 'pantry': ['shelf'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1], 'bar': ['shelf'], 'booth1': ['bags'], 'booth2': ['bags'], 'cool': ['in_cooler']},
+  gas: {'card': ['bags'], 'rest': ['med'], 'lk1': ['in_lost', 1], 'lk2': ['in_stock', 1], 'snack1': ['shelf'], 'snack2': ['shelf'], 'cooler': ['in_cooler'], 'cooler2': ['in_cooler'], 'till': ['crate']},
+  market: {'card': ['bags'], 'pallet': ['shelf'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1], 'aisle1': ['shelf'], 'aisle2': ['shelf'], 'aisle3': ['shelf'], 'aisle4': ['shelf'], 'reg': ['bags'], 'drinks': ['in_cooler']},
+  hardware: {'card': ['crate'], 'bench': ['in_scrap'], 'lk1': ['in_stock', 1], 'lk2': ['in_stock', 1], 'nails': ['in_scrap'], 'paint': ['in_scrap'], 'tools': ['in_scrap'], 'lumber': ['crate'], 'till': ['crate']},
+  gunshop: {'card': ['bags'], 'pawn1': ['bags'], 'pawn2': ['bags'], 'lk1': ['in_armory', 1], 'lk2': ['in_riot', 1], 'case1': ['cop'], 'case2': ['cop'], 'ammo': ['cop'], 'jewel': ['bags'], 'stuff': ['crate'], 'till': ['crate']},
+  surplus: {'card': ['bags'], 'bench': ['bags'], 'lk1': ['in_riot', 1], 'lk2': ['in_lost', 1], 'canteen': ['in_cooler'], 'mre': ['shelf'], 'coats': ['bags'], 'coats2': ['bags'], 'foot': ['cop'], 'till': ['crate']},
   mall: { elec1: ['in_scrap'], elec2: ['in_scrap'], stall1: ['shelf'], stall2: ['shelf'], freez: ['shelf'], cot1: ['bags'], cot2: ['bags'], xmas1: ['crate'], xmas2: ['crate'], lk1: ['in_riot', 1], lk2: ['in_lost', 1],
     seats1: ['shelf'], seats2: ['shelf'], card: ['bags'], lockr: ['cop'], cloth1: ['bags'], cloth2: ['bags'], dress: ['bags'], vend: ['shelf'],
     book: ['bags'], rx: ['med'], shoe: ['bags'], toys: ['in_scrap'], arc: ['in_scrap'], salon: ['med'], pet: ['shelf'], candy: ['shelf'],
@@ -158,7 +167,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 66;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 67;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
