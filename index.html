@@ -1096,6 +1096,9 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 48 · You can go into the stores</h4>
+                    <ul><li><b>Go in.</b> Walk up to the doors on a run and tap <b>ENTER</b>: the pharmacy, Rosie’s, the gas station, Fresh Market, the hardware store, Gun & Pawn and the army surplus store.</li>
+                    <li><b>Each has a locked back room.</b> The key is somewhere in the same building.</li></ul>
                     <h4>Day 48 · You can go into the mall</h4>
                     <ul><li><b>Go in.</b> Walk up to the doors on a run and tap <b>ENTER</b>. Downstairs: a bakery, hardware, music, camping, electronics, the food court, books, the pharmacy, shoes, toys, the Christmas shop and sporting goods. Upstairs: a jeweller, a gym, photos, an office, the cinema, security, the arcade, the salon, pets, candy, clothing and furniture.</li>
                     <li><b>Sporting goods is shuttered.</b> The key is on the security desk upstairs.</li></ul>
@@ -8569,7 +8572,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 88, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 89, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9301,8 +9304,57 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1'];               // add new floors at the end, never reorder (at most 20)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0'];               // add new floors at the end, never reorder (at most 20)
 const INDOOR = {
+  pharmacy: {
+    name: 'Pharmacy', where: 'in the pharmacy', door: [409, 392], out: [409, 399], spot: [409, 397], floors: ['sp0'], start: ['sp0', 224, 292, 'n'],
+    doors: [['sp0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sp0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
+    dead: { sp0: 12 }, from: { sp0: [224, 292] }, wear: ['', '', ''], dark: { sp0: [.45, .3, 16] },
+    lock: { map: 'sp0', bar: [358, 133, 34, 25], at: [352, 158, 46, 18], led: [0, 0, 0, 0], item: 'Stockroom key', opens: 'The lock turns.', name: 'Back stockroom', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is in the pharmacy counter office.',
+      have: 'You’ve got the key. The back stockroom is yours.', hook: 'A key on a paper tag.', got: 'The stockroom key. Now for the locked door.' },
+    mark: {}, hello: 'Pharmacy. Search what’s marked, and keep it short: every search makes noise.', fun: {'card': 'bags', 'vend': 'shelf', 'lk1': 'crate', 'lk2': 'crate', 'aisle1': 'shelf', 'aisle2': 'shelf', 'rx1': 'shelf', 'rx2': 'shelf'}, any: 'bags' },
+  diner: {
+    name: 'Rosie’s Diner', where: 'in Rosie’s', door: [554, 380], out: [554, 387], spot: [554, 385], floors: ['sd0'], start: ['sd0', 224, 292, 'n'],
+    doors: [['sd0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sd0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
+    dead: { sd0: 12 }, from: { sd0: [224, 292] }, wear: ['', '', ''], dark: { sd0: [.45, .3, 16] },
+    lock: { map: 'sd0', bar: [358, 133, 34, 25], at: [352, 158, 46, 18], led: [0, 0, 0, 0], item: 'Freezer key', opens: 'The lock turns.', name: 'Walk-in freezer', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is in the office.',
+      have: 'You’ve got the key. The walk-in freezer is yours.', hook: 'A key on a paper tag.', got: 'The freezer key. Now for the locked door.' },
+    mark: {}, hello: 'Rosie’s Diner. Search what’s marked, and keep it short: every search makes noise.', fun: {'card': 'bags', 'pantry': 'shelf', 'lk1': 'shelf', 'lk2': 'shelf', 'bar': 'shelf', 'booth1': 'bags', 'booth2': 'bags', 'cool': 'shelf'}, any: 'bags' },
+  gas: {
+    name: 'Gas station', where: 'in the gas station', door: [584, 484], out: [584, 491], spot: [584, 489], floors: ['sg0'], start: ['sg0', 224, 292, 'n'],
+    doors: [['sg0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sg0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
+    dead: { sg0: 12 }, from: { sg0: [224, 292] }, wear: ['', '', ''], dark: { sg0: [.45, .3, 16] },
+    lock: { map: 'sg0', bar: [358, 133, 34, 25], at: [352, 158, 46, 18], led: [0, 0, 0, 0], item: 'Supply key', opens: 'The lock turns.', name: 'Supply cage', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is in the office.',
+      have: 'You’ve got the key. The supply cage is yours.', hook: 'A key on a paper tag.', got: 'The supply key. Now for the locked door.' },
+    mark: {}, hello: 'Gas station. Search what’s marked, and keep it short: every search makes noise.', fun: {'card': 'bags', 'rest': 'shelf', 'lk1': 'crate', 'lk2': 'crate', 'snack1': 'shelf', 'snack2': 'shelf', 'cooler': 'shelf', 'cooler2': 'shelf', 'till': 'crate'}, any: 'bags' },
+  market: {
+    name: 'Fresh Market', where: 'in Fresh Market', door: [554, 600], out: [554, 607], spot: [554, 605], floors: ['sm0'], start: ['sm0', 224, 292, 'n'],
+    doors: [['sm0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sm0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
+    dead: { sm0: 12 }, from: { sm0: [224, 292] }, wear: ['', '', ''], dark: { sm0: [.45, .3, 16] },
+    lock: { map: 'sm0', bar: [358, 133, 34, 25], at: [352, 158, 46, 18], led: [0, 0, 0, 0], item: 'Cold room key', opens: 'The lock turns.', name: 'Cold room', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is in the office.',
+      have: 'You’ve got the key. The cold room is yours.', hook: 'A key on a paper tag.', got: 'The cold room key. Now for the locked door.' },
+    mark: {}, hello: 'Fresh Market. Search what’s marked, and keep it short: every search makes noise.', fun: {'card': 'bags', 'pallet': 'crate', 'lk1': 'shelf', 'lk2': 'shelf', 'aisle1': 'shelf', 'aisle2': 'shelf', 'aisle3': 'shelf', 'aisle4': 'shelf', 'reg': 'bags', 'drinks': 'shelf'}, any: 'bags' },
+  hardware: {
+    name: 'Hardware store', where: 'in the hardware store', door: [264, 600], out: [264, 607], spot: [264, 605], floors: ['sh0'], start: ['sh0', 224, 292, 'n'],
+    doors: [['sh0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sh0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
+    dead: { sh0: 12 }, from: { sh0: [224, 292] }, wear: ['', '', ''], dark: { sh0: [.45, .3, 16] },
+    lock: { map: 'sh0', bar: [358, 133, 34, 25], at: [352, 158, 46, 18], led: [0, 0, 0, 0], item: 'Back door key', opens: 'The lock turns.', name: 'Stockroom', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is in the office.',
+      have: 'You’ve got the key. The stockroom is yours.', hook: 'A key on a paper tag.', got: 'The back door key. Now for the locked door.' },
+    mark: {}, hello: 'Hardware store. Search what’s marked, and keep it short: every search makes noise.', fun: {'card': 'crate', 'bench': 'crate', 'lk1': 'crate', 'lk2': 'crate', 'nails': 'crate', 'paint': 'crate', 'tools': 'crate', 'lumber': 'crate', 'till': 'crate'}, any: 'bags' },
+  gunshop: {
+    name: 'Gun & Pawn', where: 'in Gun & Pawn', door: [685, 392], out: [685, 399], spot: [685, 397], floors: ['sk0'], start: ['sk0', 224, 292, 'n'],
+    doors: [['sk0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sk0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
+    dead: { sk0: 12 }, from: { sk0: [224, 292] }, wear: ['', '', ''], dark: { sk0: [.45, .3, 16] },
+    lock: { map: 'sk0', bar: [358, 133, 34, 25], at: [352, 158, 46, 18], led: [0, 0, 0, 0], item: 'Gun room key', opens: 'The lock turns.', name: 'Gun room', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is in the office.',
+      have: 'You’ve got the key. The gun room is yours.', hook: 'A key on a paper tag.', got: 'The gun room key. Now for the locked door.' },
+    mark: {}, hello: 'Gun & Pawn. Search what’s marked, and keep it short: every search makes noise.', fun: {'card': 'crate', 'pawn1': 'bags', 'pawn2': 'bags', 'lk1': 'crate', 'lk2': 'crate', 'case1': 'crate', 'case2': 'crate', 'ammo': 'crate', 'jewel': 'bags', 'stuff': 'crate', 'till': 'crate'}, any: 'bags' },
+  surplus: {
+    name: 'Army surplus store', where: 'in the army surplus store', door: [1246, 360], out: [1246, 367], spot: [1246, 365], floors: ['su0'], start: ['su0', 224, 292, 'n'],
+    doors: [['su0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { su0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
+    dead: { su0: 12 }, from: { su0: [224, 292] }, wear: ['', '', ''], dark: { su0: [.45, .3, 16] },
+    lock: { map: 'su0', bar: [358, 133, 34, 25], at: [352, 158, 46, 18], led: [0, 0, 0, 0], item: 'Surplus key', opens: 'The lock turns.', name: 'Stockroom', shut: 'Locked. Somebody has the key.', no: 'Locked. The key is in the office.',
+      have: 'You’ve got the key. The stockroom is yours.', hook: 'A key on a paper tag.', got: 'The surplus key. Now for the locked door.' },
+    mark: {}, hello: 'Army surplus store. Search what’s marked, and keep it short: every search makes noise.', fun: {'card': 'bags', 'bench': 'bags', 'lk1': 'crate', 'lk2': 'crate', 'canteen': 'shelf', 'mre': 'shelf', 'coats': 'bags', 'coats2': 'bags', 'foot': 'crate', 'till': 'crate'}, any: 'bags' },
   mall: {
     name: 'Oakhaven Mall', where: 'in the mall', door: [624, 1126], out: [624, 1133], spot: [624, 1131], floors: ['m0', 'm1'], start: ['m0', 480, 292, 'n'],
     doors: [['m0', 464, 304, 32, 12, 'out', 480, 292, 's'], ['m0', 462, 44, 36, 12, 'm1', 500, 74, 's'], ['m1', 482, 44, 36, 12, 'm0', 480, 74, 's']],
@@ -9509,7 +9561,7 @@ function hsHear(x, y) {
   if (performance.now() > SND.groanAt) { let z = null, bd = 120; for (const q of MB.dead) { if (q.dying) continue; const w = Math.hypot(q.x - x, q.y - y); if (w < bd) { bd = w; z = q; } } if (z) { SND.groanAt = performance.now() + 1400 + Math.random() * 2600; sfx('groan', z.x, z.y, { big: z.brute || z.ztype === 'bloater', reach: 160 }); } }
 }
 { const [c, g] = mk(32, 32), R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; R(6, 9, 20, 15, '#1a2026'); R(7, 10, 18, 13, '#e8eef0'); R(7, 10, 18, 4, '#2f6a62'); R(9, 15, 5, 6, '#8ab0c0'); R(10, 16, 3, 2, '#5a4a3a'); R(16, 16, 7, 1, '#8a969c'); R(16, 18, 5, 1, '#8a969c'); R(16, 21, 7, 1, '#1a2026'); R(14, 6, 4, 4, '#8a969c'); R(15, 2, 2, 5, '#c83a2a'); setTimeout(() => { LOOT_ART.Keycard = c.toDataURL(); }, 0); }
-{ const [c, g] = mk(32, 32), R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; R(4, 10, 12, 12, '#1a2026'); R(5, 11, 10, 10, '#d9b02a'); R(8, 14, 4, 4, '#1a2026'); R(15, 14, 14, 4, '#1a2026'); R(15, 15, 13, 2, '#d9b02a'); R(22, 17, 3, 5, '#d9b02a'); R(26, 17, 2, 4, '#d9b02a'); setTimeout(() => { LOOT_ART['Cage key'] = LOOT_ART['Baggage key'] = LOOT_ART['Shutter key'] = c.toDataURL(); }, 0); }
+{ const [c, g] = mk(32, 32), R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; R(4, 10, 12, 12, '#1a2026'); R(5, 11, 10, 10, '#d9b02a'); R(8, 14, 4, 4, '#1a2026'); R(15, 14, 14, 4, '#1a2026'); R(15, 15, 13, 2, '#d9b02a'); R(22, 17, 3, 5, '#d9b02a'); R(26, 17, 2, 4, '#d9b02a'); setTimeout(() => { LOOT_ART['Cage key'] = LOOT_ART['Baggage key'] = LOOT_ART['Shutter key'] = LOOT_ART['Supply key'] = LOOT_ART['Stockroom key'] = LOOT_ART['Freezer key'] = LOOT_ART['Cold room key'] = LOOT_ART['Back door key'] = LOOT_ART['Gun room key'] = LOOT_ART['Surplus key'] = c.toDataURL(); }, 0); }
 // ---- the ride
 function mbBoard(home) {
   if (MB.ride || !PLAY.on || PLAY.down || PLAY.bleed) return; if (!home && !mbReady()) return;
