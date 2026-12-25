@@ -28,9 +28,20 @@ globalThis.BUILDING = {
 
 ### Size and layout
 - A person is about 15 px wide and 30 tall in here (drawn at 1.5). A 448 x 320 floor is about nine screens on a phone. Corridors 40 px tall, doorways 28 to 34 wide, free floor between furniture at least 14.
-- Order: floors (`tile`, `wood`) → lines and rugs → `shell()` → back walls (`face(X, 6, w, 22, …)`) → inside walls (`hwall`, `gapV`, `vwall`) → furniture → signs, paper, grime.
+- Order: floors (`floor`, or the plain `tile` and `wood`) → lines and rugs → `shell()` → back walls (`face(X, 6, w, 22, …)`) → inside walls (`hwall`, `gapV`, `vwall`) → furniture → signs, paper, grime.
 - `hwall(y, [[x, w], …], paint, panel)` draws a wall 26 px tall in pieces; every gap between pieces needs a `gapV(x, w, y, tileA, tileB)`. `vwall(x, y, h)` is 6 wide.
 - Every room needs its own floor colour or wall colour, one thing you'd recognise it by from across the map, a `sgn` or a clear prop, and something small that says who was there.
+
+### Floors and walls to choose from
+In `surfaces.js`, on two sheets to look at: `build.py _floors --look` and `build.py _walls --look` (`s0.png` as new, `s1.png` a year on). Any design goes with any colour set.
+- Floor: `floor('hex', 'mint', x, y, w, h)`. In a doorway: `gapV(x, w, y, 'hex', 'mint')`.
+- Wall: `wall('subway', 'white', 'tile', 'denim')` goes where the paint goes, in `hwall(y, segs, wall(…))` and `face(x, 6, w, 22, wall(…))`. The last two are the part under the rail; leave them out for a plain skirting board.
+- Floors. Tile: check bigcheck square slab offset diamond octagon hex penny mosaic star marble lino. Wood: planks parquet herringbone basket. Hard: terrazzo concrete asphalt flagstone cobble plate grate. Soft: carpet carpettile stripe plaid damask confetti turf rubber dirt.
+- Walls. Paper and paint: paint stripe pinstripe damask floral dots plaid diamond plaster. Tile: subway tile mosaic glassblock. Masonry: brick block stone concrete. Wood: panel shiplap log. Other: corrugated metal padded.
+- Under the rail: boards wainscot beadboard tile brick stone steel band hazard skirting.
+- Colour sets: bone sand oak walnut ash cherry grey slate charcoal white steel ink rust wine rose coral mustard olive moss mint jade teal sky denim plum lilac. Two-colour: domino diner racing seaside harvest arcade cinema hotel nursery toxic.
+- They age by what they're made of: tiles break, boards go missing, carpet wears bald, paper peels, metal rusts, brick gets damp.
+- A new design is one line in `FLOORS`, `WALLS` or `COLOURS`; it shows up on the sheets by itself.
 
 ### The kit
 Numbers are the top left corner. Pieces marked * stand in the room: people walk behind them and can't walk through their feet.

@@ -14,7 +14,7 @@ site = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--site=')), R
 if not args: sys.exit(__doc__)
 bid = args[0]; TMP = f'/tmp/interiors/{bid}'; os.makedirs(TMP, exist_ok=True)
 src = open(f'{HERE}/buildings/{bid}.js').read(); assert src.count('/*KIT*/') == 1, 'draw(fl) must start with /*KIT*/'
-open(TMP + '/src.js', 'w').write(src.replace('/*KIT*/', open(HERE + '/kit.js').read()))
+open(TMP + '/src.js', 'w').write(src.replace('/*KIT*/', open(HERE + '/kit.js').read() + open(HERE + '/surfaces.js').read()))
 s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=site, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
@@ -24,7 +24,8 @@ finally: srv.terminate()
 B = json.load(open(TMP + '/building.json')); out = {}; bad = 0
 def fail(m):
     global bad
-    bad += 1; print('  FAIL', m)
+    bad += 1
+    if bid[0] != '_': print('  FAIL', m)
 seen_ids = set()
 for f in B['floors']:
     J = json.load(open(f'{TMP}/{f}.json')); q = {k: J[k] for k in ('W', 'H', 'pos', 'objs', 'lights', 'glow', 'smoke', 'places', 'sites', 'walls', 'grid')}; q['say'] = B['say'].get(f, {}); q['folk'] = []; out[f] = q
@@ -54,8 +55,8 @@ for f in B['floors']:
     names = {p[0] for p in J['places']}
     if names != set(q2 for q2 in B['say'].get(f, {})): fail(f"places and say don't match: {sorted(names ^ set(B['say'].get(f, {})))}")
 print('pictures:', TMP); 
-if bad: sys.exit(f'{bad} to fix')
-if not look:
+if bad and bid[0] != '_': sys.exit(f'{bad} to fix')      # the _ ones are sheets to look at, not places
+if not look and bid[0] != '_':
     O = ROOT + '/inside'; os.makedirs(O, exist_ok=True)
     for f in B['floors']:
         Image.open(f'{TMP}/{f}_base.png').convert('RGB').save(f'{O}/{f}.webp', lossless=True, quality=100, method=6); Image.open(f'{TMP}/{f}_atlas.png').convert('RGBA').save(f'{O}/{f}_a.webp', lossless=True, quality=100, method=6)
