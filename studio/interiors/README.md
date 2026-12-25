@@ -64,6 +64,7 @@ Add the building to `INDOOR` and its floors to the **end** of `INDOOR_SLOTS` (ne
 - `spot` is where the old quick search stood (the door's y + 5), `out` a couple of px below it.
 - A door lands clear of every other door: 20 px or so below the stairs.
 - `dead`: 10 to 12 on the way-in floor, up to 19 deeper. `wear` uses the outfits in `ZOUT`.
+- `rats`: how many run across the floor now and then. 1 if you leave it out, 0 for none.
 - `dark`: `[by day, extra at night, reach of your light]`. Has it got power? .4. No power .75 or more, cellars .9.
 - Update the notebook's Info entry for the building.
 
