@@ -1300,6 +1300,27 @@ def crafts_settle(data, notes, day):
         data["craft_log"] = (data.get("craft_log") or [])[-200:] + [{"day": day, "who": who["name"], "weapon": w["name"], "mod": o["mod"]}]
     if built:
         notes.append(f"The workbench: {SMITH}, the camp's Weaponsmith, built " + "; ".join(built) + ". Shout him out in the Reel.")
+RARE_PARTS = ["Springs", "Oil filter", "Small fuel canister"]
+def gift_give(data, who, w, notes):
+    """What was in the box: a part (always in the pouch, even a full one) or a piece of gear."""
+    if w.get("gear"):
+        went = gear_in(data, who, dict(w["gear"]), notes)
+        notes.append(f"Present: {who['name']} got a {w['gear']['name'].lower()}. " + ("They carry it now." if went == "carried" else f"It went to their {went}.")); return w["gear"]["name"]
+    who.setdefault("parts", {}); who["parts"][w["part"]] = who["parts"].get(w["part"], 0) + 1; return w["part"]
+def gifts_settle(data, notes, day, rng):
+    """Presents (data.json "gifts"): opened on the Today sheet on their day (daily_settle puts those parts in the pouches). Anyone who never
+    got to theirs still gets the part tonight, so nobody goes without. "part" is "rare" or a part's name; "only" sets one aside for somebody ({"part": ..} or {"gear": ..}, and a "note" on the tag)."""
+    for g in data.get("gifts") or []:
+        if g.get("day") != day or g.get("done") or not g.get("part"): continue
+        if "opened" not in g: notes.append("!! PRESENTS NOT HANDED OUT (the server didn't answer). Tell Claude before the next nightly."); continue
+        late = {}
+        for s in data.get("survivors", []):
+            if s.get("status") == "dead" or s["name"] in g["opened"] or (s.get("joined") or 1) > day: continue
+            own = (g.get("only") or {}).get(s["name"]) or {}
+            w = {"gear": own["gear"]} if own.get("gear") else {"part": own.get("part") or (rng.choice(RARE_PARTS) if g["part"] == "rare" else g["part"])}
+            late[s["name"]] = gift_give(data, s, w, notes)
+        g["done"] = True
+        notes.append(f"{g.get('why', 'Presents')}: {len(g['opened'])} opened their present" + (": " + ", ".join(f"{w} ({p.lower()})" for w, p in g["opened"].items()) if g["opened"] else "") + f". The other {len(late)} found theirs waiting tonight.")
 def parts_banked(data, runs, notes):
     S = {x["name"]: x for x in data.get("survivors", [])}
     got = []
@@ -1341,6 +1362,8 @@ def daily_settle(data, notes, day):
         notes.append("!! DAILY REWARDS NOT PAID (the server didn't answer). Tell Claude before the next nightly.")
         return
     S = {x["name"]: x for x in data.get("survivors", [])}
+    for g in data.get("gifts") or []:
+        if g.get("day") == day: g.setdefault("opened", {})      # the server answered: we know who opened theirs
     camp, parts, crate = {}, {}, None
     for w in j.get("rewards") or []:
         who = S.get(w.get("who"))
@@ -1348,6 +1371,10 @@ def daily_settle(data, notes, day):
             CACHE_IN[w["item"]] = CACHE_IN.get(w["item"], 0) + int(w.get("amt") or 0); camp[w["item"]] = camp.get(w["item"], 0) + int(w.get("amt") or 0)
         if w.get("why") == "supply drop": crate = w.get("who")
         if not who or who.get("status") == "dead": continue
+        if w.get("why") == "gift":          # a present
+            got = gift_give(data, who, w, notes); gf = next((g for g in data.get("gifts") or [] if g.get("day") == day), None)
+            if gf is not None: gf.setdefault("opened", {})[who["name"]] = got
+            continue
         if w.get("part"):
             part_in(data, who, w["part"], notes); parts.setdefault(who["name"], []).append(w["part"].lower())
         if w.get("gear"):
@@ -2054,6 +2081,7 @@ def main():
         data["send_next"] = [x for x in data["send_next"] if x.get("day", 0) >= new_day] or None
         if data["send_next"] is None: data.pop("send_next")
     data["day"] = new_day
+    gifts_settle(data, stock_notes, day, rng)      # Christmas and the like
     entry = {"day": day, "vote": {"question": (data.get("vote") or {}).get("q"), "results": tally, "winner": winner, "tiebreak": tiebreak,
                                   "second": {"place": split["word"], "asked": split["support"]} if split else None,
                                   "reel": ig["reel"]["permalink"] if ig and ig.get("reel") else None},

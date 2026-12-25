@@ -621,6 +621,14 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .bdgs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.bdgs:empty{display:none}.bdg{padding:0;border:0;background:none;cursor:pointer;line-height:0}.bdg img{width:26px;height:26px;image-rendering:pixelated}.bdgt{font-size:12px;opacity:.85}
 @media (max-width:600px){.dstrip{grid-template-columns:repeat(4,1fr)}.goldban.gold i{font-size:17px}.goldban b{font-size:18px}.feedbox{bottom:210px}.dpills{bottom:128px}.screen:not(.playing) .feedbox{bottom:214px}}
 @media (prefers-reduced-motion:reduce){.dbox.now,.dbox.shake{animation:none}.goldban{transition:opacity .3s}.goldban.gold.on .gb-in::after{animation:none}}
+/* ---- a present on the Today sheet */
+#dayGift{margin:4px 0 14px;text-align:center}#dayGift[hidden]{display:none}#dayGift h4{text-align:left}
+.xgift{position:relative;display:block;width:100%;max-width:420px;margin:6px auto 0;padding:0;border:2px solid #1a1410;border-radius:6px;overflow:hidden;background:#141b26;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.xgift:disabled{cursor:default}.xgift canvas{display:block;width:100%;image-rendering:pixelated}
+.xgbar{position:absolute;left:12%;right:12%;bottom:9px;height:8px;background:rgba(10,13,15,.75);border:1px solid rgba(255,255,255,.35);border-radius:4px;overflow:hidden}.xgbar em{display:block;height:100%;width:0;background:#f0c040;transition:width .1s}
+.xgcards{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:34px;perspective:700px;pointer-events:none}.xgcards .lcard{scale:1.25}
+.xgcards .lcard .lfr{line-height:1}.xgcards .lcard .lfr b{color:#f6efe0;line-height:1.1!important}.xgcards .lcard .lfr span{color:#e9dfc8;font:700 8.5px/1.1 var(--f-head)}.xgcards .lcard .lfr i{display:none}.xgcards .lcard .lfr img{width:40px;height:40px}
+@media (max-width:600px){.xgcards{gap:26px}.xgcards .lcard{scale:1.05}}
 /* ---- the loot reveal: what a search turned up comes out as cards, face down, flipped one at a time, the best last */
 .lootdim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 62%,rgba(0,0,0,.15) 0,rgba(0,0,0,.78) 70%);opacity:0;transition:opacity .45s}
 .lootdim.on{opacity:1}
@@ -1089,7 +1097,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                 </div>
                 <div class="paper"><i class="tk l w"></i><i class="tk r"></i>
                 <div class="sheet" id="cbSheet" role="tabpanel">
-                  <div data-sheet="today" hidden class="info"><h3>Today <small>· new every day</small></h3><div id="dayBody"><p class="hand">Reading the board…</p></div></div>
+                  <div data-sheet="today" hidden class="info"><h3>Today <small>· new every day</small></h3><div id="dayGift" hidden></div><div id="dayBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="vote"><h3>Today's vote <small id="cbVoteClose"></small></h3></div>
                   <div data-sheet="stock" hidden><h3>Stockpile <small id="cbStockNote"></small></h3></div>
                   <div data-sheet="field" hidden><h3>Out there <small id="cbFieldNote"></small></h3></div>
@@ -5048,6 +5056,8 @@ function sfx(name, x, y, opt = {}) {
     case 'bell': [[.5, .5, 3.6], [1, .6, 3], [1.19, .32, 2.4], [1.5, .2, 2], [2, .28, 1.7], [2.74, .12, 1.1], [4.1, .06, .6]].forEach(([q, g0, d]) => sTone(b, 'sine', 262 * q, 261 * q, d, g0, 0, .006)); sNoise(b, .05, .3, 'bandpass', 2400, 1500, 2); break;      // the church bell, struck
     case 'rare': [523, 659, 784, 1047, 1319].forEach((f, i) => { sTone(b, 'triangle', f, f, .32, .26, i * .075); sTone(b, 'sine', f * 2, f * 2, .2, .06, i * .075 + .02); }); sTone(b, 'sine', 2093, 2093, .7, .07, .38, .05); break;
     case 'part': sTone(b, 'square', 880, 880, .06, .28); sTone(b, 'square', 1175, 1175, .1, .28, .07); break;
+    case 'gift': { const k = opt.k || 0, f = 392 * 2 ** (Math.floor(k * 14) / 12); sNoise(b, .13, .75, 'bandpass', 1500 + k * 900, 5200, .9); sNoise(b, .05, .5, 'highpass', 4200, 4200, 1, .05); sTone(b, 'sine', 150 + k * 60, 60, .11, .65); sTone(b, 'triangle', f, f, .16, .3, .01); sTone(b, 'sine', f * 2, f * 2, .22, .1, .02); break; }      // a tap on the present: paper rips, and the note climbs
+    case 'giftbang': sNoise(b, .7, 1.2, 'lowpass', 3200, 180); sTone(b, 'sine', 110, 26, .55, 1.2); sNoise(b, .5, .3, 'highpass', 3000, 7000, 1, .03); [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => { sTone(b, 'triangle', f, f, .45, .2, .12 + i * .07); sTone(b, 'sine', f * 2.01, f * 2.01, .5, .07, .12 + i * .07); }); for (let i = 0; i < 9; i++) sTone(b, 'square', 2600 + (i * 677 % 1300), 2500, .04, .05, .5 + i * .09); break;      // it goes off: a thump, bells, and coins landing
     case 'paper': sNoise(b, .22, .25, 'bandpass', 2500, 4200, 1.5); sTone(b, 'sine', 660, 660, .25, .12, .08, .02); break;
     case 'combo': { const st = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, (opt.n || 2) - 2)], f = 440 * Math.pow(2, st / 12); sTone(b, 'square', f, f, .1, .3); sTone(b, 'triangle', f * 2, f * 2, .16, .26, .015); if ((opt.n || 0) >= 5) sTone(b, 'triangle', f * 1.5, f * 1.5, .22, .22, .06); break; }
     case 'groan': {
@@ -7369,8 +7379,13 @@ function makeGood(d) {
     const t = JSON.parse(localStorage.getItem('oak-rounds') || 'null'); if (t && t.used) { delete t.used[d.name]; delete t.used[d.name + '#bow']; localStorage.setItem('oak-rounds', JSON.stringify(t)); }
     localStorage.setItem(k, '1'); setTimeout(() => scavToast('Sorry about that fence. Your rounds are back, and your batteries are in your pouch.', 6000), 1500); } catch (e) {}
 }
+// data.json "gifts": a present on the Today sheet (Christmas). The first time you play that day, you're told where it is
+function giftShow(d) {
+  try { const g = giftToday(), k = 'oak-gift-' + DATA.day; if (!g || localStorage.getItem(k) || (DAILY.me && DAILY.me.gift)) return;
+    localStorage.setItem(k, '1'); setTimeout(() => banner({ k: 'gold', top: g.top, big: 'There\u2019s a present for you', sub: `It\u2019s on the camp board, under Today.${g.tokens === 2 ? ' The card table pays double tokens today, too.' : ''}`, img: giftIcon(), snd: 'rare', gold: 1 }), 1500); } catch (e) {}
+}
 function startPlay(e) {
-  if (e && e.d) makeGood(e.d);
+  if (e && e.d) { makeGood(e.d); if (ACCT.me === e.d.name) giftShow(e.d); }
   document.body.classList.add('playing');
   if (!playable(e) || PLAY.on) return;
   if (matchMedia('(pointer: fine)').matches && !navigator.maxTouchPoints && !screenEl.classList.contains('full') && !EPI.on && !navigator.webdriver) setFull(true);   // on a computer, playing goes full screen (Esc or Exit to leave)
@@ -8181,7 +8196,7 @@ async function scavStart(run) {                    // ask the camp to open the t
   for (let i = 0; i < 3; i++) {
     try {
       const r = await scavCall('/start', { survivor: run.who, key: ACCT.key || undefined }); if (r.error) throw new Error(r.error);
-      keyKeep(r.keys); run.t0 = Date.now(); if (r.counted) { run.counted = true; run.token = r.token; run.why = ''; }
+      if (r.day > KEYS_DAY) KEYS_DAY = r.day; keyKeep(r.keys); run.t0 = Date.now(); if (r.counted) { run.counted = true; run.token = r.token; run.why = ''; }
       else { run.why = r.why || 'off'; run.token = r.token || null; }   // out of counted runs: a token that only counts toward today's challenges
       return;
     } catch (err) { run.why = 'offline'; if (i < 2) await nap(900 * (i + 1)); }
@@ -8493,6 +8508,7 @@ function bannerNext() {
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'now' : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`; };
 const LOGIN_TXT = ['Can of beans', '2 water', '2 scrap', '4 rounds', 'A part', 'Medicine', 'Rare part'], LOGIN_ART = ['Food', 'Water', 'Scrap', 'Ammo', 'Duct tape', 'Medicine', 'Springs'];
 function daySheet() {
+  giftSheet();
   const el = $('dayBody'); if (!el || DAILY.claiming) return;
   if (!DAILY.on) { el.innerHTML = '<p class="hand">Reading the board\u2026</p>'; return; }
   const me = DAILY.me, at = me ? (me.next - 1) % 7 : 0, D = DAILY.drop || {};
@@ -8512,6 +8528,82 @@ function daySheet() {
   const c = $('dayClaim'); if (c) c.onclick = dayClaim;
   const fl = $('dayFly'); if (fl) fl.onclick = () => { closeBoard(); dropFly(); };
 }
+// ---- the present: tap it until it gives. The paper tears, the lid lifts, and then it goes off. What's inside comes from the server, once.
+const giftToday = () => { const g = ((window.LIVE_DATA || {}).gifts || []).find(q => q.day === DATA.day && q.part); return g && !DAILY.stale && !EPI.on ? g : null; };
+const giftDue = () => !!(giftToday() && ACCT.me && ACCT.key && DAILY.me && !DAILY.me.gift);
+const XG = { key: '', n: 0, need: 15, st: 'shut', bits: [], hit: 0, at: 0, raf: 0, c: null }, XGW = 132, XGH = 92, XGY = 80, XG_COL = ['#d8402f', '#a82a1e', '#f0c040', '#fff0b0', '#4f9a4a', '#f2f0e8'];
+function giftBox(g, x, y, t, s, lid) {                 // x = the middle, y = the floor, t = how torn (0 to 1), s = squash
+  const R = (a, b, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(a), Math.round(b), w, h); }, h = 27 - s, w = 38 + s * 2, l = Math.round(x - w / 2), top = y - h;
+  R(l - 3, y - 1, w + 6, 3, 'rgba(0,0,0,.4)'); R(l - 1, top - 1, w + 2, h + 1, '#2a0d0a'); R(l, top, w, h - 1, '#c8361f'); R(l, top, 3, h - 1, '#e2583e'); R(l + w - 5, top, 5, h - 1, '#98251a'); R(l, y - 4, w, 3, '#a82a1e');
+  for (const [a, b] of [[6, 7], [12, 17], [28, 6], [33, 15], [7, 21], [27, 22]]) { const u = l + a + s, v = top + b - s; R(u, v - 1, 1, 3, '#f6e6d6'); R(u - 1, v, 3, 1, '#f6e6d6'); }
+  R(x - 3, top, 7, h - 1, '#d9a520'); R(x - 3, top, 2, h - 1, '#ffe68a'); R(x + 3, top, 1, h - 1, '#8f6510');
+  const tears = [[4, 9, 7, 4], [24, 4, 9, 3], [29, 13, 6, 6], [5, 17, 9, 5], [23, 19, 10, 4], [9, 3, 5, 5]], n = Math.floor(t * 6.01);
+  for (let i = 0; i < n; i++) { const [a, b, c, d] = tears[i]; R(l + a - 1, top + b, c + 2, d, '#5a130c'); R(l + a, top + b - 1, c, d + 2, '#5a130c'); R(l + a, top + b, c, d, '#ffcf5a'); R(l + a + 1, top + b + 1, c - 2, d - 2, '#fff6d0'); R(l + a + c, top + b - 2, 2, 2, '#f2e6da'); }
+  if (lid == null) return;
+  const L = top - 7 - lid; if (lid > 0) { R(l, top - lid, w, lid, '#ffdf7a'); R(l + 3, top - lid, w - 6, Math.max(1, lid - 1), '#fffbe0'); }
+  R(l - 4, L - 1, w + 8, 9, '#2a0d0a'); R(l - 3, L, w + 6, 7, '#d8402f'); R(l - 3, L, w + 6, 2, '#f0705a'); R(l - 3, L + 6, w + 6, 1, '#98251a'); R(x - 3, L, 7, 7, '#e8b52a'); R(x - 3, L, 2, 7, '#ffe68a');
+  for (const d of [-1, 1]) { R(x + (d < 0 ? -12 : 3), L - 8, 10, 8, '#6b4a08'); R(x + (d < 0 ? -11 : 4), L - 7, 8, 6, '#e8b52a'); R(x + (d < 0 ? -9 : 6), L - 5, 4, 2, '#8f6510'); R(x + (d < 0 ? -11 : 4), L - 7, 8, 1, '#ffe68a'); }
+  R(x - 3, L - 6, 7, 6, '#6b4a08'); R(x - 2, L - 5, 5, 4, '#ffd95a');
+}
+function giftIcon() { if (XG.icon) return XG.icon; const [c, g] = mk(48, 48); giftBox(g, 24, 46, 0, 0, 0); return XG.icon = c.toDataURL(); }
+function tokArt() { if (LOOT_ART.Tokens) return; const [c, g] = mk(32, 32); for (const [x, y] of [[20, 11], [9, 14], [16, 21]]) { const D = (r, k) => { g.fillStyle = k; for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j + r * .6)); g.fillRect(x - w, y + j, w * 2 + 1, 1); } }; D(8, '#3a2604'); D(7, '#d9a520'); D(5, '#8f6510'); D(4, '#ffe68a'); g.fillStyle = '#8f6510'; g.fillRect(x - 2, y - 2, 5, 1); g.fillRect(x, y - 2, 1, 5); } LOOT_ART.Tokens = c.toDataURL();
+  const [c2, g2] = mk(32, 32), D2 = (x, y, w, h, k) => { g2.fillStyle = k; g2.fillRect(x, y, w, h); }, limb = []; for (let i = 0; i <= 26; i++) { const q = (i - 13) / 13; limb.push([Math.round(21 - q * q * 12), 3 + i]); }      // Hudson's bow, strung, with an arrow on it
+  for (const [x, y] of limb) D2(x - 1, y - 1, 5, 3, '#1a0f06'); for (const [x, y] of limb) { D2(x, y, 3, 1, '#8a5a2a'); D2(x + 1, y, 1, 1, '#c98d4a'); } D2(20, 12, 5, 9, '#1a0f06'); D2(21, 13, 3, 7, '#4a2c14'); D2(21, 14, 3, 1, '#7a4a22'); D2(21, 17, 3, 1, '#7a4a22');
+  for (let i = 0; i <= 24; i++) D2(8 - Math.round((1 - Math.abs(i - 12) / 12) * 4), 4 + i, 1, 1, '#e9e2cc'); D2(3, 15, 25, 3, '#1a0f06'); D2(4, 16, 22, 1, '#d8b98a'); D2(26, 14, 2, 5, '#1a0f06'); D2(26, 15, 2, 3, '#c9d2da'); D2(28, 15, 2, 3, '#1a0f06'); D2(28, 16, 2, 1, '#eef3f6'); D2(3, 14, 5, 1, '#d8402f'); D2(3, 18, 5, 1, '#d8402f');
+  LOOT_ART['Hunting bow'] = c2.toDataURL(); }
+function giftSheet() {
+  const el = $('dayGift'), g = giftToday(); if (!el) return;
+  if (!g || !DAILY.on) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; XG.key = ''; } return; }
+  if (XG.st === 'going' || XG.st === 'boom') return;
+  const me = DAILY.me, key = [DATA.day, ACCT.me, !!me, me && me.gift ? 'open' : 'shut'].join(); if (key === XG.key) { giftRun(); return; }
+  XG.key = key; el.hidden = false; tokArt();
+  const got = me && me.gift; Object.assign(XG, { n: 0, st: got ? 'open' : 'shut', bits: [], hit: 0 });
+  el.innerHTML = `<h4>${esc(g.why)} <em>today only</em></h4><button type="button" class="xgift" id="xgBtn" ${got || !me ? 'disabled' : ''} aria-label="${got ? 'Your present, opened' : 'Your present. Tap it over and over to open it'}"><canvas width="${XGW}" height="${XGH}"></canvas>${got ? '<div class="xgcards"></div>' : me ? '<div class="xgbar"><em></em></div>' : ''}</button><p class="hand key" id="xgTxt" aria-live="polite">${got ? giftSaid(got) : me ? `It\u2019s got your name on it${g.from ? `, from ${esc(g.from)}` : ''}. Tap it until it opens.` : 'Presents need your own survivor link. DM @surviveoakhaven for yours.'}</p>`;
+  XG.c = el.querySelector('canvas'); if (got) giftCards(got, true); $('xgBtn').onclick = giftTap; giftRun();
+}
+const giftSaid = g => `${g.note ? esc(g.note) + '<br>' : ''}<b>${esc(g.gear ? g.gear.name : g.part)}</b> ${g.gear ? 'is yours' : 'for your parts pouch'} at the nightly${g.tok ? `, and <b>${g.tok} tokens</b> to spend right now` : ''}.`;
+function giftCards(g, still) {
+  const box = $('dayGift').querySelector('.xgcards'); if (!box) return;
+  box.innerHTML = lootCardHtml({ art: g.gear ? g.gear.name : g.part, big: '', name: g.gear ? g.gear.name : g.part, rar: g.gear ? 4 : 3, tag: 'YOURS' }, 0) + (g.tok ? lootCardHtml({ art: 'Tokens', big: '+' + g.tok, name: 'Tokens', rar: 4, tag: 'YOURS' }, 1) : '');
+  [...box.children].forEach((c, i) => { if (still) { c.style.transition = c.style.animation = 'none'; c.classList.add('flip'); } else setTimeout(() => { c.classList.add('flip', 'pop'); lootBurst(c, 20, 70); sfx('flip'); sfx(i ? 'part' : 'rare', null, null, { gold: 1 }); }, 350 + i * 450); });
+}
+function giftBits(n, pw, coins) {
+  for (let i = 0; i < n; i++) { const a = -Math.PI * (.08 + Math.random() * .84), v = pw * (.35 + Math.random() * .8);
+    XG.bits.push({ x: XGW / 2 + (Math.random() - .5) * 30, y: XGY - 8 - Math.random() * 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: coins ? 3 : 1 + (Math.random() * 3 | 0), h: coins ? 3 : 1 + (Math.random() * 2 | 0), k: coins ? '#f0c040' : XG_COL[Math.random() * 6 | 0], t: 0, l: (coins ? 95 : 45) + Math.random() * 60, c: coins }); }
+}
+async function giftTap() {
+  if (XG.st !== 'shut' || !giftDue()) return;
+  XG.n++; XG.hit = performance.now(); XG.dir = XG.n % 2 ? 1 : -1; const k = XG.n / XG.need, bar = $('dayGift').querySelector('.xgbar em'); if (bar) bar.style.width = Math.min(100, k * 100) + '%';
+  giftBits(5 + Math.round(k * 9), 1.3 + k * 1.4); sfx('gift', null, null, { k }); if (navigator.vibrate) try { navigator.vibrate(12 + k * 20); } catch (e) {}
+  const T = $('xgTxt'); if (T && XG.n === 5) T.textContent = 'The paper\u2019s tearing. Keep going.'; if (T && XG.n === 10) T.textContent = 'Something\u2019s moving in there.';
+  giftRun(); if (XG.n < XG.need) return;
+  XG.st = 'going'; XG.at = performance.now(); $('xgBtn').disabled = true; if (T) T.textContent = 'Stand back.'; sfx('riser', null, null, {});
+  let r = null; const w = new Promise(z => setTimeout(z, 1100)); try { r = await scavCall('/gift', { survivor: ACCT.me, key: ACCT.key }); } catch (err) {} await w;
+  if (!r || !r.ok) { XG.st = 'shut'; XG.n = XG.need - 1; if ($('xgBtn')) $('xgBtn').disabled = false; if (T) T.textContent = (r && r.error) || 'Couldn\u2019t reach the camp. Tap it once more.'; return; }
+  DAILY.me = r.me; XG.st = 'boom'; XG.at = performance.now(); giftBits(150, 4.6); giftBits(26, 4, true); sfx('giftbang'); sfx('walkout', null, null, { gold: 1, vol: .7 }); if (navigator.vibrate) try { navigator.vibrate([60, 40, 160]); } catch (e) {}
+  const b = $('xgBtn'); if (b) { b.querySelector('.xgbar')?.remove(); b.insertAdjacentHTML('beforeend', '<div class="xgcards"></div>'); } giftRun();
+  setTimeout(() => { giftCards(r.got); if (T) T.innerHTML = giftSaid(r.got); dayPills(); }, 750);
+  setTimeout(() => { XG.st = 'open'; XG.key = [DATA.day, ACCT.me, true, 'open'].join(); daySheet(); }, 4200);
+}
+function giftRun() { if (!XG.raf) XG.raf = requestAnimationFrame(giftDraw); }
+function giftDraw() {
+  XG.raf = 0; const c = XG.c; if (!c || !c.isConnected) return;
+  const g = c.getContext('2d'), now = performance.now(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), w, h); }, mid = XGW / 2, t = Math.min(1, XG.n / XG.need), going = XG.st === 'going', boom = XG.st === 'boom' || XG.st === 'open', since = now - XG.at;
+  R(0, 0, XGW, XGH, '#141b26'); for (let y = 0; y < XGY - 6; y += 3) for (let x = (y % 2) * 2; x < XGW; x += 4) if ((x * 7 + y * 13) % 5 === 0) R(x, y, 1, 1, '#1b2432');
+  const gl = boom ? 1 : going ? 1 : t * .75; if (gl > 0) for (let i = 5; i > 0; i--) { g.fillStyle = `rgba(255,196,80,${(.055 * gl).toFixed(3)})`; g.beginPath(); g.arc(mid, XGY - 20, i * (9 + gl * 4), 0, 7); g.fill(); }
+  if (going || boom) { const a0 = calm ? 0 : now / 1400; for (let i = 0; i < 10; i++) { const a = a0 + i * Math.PI / 5; g.fillStyle = `rgba(255,220,120,${boom ? .13 : .2 * Math.min(1, since / 900)})`; g.beginPath(); g.moveTo(mid, XGY - 20); g.lineTo(mid + Math.cos(a - .12) * 110, XGY - 20 + Math.sin(a - .12) * 110); g.lineTo(mid + Math.cos(a + .12) * 110, XGY - 20 + Math.sin(a + .12) * 110); g.fill(); } }
+  R(0, XGY, XGW, XGH - XGY, '#c9d2da'); R(0, XGY, XGW, 2, '#eef3f6'); for (let x = 3; x < XGW; x += 11) R(x, XGY + 4 + x % 5, 3, 1, '#a9b6c2');
+  for (let i = 0; i < 22; i++) { const v = fract(now / 9000 * (1 + i % 3 * .4) * (calm ? 0 : 1) + i * .137); R((i * 37 + Math.sin(now / 900 + i) * 3) % XGW, v * XGY, 1, 1, i % 3 ? '#8796a6' : '#dfe8ee'); }
+  const h = Math.max(0, 1 - (now - XG.hit) / 170), sh = calm ? 0 : going ? Math.round((Math.random() - .5) * (2 + since / 160)) : Math.round(h * (XG.dir || 1) * (1 + t * 2)), sq = calm ? 0 : Math.round(h * 3);
+  if (!boom) giftBox(g, mid + sh, XGY + 3, t, sq, going ? 5 + (calm ? 0 : Math.round(Math.random() * 3)) : Math.floor(t * 4) + (h > .5 ? 1 : 0));
+  else {                                               // what's left of it: an open box, and the lid on its way out
+    const l = mid - 19; R(l - 2, XGY + 2, 42, 2, 'rgba(0,0,0,.3)'); R(l - 1, XGY - 8, 40, 11, '#2a0d0a'); R(l, XGY - 7, 38, 9, '#a82a1e'); for (let x = 0; x < 38; x += 4) R(l + x, XGY - 9 + (x * 7 % 5), 4, 4, x % 8 ? '#c8361f' : '#98251a'); R(mid - 3, XGY - 6, 7, 8, '#d9a520');
+    if (since < 1200 && XG.st === 'boom' && !calm) { const q = since / 1000, y = XGY - 40 - q * 170 + q * q * 60; g.save(); g.translate(mid + q * 34, y); g.rotate(q * 7); R(-21, -4, 44, 8, '#d8402f'); R(-3, -4, 7, 8, '#e8b52a'); g.restore(); }
+    if (since < 420 && XG.st === 'boom') { const q = since / 420; g.strokeStyle = `rgba(255,240,190,${(1 - q).toFixed(2)})`; g.lineWidth = 5 * (1 - q) + 1; g.beginPath(); g.arc(mid, XGY - 20, 8 + q * 85, 0, 7); g.stroke(); if (!calm) { g.fillStyle = `rgba(255,250,230,${(.9 * (1 - q) ** 2).toFixed(2)})`; g.fillRect(0, 0, XGW, XGH); } }
+  }
+  for (const b of XG.bits) { b.t++; b.vy += .07; b.vx *= .985; b.x += b.vx; b.y += b.vy; if (b.y > XGY + 5 + b.w) { b.y = XGY + 5 + b.w; b.vy *= b.c ? -.35 : 0; b.vx *= .6; } if (b.c) { const w = [3, 2, 1, 2][(b.t >> 2) % 4]; R(b.x + (3 - w) / 2, b.y, w, 3, '#f0c040'); R(b.x + (3 - w) / 2, b.y, 1, 1, '#fff6c0'); } else R(b.x, b.y, b.t % 12 < 6 ? b.w : 1, b.h, b.k); }
+  XG.bits = XG.bits.filter(b => b.t < b.l); if (CB.open && CB.sheet === 'today' && !document.hidden) giftRun(); else XG.idle = 1;
+}
 async function dayClaim() {
   const b = $('dayClaim'); if (!b || DAILY.claiming || !ACCT.key) return; DAILY.claiming = true; b.disabled = true;
   sfx('riser', null, null, {}); b.classList.add('shake');
@@ -8526,8 +8618,8 @@ async function dayClaim() {
 }
 // ---- the two buttons over the map: today's reward, and a crate on the ground
 function dayPills() {
-  const a = $('dayPill'), b = $('dropPill'), dot = $('dayDot'), due = !!(ACCT.me && DAILY.me && !DAILY.me.claimed);
-  if (a) { a.hidden = !due || EPI.on; if (due) a.textContent = `Day ${DAILY.me.next} reward`; } if (dot) dot.hidden = !due;
+  const a = $('dayPill'), b = $('dropPill'), dot = $('dayDot'), gf = giftDue(), due = gf || !!(ACCT.me && DAILY.me && !DAILY.me.claimed);
+  if (a) { a.hidden = !due || EPI.on; if (due) a.textContent = gf ? 'Open your present' : `Day ${DAILY.me.next} reward`; } if (dot) dot.hidden = !due;
   const D = DAILY.drop, down = !!(D && D.state === 'down'); if (b) { b.hidden = !down || EPI.on; if (down) b.textContent = `Supply crate near ${D.near}`; }
 }
 function dropFly() { const D = DAILY.drop; if (!D || D.x == null || PLAY.on) return; selected = null; follow = false; setZoom(Math.max(0, ZOOMS.length - 2), D.x, D.y); centerOn(D.x, D.y); }
@@ -8577,7 +8669,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 90, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 91, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8677,7 +8769,7 @@ function cbSheet(key) {
   if (key === 'kills' && typeof killLoad === 'function') killLoad();
   if (key === 'stock' && typeof scavLeftLoad === 'function') scavLeftLoad();
 }
-function openBoard(key) { cbMove(); $('cbHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Tap outside the board to put it down' : 'Esc or E to put it down'; cbSheet(key || CB.sheet || 'vote'); $('cboard').hidden = false; CB.open = true; ovSync(); if (PLAY.on) PLAY.keys.clear(); setTimeout(() => $('cbClose').focus(), 0); }
+function openBoard(key) { setTimeout(giftRun, 50); cbMove(); $('cbHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Tap outside the board to put it down' : 'Esc or E to put it down'; cbSheet(key || CB.sheet || 'vote'); $('cboard').hidden = false; CB.open = true; ovSync(); if (PLAY.on) PLAY.keys.clear(); setTimeout(() => $('cbClose').focus(), 0); }
 function closeBoard() { $('cboard').hidden = true; CB.open = false; ovSync(); }
 cbMove();                                          // the panels live on the board from the start, not under the map
 document.querySelectorAll('#cboard .tickets button').forEach(b => b.addEventListener('click', () => cbSheet(b.dataset.sheet)));
@@ -9066,7 +9158,7 @@ async function bjDo(op, bet) {
   for (let i = 0; i < 3 && !r; i++) { try { r = await scavCall('/cards/' + op, { survivor: ACCT.me, key: ACCT.key, bet, n }, 7000); } catch (err) { BJ.slow = true; if (!BJ.v) bjRender(); await new Promise(z => setTimeout(z, 700 * (i + 1))); } }      // safe to send twice: the server only plays a move once
   BJ.busy = false; if (!r) { BJ.err = "Can't reach the table. Your chips are safe; try again."; return bjRender(); }
   if (!r.table) { BJ.err = r.error || 'Try again.'; return bjRender(); }
-  if (r.error) BJ.err = r.error; if (r.got) { BJ.note = `+${r.got} tokens. ${r.left ? `You can cash in ${r.left} more today.` : 'That’s all for today. Play on for fun.'}`; sfx('part', null, null, { vol: .5 }); }
+  if (r.error) BJ.err = r.error; if (r.got) { BJ.note = `+${r.got} tokens. ${r.left ? `You can cash in ${r.left} more${r.x === 2 ? ' chips' : ''} today.` : 'That’s all for today. Play on for fun.'}`; sfx('part', null, null, { vol: .5 }); }
   bjTake(r);
 }
 function bjVal(cs) { let t = 0, a = 0; for (const c of cs) { if (c === '?') continue; if (c[0] === 'A') { a++; t += 11; } else t += 'TJQK'.includes(c[0]) ? 10 : +c[0]; } while (t > 21 && a) { t -= 10; a--; } return t; }
@@ -9101,8 +9193,8 @@ function bjRender() {
     <div class="bjmsg ${cls}" aria-live="polite"><span>${msg}</span></div>
     ${si >= 0 ? `<div class="bjrow${myTurn ? ' now' : ''}"><div class="bjl"><span class="who">${bjWho(ACCT.me)}</span><b>${tot(mine)}</b></div><div class="bjh">${row(mine, si)}</div></div>` : ''}
     <div class="bjact">${act}</div>
-    <div class="bjst"><span>Your chips <b>${chips}</b></span><span>${m && m.bet && !res ? `Bet <b>${m.bet}</b>` : ''}</span></div>
-    <div class="bjcash"><span>Tokens <b>${v.tok}</b></span><span class="bt">${v.cash && shown && (!m || !m.bet || t.ph === 'done') ? `<button type="button" class="go" data-bj="cash">Cash in ${v.cash}</button> ` : ''}<button type="button" data-bj="shop">Spend</button></span></div>
+    <div class="bjst"><span>Your chips <b>${chips}</b></span><span>${m && m.bet && !res ? `Bet <b>${m.bet}</b>` : v.x === 2 ? 'Double tokens today' : ''}</span></div>
+    <div class="bjcash"><span>Tokens <b>${v.tok}</b></span><span class="bt">${v.cash && shown && (!m || !m.bet || t.ph === 'done') ? `<button type="button" class="go" data-bj="cash">Cash in ${v.cash}${v.x === 2 ? ` \u2192 ${v.cash * 2}` : ''}</button> ` : ''}<button type="button" data-bj="shop">Spend</button></span></div>
     ${top.length ? `<h4>Today's table</h4><ol>${top.slice(0, 5).map(([n, c]) => `<li${n === ACCT.me ? ' class="me"' : ''}><span>${esc(n)}</span><span>${t.ph === 'done' && !shown ? '…' : c} chips</span></li>`).join('')}</ol>` : ''}
     ${v.rec ? `<p class="sm">Biggest stack ever: ${esc(v.rec.who)}, ${v.rec.chips} chips on Day ${v.rec.day}.</p>` : ''}
     <p class="sm">Everyone gets ${U.chips} free chips a day, just for playing. Only what you win on top can be cashed in, up to ${U.cap} a day, and tokens only buy looks.</p>`;
@@ -9437,10 +9529,10 @@ const INDOOR = {
     mark: { bench: 26, lab: 40, wash: 34, vend: 34 }, hum: { h0: [0, 0, .012, 0], h2: [224, 262, .02, .1] }, hello: 'Mercy Hospital. Search what\u2019s marked, and keep it short: every search makes noise.',
     fun: { desk: 'bags', vend: 'shelf', fridge: 'med', lock: 'cop', serve: 'shelf', cool: 'shelf', xray: 'crate', bed1: 'bags', bed2: 'bags', bed3: 'bags', card: 'bags', p201: 'bags', p202: 'bags', linen: 'crate', vault2: 'cop', boil: 'crate', bench: 'crate', tools: 'crate', wash: 'crate', store: 'shelf' }, any: 'hosp' } };      // fun: only for trips that don't count. The server has its own table
 // keys you've found today, by building: yours until the nightly. The server keeps them (they come back with every trip); this device remembers them too
-const KEYS = { day: 0, who: '', b: [] };
+const KEYS = { day: 0, who: '', b: [] }; let KEYS_DAY = 0;      // KEYS_DAY: the day it is at camp, as of your last trip out. A page left open overnight finds out here that yesterday's keys are no good
 try { Object.assign(KEYS, JSON.parse(localStorage.getItem('oak-keys') || '{}')); } catch (e) {}
-const keyMine = () => PLAY.e && KEYS.day === DATA.day && KEYS.who === PLAY.e.d.name && Array.isArray(KEYS.b) ? KEYS.b : [];
-function keyKeep(l) { if (!PLAY.e || !Array.isArray(l) || !l.length) return; const b = [...new Set([...keyMine(), ...l])]; Object.assign(KEYS, { day: DATA.day, who: PLAY.e.d.name, b }); try { localStorage.setItem('oak-keys', JSON.stringify(KEYS)); } catch (e) {} }
+const keyMine = () => PLAY.e && KEYS.day === Math.max(KEYS_DAY, DATA.day) && KEYS.who === PLAY.e.d.name && Array.isArray(KEYS.b) ? KEYS.b : [];
+function keyKeep(l) { if (!PLAY.e || !Array.isArray(l) || !l.length) return; const b = [...new Set([...keyMine(), ...l])]; Object.assign(KEYS, { day: Math.max(KEYS_DAY, DATA.day), who: PLAY.e.d.name, b }); try { localStorage.setItem('oak-keys', JSON.stringify(KEYS)); } catch (e) {} }
 const HS = { get card() { return !!HS.b && keyMine().includes(HS.b.id); }, b: null, A: {}, load: {}, floors: null, run: null, open: false, late: [], rats: [], lamp: 16, f: null, din: 0 };      // b: the building you're in; din: how much noise this trip has made in there; the dead, the keycard and the doors reset with every trip
 for (const k in INDOOR) { INDOOR[k].id = k; INDOOR[k].look = {}; MB_DOORS.push(...INDOOR[k].doors); }
 const hsSpots = () => Object.values(INDOOR).filter(b => SEARCHED_PLACES.has(b.id)).map(b => ({ id: 'enter:' + b.id, x: b.spot[0], y: b.spot[1] }));

@@ -8571,5 +8571,26 @@
    "Sam"
   ],
   "cleared": []
- }
+ },
+ "gifts": [
+  {
+   "day": 49,
+   "why": "Christmas",
+   "top": "MERRY CHRISTMAS",
+   "from": "Sam",
+   "part": "rare",
+   "only": {
+    "Hudson": {
+     "gear": {
+      "kind": "bow",
+      "name": "Hunting bow",
+      "icon": "bow"
+     },
+     "note": "Hudson, thank you for everything you’ve done for Oakhaven."
+    }
+   },
+   "tokens": 2,
+   "give": 100
+  }
+ ]
 }
