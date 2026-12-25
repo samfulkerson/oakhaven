@@ -1096,6 +1096,11 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 48 · You can go into Fire Station 3</h4>
+                    <p class="hand">The run log is still on the desk. We've been in the doorway plenty of times. Now there's the rest of it.</p>
+                    <ul><li><b>Go in.</b> Walk up to the door between the two bays on a run and tap <b>ENTER</b>. Downstairs: Engine 3, the empty bay, the turnout gear and the watch desk. Upstairs: the bunk room, the kitchen and Cap's office.</li>
+                    <li><b>The supply cage is locked.</b> Cap's desk upstairs has the key. It's the best medicine in the building.</li>
+                    <li><b>The pole works.</b> It only goes one way, and it's quicker than the stairs.</li></ul>
                     <h4>Day 48 · You can go into the stores</h4>
                     <ul><li><b>Go in.</b> Walk up to the doors on a run and tap <b>ENTER</b>: the pharmacy, Rosie’s, the gas station, Fresh Market, the hardware store, Gun & Pawn and the army surplus store.</li>
                     <li><b>Each has a locked back room.</b> The key is somewhere in the same building.</li></ul>
@@ -8572,7 +8577,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 89, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 90, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9304,8 +9309,45 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0'];               // add new floors at the end, never reorder (at most 20)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2'];               // add new floors at the end, never reorder (at most 40: ten to a column of x, and the server lets x reach 8000)
 const INDOOR = {
+  // Fort Corran: shut until the story opens it (see SEARCHED_PLACES). In by the rear vehicle gate the evacuation buses used, in the south wall
+  fort: {
+    name: 'Fort Corran', where: 'inside Fort Corran', door: [1470, 421], out: [1470, 432], spot: [1470, 424], floors: ['fc0', 'fc1', 'fc2'], start: ['fc0', 230, 286, 'n'],
+    doors: [['fc0', 206, 304, 48, 12, 'out', 230, 286, 'n'], ['fc0', 204, 46, 40, 14, 'fc1', 224, 280, 'n'], ['fc0', 428, 144, 12, 40, 'fc2', 28, 176, 'e'], ['fc1', 204, 300, 40, 12, 'fc0', 224, 76, 's'], ['fc2', 8, 156, 12, 40, 'fc0', 412, 164, 'w']],
+    beams: { fc0: [], fc1: [], fc2: [] }, dead: { fc0: 12, fc1: 16, fc2: 19 }, from: { fc0: [230, 286], fc1: [224, 280], fc2: [28, 176] }, wear: ['army', 'army', 'army', ''], dark: { fc0: [.15, .45, 30], fc1: [.75, .15, 18], fc2: [.15, .45, 30] },
+    lock: { map: 'fc2', bar: [100, 144, 34, 24], at: [94, 170, 46, 18], led: [0, 0, 0, 0], item: 'Bunker key', opens: 'The padlock drops.', name: 'Ammo bunkers', shut: 'Locked. A fence of their own, and a padlock.', no: 'Locked. An officer would have had the key.',
+      have: 'You\u2019ve got the key. The bunkers are yours.', hook: 'A key on a green lanyard.', got: 'The bunker key. The bunkers are out by the motor pool.' },
+    mark: {}, hello: 'Fort Corran. Search what\u2019s marked, and keep it short: every search makes noise.',
+    fun: { t1: 'bags', t2: 'bags', t3: 'bags', red: 'med', mess: 'shelf', water: 'shelf', supply: 'crate', wreck: 'crate', cot1: 'bags', cot2: 'bags', cot3: 'bags', cot4: 'bags', bleach: 'bags', card: 'bags', nurse: 'med', sheet: 'bags', lock: 'bags', lk1: 'cop', lk2: 'cop', lk3: 'cop', heli: 'med', flight: 'bags', hum1: 'crate', hum2: 'crate', gen: 'crate', fuel: 'crate' }, any: 'crate' },
+  // the cargo ship Mara: shut until the story opens her (see SEARCHED_PLACES). Bow to the right inside; the gangway comes down from the quay at the top
+  ship: {
+    name: 'Cargo ship Mara', where: 'aboard the Mara', door: [890, 520], out: [866, 520], spot: [872, 520], floors: ['mr0', 'mr1', 'mr2'], start: ['mr0', 172, 40, 's'],
+    doors: [['mr0', 156, 8, 32, 10, 'out', 172, 40, 's'], ['mr0', 84, 140, 12, 40, 'mr1', 28, 152, 'e'], ['mr0', 236, 150, 20, 20, 'mr2', 278, 160, 'e'], ['mr1', 8, 132, 12, 40, 'mr0', 110, 160, 'e'], ['mr2', 236, 150, 20, 20, 'mr0', 214, 160, 'w']],
+    beams: { mr0: [], mr1: [], mr2: [] }, dead: { mr0: 12, mr1: 14, mr2: 19 }, from: { mr0: [172, 40], mr1: [28, 152], mr2: [278, 160] }, wear: ['', '', '', 'cop'], dark: { mr0: [.15, .45, 30], mr1: [.4, .4, 18], mr2: [.85, .1, 17] },
+    lock: { map: 'mr1', bar: [48, 98, 32, 26], at: [40, 126, 48, 18], led: [0, 0, 0, 0], item: 'Captain\u2019s key', opens: 'The key turns.', name: 'Captain\u2019s cabin', shut: 'Locked. A brass plate: MASTER.', no: 'Locked. The Chief would have carried a spare.',
+      have: 'You\u2019ve got the key. The captain\u2019s cabin is yours.', hook: 'A ring of keys in the pocket.', got: 'The captain\u2019s key. His cabin is up in the crew house.' },
+    mark: {}, hello: 'The Mara. Search what\u2019s marked, and keep it short: every search makes noise.',
+    fun: { c1: 'crate', c2: 'crate', c3: 'crate', bosun: 'crate', raft: 'med', paint: 'crate', lk1: 'cop', lk2: 'shelf', seabag: 'bags', sick: 'med', fridge: 'shelf', dry: 'shelf', vend: 'shelf', chart: 'bags', flags: 'crate', flare: 'cop', tools: 'crate', bench: 'crate', tank: 'crate', card: 'bags', cr1: 'crate', cr2: 'crate', cr3: 'crate', drum: 'crate' }, any: 'crate' },
+  // Blackrock: shut until the story opens it (a finished run there, or its mission done with "search": true), like every building here: SEARCHED_PLACES
+  prison: {
+    name: 'Blackrock Penitentiary', where: 'in Blackrock', door: [1010, 380], out: [1000, 380], spot: [1002, 380], floors: ['bk0', 'bk1'], start: ['bk0', 30, 160, 'e'],
+    doors: [['bk0', 8, 140, 12, 40, 'out', 30, 160, 'e'], ['bk0', 428, 140, 12, 40, 'bk1', 28, 112, 'e'], ['bk1', 8, 90, 12, 40, 'bk0', 414, 160, 'w']],
+    beams: { bk0: [], bk1: [[310, 364, 306]] }, dead: { bk0: 12, bk1: 17 }, from: { bk0: [30, 160], bk1: [28, 112] }, wear: ['inmate', 'cop', 'inmate', 'inmate', 'inmate', 'cop'], dark: { bk0: [.75, .15, 19], bk1: [.4, .4, 18] },
+    lock: { map: 'bk1', bar: [348, 74, 34, 28], at: [342, 102, 46, 18], led: [0, 0, 0, 0], item: 'Armory key', opens: 'The lock grinds round.', name: 'Guards\u2019 armory', shut: 'Locked. Bars to the ceiling and a padlock.', no: 'Locked. One of the guards had the key.',
+      have: 'You\u2019ve got the key. The armory is yours.', hook: 'A key in the inside pocket.', got: 'The armory key. The armory is off the yard.' },
+    mark: {}, hello: 'Blackrock. Search what\u2019s marked, and keep it short: every search makes noise.',
+    fun: { desk: 'bags', bins: 'crate', cell2: 'bags', cell5: 'bags', cell8: 'bags', cell10: 'bags', vend: 'shelf', booth: 'crate', weights: 'crate', line: 'bags', glock: 'cop', serve: 'shelf', pantry: 'shelf', stores: 'shelf', card: 'bags', box: 'bags', lk1: 'cop', lk2: 'cop' }, any: 'bags' },
+  firestation: {
+    name: 'Fire Station 3', where: 'in the fire station', door: [282, 848], out: [282, 855], spot: [282, 853], floors: ['fs0', 'fs1'], start: ['fs0', 224, 292, 'n'],
+    // up and down by the stairs; the pole only goes down
+    doors: [['fs0', 208, 304, 32, 12, 'out', 224, 292, 's'], ['fs0', 390, 44, 36, 12, 'fs1', 408, 76, 's'], ['fs1', 390, 44, 36, 12, 'fs0', 408, 76, 's'], ['fs1', 412, 164, 26, 10, 'fs0', 356, 116, 's']],
+    beams: { fs0: [[36, 50, 308], [96, 110, 308], [210, 223, 308], [225, 238, 308], [300, 418, 308]], fs1: [[40, 62, 312], [150, 172, 312], [250, 272, 312], [380, 402, 312]] },
+    dead: { fs0: 12, fs1: 16 }, from: { fs0: [224, 292], fs1: [408, 76] }, wear: ['fire', '', 'fire', '', '', ''], dark: { fs0: [.55, .25, 16], fs1: [.75, .15, 19] },
+    lock: { map: 'fs0', bar: [40, 74, 34, 25], at: [34, 99, 46, 18], led: [0, 0, 0, 0], item: 'Cage key', opens: 'The padlock drops open.', name: 'Supply cage', shut: 'Locked. A wire cage, and a padlock that still works.', no: 'Locked. Cap kept the key in the desk, upstairs.',
+      have: 'You\u2019ve got the cage key. The station\u2019s medical stock is yours.', hook: 'A key ring with a strip of red tape on it.', got: 'The cage key. The supply cage is downstairs.' },
+    mark: {}, hello: 'Fire Station 3. Search what\u2019s marked, and keep it short: every search makes noise.',
+    fun: { lk1: 'hosp', lk2: 'bags', gear1: 'bags', gear2: 'bags', comp: 'med', pump: 'crate', bench: 'crate', air: 'crate', watch: 'bags', bunk1: 'bags', bunk2: 'bags', bunk3: 'bags', fridge: 'shelf', pantry: 'shelf', card: 'bags', files: 'crate', rx: 'med' }, any: 'bags' },
   pharmacy: {
     name: 'Pharmacy', where: 'in the pharmacy', door: [409, 392], out: [409, 399], spot: [409, 397], floors: ['sp0'], start: ['sp0', 224, 292, 'n'],
     doors: [['sp0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sp0: [[61, 88, 312], [131, 158, 312], [206, 223, 308], [225, 242, 308], [291, 318, 312], [361, 388, 312]] },
@@ -9407,7 +9449,7 @@ function mbRel(o) {                                   // where another player is
   if (!MB.on) return o.st === 'mill' ? null : o; if (o.st !== 'mill' || !o.x || mbInside(o) !== !!MB.oak) return null; if (!MB.oak) return MB.map === 'town' && o.x < 2000 ? o : null;
   const q = hsAt(o); return q[0] === MB.map ? { ...o, x: q[1], y: q[2] } : null;
 }
-const hsAt = o => { const col = o.x >= 4000 ? 1 : 0, row = o.y / 400 | 0; return [INDOOR_SLOTS[col * 10 + row], o.x - 3000 - col * 1000, o.y - row * 400]; };      // [floor, x, y] out of what they sent
+const hsAt = o => { const col = Math.max(0, (o.x - 3000) / 1000 | 0), row = o.y / 400 | 0; return [INDOOR_SLOTS[col * 10 + row], o.x - 3000 - col * 1000, o.y - row * 400]; };      // [floor, x, y] out of what they sent
 const hsSlot = () => Math.max(0, INDOOR_SLOTS.indexOf(HS.map)), hsLive = () => ({ x: Math.round((3000 + 1000 * (hsSlot() / 10 | 0) + MB.me.x) * 10) / 10, y: Math.round((MB.me.y + 400 * (hsSlot() % 10)) * 10) / 10, h: PLAY.down ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 });
 function hsLoad(B) {
   return HS.load[B.id] || (HS.load[B.id] = (async () => {
