@@ -1,34 +1,34 @@
 {
  "handle": "@surviveoakhaven",
- "day": 48,
- "followers": 133,
+ "day": 49,
+ "followers": 132,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 48. The horde reaches the fence in a day, and Adam and Albin are sidelined until Day 49. Where do we send the squad?",
+  "q": "Day 49. The horde hits tonight and the fence is holding at 100%. Food and water last three days. Where do the squads go?",
   "opts": [
+   [
+    "COLD STORAGE",
+    0,
+    "Visited before. Known ground, but the horde lands tonight.",
+    "cold",
+    "🧊"
+   ],
    [
     "FAIR",
     0,
-    "Bob & Weston's run brought back food from here today.",
+    "Gave +1 food on today's run. A small return with the horde coming.",
     "fair",
     "🎡"
    ],
    [
-    "MALL",
+    "FIRE STATION",
     0,
-    "Medium risk, visited before. Bigger haul, bigger danger.",
-    "mall",
-    "🛍"
-   ],
-   [
-    "PHARMACY",
-    0,
-    "Easy run. Medicine sits at 49, and that's a worry.",
-    "pharmacy",
-    "💊"
+    "Visited before, with no runs there today. Could be clean or could go bad.",
+    "firestation",
+    "🚒"
    ]
   ],
-  "how": "Comment FAIR, MALL or PHARMACY (or its emoji) on the Day 48 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment COLD STORAGE, FAIR or FIRE STATION (or its emoji) on the Day 49 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -58,8 +58,8 @@
     },
     {
      "kind": "weapon",
-     "name": "Machete",
-     "icon": "blade"
+     "name": "Fire axe",
+     "icon": "axe"
     }
    ],
    "look": {
@@ -85,13 +85,15 @@
     },
     {
      "kind": "weapon",
-     "name": "Fire axe",
-     "icon": "axe"
+     "name": "Machete",
+     "icon": "blade"
     }
    ],
    "parts": {
-    "Batteries": 1,
-    "Oil filter": 1
+    "Batteries": 2,
+    "Oil filter": 1,
+    "Small fuel canister": 1,
+    "Duct tape": 2
    },
    "badges": {
     "slayer": 46,
@@ -154,7 +156,7 @@
    "role": "Scout",
    "bio": "Tanny is a professional hiker who knows every trail, making them a natural Scout.",
    "joined": 2,
-   "outings": 2,
+   "outings": 3,
    "day_outings": 7,
    "gear": [
     {
@@ -354,7 +356,7 @@
    "bio": "Gary ran a specialty adult shop downtown. He knows every back door on Main Street and won't say how.",
    "joined": 2,
    "outings": 2,
-   "day_outings": 6,
+   "day_outings": 7,
    "gear": [
     {
      "kind": "weapon",
@@ -370,11 +372,7 @@
    "bio": "Adam showed up at the gate with a toolbox and grease under his nails. First thing he asked was where the generator is.",
    "joined": 3,
    "outings": 4,
-   "day_outings": 4,
-   "status": "injured",
-   "injury": "hurt clearing an infestation",
-   "injured_until": 49,
-   "injured_on": 47
+   "day_outings": 4
   },
   {
    "name": "Asa",
@@ -408,7 +406,7 @@
     },
     {
      "kind": "weapon",
-     "name": "Greataxe",
+     "name": "Dottie's greataxe",
      "icon": "greataxe"
     }
    ],
@@ -421,11 +419,6 @@
     },
     {
      "kind": "weapon",
-     "name": "Dottie's greataxe",
-     "icon": "greataxe"
-    },
-    {
-     "kind": "weapon",
      "name": "Fire axe",
      "icon": "axe"
     },
@@ -433,11 +426,21 @@
      "kind": "pack",
      "name": "Hiking pack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Greataxe",
+     "icon": "greataxe"
     }
    ],
    "badges": {
     "slayer": 46,
-    "reaper": 46
+    "reaper": 46,
+    "rampage": 48,
+    "trophy": 48
+   },
+   "parts": {
+    "Duct tape": 2
    }
   },
   {
@@ -447,7 +450,7 @@
    "bio": "Gabe is a doctor who plans to keep the whole camp patched up, since the apocalypse is just a bad case of Monday.",
    "joined": 4,
    "day_outings": 5,
-   "outings": 3,
+   "outings": 4,
    "gear": [
     {
      "kind": "weapon",
@@ -519,7 +522,7 @@
      "name": "Digital camera"
     }
    ],
-   "day_outings": 6,
+   "day_outings": 7,
    "outings": 2
   },
   {
@@ -581,7 +584,10 @@
     {
      "kind": "weapon",
      "name": "Fire axe",
-     "icon": "axe"
+     "icon": "axe",
+     "mods": [
+      "grip"
+     ]
     }
    ],
    "look": {
@@ -596,17 +602,24 @@
     "jobfit": 1
    },
    "parts": {
-    "Duct tape": 1,
+    "Duct tape": 2,
     "Insulated wire": 1,
-    "Batteries": 1
+    "Batteries": 3
    },
    "badges": {
     "slayer": 47,
     "rampage": 47,
     "trophy": 47,
-    "reaper": 47
+    "reaper": 47,
+    "crate": 48,
+    "angler": 48
    },
    "locker": [
+    {
+     "kind": "weapon",
+     "name": "Crowbar",
+     "icon": "club"
+    },
     {
      "kind": "weapon",
      "name": "Crowbar",
@@ -628,11 +641,7 @@
      "name": "Riot vest",
      "icon": "vest"
     }
-   ],
-   "status": "injured",
-   "injury": "cracked ribs",
-   "injured_until": 49,
-   "injured_on": 46
+   ]
   },
   {
    "name": "Elder",
@@ -888,14 +897,14 @@
    "day_outings": 5,
    "gear": [
     {
-     "kind": "weapon",
-     "name": "Halligan bar",
-     "icon": "club"
-    },
-    {
      "kind": "pack",
      "name": "Military rucksack",
      "icon": "pack"
+    },
+    {
+     "kind": "weapon",
+     "name": "Fire axe",
+     "icon": "axe"
     }
    ],
    "outings": 5,
@@ -911,15 +920,16 @@
     "jobfit": 1
    },
    "parts": {
-    "Batteries": 2,
-    "Duct tape": 1,
-    "Springs": 4
+    "Batteries": 3,
+    "Duct tape": 2,
+    "Springs": 5
    },
    "badges": {
     "slayer": 46,
     "reaper": 46,
     "rampage": 46,
-    "trophy": 47
+    "trophy": 47,
+    "angler": 48
    },
    "locker": [
     {
@@ -939,8 +949,8 @@
     },
     {
      "kind": "weapon",
-     "name": "Fire axe",
-     "icon": "axe"
+     "name": "Halligan bar",
+     "icon": "club"
     }
    ]
   },
@@ -1059,10 +1069,14 @@
     "slayer": 46,
     "reaper": 46,
     "trophy": 47,
-    "rampage": 47
+    "rampage": 47,
+    "angler": 48
    },
    "parts": {
-    "Oil filter": 2
+    "Oil filter": 1,
+    "Duct tape": 2,
+    "Springs": 1,
+    "Batteries": 1
    }
   },
   {
@@ -1107,7 +1121,10 @@
     {
      "kind": "weapon",
      "name": "Hunting rifle",
-     "icon": "rifle"
+     "icon": "rifle",
+     "mods": [
+      "suppressor"
+     ]
     },
     {
      "kind": "weapon",
@@ -1141,9 +1158,9 @@
     "glasses": 1
    },
    "parts": {
-    "Batteries": 3,
-    "Duct tape": 2,
-    "Oil filter": 2
+    "Batteries": 4,
+    "Duct tape": 1,
+    "Oil filter": 4
    },
    "badges": {
     "slayer": 46,
@@ -1151,12 +1168,9 @@
     "rampage": 46,
     "trophy": 46,
     "crate": 47,
-    "angler": 47
-   },
-   "status": "injured",
-   "injury": "a twisted ankle",
-   "injured_until": 49,
-   "injured_on": 47
+    "angler": 47,
+    "scout": 48
+   }
   },
   {
    "name": "Kathryn",
@@ -1250,7 +1264,7 @@
    },
    "bio": "Kathryn spent her days as a fitness instructor, so she can outrun the undead and still has energy to push for the radio tower.",
    "joined": 14,
-   "day_outings": 6,
+   "day_outings": 7,
    "outings": 2
   },
   {
@@ -1289,7 +1303,7 @@
    "role": "Scout",
    "bio": "Mikhail was a detective before the apocalypse, so he'll spot trouble long before it spots him.",
    "joined": 28,
-   "day_outings": 8,
+   "day_outings": 9,
    "outings": 1
   },
   {
@@ -1311,7 +1325,7 @@
      "icon": "pack"
     }
    ],
-   "outings": 1,
+   "outings": 2,
    "locker": [
     {
      "kind": "pack",
@@ -1409,7 +1423,7 @@
    "role": "Unemployed",
    "bio": "Between jobs since the world ended. He covers whatever needs doing for whoever's laid up.",
    "joined": 40,
-   "day_outings": 8,
+   "day_outings": 9,
    "look": {
     "custom": 1,
     "skin": "#d9a679",
@@ -1439,7 +1453,7 @@
     "glasses": 1,
     "jobfit": 1
    },
-   "day_outings": 7,
+   "day_outings": 8,
    "gear": [
     {
      "kind": "pack",
@@ -1631,11 +1645,11 @@
    "difficulty": "medium",
    "loot": "Batteries and walkie-talkies from the electronics store",
    "place": "Oakhaven Mall",
-   "done_day": 12,
+   "done_day": 48,
    "last_squad": [
-    "Jack",
-    "Opeta Teo",
-    "Bob"
+    "Tanny",
+    "Connor",
+    "Gabe"
    ]
   },
   {
@@ -2655,25 +2669,25 @@
   ],
   [
    "Fuel",
-   83,
+   81,
    200,
    "L"
   ],
   [
    "Ammo",
-   268,
+   282,
    500,
    "rds"
   ],
   [
    "Medicine",
-   49,
+   50,
    50,
    "doses"
   ],
   [
    "Scrap",
-   86,
+   108,
    200,
    "units"
   ],
@@ -7118,16 +7132,120 @@
     "Officer Reyes & Ryan → Starlight Arcade (15:05): +1 water"
    ],
    "notes": null
+  },
+  {
+   "day": 48,
+   "vote": {
+    "question": "Day 48. The horde reaches the fence in a day, and Adam and Albin are sidelined until Day 49. Where do we send the squad?",
+    "results": {
+     "MALL": 4,
+     "FAIR": 1
+    },
+    "winner": "MALL",
+    "tiebreak": null,
+    "second": null,
+    "reel": "https://www.instagram.com/reel/DhVjEkayPfy/"
+   },
+   "outings": [
+    {
+     "target": "Oakhaven Mall",
+     "key": "mall",
+     "first": false,
+     "kind": "run",
+     "difficulty": "medium",
+     "squad": [
+      "Tanny",
+      "Connor",
+      "Gabe"
+     ],
+     "results": [
+      {
+       "name": "Tanny",
+       "ig": "sir.tanny",
+       "outcome": "ok"
+      },
+      {
+       "name": "Connor",
+       "ig": "cjm.092",
+       "outcome": "ok"
+      },
+      {
+       "name": "Gabe",
+       "ig": "camp_counselor_dlc",
+       "outcome": "ok"
+      }
+     ],
+     "mission_status": null
+    }
+   ],
+   "healed": [
+    "Adam",
+    "Quinn",
+    "Albin Parson"
+   ],
+   "joined": [],
+   "waiting": 0,
+   "power": [],
+   "stock": {
+    "Food": 0,
+    "Ammo": 14,
+    "Scrap": 22,
+    "Water": 0,
+    "Medicine": 1,
+    "Fuel": -2,
+    "Barricades": 0
+   },
+   "camp": [
+    "Camp jobs: 4 of them (foraging the block): +4 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water; 3 of them (snares and hunting): +3 food; Victoria stretched every meal: +5 food.",
+    "Rain catchers: 50 of us, barrels on every roof and gutter: +12 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen) and Felipe (@felipe.m.mundel).",
+    "Scavenging: 17 runs out on foot by followers playing as their survivors brought in +15 food, +10 scrap, +20 ammo, +10 water, +3 medicine. Busiest out there: Javier, Hudson, Steve.",
+    "Supply crate: Javier pulled a crowbar out of it. It went to their footlocker.",
+    "Supply drop: Javier got to the crate first.",
+    "All three daily challenges: Javier, Hudson, Steve, Sam, Asa, Albin Parson.",
+    "Daily rewards for the Cache: +16 water, +17 food, +24 ammo, +6 scrap, +1 medicine.",
+    "Parts earned: Javier (batteries, batteries, duct tape); Hudson (duct tape); Steve (springs); Sam (small fuel canister); Asa (duct tape); Albin Parson (duct tape).",
+    "New badges: Hudson (Angler), Steve (Angler), Asa (Legend), Asa (Trophy Catch), Albin Parson (Scavenger), Javier (First There), Javier (Angler).",
+    "Big moment: Albin Parson hit a 23x kill streak.",
+    "Big moment: Asa hit a 23x kill streak.",
+    "Big moment: Javier hit a 38x kill streak.",
+    "The Cache: runs brought in more than the stockpile takes in a day, so 153 food, 29 scrap, 10 medicine, 24 water, 51 ammo went into the Cache outside the fence.",
+    "In the Cache now: 716 food, 107 water, 24 medicine, 145 ammo, 54 scrap. (Build projects can be paid from it.)",
+    "Top scavenger today: Albin Parson, +73 brought home. Name them in the Reel.",
+    "Fishing: 60 fish landed and carried home. Biggest today: Steve's 88.7 lb black drum.",
+    "Hunting: 8 animals brought home from the woods (4 rabbits, 4 deer). Biggest: Hudson's 198 lb deer.",
+    "Steve's footlocker is full: the crowbar went into the camp's surplus crate (a spare).",
+    "Rare find: Steve found a crowbar scavenging at Army surplus store. Their footlocker was full: it's in the camp's surplus crate.",
+    "Asa's footlocker is full: the crowbar went into the camp's surplus crate (a spare).",
+    "Rare find: Asa found a crowbar scavenging at Freight yard. Their footlocker was full: it's in the camp's surplus crate.",
+    "Parts for the workbench, brought home today: Javier: insulated wire, Javier: duct tape, Hudson: springs, Hudson: batteries, Steve: batteries, Steve: duct tape, Sam: duct tape, Sam: duct tape, Sam: batteries, Asa: duct tape, Albin Parson: oil filter, Albin Parson: oil filter, Albin Parson: batteries.",
+    "Footlocker: Asa took the dottie's greataxe out of their footlocker and carries it now.",
+    "Footlocker: Sam took the fire axe out of their footlocker and carries it now.",
+    "Footlocker: Steve took the fire axe out of their footlocker and carries it now.",
+    "Trade: Hudson swapped their oil filter to Albin Parson for a duct tape. Name it in the Reel.",
+    "The workbench: Hudson, the camp's Weaponsmith, built wrapped grip for Javier's fire axe; makeshift suppressor for Albin Parson's hunting rifle. Shout him out in the Reel.",
+    "Kill streaks: Albin Parson 45x, Javier 42x, Asa 23x. The big ones brought in 6 scrap."
+   ],
+   "horde": null,
+   "returned": [],
+   "story": [],
+   "day_runs": [
+    "John Oakhaven & David Martinez → Hardware store (10:15): nothing",
+    "Gary Finklestein & Kathryn → Hangar 2 (13:30): +2 food",
+    "Francis & Mikhail → Fairground (15:05): +1 food"
+   ],
+   "notes": [
+    "dee-slippers"
+   ]
   }
  ],
  "hungry_days": 0,
  "stock_change": {
-  "Food": 1,
+  "Food": 0,
+  "Ammo": 14,
+  "Scrap": 22,
   "Water": 0,
-  "Ammo": 47,
-  "Scrap": 13,
+  "Medicine": 1,
   "Fuel": -2,
-  "Medicine": -1,
   "Barricades": 0
  },
  "schedule": [],
@@ -7451,15 +7569,15 @@
   125
  ],
  "undead": {
-  "count": 28506,
+  "count": 28494,
   "last": {
-   "day": 47,
-   "killed": 12,
-   "turned": 4,
+   "day": 48,
+   "killed": 14,
+   "turned": 2,
    "arrived": 0
   }
  },
- "last_run": 1798118034,
+ "last_run": 1798197300,
  "horde": {
   "day": 49,
   "week": 7,
@@ -7564,7 +7682,7 @@
   ]
  },
  "weather": {
-  "day": 48,
+  "day": 49,
   "kind": "wind"
  },
  "intel": {
@@ -8262,9 +8380,16 @@
    "ag": "Fire axe",
    "b": "Steve",
    "bg": "Batteries"
+  },
+  {
+   "day": 48,
+   "kind": "swap",
+   "a": "Hudson",
+   "ag": "Oil filter",
+   "b": "Albin Parson",
+   "bg": "Duct tape"
   }
  ],
- "story_queue": [],
  "gear_log": [
   {
    "day": 42,
@@ -8384,14 +8509,28 @@
    "name": "Fire axe",
    "at": "fair",
    "went": "carried"
+  },
+  {
+   "day": 48,
+   "who": "Steve",
+   "name": "Crowbar",
+   "at": "surplus",
+   "went": "surplus"
+  },
+  {
+   "day": 48,
+   "who": "Asa",
+   "name": "Crowbar",
+   "at": "freight",
+   "went": "surplus"
   }
  ],
  "cache": {
-  "Food": 563,
-  "Water": 83,
-  "Medicine": 14,
-  "Ammo": 94,
-  "Scrap": 25
+  "Food": 716,
+  "Water": 107,
+  "Medicine": 24,
+  "Ammo": 145,
+  "Scrap": 54
  },
  "surplus": [
   {
@@ -8407,12 +8546,26 @@
    "icon": "pack",
    "from": "Sam",
    "day": 47
+  },
+  {
+   "kind": "weapon",
+   "name": "Crowbar",
+   "icon": "club",
+   "from": "Steve",
+   "day": 48
+  },
+  {
+   "kind": "weapon",
+   "name": "Crowbar",
+   "icon": "club",
+   "from": "Asa",
+   "day": 48
   }
  ],
  "streak_best": {
-  "day": 47,
-  "who": "Javier",
-  "n": 60
+  "day": 48,
+  "who": "Albin Parson",
+  "n": 45
  },
  "craft_log": [
   {
@@ -8426,51 +8579,20 @@
    "who": "Jaylozy",
    "weapon": "Pulaski fire axe",
    "mod": "light"
+  },
+  {
+   "day": 48,
+   "who": "Javier",
+   "weapon": "Fire axe",
+   "mod": "grip"
+  },
+  {
+   "day": 48,
+   "who": "Albin Parson",
+   "weapon": "Hunting rifle",
+   "mod": "suppressor"
   }
  ],
- "day_runs": {
-  "day": 48,
-  "runs": [
-   {
-    "time": "10:15",
-    "dest": "hardware",
-    "crew": [
-     "John Oakhaven",
-     "David Martinez"
-    ],
-    "find": {},
-    "event": "ok",
-    "line": "John Oakhaven: Had to drop one on the way. An older lady. She was in house slippers. Heading home.",
-    "echo": "dee-slippers"
-   },
-   {
-    "time": "13:30",
-    "dest": "hangar",
-    "crew": [
-     "Gary Finklestein",
-     "Kathryn"
-    ],
-    "find": {
-     "Food": 2
-    },
-    "event": "ok",
-    "line": "Gary Finklestein: Found 2 cans of soup behind the counter. Heading home."
-   },
-   {
-    "time": "15:05",
-    "dest": "fair",
-    "crew": [
-     "Francis",
-     "Mikhail"
-    ],
-    "find": {
-     "Food": 1
-    },
-    "event": "ok",
-    "line": "Francis: Found 1 jars of peanut butter in a back room. Heading home."
-   }
-  ]
- },
  "makegood": [
   {
    "who": "Javier",
@@ -8592,5 +8714,50 @@
    "tokens": 2,
    "give": 100
   }
- ]
+ ],
+ "day_runs": {
+  "day": 49,
+  "runs": [
+   {
+    "time": "11:50",
+    "dest": "airfreight",
+    "crew": [
+     "John Oakhaven",
+     "David Martinez"
+    ],
+    "find": {
+     "Water": 1
+    },
+    "event": "ok",
+    "line": "John Oakhaven: Found 1 cases of bottled water in a stockroom. Heading home."
+   },
+   {
+    "time": "13:30",
+    "dest": "storage",
+    "crew": [
+     "Kim",
+     "Jack"
+    ],
+    "find": {
+     "Ammo": 4
+    },
+    "event": "ok",
+    "line": "Kim: Found 4 rounds in a glovebox. Heading home."
+   },
+   {
+    "time": "15:05",
+    "dest": "diner",
+    "crew": [
+     "Officer Reyes",
+     "Weston"
+    ],
+    "find": {
+     "Food": 1
+    },
+    "event": "scare",
+    "line": "Officer Reyes: Found 1 cans of soup behind the counter. Heading home.",
+    "scare": "Weston: Something knocked over a shelf in the back. We didn't wait to see what."
+   }
+  ]
+ }
 }
