@@ -1,0 +1,34 @@
+// Millbrook, Linda's house: a small warm house somebody shut up properly. Kitchen, pantry, bedroom, front room and a back porch. Rose, sky and sage.
+globalThis.BUILDING = {
+  id: 'milllindas', W: 448, H: 320, floors: ['lh0'], from: { lh0: [166, 296] }, wear: .55,
+  say: { lh0: { 'Kitchen': 'Two mugs washed and turned over.', 'Pantry': 'Jars dated in the same careful hand.', 'Bedroom': 'The bed’s made. A drawer left open.', 'Front room': 'A dog slept by the fire. No lead on the hook.', 'Back porch': 'The plants didn’t make it. She said not to worry.', 'Way out': 'The gate latches behind you.' } },
+  draw(fl) {
+/*KIT*/
+  floor('octagon', 'sky', 8, 28, 150, 104); floor('planks', 'grey', 164, 28, 98, 104); floor('carpet', 'mint', 268, 28, 172, 104); floor('planks', 'rose', 8, 158, 298, 154); floor('basket', 'bone', 306, 158, 134, 154);
+  shell(); face(8, 6, 150, 22, wall('stripe', 'mint', 'beadboard', 'white')); face(164, 6, 98, 22, wall('shiplap', 'white')); face(268, 6, 172, 22, wall('floral', 'sky', 'wainscot', 'walnut'));
+  hwall(132, [[8, 60], [102, 80], [216, 128], [378, 62]], wall('damask', 'rose', 'wainscot', 'oak')); gapV(68, 34, 132, 'planks', 'rose'); gapV(182, 34, 132, 'planks', 'grey'); gapV(344, 34, 132, 'carpet', 'mint'); vwall(158, 6, 132); vwall(262, 6, 132); vwall(306, 214, 98);
+  front(150, [30, 80, 220, 340, 392], '#6a4a5a'); lamp(84, 62, 76, .72); lamp(212, 54, 56, .66, '255,180,90'); lamp(354, 58, 78, .66); lamp(70, 222, 78, .66); lamp(226, 214, 84, .66); lamp(374, 222, 76, .5, '235,240,250');
+  lockDoor(182, 133, '#c9a24a');
+  // ---- front room
+  rug(34, 200, 92, 52, '#8a4a52', '#d8c090'); kFire(20, 160 - 26, 46); kArm(92, 186, '#5a7a6a', '#c86a6a'); site('armchair', 'Armchair', 103, 216, 'odds and ends');
+  // the dog's bed, its bowl, a chewed ball; the empty hook by the door
+  for (let y = -8; y <= 8; y++) for (let a = -14; a <= 14; a++) { const d = Math.hypot(a / 14, y / 8); if (d < 1) R(40 + a, 232 + y, 1, 1, d > .66 ? (y < 0 ? '#a87a5a' : '#7a5238') : '#c8b090'); } R(34, 231, 10, 3, '#b09878'); R(60, 236, 9, 4, '#c8ced2'); R(61, 235, 7, 2, '#5a666c'); R(66, 222, 4, 4, '#c8d84a'); R(128, 292, 2, 4, '#c8ced2'); R(122, 139, 12, 3, '#8a623c'); R(127, 142, 2, 3, '#c8ced2');
+  kCouch(196, 188, 62, '#6a5a8a'); kTable(208, 232, 42, () => { R(212, 226, 14, 8, '#e8e4d4'); R(214, 228, 10, 1, '#8a8478'); R(232, 224, 6, 7, '#3a6a8a'); R(240, 228, 6, 3, '#c9a24a'); }, '#8a5a3a'); site('coffee', 'Coffee table', 228, 248, 'a note, maybe');
+  books(266, 166, 34, 40, 851); site('books', 'Bookshelf', 282, 214, 'a note, maybe'); kRadio(196, 278, 46); kArm(266, 262, '#8a6a4a', '#5a7a6a'); 
+  pict(140, 139, 22, 16, hills); pict(226, 138, 26, 18, sea); pict(258, 141, 16, 13, hills); kClock(286, 141); plant(166, 168); kBoard(316, 141, 24, 14, 'HOME', '#6a4a5a'); kSheets(130, 246, 60, 24, 3, 17);
+  // ---- kitchen
+  kStove(14, 34, 0); counter(42, 50, 56, '#7a9a8a', '#d8dcd8', () => { R(48, 46, 16, 8, '#9aa4a4'); R(50, 48, 12, 5, '#6a767c'); R(55, 40, 2, 8, '#c8ced2'); R(72, 46, 6, 8, '#e8e4d4'); R(74, 46, 2, 2, '#c8ced2'); R(84, 46, 6, 8, '#e8e4d4'); R(92, 50, 4, 4, '#c8982a'); }); kFridge(132, 34, '#c8dcd0'); site('fridge', 'Fridge', 140, 78, 'water and food');
+  shelfUnit(104, 36, 24, 30, 861, stock(['jar', '#c8982a'], ['can', '#a83a32']), '#a89878'); site('cups', 'Cupboard', 114, 76, 'food'); kTable(40, 108, 48, () => { for (const a of [46, 74]) { R(a, 100, 8, 7, '#e8e4d4'); R(a, 100, 8, 1, '#ffffff'); R(a + 8, 102, 2, 3, '#e8e4d4'); R(a + 1, 101, 6, 2, '#a83a32'); } R(60, 102, 10, 6, '#d8c890'); }, '#a87a4e'); chair(30, 100); chair(92, 100);
+  kShelfW(20, 24, 36, 862); R(100, 9, 26, 17, '#e8e4d4'); R(100, 9, 26, 4, '#a83a32'); for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) R(102 + i * 4, 15 + r * 3, 2, 1, i + r * 6 < 9 ? '#a83a32' : '#8a8478'); kBin(142, 108); sack(10, 114);
+  // ---- pantry
+  const jars = (X, s) => shelfUnit(X, 34, 38, 40, s, stock(['jar', '#a8442e'], ['jar', '#c8982a'], ['jar', '#5a7a3a'], ['jar', '#7a3a5a'], ['can', '#8a9298']), '#a89878'); jars(168, 871); jars(220, 877); site('lk1', 'Preserves', 188, 84, 'the good stuff', 1); site('lk2', 'Stores', 240, 84, 'the good stuff', 1); kStack(232, 94, 15); sack(170, 108); sack(182, 112); kHooks(188, 9, 44, ['#c8b090', '#8a623c', '#c8b090']);
+  // ---- bedroom
+  kBed(282, 34, '#7a9ac0'); pr(320, 36, 14, 18, 7, () => { R(320, 42, 14, 12, '#8a623c'); R(320, 42, 14, 1, '#c89a6a'); R(322, 46, 10, 6, '#a87a4e'); R(325, 36, 3, 6, '#c9a24a'); R(322, 32, 9, 5, '#e8d8a8'); });
+  cab(392, 34, 36, 38, '#8a6a4a', () => { for (let b = 37; b < 68; b += 10) { R(395, b, 30, 8, '#9a7a5a'); R(395, b, 30, 1, '#c8a880'); R(404, b + 4, 3, 1, '#e0c05a'); R(414, b + 4, 3, 1, '#e0c05a'); } R(397, 45, 26, 5, '#5a3c24'); R(399, 45, 8, 4, '#c86a6a'); R(410, 46, 10, 3, '#d8d4c4'); }); site('drawer', 'Open drawer', 408, 82, 'a note, maybe');
+  pr(402, 96, 26, 22, 9, () => { R(402, 100, 26, 18, '#6a4428'); R(402, 100, 26, 2, '#b08458'); R(404, 106, 22, 1, '#3a2414'); R(413, 104, 4, 5, '#c9a24a'); R(408, 94, 14, 7, '#c8a8c0'); R(408, 94, 14, 1, '#e8c8e0'); }); site('trunk', 'Blanket trunk', 408, 126, 'odds and ends'); kArm(276, 96, '#8a5a6a', '#d8c090'); rug(322, 92, 58, 28, '#3a6a6a', '#e0d4b0'); pict(346, 10, 24, 15, sea); R(372, 10, 14, 16, '#c9a24a'); R(374, 12, 10, 12, '#8ab0c0'); R(375, 13, 3, 5, '#d8f0f4');
+  // ---- back porch: dead plants and the pot with the key
+  plant(316, 166, 1); plant(334, 168, 1); plant(420, 166, 1); plant(422, 262, 1); plant(404, 278, 1); pr(372, 164, 24, 26, 8, () => { R(374, 174, 20, 16, '#b8684a'); R(372, 172, 24, 4, '#c87a58'); R(372, 172, 24, 1, '#e8a080'); R(374, 176, 2, 13, '#d08868'); R(390, 176, 3, 13, '#7a3a24'); for (const [a, b] of [[378, 168], [384, 164], [388, 169]]) { R(a, b, 1, 5, '#7a6a3a'); R(a - 2, b, 3, 2, '#a89050'); } R(392, 188, 6, 2, '#e0c05a'); R(397, 187, 2, 3, '#e0c05a'); }); site('card', 'Big plant pot', 384, 200, 'the pantry key');
+  kTable(330, 244, 46, () => { for (let a = 334; a < 370; a += 12) { R(a, 236, 8, 7, '#a8583a'); R(a, 236, 8, 1, '#e0906a'); R(a + 3, 232, 1, 5, '#7a6a3a'); R(a + 1, 232, 3, 2, '#a89050'); } }, '#8a9298'); site('potting', 'Potting bench', 354, 260, 'odds and ends');
+  R(318, 272, 16, 10, '#5a7a8a'); R(318, 272, 16, 1, '#a8c8d8'); R(334, 270, 6, 3, '#5a7a8a'); R(344, 280, 14, 8, '#6a4a2a'); R(354, 284, 6, 3, '#3a2a1c'); kBags(402, 206, 37); kBoard(392, 141, 44, 14, 'GARDEN', '#3a5a3a'); for (let i = 0; i < 40; i++) R(312 + (hash2(i, 3, 561) * 118 | 0), 200 + (hash2(i, 4, 561) * 90 | 0), 2, 1, ['#8a6a3a', '#a8844e', '#6a5a2a'][i % 3]);
+  places.push(['Kitchen', 8, 28, 150, 104], ['Pantry', 164, 28, 98, 104], ['Bedroom', 268, 28, 172, 104], ['Front room', 8, 158, 298, 110], ['Back porch', 312, 158, 128, 154], ['Way out', 138, 288, 56, 30]);
+  return done(); } };
