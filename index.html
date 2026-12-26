@@ -5763,9 +5763,8 @@ function wantsIn(e) {
 }
 function update() {
   frame++;
-  shareClock();
   for (const [k, n] of OPEN_DOORS) if (n <= 1) OPEN_DOORS.delete(k); else OPEN_DOORS.set(k, n - 1);
-  const h = hourNow(), dark = darkness(h);
+  if (NET_UP) livePulse(); const h = hourNow(), dark = darkness(h);
   for (const e of people) {
     e.moving = false;
     if (e.mode === 'wander' && cardStep(e)) continue;
@@ -8046,19 +8045,19 @@ function liveConnect() {
   const as = liveWant(); NET.as = as;
   let ws; try { ws = new WebSocket(LIVE_URL + (as ? `?s=${encodeURIComponent(as)}&key=${encodeURIComponent(ACCT.key)}` : '')); } catch (err) { return; }
   NET.ws = ws; NET.sent = null;
-  ws.onopen = () => { NET.retry = 1000; };
+  ws.onopen = () => { NET.retry = 250; };
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (err) { return; } liveGot(m); };
   ws.onclose = ev => {
     if (NET.ws !== ws) return;
-    NET.ws = null; liveClear();
-    if (ev.code === 4000) { NET.gone = true; liveBox(); return; }      // signed in on another device: that one's on the map now
+    NET.ws = null; if (ev.code === 4000) { liveClear(); NET.gone = true; liveBox(); return; }      // signed in on another device: that one's on the map now
+    clearTimeout(NET.clr); NET.clr = setTimeout(() => { if (!NET.ws || NET.ws.readyState !== 1) liveClear(); }, 5000);      // a blip: everybody stays where they are while we get back on
     setTimeout(liveConnect, NET.retry); NET.retry = Math.min(30000, NET.retry * 2);
   };
 }
 function liveDrop() { const w = NET.ws; NET.ws = null; if (w) try { w.close(); } catch (err) {} liveClear(); }
 function liveGot(m) {
   if (EPI.on) return;
-  if (m.t === 'all') { liveClear(); for (const a of m.list) if (a.n !== NET.as) { livePut(a); if (a.e && a.st !== 'look') emGot(a.n, a.e, true); } NET.visitors = m.visitors; }
+  if (m.t === 'all') { { const on = new Set(m.list.map(a => a.n)); for (const n of [...NET.others.keys()]) if (!on.has(n)) liveLeave(n); } for (const a of m.list) if (a.n !== NET.as) { livePut(a); if (a.e && a.st !== 'look') emGot(a.n, a.e, true); } NET.visitors = m.visitors; }
   else if (m.t === 'p') { if (m.n !== NET.as) { const old = NET.others.get(m.n), was = (old || {}).dn, same = old && old.st === m.st && old.g === (m.g || '') && old.dn === (m.dn ? 1 : 0); livePut(m); if (same && !$('liveBox').classList.contains('open')) return; if (PLAY.on && GRP.id && m.g === GRP.id && m.dn && !was) scavToast(`${m.n.split(' ')[0]} is down! Stand over them to get them up.`, 3400); } }
   else if (m.t === 'bye') liveLeave(m.n);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
@@ -8077,20 +8076,13 @@ function liveGot(m) {
 // their survivor on your map: the same person who wanders the yard, handed over to the network while they play
 function livePut(a) {
   const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, pc: a.pc ? 1 : 0, q: a.q, ho: a.ho ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
+  if (a.st === 'mill' && a.ts && a.x) { const c = o.clk || (o.clk = clkNew()); if (clkAdd(c, a.ts, performance.now(), 20, 500) || o.buf && o.buf.length && Math.hypot(o.buf[o.buf.length - 1].x - a.x, o.buf[o.buf.length - 1].y - a.y) > 60) o.buf = []; trailAdd(o.buf || (o.buf = []), a.ts, a.x, a.y); }
   const e = people.find(p => p.d && p.d.name === a.n);
   if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
   if (a.st === 'look' || a.st === 'mill' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
   if (e.mode !== 'remote') { e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
   e.rx = a.x; e.ry = a.y; e.hidden = !!a.h; e.lying = !!a.dn;
-  if (a.ts) {                      // keep a short trail of where they've been, stamped with their own clock (see liveStep)
-    const now = performance.now(), lag = now - a.ts;
-    if (e.rOff != null && (lag > e.rOff + 4000 || (e.rBuf && e.rBuf.length && a.ts < e.rBuf[e.rBuf.length - 1].t - 2000))) { e.rOff = null; e.rBuf = []; e.rJit = []; e.rDel = null; }      // they refreshed their page: their clock started over
-    e.rOff = e.rOff == null || lag < e.rOff ? lag : e.rOff + .5;   // the quickest any update has taken; eases up slowly if the network slows
-    const jit = e.rJit || (e.rJit = []); jit.push([now, lag]); while (jit.length && jit[0][0] < now - 4000) jit.shift();
-    const buf = e.rBuf || (e.rBuf = []);
-    if (!buf.length || a.ts > buf[buf.length - 1].t) buf.push({ t: a.ts, x: a.x, y: a.y });
-    if (buf.length > 40) buf.splice(0, buf.length - 40);
-  }
+  if (a.ts) { const c = e.clk || (e.clk = clkNew()); if (clkAdd(c, a.ts, performance.now(), 20, 500)) e.rBuf = []; trailAdd(e.rBuf || (e.rBuf = []), a.ts, a.x, a.y); }
 }
 function liveLeave(n) { NET.others.delete(n); FISHERS.delete(n); if (TWR.on && TWR.role === 'guest' && TWR.host === n) TWR.seen = Math.min(TWR.seen, performance.now() - TWR_GONE); EM.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
 function liveRelease(e) {          // they stopped playing: back to their own life (in the yard they carry on; out in town they head home, off screen)
@@ -8100,33 +8092,30 @@ function liveRelease(e) {          // they stopped playing: back to their own li
   else { e.inside = !!sv.inside; e.hidden = !!sv.hidden; }
 }
 function liveClear() { for (const e of people) if (e.mode === 'remote') liveRelease(e); NET.others.clear(); NET.visitors = 0; liveBox(); }
-function liveStep(e) {             // replay their walk a fifth of a second behind, so updates that arrive in bursts still look like walking
-  const buf = e.rBuf;
-  if (buf && buf.length && e.rOff != null) {      // (simNow: when this screen is catching up, each step replays its own moment)
-    let late = 0; for (const [, l] of e.rJit || []) late = Math.max(late, l - e.rOff);   // how late their updates have been running lately
-    const want = Math.min(1200, Math.max(LIVE_DELAY, late + 90));
-    e.rDel = e.rDel == null ? want : e.rDel + (want - e.rDel) * (want > e.rDel ? .08 : .01);   // ease the delay in, so time never jumps
-    const at = simNow() - e.rOff - e.rDel;
-    let x = buf[buf.length - 1].x, y = buf[buf.length - 1].y;
-    if (at <= buf[0].t) { x = buf[0].x; y = buf[0].y; }
-    else for (let i = buf.length - 1; i > 0; i--) if (buf[i - 1].t <= at) {
-      const A = buf[i - 1], B = buf[i]; if (at >= B.t) break;
-      const k = (at - A.t) / Math.max(1, B.t - A.t); x = A.x + (B.x - A.x) * k; y = A.y + (B.y - A.y) * k; break;
-    }
-    while (buf.length > 2 && buf[1].t < at - 1000) buf.shift();
-    const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy);
-    if (d > 60) { e.x = x; e.y = y; return; }
-    if (d < .02) return;
-    e.x = x; e.y = y; if (Math.abs(dx) > .05) e.flip = dx < 0; e.step += d; e.moving = true;
-    return;
-  }
-  const dx = e.rx - e.x, dy = e.ry - e.y, d = Math.hypot(dx, dy);   // (an update with no clock on it: just glide there)
-  if (d > 80) { e.x = e.rx; e.y = e.ry; return; }
-  if (d < .25) return;
-  const v = Math.min(d, Math.max(WALK, d * .18));
-  e.x += dx / d * v; e.y += dy / d * v; if (Math.abs(dx) > .3) e.flip = dx < 0; e.step += v; e.moving = true;
+// ---- keeping up with each other. Every update carries the sender's own clock. We work out the quickest any of theirs has reached us, how much the rest
+// wobble, and draw them as close to that as the wobble allows: no fixed delay. Between updates they carry on the way they were going, for a moment, and
+// when the next one says different they ease onto it instead of jumping.
+const clkNew = () => ({ off: null, jit: [], del: 60, want: 40 });
+function clkAdd(c, ts, now, lo, hi) {                 // an update stamped ts got here now. true: their clock started over
+  const lag = now - ts; let fresh = false; if (c.off != null && Math.abs(lag - c.off) > 4000) { c.off = null; c.jit = []; fresh = true; }
+  c.off = c.off == null || lag < c.off ? lag : c.off + Math.min(.5, (now - (c.at || now)) * .004); c.at = now; c.jit.push(lag); if (c.jit.length > 60) c.jit.shift();
+  const q = c.jit.slice().sort((a, b) => a - b), late = q[Math.floor((q.length - 1) * .85)] - c.off;      // most of them, not the one that got stuck behind a wall
+  c.want = clamp(late - 10, lo, hi); return fresh;
 }
-const LIVE_DELAY = 160;   // the least they're drawn behind; more on a choppy connection
+function clkAt(c) { if (c.f !== frame) { c.f = frame; c.del += (c.want - c.del) * (c.want > c.del ? .06 : .02); } return simNow() - (c.off || 0) - c.del; }      // what moment of theirs to draw
+function trailAdd(b, t, x, y) { const L = b[b.length - 1]; if (L && t <= L.t) return; b.push({ t, x, y }); if (b.length > 24) b.shift(); }
+function trailAt(b, at, cap) {                        // where they were then, or are by now if that's later than we've heard
+  const n = b.length, L = b[n - 1], K = b[n - 2]; if (at <= b[0].t) return [b[0].x, b[0].y];
+  if (at >= L.t) { if (!K || L.t - K.t > 400) return [L.x, L.y]; const ex = Math.min(cap, at - L.t), dt = Math.max(30, L.t - K.t), vx = (L.x - K.x) / dt, vy = (L.y - K.y) / dt; return Math.hypot(vx, vy) > .12 ? [L.x, L.y] : [L.x + vx * ex, L.y + vy * ex]; }
+  for (let i = n - 1; i > 0; i--) if (b[i - 1].t <= at) { const A = b[i - 1], B = b[i], k = (at - A.t) / Math.max(1, B.t - A.t); return [A.x + (B.x - A.x) * k, A.y + (B.y - A.y) * k]; }
+  return [L.x, L.y];
+}
+function liveStep(e) {
+  let x = e.rx, y = e.ry, k = .3; if (e.rBuf && e.rBuf.length && e.clk) { [x, y] = trailAt(e.rBuf, clkAt(e.clk), 150); k = .5; } if (x == null) return;
+  const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy); if (d > 60) { e.x = x; e.y = y; return; } if (d < .05) return;
+  const m = d < 16 ? Math.min(d * k, 1.45) : d * k; e.x += dx / d * m; e.y += dy / d * m;      // catching up, never a hop
+  if (Math.abs(dx) > .12) e.flip = dx < 0; if (m > .06) { e.step += m; e.moving = true; }
+}
 function liveTags(t, inView) {           // names over the heads of everyone playing live
   for (const e of people) {
     if (e.mode !== 'remote' || e.hidden || !inView(e.x, e.y, 20)) continue;
@@ -8222,19 +8211,32 @@ function emWheel() {                                  // built the first time it
 const emOpen = () => !$('emWheel').hidden;
 function emShut() { $('emWheel').hidden = true; $('emBtn').setAttribute('aria-expanded', 'false'); clearTimeout(EM.t); }
 function emTog() { if (emOpen()) return emShut(); if (!PLAY.on || PLAY.down || FISH.on || FISH.idle) return; if (PACK.open) packShut(); emWheel().hidden = false; $('emBtn').setAttribute('aria-expanded', 'true'); clearTimeout(EM.t); EM.t = setTimeout(emShut, 9000); }
-// send where you are a few times a second while you play (only when you've moved); once in a while otherwise
+// say where you are: twenty times a second while somebody's near enough to see it, at once when you set off, stop or turn, five times a second otherwise.
+// On a connection that's backing up, skip one rather than queue it: late news is worse than none
+function liveNear() { const w = NET.sent; if (!w || w.st === 'look' || !NET.others.size) return false; const mill = w.st === 'mill'; for (const o of NET.others.values()) if (o.st !== 'look' && (o.st === 'mill') === mill && Math.abs(o.x - w.x) < 340 && Math.abs(o.y - w.y) < 340) return true; return false; }
+var NET_UP = true;      // (var: the first few steps run before any of this has loaded)
+function livePulse() {
+  const ws = NET.ws; if (!NET.on || EPI.on || !ws || ws.readyState !== 1 || !NET.as || !PLAY.on || !PLAY.e || PLAY.e.d.name !== NET.as || PLAY.down) return;
+  const now = performance.now(), gone = now - (NET.pt || 0); if (gone < 30) return; const x = MB.on ? MB.me.x : PLAY.e.x, y = MB.on ? MB.me.y : PLAY.e.y, dx = x - (NET.px ?? x), dy = y - (NET.py ?? y), d = Math.hypot(dx, dy), go = d > .35, a = go ? Math.atan2(dy, dx) : null;
+  const turn = go !== NET.go || go && NET.ga != null && Math.abs(Math.atan2(Math.sin(a - NET.ga), Math.cos(a - NET.ga))) > .35; if (!go && !turn) return; if (!turn && gone < (liveNear() ? NET.fast ? 30 : 50 : 200)) return; if (ws.bufferedAmount > 1500) return;
+  NET.fast = turn && go; NET.go = go; NET.ga = a; NET.px = x; NET.py = y; NET.pt = now; livePos(true); if (!go) livePos(true, 1);      // stopped: said twice, so nobody's screen carries them on
+}
+function livePos(now1, plus = 0) {
+  const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
+  const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
+  const m = mine && MB.on ? mbLive() : mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed || TWR.out ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
+  m.ts = Math.round(simNow()) + plus;
+  const was = NET.sent, now = Date.now();
+  const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || was.pc !== m.pc || was.q !== m.q || was.ho !== m.ho || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
+  m.still = !!was && m.x === was.x && m.y === was.y;
+  if (moved && (now1 || !mine || now - NET.sentAt > 230) || now - NET.sentAt > 15000) { try { ws.send(JSON.stringify(m)); NET.sent = m; NET.sentAt = now; } catch (err) {} }
+}
 setInterval(() => {
   if (!NET.on || EPI.on) return;
   if (!NET.ws && !document.hidden && !NET.gone) return;
   if (NET.ws && NET.as !== liveWant()) { liveDrop(); liveConnect(); return; }    // just signed in (or out): rejoin as the right person
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
-  const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
-  const m = mine && MB.on ? mbLive() : mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed || TWR.out ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
-  m.ts = Math.round(performance.now());
-  const was = NET.sent, now = Date.now();
-  const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || was.pc !== m.pc || was.q !== m.q || was.ho !== m.ho || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
-  m.still = !!was && m.x === was.x && m.y === was.y;
-  if (moved || now - NET.sentAt > 15000) { try { ws.send(JSON.stringify(m)); NET.sent = m; NET.sentAt = now; } catch (err) {} }
+  livePos();
 }, 125);
 setInterval(() => { const now = Date.now(); for (const [n, o] of NET.others) if (now - o.at > 45000) liveLeave(n); }, 5000);   // went quiet without saying goodbye
 document.addEventListener('visibilitychange', () => {        // a phone in a pocket shouldn't stay on the map
@@ -8334,8 +8336,8 @@ function grpDraw(VX, VY, VW, VH, inView) {
 // One of you (first by name) runs them and sends where they are a few times a second; everyone else draws those ("ghosts")
 // in place of their own. A hit on a ghost goes to whoever runs it, and the kill counts for whoever landed it. If that player
 // leaves, the next one takes over the ghosts where they stand, so nothing vanishes. Twins, the horde and the story stay local.
-var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map(), off: null, jit: [], del: 170 };   // var: the frame loop asks before this line has run
-const SHARE_R = 150, SHARE_HZ = 100, SHARE_MAX = 32, SHARE_DELAY = 170;
+var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map(), clk: { off: null, jit: [], del: 60, want: 40 } };   // var: the frame loop asks before this line has run
+const SHARE_R = 150, SHARE_HZ = 100, SHARE_MAX = 32;
 const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute'];
 const shareLot = () => MB.on ? MB.dead : zombies;      // whose dead we're sharing: Oakhaven's or Millbrook's
 function shareMe() { if (MB.on) return MB.A && !mbSafe() && !MB.next && !MB.ride && !MB.lift && PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down ? MB.me : null; return PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
@@ -8382,6 +8384,7 @@ setInterval(() => {
 }, SHARE_HZ);
 function shareGot(m) {
   if (m.t === 'zh' || m.t === 'zk') {             // a hit from someone else on one we run
+    if (SHARE.mode === 'guest' && m.d && typeof m.d === 'object') { const g = SHARE.ghosts.get(+m.d.i); if (g && !g.dying) { g.flash = 6; if (m.t === 'zk') { g.lastHp = g.hp = 0; g.dying = 1; } } return; }      // somebody else's: show it now
     if (SHARE.mode !== 'host' || !m.d || typeof m.d !== 'object') return; const z = shareLot().find(q => q.id === +m.d.i && !q.ghost); if (!z || z.dying) return;
     z.flash = 6; if (m.t === 'zk') z.dying = 1; else if ((z.hp -= Math.max(0, Math.min(5, +m.d.h || 0))) <= 0) z.dying = 1;
     return;
@@ -8389,10 +8392,7 @@ function shareGot(m) {
   if (SHARE.mode !== 'guest' || m.from !== SHARE.host || !Array.isArray(m.d)) return;
   SHARE.last = performance.now();
   const seen = new Set(), now = performance.now(), head = Array.isArray(m.d[0]) && m.d[0][0] === -1 && Number.isFinite(m.d[0][1]) ? m.d[0][1] : null;
-  if (SHARE.from !== m.from || (head != null && SHARE.off != null && Math.abs(now - head - SHARE.off) > 4000)) { SHARE.from = m.from; SHARE.off = null; SHARE.jit = []; SHARE.del = SHARE_DELAY; for (const z of SHARE.ghosts.values()) z.rb = []; }
-  const ts = head != null ? head : now, lag = now - ts;
-  SHARE.off = SHARE.off == null || lag < SHARE.off ? lag : SHARE.off + .4;      // the quickest one so far; eases up if the network slows
-  SHARE.jit.push([now, lag]); while (SHARE.jit[0][0] < now - 4000) SHARE.jit.shift();
+  const ts = head != null ? head : now; if (SHARE.from !== m.from) { SHARE.from = m.from; SHARE.clk = clkNew(); for (const z of SHARE.ghosts.values()) z.rb = []; } if (clkAdd(SHARE.clk, ts, now, 20, 500)) for (const z of SHARE.ghosts.values()) z.rb = [];
   for (const r of m.d) {
     if (!Array.isArray(r) || r.length < 8 || !r.slice(0, 6).every(Number.isFinite)) continue;
     const [id, x, y, t, b, hp, fl, dy] = r; seen.add(id); let z = SHARE.ghosts.get(id);
@@ -8406,7 +8406,7 @@ function shareGot(m) {
     }
     ghostHit(z); if (z.dying) continue;
     z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl;
-    (z.rb || (z.rb = [])).push({ t: ts, x: z.rx, y: z.ry }); if (z.rb.length > 16) z.rb.shift();   // replayed a moment behind, like the players
+    trailAdd(z.rb || (z.rb = []), ts, z.rx, z.ry);
     const p = SHARE.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0;
     if (hp < z.lastHp) z.flash = 6; z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;      // somebody else landed one on it
     if (dy) z.dying = 1;
@@ -8416,24 +8416,15 @@ function shareGot(m) {
 function ghostHit(z) {                            // tell whoever runs it about a hit we landed (before anything overwrites it)
   if (z.lastHp == null || !(z.hp < z.lastHp)) return;
   const h = z.lastHp - z.hp, p = SHARE.pend.get(z.rid) || { h: 0 }; p.h += h; p.at = performance.now(); SHARE.pend.set(z.rid, p);
-  grpSend(z.hp <= 0 ? 'zk' : 'zh', SHARE.host, '', { i: z.rid, h }); z.lastHp = z.hp;
-}
-function shareClock() {                           // how far behind to draw them: as little as their connection allows, eased so time never jumps
-  if (!SHARE || SHARE.mode !== 'guest' || SHARE.off == null) return; let late = 0; for (const [, l] of SHARE.jit) late = Math.max(late, l - SHARE.off);
-  const want = Math.min(900, Math.max(SHARE_DELAY, late + SHARE_HZ + 30)); SHARE.del += (want - SHARE.del) * (want > SHARE.del ? .08 : .01);
+  const at = MB.on ? MB.me : PLAY.e; grpSend(z.hp <= 0 ? 'zk' : 'zh', [SHARE.host, ...shareNear(at).map(o => o.n).filter(n => n !== SHARE.host)].slice(0, 3), '', { i: z.rid, h }); z.lastHp = z.hp;
 }
 function ghostStep(z) {                           // glide to where it is in their game
   ghostHit(z);
   if (z.fade < 1) z.fade = Math.min(1, z.fade + .08);   // new ones fade in
-  const rb = z.rb; if (!rb || !rb.length) return;
-  const at = simNow() - (SHARE.off || 0) - SHARE.del; let tx = rb[rb.length - 1].x, ty = rb[rb.length - 1].y;
-  const Z1 = rb[rb.length - 1], Z0 = rb[rb.length - 2];
-  if (at <= rb[0].t) { tx = rb[0].x; ty = rb[0].y; }
-  else if (Z0 && at > Z1.t && Z1.t > Z0.t) { const k = Math.min(150, at - Z1.t) / Math.max(60, Z1.t - Z0.t); tx = Z1.x + (Z1.x - Z0.x) * k; ty = Z1.y + (Z1.y - Z0.y) * k; }      // the next one's late: keep them walking the way they were, for a moment
-  else for (let i = rb.length - 1; i > 0; i--) if (rb[i - 1].t <= at) { const A = rb[i - 1], B = rb[i]; if (at >= B.t) break; const k = (at - A.t) / Math.max(1, B.t - A.t); tx = A.x + (B.x - A.x) * k; ty = A.y + (B.y - A.y) * k; break; }
+  const rb = z.rb; if (!rb || !rb.length) return; const [tx, ty] = trailAt(rb, clkAt(SHARE.clk), 260);
   const dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy);
   if (d > 30) { z.x = tx; z.y = ty; return; }
-  if (d > .05) { z.x = tx; z.y = ty; z.moving = true; z.step = (z.step || 0) + d; if (z.ztype === 'crawler') z.cyc = (z.cyc || 0) + d; if (Math.abs(dx) > .02) z.flip = dx < 0; } else { z.moving = false; z.flip = z.rflip; }
+  if (d > .05) { z.x += dx * .4; z.y += dy * .4; z.moving = true; z.step = (z.step || 0) + d * .4; if (z.ztype === 'crawler') z.cyc = (z.cyc || 0) + d; if (Math.abs(dx) > .02) z.flip = dx < 0; } else { z.moving = false; z.flip = z.rflip; }
 }
 // the party list (top left while you play): your group, a "Run with" for whoever's standing next to you, and invites
 function grpUI() {
@@ -9075,7 +9066,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 106, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 107, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9176,7 +9167,7 @@ function twrSay(d) { if (twrLinked()) try { NET.ws.send(JSON.stringify({ t: 'tw'
 function twrWipe() { for (const z of zombies) if (z.tw && !z.dying) z.dying = CORPSE + 1; TWR.gh.clear(); TWR.pend.clear(); TWR.help.clear(); }
 function twrTell() {
   if (TWR.role !== 'host' || !twrPeers().length) return; const r10 = v => Math.round(v * 10), Z = zombies.filter(z => z.tw && !z.tg && (!z.dying || z.dying < 40)).slice(0, 44);
-  twrSay({ k: 's', e: TWR.ep, w: TWR.wave, r: TWR.st === 'rest' ? 1 : 0, c: TWR.t, g: r10(TWR.gen), f: r10(TWR.fence), x: TWR.flat ? 1 : 0, i: TWR.hit > 0 ? 1 : 0, u: TWR.hurt > 0 ? 1 : 0, s: r10(TWR.sig), l: TWR.left, a: TWR.all, n: TWR.kills, v: TWR.warn, d: [...TWR.dent].slice(0, 14).map(([k, v]) => [k, r10(v)]),
+  twrSay({ k: 's', q: Math.round(performance.now()), e: TWR.ep, w: TWR.wave, r: TWR.st === 'rest' ? 1 : 0, c: TWR.t, g: r10(TWR.gen), f: r10(TWR.fence), x: TWR.flat ? 1 : 0, i: TWR.hit > 0 ? 1 : 0, u: TWR.hurt > 0 ? 1 : 0, s: r10(TWR.sig), l: TWR.left, a: TWR.all, n: TWR.kills, v: TWR.warn, d: [...TWR.dent].slice(0, 14).map(([k, v]) => [k, r10(v)]),
     z: Z.map(z => [z.id, r10(z.x), r10(z.y), Math.max(0, TWR_Z.indexOf(z.ztype || '')), Math.max(0, z.hp), z.flip ? 1 : 0, z.dying ? 1 : 0]) });
 }
 function twrLeave(why) {                              // you're off: hand it to whoever's left, or shut it down if there's nobody
@@ -9198,8 +9189,8 @@ function twrHit(z) {                                  // you hit one of theirs: 
   if (z.lastHp == null || !(z.hp < z.lastHp)) return; const h = z.lastHp - z.hp, p = TWR.pend.get(z.rid) || { h: 0 }; p.h += h; p.at = performance.now(); TWR.pend.set(z.rid, p); twrSay({ k: 'h', i: z.rid, h: Math.round(h * 10) / 10 }); z.lastHp = z.hp;
 }
 function twrGhost(z) {                                // glide to where it is in their game
-  twrHit(z); if (z.fade < 1) z.fade = Math.min(1, z.fade + .06); const dx = z.rx - z.x, dy = z.ry - z.y, d = Math.hypot(dx, dy); if (d > 40) { z.x = z.rx; z.y = z.ry; return; }
-  z.vx = z.vx || 0; if (d > .15) { const k = Math.min(1, .11 + d * .006); z.x += dx * k; z.y += dy * k; z.moving = true; z.step += d * k; if (Math.abs(dx) > .5) z.flip = dx < 0; } else z.flip = z.rf;
+  twrHit(z); if (z.fade < 1) z.fade = Math.min(1, z.fade + .06); const [tx, ty] = z.rb && z.rb.length ? trailAt(z.rb, clkAt(TWR.clk), 260) : [z.rx, z.ry], dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy); if (d > 40) { z.x = tx; z.y = ty; return; }
+  if (d > .1) { const k = .4; z.x += dx * k; z.y += dy * k; z.moving = true; z.step += d * k; if (Math.abs(dx) > .5) z.flip = dx < 0; } else z.flip = z.rf;
 }
 function twrGot(m) {
   const d = m.d, me = PLAY.on && PLAY.e ? PLAY.e.d.name : ''; if (!d || !me || NET.as !== me || MB.on || ROOM.on || !twrOk()) return; const num = v => Number.isFinite(+v) ? +v : 0;
@@ -9211,10 +9202,10 @@ function twrGot(m) {
     const was = [TWR.st, TWR.wave, TWR.flat, TWR.gen]; Object.assign(TWR, { host: m.from, ep, seen: performance.now(), wave: Math.max(0, Math.min(TWR_WAVES.length, num(d.w) | 0)), st: d.r ? 'rest' : 'wave', t: num(d.c), gen: clamp(num(d.g) / 10, 0, 100), fence: clamp(num(d.f) / 10, 0, 100), flat: !!d.x, sig: clamp(num(d.s) / 10, 0, 100), left: num(d.l), all: Math.max(1, num(d.a)), kills: num(d.n), warn: Array.isArray(d.v) ? d.v.map(num) : [0, 0] });
     if (d.i) TWR.hit = 20; if (d.u) TWR.hurt = 20; TWR.dent = new Map((Array.isArray(d.d) ? d.d : []).filter(q => Array.isArray(q)).map(([k, v]) => [String(k), clamp(num(v) / 10, 0, 3)]));
     if (was[0] === 'rest' && TWR.st === 'wave') sfx('horn', null, null, { vol: .5 }); if (was[0] === 'wave' && TWR.st === 'rest') { sfx('pop', null, null, { f: 660 }); scavToast('That\u2019s the lot of them. Mend the fence.', 2600); } if (!was[2] && TWR.flat) { sfx('planks', null, null, { shut: true }); SHAKE = Math.max(SHAKE, 6); scavToast('The fence is down! Mend it to stand it back up.', 3000); }
-    const seen = new Set(), now = performance.now(); for (const r of Array.isArray(d.z) ? d.z.slice(0, 50) : []) {
+    const seen = new Set(), now = performance.now(), ts = num(d.q) || now; if (TWR.cf !== m.from) { TWR.cf = m.from; TWR.clk = clkNew(); for (const z of TWR.gh.values()) z.rb = []; } if (clkAdd(TWR.clk, ts, now, 20, 500)) for (const z of TWR.gh.values()) z.rb = []; for (const r of Array.isArray(d.z) ? d.z.slice(0, 50) : []) {
       if (!Array.isArray(r) || r.length < 7 || !r.every(Number.isFinite)) continue; const [id, x, y, ty, hp, fl, dy] = r; seen.add(id); let z = TWR.gh.get(id);
       if (!z) { if (dy) continue; const big = ty === 2; z = { kind: 'z', tw: 1, tg: true, own: true, id: zId++, rid: id, wait: 0, state: 'chase', spd: .2, step: 0, flip: !!fl, hp, lastHp: hp, brute: big, dying: 0, bang: 60, stuck: 0, free: [1300, 920, 290, 100], look: lookFor('tw' + (id + 1), '', true), x: x / 10, y: y / 10, rx: x / 10, ry: y / 10, fade: 0 }; if (TWR_Z[ty]) z.look.ztype = z.ztype = TWR_Z[ty]; zOutfit(z); TWR.gh.set(id, z); zombies.push(z); }
-      twrHit(z); if (z.dying) continue; z.rx = x / 10; z.ry = y / 10; z.rf = !!fl; const p = TWR.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0; if (p && !owed) TWR.pend.delete(id); if (hp < z.lastHp) z.flash = 6; z.hp = Math.max(owed ? .5 : 0, hp - owed); z.lastHp = z.hp; if (dy) z.dying = 1;
+      twrHit(z); if (z.dying) continue; z.rx = x / 10; z.ry = y / 10; z.rf = !!fl; trailAdd(z.rb || (z.rb = []), ts, z.rx, z.ry); const p = TWR.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0; if (p && !owed) TWR.pend.delete(id); if (hp < z.lastHp) z.flash = 6; z.hp = Math.max(owed ? .5 : 0, hp - owed); z.lastHp = z.hp; if (dy) z.dying = 1;
     }
     for (const [id, z] of TWR.gh) if (!seen.has(id)) { if (!z.dying) z.dying = CORPSE + 1; TWR.gh.delete(id); }
     return;
@@ -9222,7 +9213,7 @@ function twrGot(m) {
   if (!TWR.on) return;
   if (d.k === 'x' && m.from === TWR.host) { TWR.seen = performance.now() - TWR_GONE; return; }
   if (d.k === 'over' && (m.from === TWR.host || TWR.role === 'guest')) { Object.assign(TWR, { wave: num(d.w), kills: num(d.c), sig: num(d.s), gen: num(d.g), fence: num(d.f) }); twrEnd(!!d.o, String(d.y || '').slice(0, 90), 1); return; }
-  if (TWR.role !== 'host') return;
+  if (TWR.role !== 'host') { if (d.k === 'h') { const z = TWR.gh.get(num(d.i)), h = clamp(num(d.h), 0, 5); if (z && !z.dying) { z.flash = 6; const p = TWR.pend.get(z.rid) || { h: 0 }; p.h += h; p.at = performance.now(); TWR.pend.set(z.rid, p); z.lastHp = z.hp = z.hp - h; if (z.hp <= 0) z.dying = 1; } } return; }
   if (d.k === 'h') { const z = zombies.find(q => q.tw && !q.tg && q.id === num(d.i)); if (!z || z.dying) return; z.flash = 6; if ((z.hp -= clamp(num(d.h), 0, 5)) <= 0) z.dying = 1; }
   else if (d.k === 'm' && (d.w === 1 || d.w === 2)) { const o = NET.others.get(m.from); if (o) TWR.help.set(m.from, { w: d.w, e: num(d.e) > 1 ? 1.5 : 1, x: o.x, y: o.y, till: performance.now() + 450 }); }
 }
@@ -9276,7 +9267,7 @@ function twrStep(e, moving) {                         // once a tick while it's 
   else if (TWR.t > 60 * 11) twrSend();
   if (TWR.t % 6 === 0) twrHud();
   if (!twrLot(e.x, e.y)) { twrLeave('You left the generator running on its own.'); return false; }
-  if (host && TWR.t % 8 === 0) twrTell();
+  if (host && TWR.t % 6 === 0) twrTell();
   if (TWR.out) { if (performance.now() < TWR.out) return true; TWR.out = 0; e.lying = false; PLAY.hp = Math.ceil(PLAY.max * .6); PLAY.grace = performance.now() + 2500; $('pDown').style.opacity = 0; $('pDown').textContent = 'Knocked down'; e.x = 1525; e.y = 994; playHud(); }
   // stand at the wire or the engine and you mend it. Swinging, walking off or company stops you; with the dead on the fence anywhere it goes slower
   TWR.mend = 0; if (!moving && !(PLAY.atkCool > 0) && !(PLAY.shotCool > 0)) { const m = twrAt(e), L = twrLive(), busy = m && L.some(z => m === 2 ? twrIn(z.x, z.y) && Math.hypot(z.x - TWR_GEN[0], z.y - TWR_GEN[1]) < 16 : Math.hypot(z.x - e.x, z.y - e.y) < 28); if (m && !busy && (m === 2 ? TWR.gen : TWR.fence) < TWR_HP) { TWR.mend = m; const eng = /Engineer|Mechanic|Builder/.test(e.d.role) ? 1.5 : 1; if (host) twrMend(m, eng, e.x, e.y); else if (TWR.t % 12 === 0) twrSay({ k: 'm', w: m, e: eng });
@@ -10294,7 +10285,7 @@ function hsGo(z, D, sp) {                             // one step down the slope
 // the same rules as the street: they hear you from as far off, walls or no walls, go for a gunshot where it was fired, and lose you the moment you're out of reach.
 // The only difference is that they know their way round a wall
 function hsDeadStep(reach) {
-  const m = MB.me, now = performance.now(), A = MB.A[MB.map], gone = PLAY.down || PLAY.bleed, out = gone || PLAY.grace > now || LOOT.walk || MB.next, pals = SHARE.mode === 'host' ? shareNear(m).filter(o => !o.dn && !o.h) : []; let hit = false; shareClock();
+  const m = MB.me, now = performance.now(), A = MB.A[MB.map], gone = PLAY.down || PLAY.bleed, out = gone || PLAY.grace > now || LOOT.walk || MB.next, pals = SHARE.mode === 'host' ? shareNear(m).filter(o => !o.dn && !o.h) : []; let hit = false;
   if (MB.dead.some(z => z.vanish || z.gone)) MB.dead = HS.floors[MB.map] = MB.dead.filter(z => !z.vanish && !z.gone);
   const loud = PLAY.loud && !gone ? PLAY.loud : null, mine = Math.max(reach, loud ? loud.reach * (PLAY.T.horde ? 1.3 : 1) : 0) * HS_K;
   if (!HS.f || HS.fl !== loud || PLAY.tick % 10 === 0) { HS.fl = loud; HS.f = [[m, 0], ...(loud ? [[loud, 0]] : []), ...pals.slice(0, 3).map(p => [p, 70 * HS_K])].map(([p, r]) => ({ p, r, D: hsFlow(MB.map, p.x, p.y) })); }
@@ -10434,7 +10425,7 @@ function mbWalk(e, dx, dy, sp) { const l = Math.hypot(dx, dy) || 1, x = e.x, y =
 function mbDeadStep(reach, noise) {
   if (MB.oak) return hsDeadStep(reach);
   const m = MB.me, dt = 1 / 60, chase = PLAY.T.chase; let hit = false; const out = PLAY.down || PLAY.bleed || MB.lift || PLAY.grace > performance.now() || MB.srch && !noise;
-  const now = performance.now(), bell = MB.bell && now - MB.bell < MB_BELL_MS, pals = SHARE.mode === 'host' ? shareNear(m).filter(o => !o.dn && !o.h && !mbYard(o.x, o.y)) : []; if (bell) reach *= .55; shareClock();
+  const now = performance.now(), bell = MB.bell && now - MB.bell < MB_BELL_MS, pals = SHARE.mode === 'host' ? shareNear(m).filter(o => !o.dn && !o.h && !mbYard(o.x, o.y)) : []; if (bell) reach *= .55;
   if (MB.dead.some(z => z.vanish || z.gone)) MB.dead = MB.dead.filter(z => !z.vanish && !z.gone);
   const home = mbYard(m.x, m.y); for (const z of MB.dead) { z.mv = 0;
     if (z.ghost && !z.dying) { const px = z.x, py = z.y; ghostStep(z); if (z.moving) { z.mv = 1; if (Math.hypot(z.x - px, z.y - py) > .04) z.v = mbFace(z.x - px, z.y - py); } if (!out && Math.hypot(m.x - z.x, m.y - z.y) < 7 && !MB.srch && (z.bite = z.bite - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; } if (z.dying) { z.dying++; if (z.dying < 6 && !mbYard(z.x + z.kx, z.y + z.ky, 2)) { z.x += z.kx; z.y += z.ky; } continue; } const dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 620 && !bell) continue; if (z.kt > 0) { z.kt--; if (mbDeadFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
@@ -10625,7 +10616,7 @@ function mbMarquee(g, t) { if (CALM.matches) t = 0; const X = 859, Y = 934, w = 
 window.addEventListener('keydown', ev => { if (!MB.talk) return; const k = ev.key.toLowerCase(), o = MB.talkEl.querySelector('.ops'); if (k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); mbShut(); } else if (/^[1-9]$/.test(k)) { ev.stopImmediatePropagation(); const b = o.children[k - 1]; if (b) b.click(); } else if (k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat && (MB.talk.q.length || MB.talk.bye)) o.querySelector('.go').click(); } else if (PLAY_KEYS.has(k) && k !== ' ') ev.stopImmediatePropagation(); }, true);
 // ---- other players over there: the live room carries which floor they're on in the x they send
 const mbLive = () => MB.oak ? hsLive() : ({ x: MB.ride || MB.lift ? 0 : Math.round((MB.me.x + MB_LAT[MB.map]) * 10) / 10, y: Math.round(MB.me.y * 10) / 10, h: MB.srch || MB.ride || PLAY.down ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 });
-function mbOthers() { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000 || mbInside(o) !== !!MB.oak) continue; const hs = mbInside(o), at = hs && hsAt(o), map = hs ? at[0] : o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = hs ? at[1] : o.x - MB_LAT[map], oy = hs ? at[2] : o.y; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - oy) > 60) { o.mx = x; o.my = oy; o.mm = map; } const dx = x - o.mx, dy = oy - o.my, d = Math.hypot(dx, dy), v = Math.min(d, Math.max(.5, d * .14)); o.mmv = 0; if (d > .3) { o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } if (map !== MB.map || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
+function mbOthers() { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000 || mbInside(o) !== !!MB.oak) continue; if (o.buf && o.buf.length && o.clk && o.tf !== frame) { o.tf = frame; const [tx, ty] = trailAt(o.buf, clkAt(o.clk), 150); o.sx = tx; o.sy = ty; } const S = o.sx != null && Math.hypot(o.sx - o.x, o.sy - o.y) < 60 ? { ...o, x: o.sx, y: o.sy } : o, hs = mbInside(o), at = hs && hsAt(S), map = hs ? at[0] : o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = hs ? at[1] : S.x - MB_LAT[map], oy = hs ? at[2] : S.y; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - oy) > 60) { o.mx = x; o.my = oy; o.mm = map; } if (o.sf !== frame) { o.sf = frame; const dx = x - o.mx, dy = oy - o.my, d = Math.hypot(dx, dy), v = d * .5; if (o.still > 0) o.still--; o.mmv = o.still > 0 ? 1 : 0; if (d > .12) { o.still = 4; o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } } if (map !== MB.map || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
 // ---- drawing it
 const mbZoom = () => { if (MB.lift && MB.A) return mbLiftPos().look > .08 ? 1 : Math.max(2, Math.round((MB.c.clientWidth || 640) / 420)); const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj + ((FISH.on || FISH.idle) && MB.on && !MB.ride ? 2 : 0))); };
 function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
