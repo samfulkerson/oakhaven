@@ -1141,6 +1141,9 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="arm" hidden><h3>The armory <small id="cbArmNote"></small></h3><div id="armBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 50 · The freight yard, the ticket tent and the greenhouse</h4>
+                    <ul><li>You can go inside at the <b>freight yard</b>, the <b>fairground</b> ticket booth and the <b>Hollow Creek greenhouse</b>. Walk up to the door and press <b>ENTER</b>.</li>
+                    <li>Each one has a locked door, and its key is somewhere inside.</li></ul>
                     <h4>Day 50 · Hangar 2, Maple Court, the farmhouse and U-Store-It</h4>
                     <ul><li>You can go inside <b>Hangar 2</b>, a house on <b>Maple Court</b>, the <b>Hollow Creek farmhouse</b> and the <b>U-Store-It units</b>. Walk up to the door and press <b>ENTER</b>.</li>
                     <li>Each one has a locked door, and its key is somewhere inside.</li></ul>
@@ -10138,8 +10141,29 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
 const INDOOR = {
+  freight: {
+    name: "Freight yard", where: "in the freight yard", door: [830, 1096], out: [830, 1103], spot: [830, 1101], floors: ['fy0'], start: ['fy0', 224, 292, 'n'],
+    doors: [['fy0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { fy0: [[31, 62, 312], [151, 178, 312], [206, 223, 308], [225, 242, 308], [271, 294, 312], [397, 424, 312]] },
+    dead: { fy0: 12 }, from: { fy0: [224, 292] }, wear: ['', '', ''], dark: { fy0: [.45, .3, 16] },
+    lock: { map: 'fy0', bar: [336, 133, 34, 25], at: [330, 158, 46, 18], led: [0, 0, 0, 0], item: "Boxcar seal cutter", opens: "The seal snaps.", name: "Sealed boxcar", shut: "Locked. The seal is steel.", no: "Locked. There might be something in the locomotive cab.",
+      have: "You’ve got the cutter. The boxcar is yours.", hook: "A seal cutter left on the seat.", got: "The seal cutter. Now for the sealed boxcar." },
+    mark: {}, hello: "Freight yard. Search what’s marked, and keep it short: every search makes noise.", fun: {'tuna': 'shelf', 'pallet': 'crate', 'crates': 'crate', 'lk1': 'crate', 'lk2': 'shelf', 'desk': 'bags', 'lockers': 'bags', 'fridge': 'shelf', 'scale': 'bags', 'parcels': 'bags', 'card': 'bags', 'bench': 'crate', 'coal': 'crate'}, any: 'bags' },
+  fair: {
+    name: "Fairground", where: "in the ticket tent", door: [1330, 688], out: [1330, 695], spot: [1330, 693], floors: ['fg0'], start: ['fg0', 224, 292, 'n'],
+    doors: [['fg0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { fg0: [[45, 72, 312], [151, 178, 312], [206, 223, 308], [225, 242, 308], [269, 296, 312], [381, 408, 312]] },
+    dead: { fg0: 12 }, from: { fg0: [224, 292] }, wear: ['', '', ''], dark: { fg0: [.45, .3, 16] },
+    lock: { map: 'fg0', bar: [342, 133, 34, 25], at: [336, 158, 46, 18], led: [0, 0, 0, 0], item: "Cash office key", opens: "The lock turns.", name: "Cash office", shut: "Locked. Takings inside.", no: "Locked. A key hangs on the strength tester.",
+      have: "You’ve got the cash office key.", hook: "A key on the bell hook.", got: "The cash office key. Now for the locked door." },
+    mark: {}, hello: "Fairground ticket tent. Search what’s marked, and keep it short: every search makes noise.", fun: {'prizes': 'crate', 'top': 'bags', 'candy': 'shelf', 'cooler': 'shelf', 'lk1': 'crate', 'lk2': 'crate', 'till': 'bags', 'spool': 'bags', 'card': 'bags', 'lost': 'bags', 'aid': 'bags', 'costumes': 'bags'}, any: 'bags' },
+  greenhouse: {
+    name: "Hollow Creek greenhouse", where: "in the greenhouse", door: [173, 1180], out: [173, 1187], spot: [173, 1185], floors: ['gh0'], start: ['gh0', 224, 292, 'n'],
+    doors: [['gh0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { gh0: [[21, 54, 312], [63, 96, 312], [105, 138, 312], [147, 180, 312], [206, 223, 308], [225, 242, 308], [261, 294, 312], [303, 336, 312], [345, 378, 312], [387, 420, 312]] },
+    dead: { gh0: 12 }, from: { gh0: [224, 292] }, wear: ['farm', '', ''], dark: { gh0: [.45, .3, 16] },
+    lock: { map: 'gh0', bar: [356, 133, 34, 25], at: [350, 158, 46, 18], led: [0, 0, 0, 0], item: "Store key", opens: "The lock turns.", name: "Chemical store", shut: "Locked. Warning stickers all over it.", no: "Locked. Somebody hid a key in the glasshouse.",
+      have: "You’ve got the store key.", hook: "A key under a flowerpot.", got: "The store key. Now for the locked door." },
+    mark: {}, hello: "Hollow Creek greenhouse. Search what’s marked, and keep it short: every search makes noise.", fun: {'seeds': 'shelf', 'trays': 'shelf', 'bench': 'crate', 'tools': 'crate', 'lk1': 'crate', 'lk2': 'crate', 'bed1': 'shelf', 'bed2': 'shelf', 'card': 'bags', 'pump': 'shelf', 'crate': 'crate'}, any: 'bags' },
   hangar: {
     name: "Hangar 2", where: "in Hangar 2", door: [295, 158], out: [295, 165], spot: [295, 163], floors: ['hg0'], start: ['hg0', 200, 292, 'n'],
     doors: [['hg0', 184, 304, 32, 12, 'out', 200, 292, 's']], beams: { hg0: [[31, 62, 312], [182, 199, 308], [201, 218, 308], [245, 276, 312], [337, 368, 312], [397, 424, 312]] },
