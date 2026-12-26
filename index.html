@@ -9206,7 +9206,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 116, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 117, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10219,8 +10219,64 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0', 'mm0', 'mp0', 'mf0', 'mw0', 'mq0', 'mz0', 'mh0', 'mn0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
 const INDOOR = {
+  millcannery: {
+    name: "Bay State Cannery", where: "in the cannery", mill: "cannery", door: [1481, 832], out: [1481, 838], spot: [1481, 837], floors: ["mn0"], start: ["mn0", 150, 292, 'n'],
+    doors: [["mn0", 134, 304, 32, 12, 'out', 150, 292, 's']], beams: { mn0: [[201, 229, 312], [263, 291, 312], [331, 359, 312], [393, 421, 312], [132, 149, 308], [151, 168, 308]] },
+    dead: { mn0: 12 }, from: { mn0: [150, 292] }, wear: ["crew", "crew", ""], dark: { mn0: [0.46, 0.3, 16] },
+    lock: { map: "mn0", bar: [334, 113, 34, 25], at: [328, 138, 46, 18], led: [0, 0, 0, 0], item: "Cage key", opens: "The lock turns.", name: "Finished goods", shut: "Locked. Cases stacked behind the wire.", no: "Locked. The foreman kept that key close.",
+      have: "You’ve got the key.", hook: "A lunch pail by the cookers. It rattles.", got: "The cage key." },
+    mark: {}, hello: "Bay State Cannery. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "shelf", "dock": "shelf", "dock2": "bags", "fork": "shelf", "desk": "bags", "lockers": "bags", "line": "crate", "knives": "crate", "valve": "crate", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
+  millhigh: {
+    name: "Millbrook High", where: "in Millbrook High", mill: "high", door: [175, 1280], out: [175, 1286], spot: [175, 1285], floors: ["mh0"], start: ["mh0", 100, 292, 'n'],
+    doors: [["mh0", 84, 304, 32, 12, 'out', 100, 292, 's']], beams: { mh0: [[21, 49, 312], [141, 169, 312], [231, 259, 312], [351, 379, 312], [397, 425, 312], [82, 99, 308], [101, 118, 308]] },
+    dead: { mh0: 12 }, from: { mh0: [100, 292] }, wear: ["army", "army", ""], dark: { mh0: [0.46, 0.3, 16] },
+    lock: { map: "mh0", bar: [348, 111, 34, 25], at: [342, 136, 46, 18], led: [0, 0, 0, 0], item: "Supply key", opens: "The lock turns.", name: "Guard supply room", shut: "Locked. Guard padlock.", no: "Locked. The principal signed for the key.",
+      have: "You’ve got the key.", hook: "Taped inside the desk drawer: a key with a green tag.", got: "The supply key." },
+    mark: {}, hello: "Millbrook High. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "med", "cots": "bags", "bags": "bags", "aid": "med", "lockers": "bags", "lockers2": "bags", "teacher": "bags", "kitchen": "shelf", "lk1": "med", "lk2": "cop"}, any: 'bags' },
+  millsheriff: {
+    name: "Sheriff’s office", where: "in the sheriff’s office", mill: "sheriff", door: [1185, 1130], out: [1185, 1136], spot: [1185, 1135], floors: ["mz0"], start: ["mz0", 88, 292, 'n'],
+    doors: [["mz0", 72, 304, 32, 12, 'out', 88, 292, 's']], beams: { mz0: [[21, 49, 312], [197, 225, 312], [261, 289, 312], [371, 399, 312], [70, 87, 308], [89, 106, 308]] },
+    dead: { mz0: 12 }, from: { mz0: [88, 292] }, wear: ["cop", "cop", "inmate"], dark: { mz0: [0.46, 0.3, 16] },
+    lock: { map: "mz0", bar: [218, 133, 34, 25], at: [212, 158, 46, 18], led: [0, 0, 0, 0], item: "Armory key", opens: "The lock turns.", name: "Armory", shut: "Locked. Reinforced.", no: "Locked. A deputy had the key on his belt.",
+      have: "You’ve got the key.", hook: "A duty belt, left on the far bunk. One key.", got: "The armory key." },
+    mark: {}, hello: "Sheriff’s office. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "cop", "cell2": "bags", "cell3": "bags", "evid": "bags", "evid2": "med", "frontd": "bags", "vend": "shelf", "desk": "cop", "lockers": "cop", "lk1": "cop", "lk2": "cop"}, any: 'bags' },
+  millclinic: {
+    name: "Clinic", where: "in the clinic", mill: "clinic", door: [1182, 752], out: [1182, 758], spot: [1182, 757], floors: ["mq0"], start: ["mq0", 268, 292, 'n'],
+    doors: [["mq0", 252, 304, 32, 12, 'out', 268, 292, 's']], beams: { mq0: [[31, 59, 312], [141, 169, 312], [211, 239, 312], [391, 419, 312], [250, 267, 308], [269, 286, 308]] },
+    dead: { mq0: 12 }, from: { mq0: [268, 292] }, wear: ["scrubs", "coat", "scrubs"], dark: { mq0: [0.46, 0.3, 16] },
+    lock: { map: "mq0", bar: [330, 133, 34, 25], at: [324, 158, 46, 18], led: [0, 0, 0, 0], item: "Dispensary key", opens: "The lock turns.", name: "Dispensary", shut: "Locked. A keyhole, and a lot of scratches round it.", no: "Locked. Whoever had the key took their break and never came back.",
+      have: "You’ve got the key.", hook: "Something jingles in the pocket.", got: "The dispensary key." },
+    mark: {}, hello: "Clinic. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "med", "exam": "med", "lab": "shelf", "cold": "med", "cots": "bags", "waste": "med", "desk": "bags", "lockers": "bags", "lk1": "med", "lk2": "med"}, any: 'bags' },
+  millhardware: {
+    name: "Hardware store", where: "in the hardware store", mill: "hardware", door: [1190, 976], out: [1190, 982], spot: [1190, 981], floors: ["mw0"], start: ["mw0", 160, 292, 'n'],
+    doors: [["mw0", 144, 304, 32, 12, 'out', 160, 292, 's']], beams: { mw0: [[41, 69, 312], [211, 239, 312], [251, 279, 312], [341, 369, 312], [397, 425, 312], [142, 159, 308], [161, 178, 308]] },
+    dead: { mw0: 11 }, from: { mw0: [160, 292] }, wear: ["", "", ""], dark: { mw0: [0.46, 0.3, 16] },
+    lock: { map: "mw0", bar: [62, 121, 34, 25], at: [56, 146, 46, 18], led: [0, 0, 0, 0], item: "Cage key", opens: "The lock turns.", name: "Contractor’s cage", shut: "Locked. Accounts only.", no: "Locked. The key is somewhere in the shop.",
+      have: "You’ve got the key.", hook: "One hook on the board holds a key that isn’t a blank.", got: "The cage key." },
+    mark: {}, hello: "Hardware store. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "shelf", "paint": "shelf", "mix": "crate", "lumber": "crate", "saw": "shelf", "nails": "crate", "tools": "crate", "plumb": "shelf", "till": "bags", "lk1": "crate", "lk2": "crate"}, any: 'bags' },
+  millfire: {
+    name: "Fire house", where: "in the fire house", mill: "fire", door: [736, 980], out: [736, 986], spot: [736, 985], floors: ["mf0"], start: ["mf0", 224, 292, 'n'],
+    doors: [["mf0", 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { mf0: [[301, 329, 312], [391, 419, 312], [206, 223, 308], [225, 242, 308]] },
+    dead: { mf0: 12 }, from: { mf0: [224, 292] }, wear: ["fire", "fire", ""], dark: { mf0: [0.46, 0.3, 16] },
+    lock: { map: "mf0", bar: [340, 111, 34, 25], at: [334, 136, 46, 18], led: [0, 0, 0, 0], item: "Cage key", opens: "The lock turns.", name: "Medical cage", shut: "Locked. Medicine, by the look of it.", no: "Locked. The chief would have had the key.",
+      have: "You’ve got the key.", hook: "Under the roster, a small key on a red tag.", got: "The cage key." },
+    mark: {}, hello: "Fire house. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "shelf", "gear": "bags", "fridge": "shelf", "cupboard": "shelf", "comp": "shelf", "pump": "crate", "tools": "crate", "bunk": "bags", "lockers": "bags", "lk1": "med", "lk2": "med"}, any: 'bags' },
+  millpawn: {
+    name: "Pawn shop", where: "in the pawn shop", mill: "pawn", door: [740, 1264], out: [740, 1270], spot: [740, 1269], floors: ["mp0"], start: ["mp0", 344, 292, 'n'],
+    doors: [["mp0", 328, 304, 32, 12, 'out', 344, 292, 's']], beams: { mp0: [[41, 69, 312], [111, 139, 312], [201, 229, 312], [271, 299, 312], [393, 421, 312], [326, 343, 308], [345, 362, 308]] },
+    dead: { mp0: 10 }, from: { mp0: [344, 292] }, wear: ["", "", ""], dark: { mp0: [0.46, 0.3, 16] },
+    lock: { map: "mp0", bar: [330, 133, 34, 25], at: [324, 158, 46, 18], led: [0, 0, 0, 0], item: "Vault key", opens: "The lock turns.", name: "Gun vault", shut: "Locked. Steel, three bolts.", no: "Locked. The owner hid the key somewhere in here.",
+      have: "You’ve got the key.", hook: "The clock has stopped. Something brass is taped behind the pendulum.", got: "The vault key." },
+    mark: {}, hello: "Pawn shop. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "boxes": "shelf", "bench": "crate", "rings": "bags", "watches": "bags", "window": "bags", "pawned": "crate", "tools": "shelf", "lockers": "bags", "lk1": "cop", "lk2": "med"}, any: 'bags' },
+  millmarket: {
+    name: "Valley Market", where: "in Valley Market", mill: "market", door: [965, 1138], out: [965, 1144], spot: [965, 1143], floors: ["mm0"], start: ["mm0", 224, 292, 'n'],
+    doors: [["mm0", 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { mm0: [[51, 79, 312], [131, 159, 312], [291, 319, 312], [381, 409, 312], [206, 223, 308], [225, 242, 308]] },
+    dead: { mm0: 11 }, from: { mm0: [224, 292] }, wear: ["", "", ""], dark: { mm0: [0.4, 0.3, 16] },
+    lock: { map: "mm0", bar: [352, 133, 34, 25], at: [346, 158, 46, 18], led: [0, 0, 0, 0], item: "Cooler key", opens: "The lock turns.", name: "Walk-in cooler", shut: "Locked. It hums.", no: "Locked. The butcher had the key.",
+      have: "You’ve got the key. The cooler is yours.", hook: "An apron on a hook, something heavy in the pocket.", got: "The cooler key. Now for the cooler." },
+    mark: {}, hello: "Valley Market. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "shelf", "case": "shelf", "stock": "shelf", "cans": "shelf", "dry": "shelf", "jars": "shelf", "soda": "shelf", "produce": "crate", "till": "bags", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
   freight: {
     name: "Freight yard", where: "in the freight yard", door: [830, 1096], out: [830, 1103], spot: [830, 1101], floors: ['fy0'], start: ['fy0', 224, 292, 'n'],
     doors: [['fy0', 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { fy0: [[31, 62, 312], [151, 178, 312], [206, 223, 308], [225, 242, 308], [271, 294, 312], [397, 424, 312]] },
@@ -10469,7 +10525,8 @@ const keyMine = () => PLAY.e && KEYS.day === Math.max(KEYS_DAY, DATA.day) && KEY
 function keyKeep(l) { if (!PLAY.e || !Array.isArray(l) || !l.length) return; const b = [...new Set([...keyMine(), ...l])]; Object.assign(KEYS, { day: Math.max(KEYS_DAY, DATA.day), who: PLAY.e.d.name, b }); try { localStorage.setItem('oak-keys', JSON.stringify(KEYS)); } catch (e) {} }
 const HS = { get card() { return !!HS.b && keyMine().includes(HS.b.id); }, b: null, A: {}, load: {}, floors: null, run: null, open: false, late: [], rats: [], lamp: 16, f: null, din: 0 };      // b: the building you're in; din: how much noise this trip has made in there; the dead, the keycard and the doors reset with every trip
 for (const k in INDOOR) { INDOOR[k].id = k; INDOOR[k].look = {}; MB_DOORS.push(...INDOOR[k].doors); }
-const hsSpots = () => Object.values(INDOOR).filter(b => SEARCHED_PLACES.has(b.id)).map(b => ({ id: 'enter:' + b.id, x: b.spot[0], y: b.spot[1] }));
+const MB_IN = Object.fromEntries(Object.values(INDOOR).filter(b => b.mill).map(b => [b.mill, b]));      // Millbrook's: in from its streets, and back out to them (mbEnter)
+const hsSpots = () => Object.values(INDOOR).filter(b => !b.mill && SEARCHED_PLACES.has(b.id)).map(b => ({ id: 'enter:' + b.id, x: b.spot[0], y: b.spot[1] }));
 const mbSafe = () => MB.map === 'hall' || MB.map === 'up';      // indoors with nothing after you
 function mbRel(o) {                                   // where another player is on the map you're on, or null if they're somewhere else
   if (!MB.on) return o.st === 'mill' ? null : o; if (o.st !== 'mill' || !o.x || mbInside(o) !== !!MB.oak) return null; if (!MB.oak) return MB.map === 'town' && o.x < 2000 ? o : null;
@@ -10507,14 +10564,21 @@ function hsGotFloor(from, d) {
 }
 function hsNear(e) {                                  // the building whose doors you're standing at
   if (MB.on || ROOM.on || !PLAY.on) return null;
-  for (const k in INDOOR) { if (!SEARCHED_PLACES.has(k)) continue; const B = INDOOR[k], d = Math.hypot(e.x - B.spot[0], e.y - B.spot[1]); if (d < 150 && !HS.load[k]) hsLoad(B).catch(() => {}); if (d < 12) return SCAV.run && !PLAY.down && !PLAY.bleed && !SCAV.srch ? B : null; } return null;
+  for (const k in INDOOR) { if (!SEARCHED_PLACES.has(k) || INDOOR[k].mill) continue; const B = INDOOR[k], d = Math.hypot(e.x - B.spot[0], e.y - B.spot[1]); if (d < 150 && !HS.load[k]) hsLoad(B).catch(() => {}); if (d < 12) return SCAV.run && !PLAY.down && !PLAY.bleed && !SCAV.srch ? B : null; } return null;
 }
 async function hsEnter() {
   const B = hsNear(PLAY.e); if (!B || HS.busy) return; HS.busy = true; try { await hsLoad(B); } catch (err) { scavToast('The doors are stuck: no signal in there right now. Try again in a minute.', 3600); HS.busy = false; return; } HS.busy = false;
-  if (!PLAY.on || hsNear(PLAY.e) !== B) return; const e = PLAY.e, S = B.start, first = HS.run !== SCAV.run || HS.b !== B; HS.b = B; if (first) hsReset();
+  if (!PLAY.on || hsNear(PLAY.e) !== B) return; hsInto(B);
+}
+async function mbEnter(B) {                            // the same doors, from a Millbrook street
+  const there = () => PLAY.on && MB.on && !MB.oak && !MB.ride && !MB.next && !PLAY.down && !PLAY.bleed && MB.map === 'town' && (mbSite() || [])[0] === B.mill;
+  if (HS.busy || !there()) return; HS.busy = true; try { await hsLoad(B); } catch (err) { scavToast('The doors are stuck: no signal in there right now. Try again in a minute.', 3600); HS.busy = false; return; } HS.busy = false; if (there()) hsInto(B);
+}
+function hsInto(B) {
+  const e = PLAY.e, S = B.start, first = HS.run !== SCAV.run || HS.b !== B; HS.b = B; if (first) hsReset(); if (B.mill) { shareEnd(); MB.srch = null; }
   if (FISH.on || FISH.idle) fishEnd('', 0, true); packShut(); PLAY.keys.clear(); mbCanvas(); MB.c.setAttribute('aria-label', 'Inside ' + B.name);
   MB.millDead = MB.dead; MB.oak = B.id; MB.on = true; MB.A = HS.A[B.id]; MB.ride = MB.next = MB.srch = MB.hold = MB.lift = null; MB.bits = []; MB.shots = []; MB.map = HS.map = S[0]; MB.dead = HS.floors[S[0]]; Object.assign(MB.me, { x: S[1], y: S[2], v: S[3], mv: 0, sw: 0 }); MB.cam = [S[1], S[2]]; MB.fade = 1; HS.f = null;
-  e.hidden = true; [e.x, e.y] = B.out; PLAY.noise = null; PLAY.loud = null; PLAY.reach = PLAY.T.reach; PLAY.grace = performance.now() + 1500; screenEl.classList.add('inmill'); sfx('door', null, null, { vol: .6 }); shareEnd(); HS.arr = performance.now(); if (hsHeld()) MB.dead = HS.floors[MB.map] = []; hsAsk();
+  e.hidden = true; if (!B.mill) [e.x, e.y] = B.out; PLAY.noise = null; PLAY.loud = null; PLAY.reach = PLAY.T.reach; PLAY.grace = performance.now() + 1500; screenEl.classList.add('inmill'); sfx('door', null, null, { vol: .6 }); shareEnd(); HS.arr = performance.now(); if (hsHeld()) MB.dead = HS.floors[MB.map] = []; hsAsk();
   if (first) scavToast(B.hello, 4600);
 }
 function hsReset() { const B = HS.b; HS.run = SCAV.run; HS.open = false; HS.late = []; HS.din = 0; HS.known = {}; hsBar(true); HS.floors = {}; for (const k of B.floors) { HS.floors[k] = []; for (let i = 0; i < hsCap(k); i++) { const z = hsPlace(k, B.from[k], 96); if (z) HS.floors[k].push(z); } } }
@@ -10526,15 +10590,20 @@ function hsPack() {                                   // leaving: put Millbrook'
 }
 function hsArrive(n) {                                // through a doorway or up the stairs. Whatever was right behind you comes too
   const was = HS.map, after = MB.dead.filter(z => z.on && !z.ghost && !z.dying && (z.pd || 99) < 46).slice(0, 2); shareEnd(); HS.f = null; hsLeft(after);
+  if (n[0] === 'out' && HS.b.mill) { if (after.length) HS.floors[was] = HS.floors[was].filter(z => !after.includes(z)); hsStreet(after); return true; }
   if (n[0] === 'out') { MB.fade = 0; mbClose(); PLAY.grace = performance.now() + 1500; sfx('door', null, null, { vol: .5 }); for (const q of after) { spawnZombie(false, true); const z = zombies[zombies.length - 1]; z.own = true; z.look.out = q.look.out; z.x = HS.b.out[0] + (rand() - .5) * 10; z.y = HS.b.out[1] + 1; z.free = null; z.street = null; z.state = 'chase'; } if (after.length) HS.floors[was] = HS.floors[was].filter(z => !after.includes(z)); return false; }
   HS.floors[was] = MB.dead.filter(z => !after.includes(z) && !z.ghost); HS.map = n[0]; MB.dead = HS.floors[n[0]]; HS.arr = performance.now(); HS.held = 1; HS.late = after.map((z, i) => ({ z, at: performance.now() + 1300 + i * 900, x: n[1], y: n[2] })); PLAY.grace = performance.now() + 900; return true;
+}
+function hsStreet(after) {                            // out of a Millbrook building: the same door you went in by
+  const B = HS.b; hsPack(); Object.assign(MB.me, { x: B.out[0], y: B.out[1], v: 's', mv: 0, sw: 0 }); MB.cam = [B.out[0], B.out[1] - 6]; MB.fade = 1; MB.next = null; PLAY.grace = performance.now() + 1500; sfx('door', null, null, { vol: .5 });
+  for (const q of after) { const z = mbZed(B.out[0] + (rand() - .5) * 14, B.out[1] + 6, q.brute); z.on = 1; z.look = q.look; MB.dead.push(z); }
 }
 // ---- the dead in here: hospital people, mostly. They find their way round the walls and through the doorways, and they can't open the keycard door
 const HS_K = 4 / 3;                                     // everything's drawn bigger in here: the street's distances and speeds, to the same scale
 const hsLook = (id, big, t) => { const B = HS.b, k = id % 40 + (big ? 'b' : '') + (t || ''); return B.look[k] || (B.look[k] = { ...lookFor(B.id + k, '', true), out: t ? '' : B.wear[id % B.wear.length], ...(t ? { ztype: t } : {}) }); };
 function hsSee(a, b) { if (Math.hypot(b.x - a.x, b.y - a.y) < 10) return true; const W = MB.A[MB.map].walls, n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3), bar = HS.b.lock && MB.map === HS.b.lock.map && !HS.open; for (let i = 1; i < n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; for (const q of W) if (x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3] - 5) return false; /* the last of a wall's face you can stand right against */ if (bar && inRect(x, y, HS.b.lock.bar, 0)) return false; } return true; }
 function hsFlow(map, x, y) {                          // steps from here to everywhere on the floor
-  const m = MB.on && !MB.oak ? MB.A[map] : HS.A[HS.b.id][map], D = new Int16Array(m.g.length).fill(-1), q = new Int32Array(m.g.length); let s = (y >> 2) * m.cw + (x >> 2), n = 0; if (m.g[s]) for (const d of [1, -1, m.cw, -m.cw, m.cw + 1, m.cw - 1, -m.cw + 1, -m.cw - 1]) if (!m.g[s + d]) { s += d; break; }
+  const m = MB.on && !MB.oak && MB.A[map] || HS.A[HS.b.id][map], D = new Int16Array(m.g.length).fill(-1), q = new Int32Array(m.g.length); let s = (y >> 2) * m.cw + (x >> 2), n = 0; if (m.g[s]) for (const d of [1, -1, m.cw, -m.cw, m.cw + 1, m.cw - 1, -m.cw + 1, -m.cw - 1]) if (!m.g[s + d]) { s += d; break; }
   D[s] = 0; q[n++] = s; for (let h = 0; h < n; h++) { const c = q[h]; for (const d of [1, -1, m.cw, -m.cw]) { const j = c + d; if (D[j] < 0 && !m.g[j]) { D[j] = D[c] + 1; q[n++] = j; } } } return D;
 }
 function hsPlace(map, from, min) {                    // the same mix as the streets (spawnZombie): one in eight a runner, the big ones only after dark
@@ -10622,7 +10691,7 @@ function hsProp() {
   const s = hsSite(); return s && !hsGot(s) ? { k: 'hss', lbl: 'SEARCH', open: () => hsSearch(s) } : null;
 }
 function hsSearch(s) {
-  const run = SCAV.run; if (!run || MB.srch) return; packSettle(); if (run.searched.size >= 8) return scavToast('That\u2019s as far as one trip goes. Head back to the yard.');
+  const run = SCAV.run; if (!run || MB.srch) return; packSettle(); if (run.searched.size >= 8) return scavToast(`That\u2019s as far as one trip goes. Head back to the ${HS.b.mill ? 'boat' : 'yard'}.`);
   const p = { id: `i:${MB.oak}:${s[0]}`, kind: HS.b.fun[s[0]] || HS.b.any, name: s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3] - 6] }; PLAY.keys.clear(); HS.din++; const S = MB.srch = { p, t0: performance.now(), res: null }; MB.me.v = 'n'; scavToast(`Searching the ${p.name}\u2026`, 3000); sfx('rummage', null, null, { vol: .8 }); { const had = HS.card; scavRoll(p).then(r => { if (had) r.card = null; S.res = r; }); }
 }
 function hsKey() { keyKeep([HS.b.id]); if (HS.open) return; lootToast(HS.b.lock.got + ' It\u2019s good until tonight, on any trip.', 5200); }
@@ -10668,7 +10737,7 @@ function mbCanvas() {
   MB.c.hidden = MB.cardEl.hidden = false;
 }
 function mbClose() {                                  // back on the Oakhaven side (or play stopped)
-  if (!MB.on) return; const oak = MB.oak; if (oak) hsPack(); if (MB.talk) mbShut(); if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { e.hidden = false; e.x = oak ? HS.b.out[0] : 930; e.y = oak ? HS.b.out[1] : 848; if (follow) centerOn(e.x, e.y - 6); }
+  if (!MB.on) return; const oak = MB.oak; if (oak) hsPack(); if (MB.talk) mbShut(); if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { const o = oak && !HS.b.mill; e.hidden = false; e.x = o ? HS.b.out[0] : 930; e.y = o ? HS.b.out[1] : 848; if (follow) centerOn(e.x, e.y - 6); }
 }
 // ---- the dead: about 340 of them, thickest downtown. They keep off the museum steps, where Millbrook's guards stand
 const mbZLook = (id, big) => MB.oak ? hsLook(id, big) : lookFor('mb' + (id % 40) + (big ? 'b' : ''), '', true);      // by number, so everyone sees the same one
@@ -10735,8 +10804,8 @@ function mbStep(e) {
   if (PLAY.atkCool > 0) PLAY.atkCool--; if (PLAY.shotCool > 0) PLAY.shotCool--; const m = MB.me; m.mv = 0; if (m.sw > 0) m.sw--; for (const o of NET.others.values()) if (o.asw > 0) o.asw--;
   if (MB.ride) { if (performance.now() - MB.ride.t > 5200 && (MB.ride.home || MB.A)) mbArrive(); return; } if (!MB.A) return;
   if (PLAY.loud && performance.now() > PLAY.loud.until) PLAY.loud = null;
-  if (PLAY.down && MB.oak) { if (++PLAY.down === 70) { const e2 = PLAY.e; mbClose(); e2.x = HOME.door[0]; e2.y = HOME.door[1] + 6; PLAY.hp = PLAY.max; playHud(); if (follow) centerOn(e2.x, e2.y - 6); } return; }
-  if (PLAY.down) { if (++PLAY.down === 70) { MB.map = 'hall'; Object.assign(m, { x: 150, y: 218, v: 'e' }); MB.cam = [m.x, m.y]; MB.saved = 1; PLAY.hp = PLAY.max; playHud(); } if (PLAY.down > 110) { PLAY.down = 0; $('pDown').style.opacity = 0; scavToast('Millbrook\u2019s guards dragged you in off the street. You lost what you were carrying.', 5200); } return; }
+  if (PLAY.down && MB.oak && !HS.b.mill) { if (++PLAY.down === 70) { const e2 = PLAY.e; mbClose(); e2.x = HOME.door[0]; e2.y = HOME.door[1] + 6; PLAY.hp = PLAY.max; playHud(); if (follow) centerOn(e2.x, e2.y - 6); } return; }
+  if (PLAY.down) { if (++PLAY.down === 70) { if (MB.oak) hsPack(); MB.map = 'hall'; Object.assign(m, { x: 150, y: 218, v: 'e' }); MB.cam = [m.x, m.y]; MB.saved = 1; PLAY.hp = PLAY.max; playHud(); } if (PLAY.down > 110) { PLAY.down = 0; $('pDown').style.opacity = 0; scavToast('Millbrook\u2019s guards dragged you in off the street. You lost what you were carrying.', 5200); } return; }
   if (PLAY.bleed) {                                 // down with a teammate near: ten seconds for them to reach you
     const left = GRP_BLEED - (performance.now() - PLAY.bleed), pd = $('pDown'), sec = Math.max(0, Math.ceil(left / 1000)); if (pd.dataset.s !== String(sec)) { pd.dataset.s = sec; pd.textContent = `Down \u00b7 ${sec}`; }
     mbDeadStep(0, true); if (left <= 0 || !grpHelp()) { PLAY.bleed = 0; pd.textContent = 'Knocked down'; pd.dataset.s = ''; PLAY.down = 1; pd.style.opacity = .92; MB.hold = null; scavDropped(); } return;
@@ -10754,7 +10823,8 @@ function mbStep(e) {
   if (!inn) { grpReviveStep(m); mbHoldStep(); }
   const S = MB.srch; if (S) { const el = performance.now() - S.t0; if (S.res && !S.shown && el > PLAY.T.search * .35) { S.shown = true; scavShow(S.p, S.res); } if (S.shown && el > PLAY.T.search && (!LOOT.on || MB.oak)) { MB.srch = null; PLAY.grace = performance.now() + 700; } }
   if (!MB.srch) for (const D of MB_DOORS) if (D[0] === MB.map && m.x > D[1] && m.x < D[1] + D[3] && m.y > D[2] && m.y < D[2] + D[4]) { MB.next = D.slice(5); sfx('door', null, null, { vol: .55 }); break; }
-  if (MB.oak) hsStep(); else if (mbSafe()) hsRats(); mbPrompt();
+  if (MB.oak) hsStep(); else if (mbSafe()) hsRats(); else if (MB.map === 'town' && PLAY.tick % 20 === 0) for (const B of Object.values(MB_IN)) if (!HS.load[B.id] && Math.hypot(m.x - B.spot[0], m.y - B.spot[1]) < 150) hsLoad(B).catch(() => {});
+  mbPrompt();
 }
 function mbSite() { if (MB.oak) return hsSite(); if (MB.map !== 'town' || !MB.A) return null; let b = null, q = 17; for (const s of MB.A.town.sites) { const d = Math.hypot(MB.me.x - s[2], MB.me.y - s[3] - 5); if (d < q) { q = d; b = s; } } return b; }
 const mbDot = () => { const m = MB.me, F = MB.A[MB.map].folk; for (const [n, d] of MB.map === 'hall' ? [['Dottie', 40]] : MB.map === 'town' ? [['Odell', 24], ['Walt', 20]] : []) { const f = F.find(q => q.n === n && Math.hypot(m.x - q.x, m.y - q.y) < d); if (f) return f; } return null; };
@@ -10762,7 +10832,7 @@ function mbProp() {                                   // what the button does ri
   if (!MB.on || !MB.A || MB.ride || MB.next || MB.srch || MB.talk || MB.lift || MB.hold || PLAY.down || PLAY.bleed) return null; if (MB.oak) return hsProp(); const f0 = mbDot(); if (f0) return { k: 'dottie', lbl: f0.n === 'Odell' ? 'TRADE' : 'TALK', open: mbTalk };
   if (MB.map === 'town' && Math.hypot(MB.me.x - MB_DOCK[0], MB.me.y - MB_DOCK[1]) < 14) return { k: 'mbhome', lbl: 'BOARD', open: () => mbBoard(true) };
   if (MB.map === 'town') { const n = MB_NOTES.findIndex(q => Math.hypot(MB.me.x - q[0], MB.me.y - q[1]) < 12); if (n >= 0) return { k: 'mbn', lbl: 'READ', open: () => mbNote(n) }; if (Math.hypot(MB.me.x - MB_LIFT[0], MB.me.y - MB_LIFT[1]) < 13) return { k: 'mbl', lbl: 'RIDE', open: mbRideUp }; if (Math.hypot(MB.me.x - 1176, MB.me.y - 665) < 13) return { k: 'mbb', lbl: 'RING', open: mbRing }; }
-  const s = mbSite(); if (s && !mbOpenSite(s)) return { k: 'mbh', lbl: 'CLEAR', open: () => mbHold(s) }; if (s && mbOpenSite(s) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) return { k: 'mbs', lbl: 'SEARCH', open: () => mbSearch(s) };
+  const s = mbSite(); if (s && !mbOpenSite(s)) return { k: 'mbh', lbl: 'CLEAR', open: () => mbHold(s) }; const In = s && MB_IN[s[0]]; if (In) return { k: 'mbin', lbl: 'ENTER', open: () => mbEnter(In) }; if (s && mbOpenSite(s) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) return { k: 'mbs', lbl: 'SEARCH', open: () => mbSearch(s) };
   return !FISH.on && mbShore() ? { k: 'fish', lbl: FISH.idle ? 'CAST' : 'FISH', open: fishStart } : null;
 }
 function mbPrompt() { const p = mbProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show && lbl !== 'SEARCH'); } }
@@ -10818,7 +10888,7 @@ function mbPanel(name, look, lines) {
 }
 const mbJobOf = w => MB.v && MB.v.jobs && MB.v.jobs[w], mbJobDone = w => !!(MB.v && MB.v.me && MB.v.me.j.includes(w));
 function mbJobText(w) { const J = mbJobOf(w); return J.look ? [`Somebody ought to look in on ${MB_WHERE[J.look]}. Go through it, and come back and tell me what you saw.`, `There's ${J.pay} tokens in it. Same trip, mind. I want it fresh.`] : J.fish ? ["What I'd like is a fish. Not a tin of one. A fish.", `Off the dam, off the docks, I don't mind. ${J.pay} tokens for whoever brings it.`] : [`We're short on ${J.bring[0].toLowerCase()}. ${J.bring[1]} would see us through.`, `I can give you ${J.pay} tokens for it. That laundromat of yours will take them.`]; }
-function mbJobReady(w) { const J = mbJobOf(w), R = SCAV.run; return !!R && (J.look ? R.searched.has('m:' + J.look) : J.fish ? (R.stringer || []).length > 0 : mbHas(J.bring[0]) >= J.bring[1]); }
+function mbJobReady(w) { const J = mbJobOf(w), R = SCAV.run; return !!R && (J.look ? R.searched.has('m:' + J.look) || [...R.searched].some(q => q.startsWith(`i:mill${J.look}:`)) : J.fish ? (R.stringer || []).length > 0 : mbHas(J.bring[0]) >= J.bring[1]); }
 function mbJobAsk(add, w) { if (!mbJobOf(w) || !(MB.v.me)) return; if (mbJobDone(w)) return; add(w === 'walt' ? 'Got anything needs doing?' : 'Do you need anything?', () => { MB.talk.job = w; mbSay(mbJobText(w)); }); }
 function mbOpsMore(t, add) {                         // the choices that aren't Dottie's questions
   if (t.job) { const w = t.job, J = mbJobOf(w), ok = mbJobReady(w); if (ok) add(J.look ? 'I\u2019ve been. Here\u2019s what I saw' : J.fish ? 'Here\u2019s your fish' : `Hand over ${mbLow(J.bring)}`, async () => { t.job = null; mbSay(['Let\u2019s see, then.']); const r = await mbAct('job', { who: w }); if (MB.talk !== t) return; if (r.paid) { sfx('part'); const R = SCAV.run; if (J.fish && R && R.stringer) R.stringer.shift(); mbSay([w === 'walt' ? 'Good. That\u2019s one less thing.' : 'That\u2019s a kindness. Thank you.', `(${r.paid} tokens. They\u2019re in your pocket for the lost and found.)`]); scavHud(); } else mbSay([r.error || 'You\u2019ve had your tokens for that one already.']); }, 'go'); add(ok ? 'Not yet' : 'I\u2019ll see what I can do', () => { t.job = null; mbOps(); }, ok ? '' : 'go'); return true; }
@@ -10869,7 +10939,7 @@ function mbBellGo() { MB.bell = performance.now(); [0, 1500, 3000, 4500, 6000].f
 function mbHeard(m) {                                // from another player over here
   if (!MB.on || !MB.A || MB.map !== 'town' || !m.d) return; const o = NET.others.get(m.from); if (!o || o.st !== 'mill') return; const first = m.from.split(' ')[0];
   if (m.d.k === 'bell' && !(MB.bell && performance.now() - MB.bell < MB_BELL_GAP - 8000)) { mbBellGo(); scavToast(`${first} is ringing the church bell. They\u2019ll all go and look.`, 4200); }
-  if (m.d.k === 'hold' && !MB.hold && !MB.srch && !PLAY.down) { const s = MB.A.town.sites.find(q => q[0] === m.d.id); if (s && s[5] && Math.hypot(MB.me.x - s[2], MB.me.y - s[3]) < MB_HOLD_R) { mbHold(s, 0); } }
+  if (m.d.k === 'hold' && !MB.oak && !MB.hold && !MB.srch && !PLAY.down) { const s = MB.A.town.sites.find(q => q[0] === m.d.id); if (s && s[5] && Math.hypot(MB.me.x - s[2], MB.me.y - s[3]) < MB_HOLD_R) { mbHold(s, 0); } }
 }
 // ---- the chairlift: up over the hill, a good look at the whole town, and back down
 const MB_LIFT = [1870, 698], MB_UP = 9500, MB_LOOK = 9000;
