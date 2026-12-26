@@ -466,6 +466,24 @@
    "signature": "a long wooden club",
    "face": "from behind, shoulders squared to the fence",
    "auto": true
+  },
+  "Albert": {
+   "role": "Soldier",
+   "skin": "fair skin",
+   "hair": "brown hair",
+   "outfit": "olive-green jacket, olive cargo pants, work gloves",
+   "signature": "a canvas shoulder bag",
+   "face": "from behind or in shadow",
+   "auto": true
+  },
+  "Don": {
+   "role": "Truck Driver",
+   "skin": "dark brown skin",
+   "hair": "auburn hair",
+   "outfit": "brick-red jacket, navy pants, work gloves",
+   "signature": "a canvas shoulder bag",
+   "face": "from behind or in shadow",
+   "auto": true
   }
  },
  "places": {
