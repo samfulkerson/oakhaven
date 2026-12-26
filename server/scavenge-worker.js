@@ -182,7 +182,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 71;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 72;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1138,6 +1138,7 @@ async function live(req, url, env) {
   h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
+const EMOTES = ['wave', 'cheer', 'laugh', 'dance', 'sit', 'five', 'shh', 'here'], EMOTE_STAY = ['dance', 'sit'];      // the emote wheel: these eight and nothing else, so nobody can send words. Two of them last until you move
 const LIVE_ST = ['town', 'camp', 'look', 'mill'];      // mill: over in Millbrook
 const LIVE_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk', 'mb'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
 // ---- Millbrook's own book, kept in one place (the room named 'mill'): the four buildings the camp has to clear, the trade stall, the jobs, the notes.
@@ -1279,6 +1280,10 @@ export class Room {
     const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"z"') ? 3200 : 240)) return;   // the shared-zombie updates are the only big ones
     let m; try { m = JSON.parse(raw); } catch (err) { return; }
     if (m.t) {                       // group runs and shared zombies: passed on to the player(s) it's for, nothing kept
+      if (m.t === 'e') {             // an emote: everyone on the site sees it
+        const now = Date.now(), k = EMOTES.includes(m.k) ? m.k : ''; if (k && (a.st === 'look' || now - (a.et || 0) < 700) || !k && !a.e) return;
+        a.et = now; a.e = EMOTE_STAY.includes(k) ? k : ''; ws.serializeAttachment(a); this.cast({ t: 'e', n: a.n, k }, ws); return;
+      }
       if (!LIVE_T.includes(m.t)) return;
       const to = [...new Set((Array.isArray(m.to) ? m.to : [m.to]).filter(n => typeof n === 'string' && n && n !== a.n))].slice(0, 3);
       const out = JSON.stringify(m.d !== undefined ? { t: m.t, from: a.n, d: m.d } : { t: m.t, from: a.n, g: typeof m.g === 'string' ? m.g.slice(0, 40) : '' });
