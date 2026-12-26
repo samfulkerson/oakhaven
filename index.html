@@ -9206,7 +9206,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 119, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 120, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10719,7 +10719,7 @@ function hsDeadStep(reach) {
     for (const f of HS.f) { if (gone && f.p === m || f.D[c] < 0) continue; const far = Math.hypot(f.p.x - z.x, f.p.y - z.y); if (far < (f.r || mine) && far < wd) { wd = far; who = f; } }
     if (who) {
       const sp = z.spd * PLAY.T.chase * HS_K; z.on = 1; z.goal = null; z.wait = 0;
-      if (wd < 3) z.v = mbFace(who.p.x - z.x, who.p.y - z.y); else if (wd < 26 && hsSee(z, who.p)) { z.aim = null; if (mbWalk(z, who.p.x - z.x, who.p.y - z.y, sp) < .02) hsGo(z, who.D, sp); } else hsGo(z, who.D, sp, who.p);
+      if (wd < 3) z.v = mbFace(who.p.x - z.x, who.p.y - z.y); else if (wd < 26 && hsClear(z.x, z.y, who.p.x, who.p.y)) { z.aim = null; mbWalk(z, who.p.x - z.x, who.p.y - z.y, sp); } else hsGo(z, who.D, sp, who.p);      // a counter between you is no use: they come round it
     } else { z.on = 0; hsRoam(z, c); }
     if (!out && Math.hypot(m.x - z.x, m.y - z.y) < 6 * HS_K && hsSee(z, m)) bite(z); }
   if (PLAY.tick % 3 === 0) for (let i = 0; i < MB.dead.length; i++) { const a = MB.dead[i]; if (a.dying || a.ghost) continue; for (let j = i + 1; j < MB.dead.length; j++) { const b = MB.dead[j]; if (b.dying) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 7) { const px = d ? dx / d * .35 : .3, py = d ? dy / d * .35 : 0; if (mbFree(a.x - px, a.y - py)) { a.x -= px; a.y -= py; } if (!b.ghost && mbFree(b.x + px, b.y + py)) { b.x += px; b.y += py; } } } }      // they jostle, they don't stack
