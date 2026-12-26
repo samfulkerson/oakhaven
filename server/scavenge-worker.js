@@ -182,7 +182,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 74;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 75;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1331,7 +1331,9 @@ export class Room {
     a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0; a.q = Math.max(0, Math.min(3, Math.round(+m.q) || 0)); a.ho = m.ho ? 1 : 0;   // on a computer: better at running the shared zombies than a phone   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
     ws.serializeAttachment(a);
-    this.cast({ t: 'p', ...a }, ws);
+    // anyone close enough to see them gets every step of it; the rest of town hears five times a second, unless something besides their place changed
+    const now = Date.now(), F = this.far || (this.far = new Map()), k = [a.st, a.h, a.g, a.dn, a.q, a.ho, a.pc].join(), L = F.get(a.n), all = !L || L.k !== k || now - L.at > 190 || L.x === a.x && L.y === a.y; if (all) F.set(a.n, { k, at: now, x: a.x, y: a.y }); else { L.x = a.x; L.y = a.y; }
+    const out = JSON.stringify({ t: 'p', ...a }); for (const w of this.open()) { if (w === ws) continue; if (!all) { const o = w.deserializeAttachment() || {}; if (!o.n || o.st === 'look' || (o.st === 'mill') !== (a.st === 'mill') || Math.abs(o.x - a.x) > 340 || Math.abs(o.y - a.y) > 340) continue; } try { w.send(out); } catch (err) {} }
   }
   async air(who, d) {                              // the tower's book
     const S = this.ctx.storage, now = Date.now(), here = () => [...new Set(this.open().map(w => w.deserializeAttachment()).filter(inLot).map(a => a.n))];
