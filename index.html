@@ -9206,7 +9206,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 117, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 118, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10219,8 +10219,64 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0', 'mm0', 'mp0', 'mf0', 'mw0', 'mq0', 'mz0', 'mh0', 'mn0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0', 'mm0', 'mp0', 'mf0', 'mw0', 'mq0', 'mz0', 'mh0', 'mn0', 'ln0', 'bt0', 'ts0', 'bd0', 'mt0', 'sl0', 'br0', 'lh0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
 const INDOOR = {
+  milllumber: {
+    name: "Lumber mill", where: "in the lumber mill", mill: "lumber", door: [1572, 668], out: [1572, 674], spot: [1572, 673], floors: ["ln0"], start: ["ln0", 216, 292, 'n'],
+    doors: [["ln0", 200, 304, 32, 12, 'out', 216, 292, 's']], beams: { ln0: [[37, 65, 312], [97, 125, 312], [151, 179, 312], [271, 299, 312], [389, 417, 312], [198, 215, 308], [217, 234, 308]] },
+    dead: { ln0: 12 }, from: { ln0: [216, 292] }, wear: ["crew", "", ""], dark: { ln0: [0.46, 0.3, 16] },
+    lock: { map: "ln0", bar: [344, 133, 34, 25], at: [338, 158, 46, 18], led: [0, 0, 0, 0], item: "Cage key", opens: "The lock turns.", name: "Parts cage", shut: "Locked. Good steel behind the wire.", no: "Locked. The sawyer kept the key by him.",
+      have: "You’ve got the key.", hook: "A key on a nail, above the sawyer’s seat.", got: "The cage key." },
+    mark: {}, hello: "Lumber mill. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "crate", "stack": "crate", "offcuts": "crate", "bench": "crate", "files": "crate", "table": "shelf", "icebox": "shelf", "desk": "bags", "lockers": "bags", "lk1": "crate", "lk2": "crate"}, any: 'bags' },
+  millboatshop: {
+    name: "Boat repair", where: "in the boat repair place", mill: "boatshop", door: [1213, 1398], out: [1213, 1404], spot: [1213, 1403], floors: ["bt0"], start: ["bt0", 266, 292, 'n'],
+    doors: [["bt0", 250, 304, 32, 12, 'out', 266, 292, 's']], beams: { bt0: [[31, 59, 312], [101, 129, 312], [171, 199, 312], [301, 329, 312], [389, 417, 312], [248, 265, 308], [267, 284, 308]] },
+    dead: { bt0: 11 }, from: { bt0: [266, 292] }, wear: ["crew", "", ""], dark: { bt0: [0.46, 0.3, 16] },
+    lock: { map: "bt0", bar: [364, 133, 34, 25], at: [358, 158, 46, 18], led: [0, 0, 0, 0], item: "Fuel key", opens: "The lock turns.", name: "Fuel locker", shut: "Locked. It smells of petrol.", no: "Locked. Somebody left the key aboard.",
+      have: "You’ve got the key.", hook: "On the hook inside the cabin door: a key on a cork float.", got: "The fuel key." },
+    mark: {}, hello: "Boat repair. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "crate", "motors": "crate", "chandlery": "crate", "paint": "crate", "bench": "crate", "counter": "bags", "desk": "bags", "files": "crate", "lk1": "crate", "lk2": "crate"}, any: 'bags' },
+  milltruckstop: {
+    name: "Truck stop", where: "in the truck stop", mill: "truckstop", door: [746, 1382], out: [746, 1388], spot: [746, 1387], floors: ["ts0"], start: ["ts0", 126, 292, 'n'],
+    doors: [["ts0", 110, 304, 32, 12, 'out', 126, 292, 's']], beams: { ts0: [[31, 59, 312], [171, 199, 312], [237, 265, 312], [331, 359, 312], [393, 421, 312], [108, 125, 308], [127, 144, 308]] },
+    dead: { ts0: 11 }, from: { ts0: [126, 292] }, wear: ["", "", ""], dark: { ts0: [0.46, 0.3, 16] },
+    lock: { map: "ts0", bar: [194, 133, 34, 25], at: [188, 158, 46, 18], led: [0, 0, 0, 0], item: "Stockroom key", opens: "The lock turns.", name: "Stockroom", shut: "Locked. Staff only.", no: "Locked. Whoever had the key went to wash up.",
+      have: "You’ve got the key.", hook: "The jacket pocket jingles. One key.", got: "The stockroom key." },
+    mark: {}, hello: "Truck stop. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "pie": "shelf", "cooler": "shelf", "aisle1": "shelf", "aisle2": "shelf", "aisle3": "shelf", "till": "bags", "logs": "bags", "lockers": "bags", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
+  milldepot: {
+    name: "Bus depot", where: "in the bus depot", mill: "depot", door: [1195, 1262], out: [1195, 1268], spot: [1195, 1267], floors: ["bd0"], start: ["bd0", 186, 292, 'n'],
+    doors: [["bd0", 170, 304, 32, 12, 'out', 186, 292, 's']], beams: { bd0: [[31, 59, 312], [101, 129, 312], [251, 279, 312], [345, 373, 312], [393, 421, 312], [168, 185, 308], [187, 204, 308]] },
+    dead: { bd0: 12 }, from: { bd0: [186, 292] }, wear: ["", "", ""], dark: { bd0: [0.46, 0.3, 16] },
+    lock: { map: "bd0", bar: [190, 133, 34, 25], at: [184, 158, 46, 18], led: [0, 0, 0, 0], item: "Cage key", opens: "The lock turns.", name: "Left luggage", shut: "Locked. Bags stacked behind the wire.", no: "Locked. A driver took the key off shift with him.",
+      have: "You’ve got the key.", hook: "A key on a numbered tag, in the driver’s locker.", got: "The cage key." },
+    mark: {}, hello: "Bus depot. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "till": "bags", "vend": "shelf", "table": "shelf", "bags1": "bags", "bags2": "bags", "shelf": "bags", "cart": "bags", "lk1": "bags", "lk2": "bags"}, any: 'bags' },
+  millmotel: {
+    name: "Motel", where: "in the motel", mill: "motel", door: [540, 1258], out: [540, 1264], spot: [540, 1263], floors: ["mt0"], start: ["mt0", 346, 292, 'n'],
+    doors: [["mt0", 330, 304, 32, 12, 'out', 346, 292, 's']], beams: { mt0: [[31, 59, 312], [91, 119, 312], [181, 209, 312], [251, 279, 312], [393, 421, 312], [328, 345, 308], [347, 364, 308]] },
+    dead: { mt0: 10 }, from: { mt0: [346, 292] }, wear: ["", "", ""], dark: { mt0: [0.46, 0.3, 16] },
+    lock: { map: "mt0", bar: [350, 133, 34, 25], at: [344, 158, 46, 18], led: [0, 0, 0, 0], item: "Manager’s key", opens: "The lock turns.", name: "Manager’s room", shut: "Locked. PRIVATE.", no: "Locked. One hook on the key board is empty.",
+      have: "You’ve got the key.", hook: "A brass key in the robe pocket.", got: "The manager’s key." },
+    mark: {}, hello: "Motel. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "case3": "bags", "bags2": "bags", "letter": "bags", "dresser": "bags", "wash": "crate", "linen": "bags", "desk": "bags", "vend": "shelf", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
+  milllodge: {
+    name: "Ski lodge", where: "in the ski lodge", mill: "lodge", door: [1817, 752], out: [1817, 758], spot: [1817, 757], floors: ["sl0"], start: ["sl0", 224, 292, 'n'],
+    doors: [["sl0", 208, 304, 32, 12, 'out', 224, 292, 's']], beams: { sl0: [[31, 59, 312], [101, 129, 312], [151, 179, 312], [281, 309, 312], [389, 417, 312], [206, 223, 308], [225, 242, 308]] },
+    dead: { sl0: 11 }, from: { sl0: [224, 292] }, wear: ["", "", ""], dark: { sl0: [0.46, 0.3, 16] },
+    lock: { map: "sl0", bar: [346, 133, 34, 25], at: [340, 158, 46, 18], led: [0, 0, 0, 0], item: "Patrol key", opens: "The lock turns.", name: "Ski patrol room", shut: "Locked. SKI PATROL ONLY.", no: "Locked. Somebody hid the key among the rentals.",
+      have: "You’ve got the key.", hook: "A rental boot rattles. A key.", got: "The patrol key." },
+    mark: {}, hello: "Ski lodge. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "chair": "bags", "coffee": "shelf", "supper": "shelf", "wood": "shelf", "fridge": "shelf", "pantry": "shelf", "lockers": "bags", "skis": "crate", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
+  millbrewery: {
+    name: "Millbrook Brewing", where: "in the brewery", mill: "brewery", door: [511, 466], out: [511, 472], spot: [511, 471], floors: ["br0"], start: ["br0", 356, 292, 'n'],
+    doors: [["br0", 340, 304, 32, 12, 'out', 356, 292, 's']], beams: { br0: [[31, 59, 312], [101, 129, 312], [181, 209, 312], [263, 291, 312], [393, 421, 312], [338, 355, 308], [357, 374, 308]] },
+    dead: { br0: 11 }, from: { br0: [356, 292] }, wear: ["", "", ""], dark: { br0: [0.46, 0.3, 16] },
+    lock: { map: "br0", bar: [346, 133, 34, 25], at: [340, 158, 46, 18], led: [0, 0, 0, 0], item: "Cold room key", opens: "The lock turns.", name: "Cold room", shut: "Locked. KEEP SHUT.", no: "Locked. The brewer left the key where he ground the malt.",
+      have: "You’ve got the key.", hook: "A key hanging off the side of the malt mill.", got: "The cold room key." },
+    mark: {}, hello: "Millbrook Brewing. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "crate", "kettle": "crate", "tank": "shelf", "malt": "shelf", "line": "crate", "crates": "shelf", "empties": "shelf", "bar": "shelf", "table": "bags", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
+  milllindas: {
+    name: "Linda’s house", where: "in Linda’s house", mill: "lindas", door: [523, 698], out: [523, 704], spot: [523, 703], floors: ["lh0"], start: ["lh0", 166, 292, 'n'],
+    doors: [["lh0", 150, 304, 32, 12, 'out', 166, 292, 's']], beams: { lh0: [[31, 59, 312], [81, 109, 312], [221, 249, 312], [341, 369, 312], [393, 421, 312], [148, 165, 308], [167, 184, 308]] },
+    dead: { lh0: 8 }, from: { lh0: [166, 292] }, wear: ["", "", ""], dark: { lh0: [0.46, 0.3, 16] },
+    lock: { map: "lh0", bar: [182, 133, 34, 25], at: [176, 158, 46, 18], led: [0, 0, 0, 0], item: "Pantry key", opens: "The lock turns.", name: "Pantry", shut: "Locked. A neat little padlock.", no: "Locked. She’d have left the key somewhere sensible.",
+      have: "You’ve got the key.", hook: "Under the big pot: a key.", got: "The pantry key." },
+    mark: {}, hello: "Linda’s house. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "armchair": "bags", "coffee": "bags", "books": "bags", "drawer": "bags", "trunk": "bags", "fridge": "shelf", "cups": "shelf", "potting": "crate", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
   millcannery: {
     name: "Bay State Cannery", where: "in the cannery", mill: "cannery", door: [1481, 832], out: [1481, 838], spot: [1481, 837], floors: ["mn0"], start: ["mn0", 150, 292, 'n'],
     doors: [["mn0", 134, 304, 32, 12, 'out', 150, 292, 's']], beams: { mn0: [[201, 229, 312], [263, 291, 312], [331, 359, 312], [393, 421, 312], [132, 149, 308], [151, 168, 308]] },
