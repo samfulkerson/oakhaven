@@ -697,6 +697,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 @media (max-height:480px) and (pointer:coarse){.playui .bpbox{left:150px;bottom:14px;max-height:calc(100% - 100px)}}
 @media (prefers-reduced-motion:reduce){.playui .bpbtn.bump{animation:none}}
 .screen:has(#bpBox:not([hidden])) .nbtab{visibility:hidden}
+@media (max-height:480px) and (pointer:coarse){.screen:has(#playUI:not([hidden])) .nbtab{top:88px;padding:9px 8px 9px 10px;font-size:0;letter-spacing:0}.screen:has(#playUI:not([hidden])) .nbtab::before{margin:0;font-size:20px}} /* phone on its side: just the book, clear of the buttons */
 @media (max-width:400px){.playui .phud .hp{width:min(120px,24vw)}.playui .phud{gap:6px;max-width:98%}}
 .playui.fishing .bpbtn,.playui.fishing .bpbox{display:none}
 .playui .party{position:absolute;left:10px;top:calc(var(--ptop,46px) + 62px);display:flex;flex-direction:column;gap:4px;pointer-events:auto;font-family:var(--f-mono);font-size:11px;max-width:46%}
@@ -5036,6 +5037,7 @@ function sNoise(dst, dur, vol, ft, f0, f1 = f0, q = 1, at = 0, atk = .002) {
 }
 const SFX_GAP = { hit: 35, kill: 45, swing: 60, pistol: 40, rifle: 40, shotgun: 60, npcgun: 110, groan: 400, pop: 0, click: 25 };
 function sfx(name, x, y, opt = {}) {
+  if (name === 'revolver') name = 'pistol';      // what the gun's called on the card, and what its shot is called here
   const now = performance.now(), gap = SFX_GAP[name] || 0; if (gap && now - (SND.last[name] || 0) < gap) return; 
   const b = sndBus(x, y, opt.vol || 1, opt.reach || (/gun|pistol|rifle|shotgun/.test(name) ? 420 : 230)); if (!b) return; SND.last[name] = now;
   const v = 1 + (Math.random() - .5) * .14;               // no two the same
@@ -5061,6 +5063,14 @@ function sfx(name, x, y, opt = {}) {
     case 'pop': { const f = opt.f || 523; sTone(b, 'square', f, f * 1.5, .07, .36); sTone(b, 'sine', f * 2, f * 2, .12, .3, .01); break; }
     case 'gate': if (opt.shut) { sNoise(b, .05, .5, 'bandpass', 2300 * v, 1500, 2); [[1870, .22], [2790, .16], [4150, .1]].forEach(([q, d]) => sTone(b, 'sine', q * v, q * v, d, .16)); sNoise(b, .16, .16, 'bandpass', 4200, 3000, 1.5, .05); sTone(b, 'square', 1250 * v, 900, .035, .12, .13); }      // the camp's front gate: chain-link rattles, the frame clanks, the latch drops
       else { sTone(b, 'square', 1350 * v, 950, .03, .12); sNoise(b, .04, .35, 'bandpass', 2600 * v, 1900, 2); for (const d of [.07, .13, .2, .29, .4]) sNoise(b, .06, .2, 'bandpass', 3600 * v, 4600, 3, d); [[.08, 620, 760, .16], [.24, 780, 650, .2]].forEach(([d, f0, f1, t]) => sTone(b, 'triangle', f0 * v, f1 * v, t, .07, d)); } break;
+    case 'door': if (opt.shut) { sTone(b, 'sine', 135 * v, 52, .18, .85); sNoise(b, .09, .5, 'lowpass', 1000 * v, 280); sTone(b, 'square', 1100 * v, 820, .03, .08, .07); }      // a building's door: the handle, a creak, then it knocks shut
+      else { sTone(b, 'square', 900 * v, 640, .03, .1); sNoise(b, .04, .3, 'bandpass', 2000 * v, 1500, 2); [[.07, 190, 280, .16], [.2, 300, 235, .14]].forEach(([d, f0, f1, t]) => { sTone(b, 'sawtooth', f0 * v, f1 * v, t, .08, d); sNoise(b, t, .12, 'bandpass', f0 * 4, f1 * 4, 6, d); }); sTone(b, 'sine', 120 * v, 55, .14, .5, .34); sNoise(b, .06, .25, 'lowpass', 900, 300, 1, .34); } break;
+    case 'planks': if (opt.shut) { sTone(b, 'sine', 105 * v, 42, .24, .9); sNoise(b, .12, .55, 'lowpass', 800 * v, 220); sNoise(b, .05, .25, 'bandpass', 2300, 1700, 2, .12); }      // Millbrook's gate: heavy timber on iron straps
+      else { sNoise(b, .05, .3, 'bandpass', 1900 * v, 1300, 2); [[.05, 150, 240, .24], [.24, 260, 180, .2], [.42, 200, 290, .16]].forEach(([d, f0, f1, t]) => { sTone(b, 'sawtooth', f0 * v, f1 * v, t, .16, d); sNoise(b, t, .22, 'bandpass', f0 * 4, f1 * 4, 6, d); }); } break;
+    case 'rummage': [0, .13, .22, .41, .55, .68].forEach((d, i) => { sNoise(b, .07 + (i % 3) * .03, .22, 'bandpass', (1300 + i % 2 * 1500) * v, 2300, 1.4, d); if (i % 2) sTone(b, 'triangle', (240 + i * 45) * v, 150, .06, .22, d + .02); }); break;      // hands through a cupboard
+    case 'drop': sTone(b, 'sine', 165 * v, 60, .12, .7); sNoise(b, .08, .35, 'lowpass', 1300 * v, 350); sTone(b, 'triangle', 420 * v, 260, .05, .16, .03); break;                       // set down on the ground
+    case 'boat': for (let i = 0; i < 9; i++) { const d = .15 + i * (.17 - i * .006); sTone(b, 'sine', 74 + i * 2, 44, .11, .55 + i * .03, d); sNoise(b, .08, .2, 'lowpass', 420, 160, 1, d); } sTone(b, 'square', 620 * v, 380, .04, .1); sNoise(b, 1.4, .16, 'bandpass', 700, 1100, .8, .3, .5); break;      // the engine catches, and water behind it
+    case 'motor': sTone(b, 'square', 760 * v, 520, .04, .1); sTone(b, 'sawtooth', 48, 92, 1.1, .16, .06, .3); sTone(b, 'triangle', 96, 184, 1.1, .2, .06, .3); for (let i = 0; i < 5; i++) sNoise(b, .04, .2, 'bandpass', 1500, 1100, 3, .2 + i * .19); break;                                      // the lift takes the strain and ticks upward
     case 'nothing': sTone(b, 'triangle', 190, 120, .13, .4); break;
     case 'bell': [[.5, .5, 3.6], [1, .6, 3], [1.19, .32, 2.4], [1.5, .2, 2], [2, .28, 1.7], [2.74, .12, 1.1], [4.1, .06, .6]].forEach(([q, g0, d]) => sTone(b, 'sine', 262 * q, 261 * q, d, g0, 0, .006)); sNoise(b, .05, .3, 'bandpass', 2400, 1500, 2); break;      // the church bell, struck
     case 'rare': [523, 659, 784, 1047, 1319].forEach((f, i) => { sTone(b, 'triangle', f, f, .32, .26, i * .075); sTone(b, 'sine', f * 2, f * 2, .2, .06, i * .075 + .02); }); sTone(b, 'sine', 2093, 2093, .7, .07, .38, .05); break;
@@ -7060,7 +7070,7 @@ function roomWho(g, L, x, y, v, mv, step, q = 1) { const f = { w: 'e', sw: 'se',
 const ROOM_SC = 1.5;      // people stand half again as big in here: the room's drawn close up, and at map size they were lost among the washing machines
 function roomDraw() {
   const M = ROOM.M, c = ROOM.c, g = ROOM.g, m = ROOM.me, z = roomZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * (devicePixelRatio || 1))), S = zd % 4 === 0 && zd > 4 ? zd / 2 : zd; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
-  if (ROOM.next) { ROOM.fade = Math.min(1, ROOM.fade + .09); if (ROOM.fade >= 1) { roomClose(); return; } } else ROOM.fade = Math.max(0, ROOM.fade - .07);
+  if (ROOM.next) { ROOM.fade = Math.min(1, ROOM.fade + .09); if (ROOM.fade >= 1) { sfx('door', null, null, { vol: .45, shut: true }); roomClose(); return; } } else ROOM.fade = Math.max(0, ROOM.fade - .07);
   if (ROOM.play) { ROOM.cam[0] += (m.x - ROOM.cam[0]) * .12; ROOM.cam[1] += (m.y - 6 - ROOM.cam[1]) * .12; } const pad = 18, cl = (v, V, S) => V >= S + pad * 2 ? (S - V) / 2 : clamp(v - V / 2, -pad, S + pad - V), rx = cl(ROOM.cam[0], w, M.W), ry = cl(ROOM.cam[1], h, M.H), q = ROOM.play ? S : 1, cx = Math.round(rx * q) / q, cy = Math.round(ry * q) / q; ROOM.at = ROOM.play ? [cx + Math.round((m.x - rx) * q) / q, cy + Math.round((m.y - ry) * q) / q, q] : null; if (!ROOM.play) { ROOM.cam[0] = clamp(ROOM.cam[0], 0, M.W); ROOM.cam[1] = clamp(ROOM.cam[1], 0, M.H); } ROOM.o = [cx, cy, z];
   g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); roomPaint(g, t);
   const bob = Math.round(Math.sin(t * 4.3) * .8); for (const p of ROOM_PROPS) { if (p.k === 'pantry') continue; const [x, y0] = p.at, y = y0 + bob; g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = '#ffd23a'; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); g.fillStyle = '#fff3b0'; g.fillRect(x, y, 1, 1); }
@@ -7465,6 +7475,10 @@ const GUNS = {
 };
 // a gun and a bow: SHOOT uses whichever you've picked (Q, or the button by SHOOT). It stays picked until you change it back.
 const bowPick = d => { try { return (JSON.parse(localStorage.getItem('oak-bow') || '[]') || []).includes(d.name); } catch (e) { return !!PLAY.bowPick; } };
+function emptyMsg(d, w) {                                // out of one, but the other's still loaded: say so
+  const o = bothArms(d) ? w.bow ? fireOf(d) : GUNS.bow : null, n = o ? o.bow ? Math.max(0, o.rounds - roundsUsed(d, o)) : Math.max(0, o.rounds + (d.role === 'Sharpshooter' ? 2 : 0) + (modsOn(d, 'gun').has('rounds') ? 2 : 0) - roundsUsed(d, o)) : 0, tap = matchMedia('(pointer:coarse)').matches ? `Tap ${w.bow ? 'USE GUN' : 'USE BOW'}` : 'Press Q';
+  return (w.bow ? 'Out of arrows until morning.' : `Out of rounds. ${d.name}'s ${w.name} gets more in the morning.`) + (n ? ` ${tap}: ${n} ${o.bow ? 'arrow' : 'round'}${n === 1 ? '' : 's'} left for the ${o.name}.` : ' Swing instead.');
+}
 const bothArms = d => !!(d && bowOf(d) && fireOf(d));
 function armSwap() {
   const d = PLAY.on && PLAY.e && PLAY.e.d; if (!bothArms(d) || PLAY.down || PLAY.bleed || HUNT.aim) return; const to = !bowPick(d); PLAY.bowPick = to;
@@ -7506,7 +7520,7 @@ function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot();
   const e = PLAY.e, d = e.d, g = gunOf(d);
   if (!g || FISH.on || FISH.idle || SCAV.srch || e.hidden || (PLAY.shotCool || 0) > 0) return;
   if (inSolid(e.x, e.y)) { scavToast('Not in here. Get outside first.', 1800); return; }
-  if (!roundsLeft(d)) { scavToast(g.bow ? 'Out of arrows until morning. Swing instead.' : `Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
+  if (!roundsLeft(d)) { scavToast(emptyMsg(d, g), 3200); return; }
   let t = null, td = g.range, twin = false;
   for (const z of zombies) {
     if (z.dying || z.vanish) continue;
@@ -7562,7 +7576,7 @@ function playStep() {
   if (++PLAY.tick % 30 === 0) playTune();
   if (ROOM.on) { roomStep(e); return; }            // indoors
   if (MB.on) { SND.oak = false; mbStep(e); SND.oak = MB.on; return; }                // over the water
-  if (!PLAY.down && !PLAY.bleed && Math.abs(e.x - HOME.door[0]) < 6 && e.y > HOME.door[1] - 12 && e.y < HOME.door[1] + 1.5) { roomOpen(true); return; }      // through the front door
+  if (!PLAY.down && !PLAY.bleed && Math.abs(e.x - HOME.door[0]) < 6 && e.y > HOME.door[1] - 12 && e.y < HOME.door[1] + 1.5) { sfx('door', null, null, { vol: .45 }); roomOpen(true); return; }      // through the front door
   if (PLAY.atkCool > 0) PLAY.atkCool--;
   if (PLAY.shotCool > 0) PLAY.shotCool--;
   infestStep();
@@ -8227,7 +8241,7 @@ function packDraw() {
 function packShut() { if (PACK.swap) { PACK.swap = false; packSettle(); } PACK.open = false; PACK.html = ''; const b = $('bpBox'); if (b) { b.hidden = true; $('bpBtn').setAttribute('aria-expanded', 'false'); } }
 function packTog() { if (PACK.swap) return; if (PACK.open) return packShut(); if (!PLAY.on || FISH.on || FISH.idle) return; PACK.open = true; $('bpBox').hidden = false; $('bpBtn').setAttribute('aria-expanded', 'true'); packDraw(); $('bpBox').scrollTop = 0; }
 $('bpBtn').addEventListener('click', ev => { ev.stopPropagation(); packTog(); ev.currentTarget.blur(); });
-$('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) return packShut(); if (ev.target.closest('[data-arm]')) return armSwap(); const d = ev.target.closest('[data-drop]'); if (d && PACK.swap && SCAV.run) { const w = packDrop(SCAV.run, d.dataset.drop[0], +d.dataset.drop.slice(1)); if (w) { sfx('door', null, null, { vol: .3 }); scavToast(`You left ${w} behind.`, 2200); } packDraw(); } });
+$('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) return packShut(); if (ev.target.closest('[data-arm]')) return armSwap(); const d = ev.target.closest('[data-drop]'); if (d && PACK.swap && SCAV.run) { const w = packDrop(SCAV.run, d.dataset.drop[0], +d.dataset.drop.slice(1)); if (w) { sfx('drop', null, null, { vol: .28 }); scavToast(`You left ${w} behind.`, 2200); } packDraw(); } });
 for (const n of ['pointerdown', 'wheel', 'touchstart']) $('bpBox').addEventListener(n, ev => ev.stopPropagation(), { passive: true });
 setInterval(() => { if (PLAY.on) packDraw(); }, 400);
 function scavHud() {
@@ -8733,7 +8747,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 94, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 95, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8781,14 +8795,14 @@ function scavStep(e, moving) {
     const [dx, dy] = S.p.door;
     if (S.phase === 'in') {                         // walk up to the door and slip inside
       if (moveToward(e, dx, dy, .55)) {
-        e.hidden = true; S.phase = 'search'; S.t0 = performance.now(); PLAY.noise = { x: dx, y: dy + 4 };
+        e.hidden = true; S.phase = 'search'; S.t0 = performance.now(); PLAY.noise = { x: dx, y: dy + 4 }; sfx('door', dx, dy, { vol: .55 }); setTimeout(() => { if (SCAV.srch === S) sfx('rummage', dx, dy, { vol: .8 }); }, 650);
         scavToast(`Searching ${S.p.name}…`, 3600);
         scavRoll(S.p).then(r => { S.res = r; });
       }
     } else if (S.phase === 'search') {
       const el = performance.now() - S.t0;
       if (S.res && !S.shown && el > PLAY.T.search * .35) { S.shown = true; scavShow(S.p, S.res); }   // the finds come out as cards while they're still inside
-      if (S.shown && el > PLAY.T.search && (!LOOT.on || S.res.infest)) { e.hidden = false; e.x = dx; e.y = dy + 1; S.phase = 'out'; }
+      if (S.shown && el > PLAY.T.search && (!LOOT.on || S.res.infest)) { e.hidden = false; e.x = dx; e.y = dy + 1; S.phase = 'out'; sfx('door', dx, dy, { vol: .4, shut: true }); }
     } else if (moveToward(e, S.p.x, S.p.y + 2, .55)) {   // back out the door, into whatever heard you
       SCAV.srch = null; if (!S.shown) scavShow(S.p, S.res);
       setTimeout(() => { if (!SCAV.srch) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }, 2500);
@@ -9744,7 +9758,7 @@ function hsProp() {
 }
 function hsSearch(s) {
   const run = SCAV.run; if (!run || MB.srch) return; packSettle(); if (run.searched.size >= 8) return scavToast('That\u2019s as far as one trip goes. Head back to the yard.');
-  const p = { id: `i:${MB.oak}:${s[0]}`, kind: HS.b.fun[s[0]] || HS.b.any, name: s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3] - 6] }; PLAY.keys.clear(); HS.din++; const S = MB.srch = { p, t0: performance.now(), res: null }; MB.me.v = 'n'; scavToast(`Searching the ${p.name}\u2026`, 3000); sfx('door', null, null, { vol: .35 }); { const had = HS.card; scavRoll(p).then(r => { if (had) r.card = null; S.res = r; }); }
+  const p = { id: `i:${MB.oak}:${s[0]}`, kind: HS.b.fun[s[0]] || HS.b.any, name: s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3] - 6] }; PLAY.keys.clear(); HS.din++; const S = MB.srch = { p, t0: performance.now(), res: null }; MB.me.v = 'n'; scavToast(`Searching the ${p.name}\u2026`, 3000); sfx('rummage', null, null, { vol: .8 }); { const had = HS.card; scavRoll(p).then(r => { if (had) r.card = null; S.res = r; }); }
 }
 function hsKey() { keyKeep([HS.b.id]); if (HS.open) return; lootToast(HS.b.lock.got + ' It\u2019s good until tonight, on any trip.', 5200); }
 function hsCard(s) {
@@ -9776,7 +9790,7 @@ function hsHear(x, y) {
 function mbBoard(home) {
   if (MB.ride || !PLAY.on || PLAY.down || PLAY.bleed) return; if (!home && !mbReady()) return;
   if (FISH.on || FISH.idle) fishEnd('', 0, true); const e = PLAY.e; packShut(); PLAY.keys.clear(); if (GOV.boat) govClose('boat'); mbCanvas(); MB.on = true; MB.ride = { t: performance.now(), home: !!home, dots: 0 }; MB.fade = 1; PLAY.noise = null; PLAY.loud = null; e.hidden = true; e.x = 930; e.y = 848; MB.srch = null; screenEl.classList.add('inmill', 'onboat');
-  sfx('door', null, null, { vol: .5 }); MB.hold = MB.lift = null; if (!home) mbState(); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
+  sfx('boat', null, null, { vol: .4 }); MB.hold = MB.lift = null; if (!home) mbState(); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
 }
 function mbArrive() {
   const home = MB.ride.home; MB.ride = null; screenEl.classList.remove('onboat'); MB.fade = 1;
@@ -9800,7 +9814,7 @@ const mbYard = (x, y, p = 0) => MB.map === 'town' && x > MB_YARD[0] - p && x < M
 const mbDeadFree = (x, y) => mbFree(x, y) && !mbYard(x, y, 2);
 function mbGate(g) {                                  // swings in for anybody who walks up to it, and shuts behind them
   const m = MB.me, by = (x, y) => Math.abs(x - 960) < 20 && Math.abs(y - 849) < 24, want = by(m.x, m.y) || mbOthers().some(q => by(q.o.mx, q.o.my)) ? 1 : 0, was = MB.gate || 0, q = MB.gate = clamp(was + (want ? .09 : -.05), 0, 1);
-  if ((want && !was) || (!want && was && !q)) sfx('door', null, null, { vol: .35 });
+  if ((want && !was) || (!want && was && !q)) sfx('planks', null, null, { vol: want ? 1.5 : .4, shut: !want });
   const y = MB_GATE[2], half = 9, w = Math.max(2, Math.round(half * Math.cos(q * 1.4))), up = Math.round(q * 6);
   for (const s of [0, 1]) { const x0 = s ? MB_GATE[1] + 1 - w : MB_GATE[0];
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x0, y + 1, w, 1);
@@ -9841,7 +9855,7 @@ function mbSwing() {
   for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td && (!MB.oak || hsSee(m, z))) { td = d; t = z; } } if (!t) return; m.v = mbFace(t.x - m.x, t.y - m.y); if (rand() < PLAY.T.hit && mbHurt(t, 1.8, 1)) killAdd(t, true);
 }
 function mbShoot() {
-  if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || PLAY.bleed || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(g.bow ? 'Out of arrows until morning. Swing instead.' : `Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
+  if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || PLAY.bleed || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(emptyMsg(d, g), 3200); return; }
   const clear = z => { if (MB.oak) return hsSee(m, z); const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
   let t = null, td = g.range; for (const z of MB.dead) if (!z.dying) { const q = Math.hypot(z.x - m.x, z.y - m.y); if (q < td && clear(z)) { td = q; t = z; } } if (!t) { scavToast('Nothing in range to shoot at.', 2000); return; }
   roundsSpend(d); PLAY.shotCool = g.cd; if (!g.bow) m.gunT = frame + 55; m.v = mbFace(t.x - m.x, t.y - m.y); const quiet = !g.bow && modsOn(d, 'gun').has('suppressor'); sfx(g.bow ? 'bow' : g.name, null, null, { vol: quiet ? .35 : 1 }); const hit = rand() < (td < g.range * .5 ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
@@ -9887,7 +9901,7 @@ function mbProp() {                                   // what the button does ri
   return !FISH.on && mbShore() ? { k: 'fish', lbl: FISH.idle ? 'CAST' : 'FISH', open: fishStart } : null;
 }
 function mbPrompt() { const p = mbProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show && lbl !== 'SEARCH'); } }
-function mbSearch(s) { const run = SCAV.run; if (!run) return; packSettle(); if (run.searched.size >= 8) return scavToast("That's as far as one trip goes. Head back to the boat."); const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .7 }); scavRoll(p).then(r => { S.res = r; }); }
+function mbSearch(s) { const run = SCAV.run; if (!run) return; packSettle(); if (run.searched.size >= 8) return scavToast("That's as far as one trip goes. Head back to the boat."); const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .5 }); setTimeout(() => sfx('rummage', null, null, { vol: .8 }), 650); scavRoll(p).then(r => { S.res = r; }); }
 // ---- talking to Dottie: she says a line at a time, then you pick what to ask
 // Dottie, at her desk. [what you can ask, what she says (one line at a time)]
 const HELLO={first:["You're the ones from Oakhaven. I know that voice from the radio.","Wipe your feet. Then come and sign the book. I like to know who I'm feeding."],
@@ -9995,7 +10009,7 @@ function mbHeard(m) {                                // from another player over
 // ---- the chairlift: up over the hill, a good look at the whole town, and back down
 const MB_LIFT = [1870, 698], MB_UP = 9500, MB_LOOK = 9000;
 const mbLiftAt = t => [1889 - 36 * t, 690 - 134 * t - 24 + Math.sin((t * 4 % 1) * 3.1416) * 2.5];
-function mbRideUp() { MB.lift = { t0: performance.now() }; PLAY.keys.clear(); mbCard('', ''); sfx('door', null, null, { vol: .5 }); scavToast('Sit back. It\u2019s the only one still running.', 3000); }
+function mbRideUp() { MB.lift = { t0: performance.now() }; PLAY.keys.clear(); mbCard('', ''); sfx('motor', null, null, { vol: .5 }); scavToast('Sit back. It\u2019s the only one still running.', 3000); }
 function mbLiftStep() { const L = MB.lift, el = performance.now() - L.t0; if (el > MB_UP && !L.top) { L.top = 1; scavToast('The top of the run. The whole town, from the dam to the bay.', 5000); } if (el > MB_UP * 2 + MB_LOOK) { MB.lift = null; Object.assign(MB.me, { x: MB_LIFT[0], y: MB_LIFT[1], v: 's' }); PLAY.grace = performance.now() + 1500; } }
 function mbLiftPos() { const el = performance.now() - MB.lift.t0, up = el < MB_UP + MB_LOOK, k = up ? Math.min(1, el / MB_UP) : Math.max(0, 1 - (el - MB_UP - MB_LOOK) / MB_UP), [x, y] = mbLiftAt(k * .97 + .015), q = el - MB_UP, look = q > 0 && q < MB_LOOK ? Math.sin(Math.min(1, q / MB_LOOK) * Math.PI) : 0; return { x: x + (up ? -6 : 6), y, look: Math.min(1, look * 1.6), up }; }
 function mbLiftDraw(g, p) {
@@ -10474,7 +10488,7 @@ function huntTracks() {                                     // today's sign in t
 const huntTrackNear = e => SCAV.run && !HUNT.a && inWoods(e.x, e.y) && huntTracks().find(t => !HUNT.read.has(t.id) && Math.hypot(t.x - e.x, t.y - e.y) < 9) || null;
 const huntBodyNear = e => HUNT.a && HUNT.a.state === 'dead' && Math.hypot(HUNT.a.x - e.x, HUNT.a.y - e.y) < 10;
 function bowOf(d) { return d && [...(d.gear || [])].some(g => g.kind === 'bow') ? GUNS.bow : null; }
-const huntWeapon = d => bowOf(d) || gunOf(d);
+const huntWeapon = d => gunOf(d);      // whichever they've got out, the same as for the dead
 function huntPick() { let x = rand() * HUNT_LOCAL.reduce((a, k) => a + k[3], 0) * 1.12; for (const [sp, lo, hi, w] of HUNT_LOCAL) if ((x -= w) < 0) return { species: sp, lb: Math.round((lo + (hi - lo) * rand() ** 2) * 10) / 10, food: HUNT_SP[sp].food }; return null; }
 async function huntRead() {                                 // TRACKS: what left these?
   const e = PLAY.e, t = huntTrackNear(e), run = SCAV.run; if (!t || HUNT.busy) return;
@@ -10514,7 +10528,7 @@ function huntShootTry() {                                   // SHOOT with an ani
   const d = Math.hypot(a.x - e.x, a.y - e.y), range = w.range * .9;
   if (d > range * 1.6) return false;                          // nowhere near: SHOOT is for the dead, as usual
   if (d > range) { scavToast(`Too far for the ${w.name}. Creep closer.`, 1800); return true; }
-  if (!roundsLeft(e.d, w)) { scavToast(w.bow ? 'Out of arrows for today.' : `Out of rounds for the ${w.name} today.`, 2200); return true; }
+  if (!roundsLeft(e.d, w)) { scavToast(emptyMsg(e.d, w), 2800); return true; }
   if (!clearShot(e.x, e.y - 4, a.x, a.y - 3)) { scavToast('No clear shot from here.', 1800); return true; }
   faceToward(e, a.x, a.y);
   const near = 1 - d / range * .5, kind = { rifle: 1.15, revolver: .85, shotgun: 1.3, bow: 1 }[w.name] || 1;
