@@ -19,7 +19,7 @@ let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log(c ? '  ok  ' : ' 
   const b = await chromium.launch({ args: ['--use-gl=swiftshader'] }); let mine;
   const open = async name => { const c = await b.newContext({ viewport: { width: 800, height: 600 } }), p = await c.newPage(); await p.addInitScript(n => { window.PVNAME = n; }, name); p.on('pageerror', e => ok(false, 'page error: ' + e.message)); await p.goto(`http://127.0.0.1:${port}/index.html`); await p.waitForFunction(() => typeof MB !== 'undefined' && MB.on && MB.fade < .1, null, { timeout: 90000 });
     await p.evaluate(n => { setInterval(() => { if (!PLAY.down) PLAY.hp = PLAY.max; PLAY.grace = performance.now() + 1e5; }, 16); ACCT.me = n; ACCT.key = 'test'; liveDrop(); liveConnect(); }, name); return p; };
-  if (PAD) { const own = await (async () => { const m = html.match(new RegExp(`\\n  ${id}: \\{[\\s\\S]*?floors: \\[([^\\]]*)\\]`)); return m[1].split(',').map(s => s.trim().slice(1, -1)); })(); const rest = list.filter(f => !own.includes(f)); swap(floors[0], 'const INDOOR_SLOTS = [' + [...rest, ...Array.from({ length: PAD }, (_, i) => 'pad' + i), ...own].map(f => `'${f}'`).join(', ') + '];'); }
+  if (PAD) { const own = await (async () => { const m = html.slice(html.indexOf('\nconst INDOOR = {')).match(new RegExp(`\\n  ${id}: \\{[\\s\\S]*?floors: \\[([^\\]]*)\\]`)); return m[1].split(',').map(s => s.trim().slice(1, -1)); })(); const rest = list.filter(f => !own.includes(f)); swap(floors[0], 'const INDOOR_SLOTS = [' + [...rest, ...Array.from({ length: PAD }, (_, i) => 'pad' + i), ...own].map(f => `'${f}'`).join(', ') + '];'); }
   const A = await open('Sam'), B = await open('Mateen');
   mine = await A.evaluate(id => ({ floors: INDOOR[id].floors, slots: INDOOR[id].floors.map(f => INDOOR_SLOTS.indexOf(f)) }), id); console.log('floors', mine.floors.join(' '), 'in slots', mine.slots.join(' '));
   const go = (p, f, dx) => p.evaluate(([id, f, dx]) => { if (MB.map !== f) { HS.floors[MB.map] = MB.dead; MB.map = HS.map = f; MB.dead = HS.floors[f]; HS.f = null; } const [x, y] = INDOOR[id].from[f]; Object.assign(MB.me, { x: x + dx, y }); MB.cam = [x, y]; }, [id, f, dx]);
@@ -33,6 +33,6 @@ let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log(c ? '  ok  ' : ' 
     const far = g.dead.filter(z => !H.has(z[0]) || Math.hypot(H.get(z[0])[1] - z[1], H.get(z[0])[2] - z[2]) > 14);
     ok(h.mode === 'host' && g.mode === 'guest' && g.dead.length >= Math.min(8, h.dead.length) && !far.length, `${f}: both see the same dead (${a.mode}/${c.mode}, ${h.dead.length} run, ${g.dead.length} seen, ${far.length} out of place)`);
   }
-  await go(A, mine.floors[0], 0); await go(B, mine.floors[1], 0); await sl(1500); ok(!(await sees(A, 'Mateen')) && !(await sees(B, 'Sam')), 'on different floors neither is drawn');
+  if (mine.floors.length > 1) { await go(A, mine.floors[0], 0); await go(B, mine.floors[1], 0); await sl(1500); ok(!(await sees(A, 'Mateen')) && !(await sees(B, 'Sam')), 'on different floors neither is drawn'); }
   await b.close(); wss.close(); srv.close(); console.log(bad ? `${bad} to fix` : 'ALL OK'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL', e.message.split('\n')[0]); process.exit(1); });

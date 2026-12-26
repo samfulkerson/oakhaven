@@ -71,7 +71,7 @@ You draw the building clean. `done()` then ages all of it by itself (`weather` i
 - A locked door is a `pr` with 0 feet whose last thing gets a tag: `cars[cars.length - 1].tag = 'vdoor'`. It vanishes when it's unlocked.
 
 ## 2. The page (`index.html`)
-Add the building to `INDOOR` and its floors to the **end** of `INDOOR_SLOTS` (never reorder: it's how players see which floor others are on; 40 at most). The key must be the building's name in `POIS` and it must be in `SEARCHED_PLACES`: then its door says ENTER by itself and the quick search goes away. Each field is explained in the hospital's entry.
+Add the building to `INDOOR` and its floors to the **end** of `INDOOR_SLOTS` (never reorder: it's how players see which floor others are on; 130 at most). The key must be the building's name in `POIS` and it must be in `SEARCHED_PLACES`: then its door says ENTER by itself and the quick search goes away. Each field is explained in the hospital's entry.
 - `spot` is where the old quick search stood (the door's y + 5), `out` a couple of px below it.
 - A door lands clear of every other door: 20 px or so below the stairs.
 - `dead`: 10 to 12 on the way-in floor, up to 19 deeper. `wear` uses the outfits in `ZOUT`.

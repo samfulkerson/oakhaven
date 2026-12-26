@@ -11,7 +11,7 @@ def once(s, a, b):
     return s.replace(a, b)
 page = open(site + '/index.html').read(); w = open(site + '/server/scavenge-worker.js').read()
 have = re.search(r'const INDOOR_SLOTS = \[([^\]]*)\];', page); old = re.findall(r"'(\w+)'", have[1]); new = [f for f in rd('floors.txt').split() if f not in old]
-assert len(old) + len(new) <= 40, 'over the floor limit'
+assert len(old) + len(new) <= 130, 'over the floor limit'
 page = once(page, have[0], 'const INDOOR_SLOTS = [' + ', '.join(f"'{f}'" for f in old + new) + '];')
 page = once(page, '\nconst INDOOR = {\n', '\nconst INDOOR = {\n' + rd('page.js') + '\n')
 w = once(w, '\nconst INSIDE = {\n', '\nconst INSIDE = {\n' + rd('server.js') + '\n')
