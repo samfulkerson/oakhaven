@@ -129,7 +129,7 @@ const GEAR = [
 // ---- the Weaponsmith (Day 44, Hudson's idea): parts turn up in searches, go in a survivor's parts pouch, trade on the board,
 // and Hudson builds weapon upgrades from them at the yard workbench overnight (the nightly reads GET /crafts).
 const PART_P = 1 / 12, PARTS_PER_DAY = 16, PARTS_PER_RUN = 2;
-const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister'];
+const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister', 'Empty bottle'];
 const PART_BASE = { 'Duct tape': 40, 'Insulated wire': 15, 'Batteries': 15, 'Springs': 10, 'Oil filter': 10, 'Small fuel canister': 10 };
 const PART_AT = {                                   // where each part is likelier: a building id gets these on top of the base odds
   'Insulated wire': ['hardware', 'hangar', 'freight', 'storage', 'radio', 'maple', 'airfreight', 'fair', 'funhouse', 'arcade', 'terminal'],
@@ -151,6 +151,12 @@ const MODS = {                                      // what Hudson can build, an
   bow:        { name: 'Hunting bow',          parts: { 'Springs': 1, 'Insulated wire': 1, 'Duct tape': 1 }, on: 'build' },   // a new piece, not an upgrade
 };
 const CRAFTS_PER_DAY = 2;
+// ---- Molotovs (Day 50, Sam's idea): empty bottles turn up where people ate and drank. At the workbench a bottle and 2 L of the camp's fuel make one for the
+// shared crate, and on horde night the camp throws them all (nightly: +2 defense each). data.json "molotovs": { from_day, n, by }. They don't count as Hudson's orders.
+MODS.molotov = { name: 'Molotov', parts: { 'Empty bottle': 1 }, on: 'crate' };
+const MOLO_MAX = 15, MOLO_FUEL = 2, MOLO_KEEP = 20, MOLO_PER_DAY = 3;      // the crate, liters each, liters the generators always keep, and how many each survivor can fill a day
+const BOTTLE_P = 1 / 8, BOTTLES_PER_DAY = 6, BOTTLE_AT = ['diner', 'market', 'mall', 'maple', 'fair', 'funhouse', 'gas', 'harbor'];
+const moloOpen = game => !!(game.molo && game.day >= (game.molo.from_day || 0));
 // ---- the boat to Millbrook (Day 49, Sam's idea): the red tugboat at Seaview pier needs parts and scrap before she'll run. What she needs is data.json's
 // "boat" list, so Sam can change it without touching this. While she's being fixed, boat parts turn up in searches (mostly where the list says to look).
 // They take a slot in your arms. Carry them, and any scrap, to the pier and load them aboard; parts that go home with you are walked down there for you.
@@ -176,7 +182,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 69;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 70;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -335,6 +341,7 @@ const worker = {
         const dest = placeOf(spot), nid = game.notes[dest];
         let part = null;                                        // a part for Hudson's workbench: takes a slot in your arms like any find
         if (!fish && (run.pt || []).length < PARTS_PER_RUN && (t.parts || 0) < PARTS_PER_DAY && Math.random() < PART_P * (inside && inside[0] === 'in_scrap' ? 1.5 : 1)) { part = partPick(dest); (run.pt = run.pt || []).push(part); }
+        if (!fish && !part && moloOpen(game) && BOTTLE_AT.includes(dest) && !(run.pt || []).includes('Empty bottle') && (run.pt || []).length < PARTS_PER_RUN && (t.bottles || 0) < BOTTLES_PER_DAY && Math.random() < BOTTLE_P) { part = 'Empty bottle'; (run.pt = run.pt || []).push(part); }
         let bpart = null;                                       // something for the tugboat: only what she still needs, counting what's in your arms
         if (!fish && !part && boatOf(game) && (run.bp || []).length < BOAT_PER_RUN) {
           const B = boatOf(game), st = await boatLoad(env);
@@ -416,7 +423,7 @@ const worker = {
         if (!charged) t.per[run.w] = (t.per[run.w] || 0) + 1; t.done.push(run.id); if (t.done.length > 400) t.done.splice(0, 200);
         const gear = (run.g || []).filter(g => g.kind === 'pack' ? (t.packs || 0) < PACK_PER_DAY + 1 : (t.gear || 0) < RARE_PER_DAY + 1);
         for (const g of gear) if (g.kind === 'pack') t.packs = (t.packs || 0) + 1; else t.gear = (t.gear || 0) + 1;
-        const parts = (run.pt || []).slice(0, Math.max(0, PARTS_PER_DAY + 2 - (t.parts || 0))); t.parts = (t.parts || 0) + parts.length;
+        const btl = (run.pt || []).filter(p => p === 'Empty bottle'), parts = [...(run.pt || []).filter(p => p !== 'Empty bottle').slice(0, Math.max(0, PARTS_PER_DAY + 2 - (t.parts || 0))), ...btl]; t.parts = (t.parts || 0) + parts.length - btl.length; if (btl.length) t.bottles = (t.bottles || 0) + btl.length;
         if (Bo && !bst.done && (run.bp || []).length) { aboard = boatPut(Bo, bst, run.w, day, run.bp, 0).on; await env.SCAV.put('boat', JSON.stringify(bst)); }      // brought home: somebody walks them down to the pier
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
@@ -502,7 +509,7 @@ async function gameData(env) {
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
-    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, gifts: d.gifts || [], at: Date.now() };
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, gifts: d.gifts || [], molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
   return GAME;
 }
 // ---- carrying something out of your footlocker counts right away: a 'use' in today's list moves it on everything the server checks (and on
@@ -828,22 +835,29 @@ async function craftAct(body, env, key, game) {
   if (body.cancel) { c.orders = c.orders.filter(o => !(o.who === who && o.id === body.cancel)); await env.SCAV.put('crafts', JSON.stringify(c)); return [{ ok: true, orders: c.orders }]; }
   const m = MODS[body.mod], weapon = String(body.weapon || '');
   if (!m) return [{ error: "Hudson doesn't know how to build that." }, 400];
+  if (m.on === 'crate') {                                   // one for the crate, on the camp's fuel
+    const all = c.orders.filter(o => o.mod === 'molotov');
+    if (!moloOpen(game)) return [{ error: 'Nobody\u2019s filling bottles yet.' }, 400];
+    if ((game.molo.n || 0) + all.length >= MOLO_MAX) return [{ error: 'The crate is full. Save your bottle for next week.' }, 400];
+    if (all.filter(o => o.who === who).length >= MOLO_PER_DAY) return [{ error: `${MOLO_PER_DAY} a day each. Try again tomorrow.` }, 400];
+    if (game.fuel - MOLO_FUEL * (all.length + 1) < MOLO_KEEP) return [{ error: `The camp keeps ${MOLO_KEEP} L back for the generators. Bring home some fuel first.` }, 400];
+  }
   const mine0 = c.orders.filter(o => o.who === who);
   if (m.on === 'build') {                                   // the bow: built from scratch, one each
     if ((game.bows || new Set()).has(who) || mine0.some(o => o.mod === body.mod)) return [{ error: 'You already have a bow (or one on order).' }, 400];
   }
-  const arm = m.on === 'build' ? { name: '', icon: 'bow', mods: [] } : (geared(game, sw0.deals).arms[who] || []).find(g => g.name === weapon);
+  const loose = m.on === 'build' || m.on === 'crate', arm = loose ? { name: '', icon: 'bow', mods: [] } : (geared(game, sw0.deals).arms[who] || []).find(g => g.name === weapon);
   if (!arm) return [{ error: "That weapon isn't one you're carrying." }, 400];
   const gun = arm.icon === 'pistol' || arm.icon === 'rifle';
   if ((m.on === 'gun' && !gun) || (m.on === 'hand' && gun)) return [{ error: `A ${m.name.toLowerCase()} doesn't go on a ${weapon.toLowerCase()}.` }, 400];
   const mine = c.orders.filter(o => o.who === who);
-  if (arm.mods.includes(body.mod) || mine.some(o => o.weapon === weapon && o.mod === body.mod)) return [{ error: `Your ${weapon.toLowerCase()} already has that (or it's on order).` }, 400];
-  if (mine.length >= CRAFTS_PER_DAY) return [{ error: `Hudson takes ${CRAFTS_PER_DAY} orders a day from each of you. Try again tomorrow.` }, 400];
+  if (m.on !== 'crate' && (arm.mods.includes(body.mod) || mine.some(o => o.weapon === weapon && o.mod === body.mod))) return [{ error: `Your ${weapon.toLowerCase()} already has that (or it's on order).` }, 400];
+  if (m.on !== 'crate' && mine.filter(o => o.mod !== 'molotov').length >= CRAFTS_PER_DAY) return [{ error: `Hudson takes ${CRAFTS_PER_DAY} orders a day from each of you. Try again tomorrow.` }, 400];
   const need = {}; for (const o of [...mine, { mod: body.mod }]) for (const [p, n] of Object.entries(MODS[o.mod].parts)) need[p] = (need[p] || 0) + n;
   const have = game.parts[who] || {}, sw = await swapsLoad(env, game);
   const promised = p => sw.deals.filter(x => x.day === game.day && ((x.a === who && x.ag === p) || (x.b === who && x.bg === p))).length + sw.posts.filter(q => q.who === who && q.give === p).length;
   for (const [p, n] of Object.entries(need)) if ((have[p] || 0) - promised(p) < n) return [{ error: `You need ${n} ${p.toLowerCase()} for that (counting your other orders and trades).` }, 400];
-  c.orders.push({ id: crypto.randomUUID().slice(0, 6), who, weapon: m.on === 'build' ? '' : weapon, mod: body.mod, at: Date.now() });
+  c.orders.push({ id: crypto.randomUUID().slice(0, 6), who, weapon: loose ? '' : weapon, mod: body.mod, at: Date.now() });
   await env.SCAV.put('crafts', JSON.stringify(c));
   return [{ ok: true, orders: c.orders }];
 }
