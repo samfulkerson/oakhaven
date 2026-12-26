@@ -728,7 +728,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .shoot{position:absolute;right:116px;bottom:26px;width:64px;height:64px;border-radius:50%;background:rgba(40,44,48,.75);border:2px solid rgba(240,208,112,.6);color:#f0d070;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.06em;pointer-events:auto;touch-action:none;line-height:1.1}
 .playui .shoot small{display:block;font-size:10px;color:#e6ebed;font-weight:600}
 .playui .shoot:disabled{opacity:.45}
-.playui .swapw{position:absolute;right:38px;bottom:124px;width:52px;height:52px;border-radius:50%;background:rgba(58,42,26,.85);border:2px solid rgba(214,170,110,.6);color:#ecd0a0;font-family:var(--f-head);font-weight:700;font-size:10px;line-height:1.15;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
+.playui .swapw{position:absolute;right:118px;bottom:164px;width:52px;height:52px;border-radius:50%;background:rgba(58,42,26,.85);border:2px solid rgba(214,170,110,.6);color:#ecd0a0;font-family:var(--f-head);font-weight:700;font-size:10px;line-height:1.15;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
 .playui .swapw[hidden]{display:none}
 .bpbox .bpsw{margin-left:6px;padding:3px 8px;border-radius:6px;border:1px solid rgba(214,170,110,.6);background:rgba(58,42,26,.85);color:#ecd0a0;font:inherit;font-size:12px;cursor:pointer}
 @media (pointer:fine){.playui .stick,.playui .atk,.playui .srch,.playui .shoot,.playui .swapw,.playui .sneak{display:none}.playui .srch.prop{display:block}}
@@ -6153,10 +6153,15 @@ function draw() {
   // gate
   // the gate only swings open for someone actually walking through it (moving across the fence line), not for anyone standing near it
   for (const m of people) {
-    const near = !m.hidden && !(m.d && m.d.npc && m.mode !== 'run') && Math.abs(m.x - 424) < 9 && Math.abs(m.y - FENCE.y1) < 17;
-    const inYard = m.y < FENCE.y1, dest = m.path && m.wp < m.path.length ? m.path[m.wp] : (m.tx != null ? [m.tx, m.ty] : null);
-    const crossing = (dest && (dest[1] < FENCE.y1) !== inYard) || (m.gy != null && (m.gy < FENCE.y1) !== inYard);   // headed for the other side, or just stepped across
-    if (near && (crossing || m === PLAY.e && PLAY.on || m.mode === 'remote')) gateHold = 24;                // walking in or out: hold it open a moment so it doesn't flicker
+    const real = !m.hidden && !m.inside && !(m.d && m.d.npc && m.mode !== 'run'), oy = m.gy == null ? m.y : m.gy, dx = Math.abs(m.x - (m.gx == null ? m.x : m.gx)), dy = m.y - oy, off = m.y - FENCE.y1, lined = Math.abs(m.x - 424) < 7;
+    if (real && Math.abs(dy) < 8) {
+      if (lined && Math.abs(off) < 4) gateHold = Math.max(gateHold, 10);                                      // in the gateway: it never shuts on anybody
+      else if (lined && Math.abs(off) < 15 && dy * off < 0 && Math.abs(dy) > dx) {                            // walking straight at it, and close
+        const d = m.path && m.wp < m.path.length ? m.path[m.wp] : m.tx != null ? [m.tx, m.ty] : null, you = m === PLAY.e && PLAY.on || m.mode === 'remote';
+        if (you || d && (d[1] < FENCE.y1) !== (m.y < FENCE.y1)) gateHold = Math.max(gateHold, 10);            // everyone else has to be bound for the other side
+      }
+    }
+    m.gx = m.x;
     m.gy = m.y;
   }
   if (gateHold > 0) gateHold--;
@@ -8728,7 +8733,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 93, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 94, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
