@@ -1774,12 +1774,14 @@ def keep_stockpile(data, outings, rng, new_day):
     stags = [(f[0], f[1], r.get("who")) for r in runs for f in (r.get("game") or []) if len(f) > 2 and f[2]]
     if game or stags:                                # hunting in the west woods: how many came home, and the biggest
         kinds = Counter(f[1] for f in game)
-        line = ", ".join(f"{n} {sp}{'s' if n > 1 and sp not in ('deer',) else ''}" for sp, n in kinds.most_common())
+        line = ", ".join(f"{n} {'geese' if sp == 'goose' and n > 1 else sp + ('s' if n > 1 and sp not in ('deer', 'moose') else '')}" for sp, n in kinds.most_common())
         big = max(game) if game else None
-        notes.append(f"Hunting: {len(game) + len(stags)} animals brought home from the woods ({line})." + (f" Biggest: {big[2]}'s {big[0]} lb {big[1]}." if big else ""))
+        notes.append(f"Hunting: {len(game) + len(stags)} animals brought home ({line})." + (f" Biggest: {big[2]}'s {big[0]} lb {big[1]}." if big else ""))
     for sp, lb, who in stags:                        # the white stag: one deer in 150
         ig = next((x.get("ig") for x in data.get("survivors", []) if x.get("name") == who), None)
-        notes.append(f"THE WHITE STAG: {who}{f' (@{ig})' if ig else ''} brought down the white stag in the west woods, {lb} lb (+8 food). Shout them out in the Reel and tag them in the caption.")
+        if sp == "white moose":
+            notes.append(f"THE WHITE MOOSE: {who}{f' (@{ig})' if ig else ''} brought down the white moose over in Millbrook, {lb} lb (+10 food). One moose in 25. Shout them out in the Reel and tag them in the caption.")
+        else: notes.append(f"THE WHITE STAG: {who}{f' (@{ig})' if ig else ''} brought down the white stag in the west woods, {lb} lb (+8 food). Shout them out in the Reel and tag them in the caption.")
         data.setdefault("shiny_catches", []).append({"who": who, "species": sp, "lb": lb, "day": new_day - 1, "hunt": True})
     done_day = new_day - 1
     if done_day % 7 == 0:                            # the fishing week ends: biggest of each kind, for the Reel
