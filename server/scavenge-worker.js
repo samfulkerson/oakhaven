@@ -153,6 +153,14 @@ function fishWeight([, lo, hi]) {
 // hunting in the west woods: read a set of tracks and the server decides what made them. [species, food, lightest, heaviest, weight]
 const GAME_SP = [['rabbit', 1, 2, 4.5, 30], ['squirrel', 1, .8, 1.6, 22], ['turkey', 2, 10, 24, 20], ['deer', 4, 90, 220, 15], ['boar', 3, 80, 260, 7]];
 const GAME_COLD = 12, HUNT_READS = 6, HUNT_BAG = 3;      // the trail goes cold about one time in nine; six reads and three animals a trip
+// Millbrook's animals, by the ground the tracks are on (the page's HUNT_MILL): [species, food, lightest, heaviest, weight]. One moose in 25 is the white one
+const GAME_MILL = {
+  woods: [['snowshoe hare', 1, 2.5, 5, 34], ['deer', 4, 90, 220, 12], ['black bear', 5, 150, 480, 9], ['moose', 6, 600, 1350, 6], ['turkey', 2, 10, 24, 8]],
+  fields: [['pheasant', 2, 2, 4, 40], ['snowshoe hare', 1, 2.5, 5, 16], ['deer', 4, 90, 220, 14], ['goose', 2, 7, 15, 10]],
+  water: [['goose', 2, 7, 15, 34], ['beaver', 2, 30, 65, 30], ['moose', 6, 600, 1350, 7]],
+  hills: [['snowshoe hare', 1, 2.5, 5, 26], ['deer', 4, 90, 220, 14], ['black bear', 5, 150, 480, 13], ['moose', 6, 600, 1350, 11]],
+};
+const WMOOSE_P = 1 / 25, WMOOSE_FOOD = 10;
 const STAG_P = 1 / 150, STAG_FOOD = 8;                   // one deer in 150 is the white stag
 // Hand weapons: the harder one hits, the fewer places have it. dmg is the page's HANDW number, and a weapon is kept in 1000 / dmg squared places (at least one):
 // 10 damage, ten places. 20, three. 35, one. Wherever it is kept, every search has the same HAND_P chance of it.
@@ -233,7 +241,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 82;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 83;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -351,13 +359,16 @@ const worker = {
         if (body.kind === 'hunt') {                             // reading tracks in the woods: what made them (the kill is only yours once you /land it)
           const spot = String(body.spot || '').slice(0, 40);
           if (!/^h:/.test(spot)) return json({ error: 'bad spot' }, 400);
+          const mz = /^h:\d+:m:(\w+):\d+$/.exec(spot), GS = mz ? Object.hasOwn(GAME_MILL, mz[1]) && GAME_MILL[mz[1]] : GAME_SP; if (!GS) return json({ error: 'bad spot' }, 400);
+          if (mz) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!M || !(M.open || tester) || !tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
           if ((run.hc || 0) >= HUNT_READS || (run.hk || 0) >= HUNT_BAG) return json({ full: true, why: (run.hk || 0) >= HUNT_BAG ? 'bag' : 'reads', token: body.token });
           if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
           run.hc = (run.hc || 0) + 1; run.last = Date.now();
-          let x = Math.random() * (GAME_COLD + GAME_SP.reduce((a, k) => a + k[4], 0)), sp = null;
-          if ((x -= GAME_COLD) >= 0) for (const k of GAME_SP) if ((x -= k[4]) < 0) { sp = k; break; }
+          let x = Math.random() * (GAME_COLD + GS.reduce((a, k) => a + k[4], 0)), sp = null;
+          if ((x -= GAME_COLD) >= 0) for (const k of GS) if ((x -= k[4]) < 0) { sp = k; break; }
           if (!sp) { run.ph = null; return json({ game: null, token: await sign(key, run) }); }
           const g = { species: sp[0], lb: fishWeight([0, sp[2], sp[3]]), food: sp[1] };
+          if (sp[0] === 'moose' && Math.random() < WMOOSE_P) { g.shiny = 1; g.species = 'white moose'; g.lb = Math.round((1100 + Math.random() * 400) * 10) / 10; g.food = WMOOSE_FOOD; }
           if (sp[0] === 'deer' && Math.random() < STAG_P) { g.shiny = 1; g.species = 'white stag'; g.lb = Math.round((240 + Math.random() * 80) * 10) / 10; g.food = STAG_FOOD; }
           run.ph = ['Food', g.food, g.species, g.lb, g.shiny ? 1 : 0];
           return json({ game: g, token: await sign(key, run) });
@@ -883,8 +894,9 @@ async function dailyOp(S, op, q) {
       else if (lb >= 10) say(`just landed ${an(lb)} ${lb} lb ${sp}`);
     }
     for (const [sp, lb, sh] of game) {
-      if (sh) { say(`brought down the white stag, ${lb} lb`, first('stag') ? 'FIRST WHITE STAG IN OAKHAVEN' : 'THE WHITE STAG'); award('stag'); }
-      else if (sp === 'deer' || sp === 'boar') say(`brought home ${an(lb)} ${lb} lb ${sp}`);
+      if (sh && sp === 'white moose') say(`brought down the white moose of Millbrook, ${lb} lb`, first('wmoose') ? 'FIRST WHITE MOOSE' : 'THE WHITE MOOSE');
+      else if (sh) { say(`brought down the white stag, ${lb} lb`, first('stag') ? 'FIRST WHITE STAG IN OAKHAVEN' : 'THE WHITE STAG'); award('stag'); }
+      else if (['deer', 'boar', 'moose', 'black bear'].includes(sp)) say(`brought home ${an(lb)} ${lb} lb ${sp}`);
     }
     for (const g of e.gear || []) say(`found a ${g.toLowerCase()}`, GOLD_GEAR.includes(g) ? g.toUpperCase() : '');
     const B = e.best || 0, top = k.top && k.top[0] === day ? k.top[1] : 0;    // today's streak is only news when it passes a new level
