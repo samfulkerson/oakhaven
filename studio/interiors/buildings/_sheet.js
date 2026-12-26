@@ -1,8 +1,13 @@
 // every piece in the kit, labelled, to look at before you draw: python3 studio/interiors/build.py _sheet --look, then open /tmp/interiors/_sheet/s0.png
 globalThis.BUILDING = {
-  id: '_sheet', W: 448, H: 320, floors: ['s0'], from: { s0: [224, 300] }, say: { s0: {} },
+  id: '_sheet', W: 448, H: 320, floors: ['s0', 's1'], from: { s0: [224, 300], s1: [224, 300] }, say: { s0: {}, s1: {} },
   draw(fl) {
 /*KIT*/
+  if (fl === 1) {      // the second sheet: what the port and forest buildings added
+    floor('planks', 'oak', 8, 28, 432, 284); shell(); face(8, 6, 432, 22, wall('plaster', 'sand'));
+    const m = (s, X, Y) => TC(s, X, Y, '#f0e8d0');
+    kLocker(20, 50, 3, '#4a6a5a', 1); m('LOCKER', 38, 92); kCot(80, 50); m('COT', 89, 92); kRadio(120, 60); m('RADIO', 148, 92); kStove(200, 40); m('STOVE', 212, 92); kBarrel(250, 50, '#7a5230', 1); m('BARREL', 257, 92); kHang(280, 32, 60, 'fish'); m('HANG FISH', 310, 58); kHang(350, 32, 60, 'meat'); m('HANG MEAT', 380, 58); kMap(20, 8, 50, 18, 'sea'); kMap(90, 8, 50, 18, 'land'); kKeys(160, 9);
+    return done(); }
   tile(8, 28, 432, 284, '#b4beba', '#a2aea9', 10); shell(); face(8, 6, 216, 22, '#c8d2cc', '#5a8a86'); face(224, 6, 216, 22, '#d8d2bc', '#7a5a3a'); sgn('SGN', 40, 10); pict(70, 9, 16, 11, sea); pict(92, 9, 16, 11, hills); sconce(120, 10); strip(140, 9); strip(170, 9, 0);
   const n = (s, X, Y) => TC(s, X, Y, '#20303a');
   hb(20, 40); n('HB', 28, 72); hb(56, 40, '#c0a0a8', { iv: 1, mon: 1 }); n('HB IV MON', 64, 72); bed(100, 44, '#8a4a3a'); n('BED', 106, 72); curtain(124, 42, 26); n('CURTAIN', 137, 72); curtV(166, 38, 32); n('CURTV', 168, 74); gurney(186, 52, 1); n('GURNEY', 200, 72); wheelch(230, 52); n('WHEELCH', 236, 72); plant(262, 48); plant(280, 48, 1); n('PLANT', 276, 72); lantern(306, 58); n('LANTERN', 308, 72); crate(334, 56); sack(350, 60); n('CRATE SACK', 346, 72); chair(384, 58); n('CHAIR', 387, 72); R(404, 60, 9, 1, '#8a9094'); pc(404, 66, 1); n('PC', 409, 72);
