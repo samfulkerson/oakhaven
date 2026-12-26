@@ -59,6 +59,11 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  hangar: {'card': ['bags'], 'drums': ['in_scrap'], 'parts': ['in_scrap'], 'chest': ['in_scrap'], 'lk1': ['in_vault', 1], 'lk2': ['in_riot', 1], 'table': ['shelf'], 'cooler': ['in_cooler'], 'locker': ['bags'], 'bench': ['in_scrap'], 'spares': ['crate']},
+  radio: {'desk': ['in_scrap'], 'tapes': ['crate'], 'records': ['bags'], 'sleeves': ['bags'], 'lk1': ['in_lost', 1], 'lk2': ['in_stock', 1], 'card': ['bags'], 'fridge': ['in_cooler'], 'cupboard': ['shelf'], 'rack': ['in_scrap'], 'radio': ['in_scrap']},
+  maple: {'toys': ['bags'], 'medicine': ['med'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1], 'fridge': ['in_cooler'], 'cupboards': ['shelf'], 'couch': ['bags'], 'card': ['bags'], 'bench': ['in_scrap'], 'car': ['bags']},
+  farm: {'jars': ['shelf'], 'dry': ['shelf'], 'settee': ['bags'], 'lk1': ['in_armory', 1], 'lk2': ['in_vault', 1], 'range': ['shelf'], 'icebox': ['in_cooler'], 'card': ['bags'], 'boots': ['bags'], 'swing': ['bags'], 'potting': ['in_scrap']},
+  storage: {'sofa': ['bags'], 'dresser': ['bags'], 'amps': ['in_scrap'], 'kit': ['crate'], 'tubs': ['shelf'], 'cartons': ['crate'], 'lk1': ['in_riot', 1], 'lk2': ['in_cooler', 1], 'vend': ['shelf'], 'desk': ['bags'], 'card': ['bags'], 'trolley': ['crate']},
   funhouse: {'card': ['bags'], 'popper': ['shelf'], 'counter': ['shelf'], 'booth': ['crate'], 'toolbox': ['in_scrap'], 'bench': ['in_scrap'], 'costumes': ['bags'], 'bulbs': ['crate'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
   arcade: {'card': ['bags'], 'cab': ['in_scrap'], 'change': ['crate'], 'skee': ['crate'], 'prize': ['shelf'], 'lost': ['bags'], 'soda': ['in_cooler'], 'snack': ['shelf'], 'bench': ['in_scrap'], 'lk1': ['in_lost', 1], 'lk2': ['in_stock', 1]},
   showbarn: {'card': ['bags'], 'stand': ['bags'], 'stall': ['crate'], 'tack': ['crate'], 'bales': ['crate'], 'barrow': ['in_scrap'], 'wash': ['shelf'], 'desk': ['bags'], 'vet': ['med'], 'lk1': ['in_pantry', 1], 'lk2': ['in_lost', 1]},
@@ -192,7 +197,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 77;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 78;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1336,7 +1341,7 @@ export class Room {
       for (const n of to) for (const w of this.ctx.getWebSockets(n.slice(0, 40))) { try { w.send(out); } catch (err) {} }
       return;
     }
-    const num = v => Math.max(0, Math.min(8000, Math.round(+v * 10) / 10 || 0));      // 8000: floors inside buildings are sent as x from 3000 up, 1000 to every ten floors
+    const num = v => Math.max(0, Math.min(16000, Math.round(+v * 10) / 10 || 0));      // 16000: floors inside buildings are sent as x from 3000 up, 1000 to every ten floors (room for 130)
     a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
     a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0; a.q = Math.max(0, Math.min(3, Math.round(+m.q) || 0)); a.ho = m.ho ? 1 : 0;   // on a computer: better at running the shared zombies than a phone   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
