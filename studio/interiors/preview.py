@@ -8,7 +8,7 @@ Writes /tmp/interiors/<id>/preview/ (index.html, data.json, inside/, sfx/). Look
 import re,shutil,json,os,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); opt=lambda k,d:next((a.split('=',1)[1] for a in sys.argv if a.startswith(f'--{k}=')),d); pos=[a for a in sys.argv[1:] if not a.startswith('--')]
 if not pos: sys.exit(__doc__)
-B=pos[0]; TITLE=pos[1] if len(pos)>1 else B.title()+' walk-through'; S=opt('site',ROOT)+'/'; O=f'/tmp/interiors/{B}/preview/'
+IDS=pos[0].split(','); B=IDS[0]; TITLE=pos[1] if len(pos)>1 else B.title()+' walk-through'; S=opt('site',ROOT)+'/'; O=f'/tmp/interiors/{B}/preview/'
 s=open(S+'index.html').read(); w=open(opt('worker',S+'server/scavenge-worker.js')).read()
 def cut(a,b): i=w.index(a); return w[i:w.index(b,i)]
 loot=cut('const LOOT = {','\n};')+'\n};'; inside=cut('const INSIDE = {','\nconst PICK_INSIDE')
@@ -30,11 +30,15 @@ head='''<script>
 </script>
 '''
 s=re.sub(r'^\s*<!doctype html>','',s,flags=re.I); i=s.index('<title>'); s='<!DOCTYPE html>\n'+s[:i]+head+s[i:]
-tail='''<style>.site-header,#pvHide{display:none}#pv{position:fixed;z-index:90;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:6px}#pv button{min-height:40px;padding:0 14px;border:1px solid #6a5a34;border-radius:6px;background:rgba(16,14,10,.88);color:#f0e4c4;font:600 13px/1 system-ui,sans-serif;cursor:pointer}#pv button[aria-pressed=true]{background:#e0b44a;color:#1a140a}#pv button:focus-visible{outline:2px solid #ffd86a;outline-offset:2px}@media(max-width:600px){#pv{bottom:auto;top:calc(118px + env(safe-area-inset-top,0px));left:8px;transform:none;flex-direction:column}#pv button{min-height:36px;padding:0 10px;font-size:12px}}.playui .hint{display:none!important}</style>
+NAMES={i:(re.search(r"\n  "+i+r": \{\s*name: '([^']*)'",s) or [0,i])[1] for i in IDS}
+tail='''<style>#pvB{position:fixed;z-index:90;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}#pvB button{min-height:40px;padding:0 14px;border:1px solid #6a5a34;border-radius:6px;background:rgba(16,14,10,.88);color:#f0e4c4;font:600 13px/1 system-ui,sans-serif;cursor:pointer}#pvB button[aria-pressed=true]{background:#e0b44a;color:#1a140a}@media(max-width:600px){#pvB{top:auto;bottom:calc(6px + env(safe-area-inset-bottom,0px))}#pvB button{min-height:36px;padding:0 8px;font-size:11px}}.site-header,#pvHide{display:none}#pv{position:fixed;z-index:90;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:6px}#pv button{min-height:40px;padding:0 14px;border:1px solid #6a5a34;border-radius:6px;background:rgba(16,14,10,.88);color:#f0e4c4;font:600 13px/1 system-ui,sans-serif;cursor:pointer}#pv button[aria-pressed=true]{background:#e0b44a;color:#1a140a}#pv button:focus-visible{outline:2px solid #ffd86a;outline-offset:2px}@media(max-width:600px){#pv{bottom:auto;top:calc(118px + env(safe-area-inset-top,0px));left:8px;transform:none;flex-direction:column}#pv button{min-height:36px;padding:0 10px;font-size:12px}}.playui .hint{display:none!important}</style>
+<div id="pvB">'''+(''.join(f'<button type="button" data-b="{i}">{NAMES[i]}</button>' for i in IDS) if len(IDS)>1 else '')+'''</div>
 <div id="pv"><button type="button" id="pvD">Day</button><button type="button" id="pvN">Night</button><button type="button" id="pvF">Fill my pack</button><button type="button" id="pvR">Start again</button></div>
 <script>
-const pvGo = () => { const B = INDOOR.'''+B+''', hour = h => { HOUR_OVR = h; $('pvD').setAttribute('aria-pressed', h === 12); $('pvN').setAttribute('aria-pressed', h === 23); };
-  SEARCHED_PLACES.add("'''+B+'''");
+const pvGo = () => { let B = INDOOR.'''+B+'''; const hour = h => { HOUR_OVR = h; $('pvD').setAttribute('aria-pressed', h === 12); $('pvN').setAttribute('aria-pressed', h === 23); };
+  '''+str(IDS)+'''.forEach(i => SEARCHED_PLACES.add(i));
+  const pick = id => { B = INDOOR[id]; document.querySelectorAll('#pvB button').forEach(q => q.setAttribute('aria-pressed', q.dataset.b === id)); };
+  document.querySelectorAll('#pvB button').forEach(q => q.addEventListener('click', () => { q.blur(); pick(q.dataset.b); go(); })); pick('''+repr(B)+''');
   const go = async () => { if (PLAY.on) stopPlay(); await new Promise(z => setTimeout(z, 120)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (!screenEl.classList.contains('full')) screenEl.classList.add('full');
     const me = people.find(q => q.d && q.d.name === 'Sam') || people.find(q => q.d && playable(q)); me.hidden = false; me.inside = false; if (me.mode === 'inside') me.mode = 'wander'; startPlay(me); if (!PLAY.on) return setTimeout(go, 500); SCAV.run = null; PLAY.e.x = B.spot[0]; PLAY.e.y = B.spot[1] + 2; for (let i = 0; i < 40 && !SCAV.run; i++) await new Promise(z => setTimeout(z, 100)); HS.run = null; PLAY.hp = PLAY.max; await hsEnter(); };
   $('pvD').addEventListener('click', () => hour(12)); $('pvN').addEventListener('click', () => hour(23)); $('pvF').addEventListener('click', ev => { ev.currentTarget.blur(); const run = SCAV.run, l = [['Scrap', 1], ['Food', 1], ['Water', 1], ['Scrap', 2], ['Food', 2], ['Water', 2]]; for (let i = 0; run && !armsFull(); i++) run.finds.push([...l[i % 6]]); scavHud(); });
@@ -46,6 +50,6 @@ const pvGo = () => { const B = INDOOR.'''+B+''', hour = h => { HOUR_OVR = h; $('
 s=s.replace('</body>','').replace('</html>','')+tail
 os.makedirs(O,exist_ok=True); open(O+'index.html','w').write(s)
 os.makedirs(O+'inside',exist_ok=True); os.makedirs(O+'sfx',exist_ok=True)
-for f in [B+'.json']+[x+k+'.webp' for x in json.load(open(S+f'inside/{B}.json')) for k in ('','_a')]: shutil.copy(S+'inside/'+f,O+'inside/'+f)
+for f in [n for i in IDS for n in [i+'.json']+[x+k+'.webp' for x in json.load(open(S+f'inside/{i}.json')) for k in ('','_a')]]: shutil.copy(S+'inside/'+f,O+'inside/'+f)
 for f in ('pistol','rifle','shotgun','step_street','step_grass','step_wood','wind','night'): shutil.copy(S+f'sfx/{f}.mp3',O+f'sfx/{f}.mp3')
 shutil.copy(S+'data.json',O+'data.json'); print('wrote',O)
