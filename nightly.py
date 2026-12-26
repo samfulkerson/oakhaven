@@ -38,7 +38,8 @@ CHEF_STRETCH = 0.1          # a chef at home stretches every meal: this share of
 PACK = {"Food": 2, "Water": 2}  # what each new survivor carries in; counted the next night, when they start eating
 ROLES = ["Scavenger", "Medic", "EMT", "Scout", "Sharpshooter", "Gunsmith", "Farmer", "Builder", "Radio Operator", "Mechanic", "Guard", "Cook", "Engineer"]
 ACTS_AS = {"EMT": "Medic", "Soldier": "Guard", "Truck Driver": "Mechanic", "Computer Scientist": "Engineer"}     # roles that do another role's job in the game: an EMT patches people up like a medic
-SHINY_TITLE = {"mackerel": "Gold mackerel", "sea bass": "Electric blue sea bass", "striper": "Violet striped bass", "scup": "Rose scup", "summer flounder": "Calico flounder",
+SHINY_TITLE = {"brook trout": "Violet brook trout", "brown trout": "Teal brown trout", "smallmouth bass": "Golden smallmouth bass", "northern pike": "Fire-red pike", "lake trout": "Sapphire lake trout", "salmon": "Ruby salmon", "herring": "Emerald herring", "haddock": "Amethyst haddock", "cod": "Copper cod", "halibut": "Ghost halibut",
+               "mackerel": "Gold mackerel", "sea bass": "Electric blue sea bass", "striper": "Violet striped bass", "scup": "Rose scup", "summer flounder": "Calico flounder",
                "bluefish": "Emerald bluefish", "black drum": "Crimson black drum", "bluegill": "Gold bluegill", "largemouth bass": "Albino largemouth bass", "catfish": "Albino catfish",
                "yellow perch": "Blue yellow perch", "crappie": "Golden crappie", "common carp": "Koi carp"}
 
