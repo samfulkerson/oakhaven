@@ -182,7 +182,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 70;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 71;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -234,8 +234,8 @@ const worker = {
       }
       if (req.method === 'GET' && path === '/status') {
         const who = url.searchParams.get('s') || '', t = await tally(env, game.day);
-        const inf = infestPublic(await infest(env, game)), cap = capOf(game), uses = (await usesToday(env, game)).map(x => ({ a: x.a, ag: x.ag }));
-        return json({ uses, infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cache: t.cache || {}, cap, open: cap, full: false,
+        const inf = infestPublic(await infest(env, game)), cap = capOf(game), gops = await usesToday(env, game), uses = gops.filter(x => x.kind === 'use').map(x => ({ a: x.a, ag: x.ag })), ops = opsPublic(gops, game.day);
+        return json({ uses, ops, infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cache: t.cache || {}, cap, open: cap, full: false,
           picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2, daily: await dayTry(env, 'public', { day: game.day, tz: game.tz, who: game.names.has(who) ? who : '' }) });
       }
       if (req.method === 'GET' && path === '/health') {
@@ -246,7 +246,7 @@ const worker = {
       if (req.method === 'GET' && path === '/kills') return json(await killsGet(env, +url.searchParams.get('day') || game.day));
       if (req.method === 'GET' && path === '/live') return live(req, url, env);   // the town, live: who's on and where (see Room below)
       if (req.method === 'GET' && path === '/crafts') return json(await craftsGet(env, game));
-      if (req.method === 'GET' && path === '/swaps') return json(swapsPublic(await swapsLoad(env, game), game));
+      if (req.method === 'GET' && path === '/swaps') return json(await swapsPublic(env, await swapsLoad(env, game), game));
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method === 'GET' && path === '/boat') return json(boatPublic(game, await boatLoad(env)));   // how far along the tugboat is (the page and the nightly read this)
       if (req.method === 'GET' && path === '/mill') return json(await millAsk(env, 'get', { mode: millMode(game), day: +url.searchParams.get('day') || game.day }));   // how clearing Millbrook's going (the nightly reads this too)
@@ -500,8 +500,8 @@ async function gameData(env) {
   const packs = {};                                         // the biggest pack each survivor already carries (3 = arms only)
   for (const s of d.survivors || []) for (const g of s.gear || []) if (g.kind === 'pack') packs[s.name] = Math.max(packs[s.name] || 3, PACK_CARRY[g.name] || 4);
   const lockers = {};                                       // spare gear, by survivor: [{kind, name, icon}]
-  for (const s of d.survivors || []) if ((s.locker || []).length) lockers[s.name] = s.locker.map(g => ({ kind: g.kind, name: g.name, icon: g.icon, mods: g.mods || [] }));
-  const gear = {}; for (const s of d.survivors || []) gear[s.name] = (s.gear || []).map(g => ({ kind: g.kind, name: g.name, icon: g.icon, mods: g.mods || [] }));   // what they carry, as of last night
+  for (const s of d.survivors || []) if ((s.locker || []).length) lockers[s.name] = s.locker.map(g => ({ kind: g.kind, name: g.name, icon: g.icon, mods: g.mods || [], ...(g.keep ? { keep: 1 } : {}) }));
+  const gear = {}; for (const s of d.survivors || []) gear[s.name] = (s.gear || []).map(g => ({ kind: g.kind, name: g.name, icon: g.icon, mods: g.mods || [], ...(g.keep ? { keep: 1 } : {}) }));   // what they carry, as of last night
   const parts = {}, arms = {};                              // parts pouches (they trade like footlocker items) and carried weapons
   for (const s of d.survivors || []) {
     if (s.parts && Object.keys(s.parts).length) { parts[s.name] = s.parts; for (const [p, n] of Object.entries(s.parts)) for (let i = 0; i < n; i++) (lockers[s.name] = lockers[s.name] || []).push({ kind: 'part', name: p, icon: 'part' }); }
@@ -509,25 +509,50 @@ async function gameData(env) {
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
-    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, gifts: d.gifts || [], molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
   return GAME;
 }
 // ---- carrying something out of your footlocker counts right away: a 'use' in today's list moves it on everything the server checks (and on
 // every page); the nightly then writes it into the data the same way, in the same order.
 const gearSlot = g => g.kind === 'pack' || g.kind === 'armor' || g.kind === 'bow' ? g.kind : g.kind === 'weapon' ? (g.icon === 'rifle' || g.icon === 'pistol' ? 'gun' : 'hand') : null;
+// Four things move gear the moment you ask, always in this order: taken out of the armory (claim), carried instead of what you had (use),
+// then broken down at the bench (break) or put in the armory for somebody else (store). The nightly does the same, in the same order.
+const GEAR_OPS = ['claim', 'use', 'break', 'store'];
+const slim = g => ({ kind: g.kind, name: g.name, icon: g.icon, mods: g.mods || [] });
+function claimed(game, deals) {                             // last night's lockers, plus what's been taken out of the armory today
+  const c = deals.filter(x => x.kind === 'claim' && x.day === game.day); if (!c.length || game.claimed) return game;
+  const lockers = { ...game.lockers }; for (const x of c) lockers[x.a] = [...(lockers[x.a] || []), x.it];
+  return { ...game, claimed: 1, lockers };
+}
 function geared(game, deals) {
-  const uses = deals.filter(x => x.kind === 'use' && x.day === game.day); if (!uses.length || game.worn) return game;
-  const g = { ...game, worn: 1, lockers: { ...game.lockers }, gear: { ...game.gear }, arms: { ...game.arms }, packs: { ...game.packs } };
-  for (const u of uses) {
-    const l = [...(g.lockers[u.a] || [])], i = l.findIndex(x => x.kind !== 'part' && x.name === u.ag); if (i < 0) continue;
+  const ops = deals.filter(x => GEAR_OPS.includes(x.kind) && x.day === game.day); if (!ops.length || game.worn) return game;
+  const base = claimed(game, deals), g = { ...base, worn: 1, miss: [], lockers: { ...base.lockers }, gear: { ...base.gear }, arms: { ...base.arms }, packs: { ...base.packs } };
+  for (const u of ops.filter(x => x.kind === 'use')) {
+    const l = [...(g.lockers[u.a] || [])], i = l.findIndex(x => x.kind !== 'part' && x.name === u.ag); if (i < 0) { g.miss.push(u.a); continue; }
     const it = l.splice(i, 1)[0], sl = gearSlot(it), c = g.gear[u.a] || [], off = sl ? c.filter(x => gearSlot(x) === sl) : [];
     g.lockers[u.a] = [...l, ...off]; g.gear[u.a] = [...c.filter(x => !off.includes(x)), it];
     g.arms[u.a] = g.gear[u.a].filter(x => x.kind === 'weapon');
     delete g.packs[u.a]; for (const x of g.gear[u.a]) if (x.kind === 'pack') g.packs[u.a] = Math.max(g.packs[u.a] || 3, PACK_CARRY[x.name] || 4);
   }
+  for (const u of ops.filter(x => x.kind === 'break' || x.kind === 'store')) {
+    const l = [...(g.lockers[u.a] || [])], i = l.findIndex(x => x.kind !== 'part' && x.name === u.ag); if (i < 0) { g.miss.push(u.a); continue; }
+    l.splice(i, 1); g.lockers[u.a] = l;
+  }
   return g;
 }
-const usesToday = async (env, game) => { try { return (((await env.SCAV.get('swaps', 'json')) || {}).deals || []).filter(x => x.kind === 'use' && x.day === game.day); } catch (err) { return []; } };
+const opsPublic = (deals, day) => deals.filter(x => GEAR_OPS.includes(x.kind) && x.day === day).map(x => ({ k: x.kind, a: x.a, ag: x.ag, ...(x.it ? { it: x.it } : {}) }));
+const usesToday = async (env, game) => { try { return (((await env.SCAV.get('swaps', 'json')) || {}).deals || []).filter(x => GEAR_OPS.includes(x.kind) && x.day === game.day); } catch (err) { return []; } };
+// ---- the camp armory (Day 51): finds that didn't fit in a footlocker used to vanish into the "surplus crate". Now it's on the board: anyone takes
+// one a day, and whoever found a thing gets first pick of it for three days (hold). An id stays the same until the nightly changes the list.
+const ARM_PER_DAY = 1, BREAK_PER_DAY = 2;
+function armoryIds(list) { const n = {}; return list.map(x => { const k = [x.from || '', x.name, x.day || 0].join('|'); n[k] = (n[k] || 0) + 1; return { id: k + '|' + n[k], ...slim(x), from: x.from || '', day: x.day || 0, hold: x.hold || 0 }; }); }
+// ---- breaking gear down at Hudson's workbench: a little scrap for the camp, and sometimes a part for your pouch. [scrap, chance of a part, which parts]
+// Anything not on this list (somebody's own axe, the greataxe, a bow) can't be broken down. Kept low on purpose: runs are where parts come from.
+const BREAK = {
+  'Crowbar': [3, .2, ['Duct tape']], 'Boat hook': [3, .2, ['Duct tape']], 'Machete': [3, .25, ['Duct tape']], 'Fire axe': [3, .25, ['Duct tape']], 'Hatchet': [2, .2, ['Duct tape']], 'Pawn shop hatchet': [2, .2, ['Duct tape']], 'Pitchfork': [2, .2, ['Duct tape']],
+  'Revolver': [4, .5, ['Springs']], 'Hunting rifle': [5, .7, ['Springs']], 'Pump shotgun': [5, .7, ['Springs']], 'Kevlar vest': [2, .35, ['Duct tape', 'Insulated wire']], 'Riot vest': [3, .35, ['Duct tape', 'Insulated wire']], 'Plate carrier': [4, .35, ['Duct tape', 'Insulated wire']], 'Hockey shin guards': [1, .2, ['Duct tape']],
+  'Daypack': [1, .3, ['Duct tape']], 'Hiking pack': [1, .35, ['Duct tape']], 'Military rucksack': [2, .4, ['Duct tape', 'Insulated wire']] };
+const breakRoll = name => { const [scrap, p, parts] = BREAK[name], hit = Math.random() < p; return { scrap, ...(hit ? { part: parts[Math.floor(Math.random() * parts.length)] } : {}) }; };
 // ---- swaps
 async function swapsLoad(env, game) {
   const sw = (await env.SCAV.get('swaps', 'json')) || { posts: [], deals: [] };
@@ -919,21 +944,33 @@ async function wearSave(body, env, key, game) {
   if (id) l[slot] = id; else l[slot] = ''; looks[who] = l;
   await env.SCAV.put('looks', JSON.stringify(looks)); return [{ ok: true, look: l }];
 }
-function swapsPublic(sw, game) {
-  return { day: game.day, locker: LOCKER, perDay: DEALS_PER_DAY, posts: sw.posts, deals: sw.deals };   // the deals include 'use' (take it out of the footlocker): the nightly needs them
+async function findsToday(env, game) {                       // rare finds brought home today: they get their place at the nightly
+  const t = await tally(env, game.day); return t.log.flatMap(r => (r.gear || []).map(g => ({ who: r.who, ...slim(g) })));
+}
+async function swapsPublic(env, sw, game) {
+  const took = new Set(sw.deals.filter(x => x.kind === 'claim').map(x => x.sid));
+  return { day: game.day, locker: LOCKER, perDay: DEALS_PER_DAY, posts: sw.posts, deals: sw.deals, armOn: !!game.armOn, armory: (game.armory || []).filter(x => !took.has(x.id)), armPerDay: ARM_PER_DAY, breakPerDay: BREAK_PER_DAY, finds: await findsToday(env, game),
+    breaks: Object.fromEntries(Object.entries(BREAK).map(([k, v]) => [k, [v[0], v[2]]])) };   // the deals include everything that moved gear today: the nightly needs them
 }
 async function swapAct(act, body, env, key, game) {
   const who = String(body.survivor || '');
   if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
   const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);   // only your own link can trade your gear
   if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ error: 'Sign in with your own link to trade.' }, 403];
-  const sw = await swapsLoad(env, game), day = game.day, last = game; game = geared(game, sw.deals);      // last: how things stood at last night's nightly
+  const sw = await swapsLoad(env, game), day = game.day, last = claimed(game, sw.deals); game = geared(game, sw.deals);      // last: how things stood at last night's nightly (and what's come out of the armory since)
   const mine = item => (game.lockers[who] || []).some(g => g.name === item);
-  const busy = (w, item) => sw.deals.some(x => x.kind !== 'use' && ((x.a === w && x.ag === item) || (x.b === w && x.bg === item)));
+  const trade = x => x.kind === 'swap' || x.kind === 'gift';
+  const busy = (w, item) => sw.deals.some(x => trade(x) && ((x.a === w && x.ag === item) || (x.b === w && x.bg === item)));
   const today = w => sw.deals.filter(x => x.kind === 'swap' ? (x.a === w || x.b === w) : x.kind === 'gift' && x.a === w).length;   // a gift only uses up the giver's trade
   const clean = t => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
   const id = () => crypto.randomUUID().slice(0, 8), give = String(body.give || '');
-  const save = async () => { await env.SCAV.put('swaps', JSON.stringify(sw)); return [{ ok: true, ...swapsPublic(sw, game) }]; };
+  const save = async more => { await env.SCAV.put('swaps', JSON.stringify(sw)); return [{ ok: true, ...await swapsPublic(env, sw, game), ...more }]; };
+  const count = (g, item) => (g.lockers[who] || []).filter(x => x.kind !== 'part' && x.name === item).length, owed = item => sw.deals.filter(x => trade(x) && ((x.a === who && x.ag === item) || (x.b === who && x.bg === item))).length;
+  const holds = () => {                                       // after a change: every spare that's been promised, carried, broken down or put away today still has to be there
+    const g = geared(last, sw.deals); if ((g.miss || []).includes(who)) return false;
+    return sw.deals.every(x => !trade(x) || [[x.a, x.ag], [x.b, x.bg]].every(([w, n]) => w !== who || !n || (g.lockers[who] || []).some(q => q.name === n)));
+  };
+  const tidy = () => { const g = geared(last, sw.deals), has = (w, n) => (g.lockers[w] || []).some(q => q.name === n); sw.posts = sw.posts.filter(p => p.who !== who || has(who, p.give)); for (const p of sw.posts) p.offers = p.offers.filter(o => o.who !== who || has(who, o.give)); };
   if (act === 'post') {
     if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
     if (sw.posts.some(p => p.who === who)) return [{ error: 'You already have a swap up. Take it down first.' }, 400];
@@ -970,6 +1007,35 @@ async function swapAct(act, body, env, key, game) {
     for (const q of sw.posts) q.offers = q.offers.filter(x => !(x.who === who && x.give === give));
     return save();
   }
+  if (['claim', 'break', 'store', 'fbreak'].includes(act) && !game.armOn) return [{ error: 'The armory opens tomorrow.' }, 400];
+  if (act === 'claim') {                                      // out of the armory, into your footlocker, right now
+    const it = (game.armory || []).find(x => x.id === body.sid); if (!it || sw.deals.some(x => x.kind === 'claim' && x.sid === it.id)) return [{ error: 'Somebody got to that one first.' }, 404];
+    if (sw.deals.filter(x => x.kind === 'claim' && x.a === who).length >= ARM_PER_DAY) return [{ error: 'One a day from the armory. Come back tomorrow.' }, 400];
+    if (it.from !== who && it.hold >= day && game.names.has(it.from)) return [{ error: `${it.from} found that one and gets first pick until Day ${it.hold + 1}.` }, 400];
+    const spare = (game.lockers[who] || []).filter(g => g.kind !== 'part').length + sw.deals.filter(x => x.kind === 'gift' && x.b === who && !PARTS.includes(x.ag)).length;
+    if (spare >= LOCKER) return [{ error: 'Your footlocker is full. Make room first: break something down, or leave something here.' }, 400];
+    sw.deals.push({ id: id(), kind: 'claim', a: who, ag: it.name, sid: it.id, it: slim(it), day }); return save();
+  }
+  if (act === 'break' || act === 'store') {
+    const it = (game.lockers[who] || []).find(g => g.kind !== 'part' && g.name === give);
+    if (!it) return [{ error: "That isn't in your footlocker." }, 400];
+    if (count(game, give) <= owed(give)) return [{ error: 'You promised that to somebody today.' }, 400];
+    if (it.keep) return [{ error: 'That one stays with you.' }, 400];
+    if (act === 'break') {
+      if (!Object.hasOwn(BREAK, give)) return [{ error: `Hudson won't take a hammer to that. Trade it, or leave it in the armory.` }, 400];
+      if (sw.deals.filter(x => (x.kind === 'break' || x.kind === 'fbreak') && x.a === who).length >= BREAK_PER_DAY) return [{ error: `${BREAK_PER_DAY} a day each. Come back tomorrow.` }, 400];
+    }
+    const got = act === 'break' ? breakRoll(give) : {}; sw.deals.push({ id: id(), kind: act, a: who, ag: give, ...got, day });
+    if (!holds()) return [{ error: 'That one is part of something else you set up today.' }, 400];
+    tidy(); return save(act === 'break' ? { broke: { name: give, ...got } } : {});
+  }
+  if (act === 'fbreak') {                                     // a find from today that hasn't been handed out yet
+    const n = (await findsToday(env, game)).filter(g => g.who === who && g.name === give).length - sw.deals.filter(x => x.kind === 'fbreak' && x.a === who && x.ag === give).length;
+    if (n < 1) return [{ error: "You didn't bring one of those home today." }, 400];
+    if (!Object.hasOwn(BREAK, give)) return [{ error: `Hudson won't take a hammer to that.` }, 400];
+    if (sw.deals.filter(x => (x.kind === 'break' || x.kind === 'fbreak') && x.a === who).length >= BREAK_PER_DAY) return [{ error: `${BREAK_PER_DAY} a day each. Come back tomorrow.` }, 400];
+    const got = breakRoll(give); sw.deals.push({ id: id(), kind: 'fbreak', a: who, ag: give, ...got, day }); return save({ broke: { name: give, ...got } });
+  }
   if (act === 'use' && PARTS.includes(give)) return [{ error: 'Parts go to Hudson at the workbench, not in your hands.' }, 400];
   if (act === 'use') {                                                       // take it out of the footlocker and carry it (what you carried goes in)
     if (!mine(give) || busy(who, give)) return [{ error: "That isn't in your footlocker (or it's already promised)." }, 400];
@@ -980,17 +1046,23 @@ async function swapAct(act, body, env, key, game) {
     const slotOf = n => { const g = [...(last.lockers[who] || []), ...was].find(x => x.name === n && x.kind !== 'part'); return g ? gearSlot(g) : null; };
     sw.deals = sw.deals.filter(x => !(x.kind === 'use' && x.a === who && sl && slotOf(x.ag) === sl));
     if (!(sl && was.some(g => g.name === give && gearSlot(g) === sl))) sw.deals.unshift({ id: id(), kind: 'use', a: who, ag: give, day });
-    const now = geared(last, sw.deals), has = (w, n) => (now.lockers[w] || []).some(g => g.name === n);      // it's in your hands now, so it comes off the board
-    sw.posts = sw.posts.filter(p => p.who !== who || has(who, p.give)); for (const p of sw.posts) p.offers = p.offers.filter(o => o.who !== who || has(who, o.give));
-    return save();
+    if (!holds()) return [{ error: 'What you were carrying is already spoken for today. Undo that first.' }, 400];
+    tidy(); return save();      // it's in your hands now, so it comes off the board
   }
   if (act === 'cancel') {
     sw.posts = sw.posts.filter(p => !(p.id === body.id && p.who === who));
     for (const p of sw.posts) p.offers = p.offers.filter(o => !(o.id === body.id && o.who === who));
+    const back = sw.deals.find(x => x.id === body.id && (x.kind === 'claim' || x.kind === 'store') && x.a === who);      // what's broken down stays broken down
+    if (back) {
+      sw.deals = sw.deals.filter(x => x !== back); const g = geared(claimed({ ...last, lockers: { ...(await gameData(env)).lockers }, claimed: 0 }, sw.deals), sw.deals), spares = (g.lockers[who] || []).filter(x => x.kind !== 'part').length;
+      if ((g.miss || []).includes(who) || !sw.deals.every(x => !trade(x) || [[x.a, x.ag], [x.b, x.bg]].every(([w, n]) => w !== who || !n || (g.lockers[who] || []).some(q => q.name === n)))) return [{ error: "You've already done something else with that today." }, 400];
+      if (back.kind === 'store' && spares > Math.max(LOCKER, ((await gameData(env)).lockers[who] || []).filter(x => x.kind !== 'part').length)) return [{ error: 'Your footlocker filled up since. Make room first.' }, 400];
+      return save();
+    }
     const u = sw.deals.find(x => x.id === body.id && x.kind === 'use' && x.a === who);
     if (u) {
       const then = geared(last, sw.deals.filter(x => x !== u));
-      if (sw.deals.some(x => x !== u && x.kind !== 'use' && [[x.a, x.ag], [x.b, x.bg]].some(([w, n]) => w === who && n && !(then.lockers[who] || []).some(g => g.name === n)))) return [{ error: 'You promised that to somebody today, so it has to stay in the footlocker.' }, 400];
+      if ((then.miss || []).includes(who) || sw.deals.some(x => x !== u && trade(x) && [[x.a, x.ag], [x.b, x.bg]].some(([w, n]) => w === who && n && !(then.lockers[who] || []).some(g => g.name === n)))) return [{ error: 'You promised that to somebody today, so it has to stay in the footlocker.' }, 400];
       sw.deals = sw.deals.filter(x => x !== u);
     }
     return save();
