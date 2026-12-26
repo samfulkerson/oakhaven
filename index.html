@@ -553,7 +553,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .chip b{font-weight:500;color:var(--bad)}
 #mbCv{position:absolute;inset:0;width:100%;height:100%;z-index:1;image-rendering:pixelated;touch-action:none;background:#0a0b0e}#mbCv[hidden],#mbCard[hidden],#mbTalk[hidden]{display:none}
 #mbCard{position:absolute;left:10px;top:90px;z-index:3;max-width:min(300px,calc(100% - 20px));pointer-events:none;font:500 14px/1.35 var(--f-body);color:#f0ece2}@media(max-width:600px){#mbCard{top:138px;max-width:58%}}#mbCard.has{background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:8px 12px}#mbCard b{display:block;font-family:var(--f-head);font-size:14px;letter-spacing:.03em;color:#e8c069}
-.screen.inmill .dpills,.screen.inmill .playbtn,.screen.onboat .atk,.screen.onboat .shoot,.screen.onboat .sneak,.screen.onboat .stick,.screen.onboat .srch,.screen.mbtalk .atk,.screen.mbtalk .shoot,.screen.mbtalk .stick,.screen.mbtalk .srch,.screen.mbtalk .bpbtn,.screen.mbtalk .hint{display:none}
+.screen.inmill .dpills,.screen.inmill .playbtn,.screen.onboat .atk,.screen.onboat .shoot,.screen.onboat .swapw,.screen.mbtalk .swapw,.screen.onboat .sneak,.screen.onboat .stick,.screen.onboat .srch,.screen.mbtalk .atk,.screen.mbtalk .shoot,.screen.mbtalk .stick,.screen.mbtalk .srch,.screen.mbtalk .bpbtn,.screen.mbtalk .hint{display:none}
 #mbTalk{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:9;box-sizing:border-box;width:min(680px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:#efe6d0;color:#2a2118;border:3px solid #5a4128;display:grid;grid-template-columns:92px 1fr;gap:4px 14px;padding:14px;font-family:var(--f-body);touch-action:manipulation}
 #mbTalk canvas{width:92px;height:92px;image-rendering:pixelated;background:#7a5a3a;border:2px solid #5a4128}#mbTalk b{font:700 20px/1.1 var(--f-head);color:#7a2e3a}#mbTalk p{margin:4px 0 0;font-size:18px;line-height:1.35;min-height:50px;color:#2a2118}
 #mbTalk .ops{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#mbTalk button{min-height:44px;background:#fffaf0;color:#2a2118;border:1px solid #8a6a46;border-radius:3px;text-align:left;font:500 16px/1.25 var(--f-body);padding:8px 12px;cursor:pointer}#mbTalk button:hover{background:#f0d9a8}#mbTalk button:disabled{color:#8a7c68;background:#e6dcc6;border-style:dashed;cursor:default}#mbTalk button.said{color:#6a5a46}#mbTalk button.go{grid-column:1/-1;background:#7a2e3a;color:#fff;border-color:#5a1e28;text-align:center}
@@ -561,7 +561,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 #roomCv{position:absolute;inset:0;width:100%;height:100%;z-index:1;image-rendering:pixelated;touch-action:none;background:#0a0b0e}#roomCv[hidden],#roomBack[hidden],#roomCard[hidden]{display:none}
 #roomCard{position:absolute;left:10px;top:90px;z-index:3;max-width:min(300px,calc(100% - 20px));pointer-events:none;font:500 14px/1.35 var(--f-body);color:#f0ece2}@media(max-width:600px){.screen.playing #roomCard{top:138px;max-width:58%}}#roomCard.has{background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:8px 12px}#roomCard b{display:block;font-family:var(--f-head);font-size:14px;letter-spacing:.03em;color:#e8c069}
 #roomBack{position:absolute;left:10px;top:46px;white-space:nowrap;z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;min-height:36px;padding:8px 14px;cursor:pointer}
-.screen.inroom .playbtn,.screen.inroom .dpills,.screen.inroom .atk,.screen.inroom .shoot,.screen.inroom .sneak{display:none}
+.screen.inroom .playbtn,.screen.inroom .dpills,.screen.inroom .atk,.screen.inroom .shoot,.screen.inroom .swapw,.screen.inroom .sneak{display:none}
 .playbtn{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r);padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .playui{position:absolute;inset:0;pointer-events:none;z-index:6}
 .playui,.playui *,body.playing,body.playing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* holding REEL / HIT never selects the word or pops up Copy */
@@ -728,7 +728,10 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .shoot{position:absolute;right:116px;bottom:26px;width:64px;height:64px;border-radius:50%;background:rgba(40,44,48,.75);border:2px solid rgba(240,208,112,.6);color:#f0d070;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.06em;pointer-events:auto;touch-action:none;line-height:1.1}
 .playui .shoot small{display:block;font-size:10px;color:#e6ebed;font-weight:600}
 .playui .shoot:disabled{opacity:.45}
-@media (pointer:fine){.playui .stick,.playui .atk,.playui .srch,.playui .shoot,.playui .sneak{display:none}.playui .srch.prop{display:block}}
+.playui .swapw{position:absolute;right:38px;bottom:124px;width:52px;height:52px;border-radius:50%;background:rgba(58,42,26,.85);border:2px solid rgba(214,170,110,.6);color:#ecd0a0;font-family:var(--f-head);font-weight:700;font-size:10px;line-height:1.15;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
+.playui .swapw[hidden]{display:none}
+.bpbox .bpsw{margin-left:6px;padding:3px 8px;border-radius:6px;border:1px solid rgba(214,170,110,.6);background:rgba(58,42,26,.85);color:#ecd0a0;font:inherit;font-size:12px;cursor:pointer}
+@media (pointer:fine){.playui .stick,.playui .atk,.playui .srch,.playui .shoot,.playui .swapw,.playui .sneak{display:none}.playui .srch.prop{display:block}}
 @media (pointer:coarse){.playui .hint{display:none}}
 .playui .fishkeys{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;font-family:var(--f-mono);font-size:11.5px;color:#e6ebed;background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:7px 12px;white-space:nowrap;pointer-events:none}
 .playui .fishkeys kbd{font-family:var(--f-mono);font-size:10.5px;font-weight:700;color:#10151a;background:#e6ebed;border-radius:3px;padding:1px 6px;margin-right:5px;box-shadow:0 2px 0 #8a9499}
@@ -1050,10 +1053,11 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
               <div class="ptoast" id="pToast"></div>
               <button type="button" class="atk" id="pAtk">HIT</button>
               <button type="button" class="shoot" id="pShoot" hidden>SHOOT<small id="pShootN"></small></button>
+              <button type="button" class="swapw" id="pSwap" hidden>USE<br>BOW</button>
               <button type="button" class="sneak" id="pSneak" hidden>SNEAK</button>
               <div class="aimbar" id="pAim" hidden><b>TAKE THE SHOT</b><div class="at"><i class="az"></i><i class="an"></i></div><small class="ak"></small></div>
               <div class="fishkeys" id="pFishKeys" hidden></div>
-              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun · E to search, fish or use · B for your backpack · Esc to stop</div>
+              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun<span id="pHintQ" hidden> · Q to swap gun and bow</span> · E to search, fish or use · B for your backpack · Esc to stop</div>
               <div class="party" id="pParty"></div>
               <div class="down" id="pDown">Knocked down</div>
               <div class="fishbar" id="pFish" hidden><div class="fl">LINE</div><div class="ft"><i class="fz"></i><i class="fn"></i></div><div class="fl">REELED</div><div class="fp"><i></i></div><div class="fw" id="pFishTxt"></div></div>
@@ -1179,7 +1183,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <ul><li><b>Find tracks.</b> Out on a run in the woods, look for prints on the ground (a <b>?</b> shows when you're close). Tap <b>TRACKS</b> to read them: they tell you what made them and which way it went.</li>
                     <li><b>Creep up on it.</b> Walk normally and it hears you. Hold <b>SHIFT</b> (or tap <b>SNEAK</b> on a phone) to move slow and quiet. A <b>!</b> over its head means it's on to you: stop and let it settle.</li>
                     <li><b>Take the shot.</b> In range, press <b>F</b> (or <b>SHOOT</b>). A line slides across a bar: fire again when it's in the green. Closer and sneaking make the green wider.</li>
-                    <li><b>Guns or a bow.</b> A gun works, but every dead thing for blocks hears it. A <b>hunting bow</b> is quiet: Hudson builds one at the workbench (springs + insulated wire + duct tape), 8 arrows a day. It shoots the dead too.</li>
+                    <li><b>Guns or a bow.</b> A gun works, but every dead thing for blocks hears it. A <b>hunting bow</b> is quiet: Hudson builds one at the workbench (springs + insulated wire + duct tape), 8 arrows a day. It shoots the dead too. Carry both and <b>Q</b> (or the <b>USE BOW</b> button on a phone) swaps between them.</li>
                     <li><b>Dress it and carry it home.</b> Walk up and tap <b>DRESS</b>. Rabbit or squirrel +1 food, turkey +2, boar +3, deer +4. Big game slows you down. Up to 3 animals a trip.</li>
                     <li><b>Careful with boar.</b> Miss one and it may come for you.</li>
                     <li><b>The white stag.</b> One deer in 150. +8 food and a shoutout in the Reel.</li></ul>
@@ -1697,7 +1701,7 @@ const WALLED = (DATA.features || []).some(f => f.id === 'wall');   // 100 follow
 const FENCE = WALLED ? { x0: 364, y0: 444, x1: 476, y1: 540 } : { x0: 390, y0: 452, x1: 458, y1: 514 };   // Sam's chain-link yard
 const FENCE_LAMPS = [[FENCE.x0, FENCE.y0, -.71, -.71], [FENCE.x1 - 1, FENCE.y0, .71, -.71], [FENCE.x0, FENCE.y1 - 1, -.71, .71], [FENCE.x1 - 1, FENCE.y1 - 1, .71, .71]];   // [x, y, aim x, aim y]
 const GATE = { x0: 419, x1: 429 };
-let gateHold = 0;                                   // frames the camp gate stays open after someone walks through it
+let gateHold = 0, gateQ = 0;                                   // frames the camp gate stays open after someone walks through it
 const HOME = { box: [400, 456, 48, 36], door: [424, 492] };
 const DEALER = 'Jaylozy', RELIEF = 'Officer Reyes', CARD_SEATS = [[-5, 7], [5, 7], [-13, 0], [14, 0]], YT = { who: [], until: 0 };      // who deals, the four buckets, and who's on them
 const CARDS_AT = [377, 475];    // the card table: an old plastic folding table, two buckets to sit on, just below the greenhouse
@@ -5055,6 +5059,8 @@ function sfx(name, x, y, opt = {}) {
     case 'bow': sTone(b, 'triangle', 430 * v, 290, .22, .6); sNoise(b, .05, .18, 'highpass', 3200); sNoise(b, .09, .2, 'bandpass', 1500, 2800, 2, .1); break;
     case 'hurt': sNoise(b, .16, .7, 'lowpass', 700, 200); sTone(b, 'sine', 95, 48, .22, .8); sTone(b, 'triangle', 320 * v, 170, .12, .18); break;
     case 'pop': { const f = opt.f || 523; sTone(b, 'square', f, f * 1.5, .07, .36); sTone(b, 'sine', f * 2, f * 2, .12, .3, .01); break; }
+    case 'gate': if (opt.shut) { sNoise(b, .05, .5, 'bandpass', 2300 * v, 1500, 2); [[1870, .22], [2790, .16], [4150, .1]].forEach(([q, d]) => sTone(b, 'sine', q * v, q * v, d, .16)); sNoise(b, .16, .16, 'bandpass', 4200, 3000, 1.5, .05); sTone(b, 'square', 1250 * v, 900, .035, .12, .13); }      // the camp's front gate: chain-link rattles, the frame clanks, the latch drops
+      else { sTone(b, 'square', 1350 * v, 950, .03, .12); sNoise(b, .04, .35, 'bandpass', 2600 * v, 1900, 2); for (const d of [.07, .13, .2, .29, .4]) sNoise(b, .06, .2, 'bandpass', 3600 * v, 4600, 3, d); [[.08, 620, 760, .16], [.24, 780, 650, .2]].forEach(([d, f0, f1, t]) => sTone(b, 'triangle', f0 * v, f1 * v, t, .07, d)); } break;
     case 'nothing': sTone(b, 'triangle', 190, 120, .13, .4); break;
     case 'bell': [[.5, .5, 3.6], [1, .6, 3], [1.19, .32, 2.4], [1.5, .2, 2], [2, .28, 1.7], [2.74, .12, 1.1], [4.1, .06, .6]].forEach(([q, g0, d]) => sTone(b, 'sine', 262 * q, 261 * q, d, g0, 0, .006)); sNoise(b, .05, .3, 'bandpass', 2400, 1500, 2); break;      // the church bell, struck
     case 'rare': [523, 659, 784, 1047, 1319].forEach((f, i) => { sTone(b, 'triangle', f, f, .32, .26, i * .075); sTone(b, 'sine', f * 2, f * 2, .2, .06, i * .075 + .02); }); sTone(b, 'sine', 2093, 2093, .7, .07, .38, .05); break;
@@ -5890,6 +5896,21 @@ function campChatter() {
 }
 
 // ------------------------------------------------------------------ drawing (only what is on screen)
+function drawBow(a) {
+  const x = Math.round(a.x), y = Math.round(a.y), s = a.flip ? -1 : 1, v = faceOf(a), k = v === 'e' ? 4 : 3, pull = a.bowT > frame + 40 ? 1 : 0;
+  for (const [dx, dy, c] of [[1, -11, '#14100c'], [2, -10, '#14100c'], [3, -9, '#14100c'], [3, -8, '#14100c'], [3, -7, '#14100c'], [3, -6, '#14100c'], [3, -5, '#14100c'], [2, -4, '#14100c'], [1, -3, '#14100c'], [0, -11, '#a8743a'], [1, -10, '#a8743a'], [2, -9, '#8a5a2c'], [2, -8, '#8a5a2c'], [2, -7, '#d8b07a'], [2, -6, '#8a5a2c'], [2, -5, '#8a5a2c'], [1, -4, '#a8743a'], [0, -3, '#a8743a']]) P(f, x + s * (k + dx), y + dy, c);
+  for (let i = -10; i <= -4; i++) P(f, x + s * (k - (pull ? 0 : i === -7 ? 1 : 0)), y + i, '#e8e0cc');
+}
+// the camp's front gate: two chain-link leaves in a steel frame, a touch taller than the fence they hang from. They swing the way Millbrook's do
+function drawGate() {
+  const q = gateQ, y = FENCE.y1, w = Math.max(1, Math.round(5 * Math.cos(q * 1.4))), up = Math.round(q * 3), H = 6;
+  for (const s of [0, 1]) {
+    const x0 = s ? GATE.x1 + 1 - w : GATE.x0; P(f, x0, y + 1, 'rgba(0,0,0,.3)', w, 1);
+    for (let i = 0; i < w; i++) { const n = (i + .5) / w, X = x0 + i, Y = y + 1 - H - Math.round(up * (s ? 1 - n : n)), edge = i === (s ? 0 : w - 1);
+      for (let k = 1; k < H; k++) P(f, X, Y + k, edge ? '#8e9296' : (X + Y + k) % 2 ? '#7a7e80' : '#55585a'); P(f, X, Y, '#b4b8ba'); } }
+  if (q < .05) { P(f, 424, y + 1 - H, '#b4b8ba'); P(f, 424, y + 2 - H, '#2c2f32', 1, H - 1); P(f, 423, y - 2, '#c9ced2', 3, 1); P(f, 424, y - 2, '#c9a24a', 1, 2); }     // shut: the latch across the gap
+  for (const X of [GATE.x0 - 1, GATE.x1 + 1]) { P(f, X, y - 7, '#3e4144', 1, 9); P(f, X, y - 7, '#a6aaac'); }
+}
 function drawSprite(img, x, y, flip, scale = 1, alpha = 1, lying = false) {
   const w = Math.round(GW * scale), hh = Math.round(GH * scale);
   f.save(); f.globalAlpha = alpha; f.translate(Math.round(x), Math.round(y));
@@ -6132,22 +6153,15 @@ function draw() {
   // gate
   // the gate only swings open for someone actually walking through it (moving across the fence line), not for anyone standing near it
   for (const m of people) {
-    const near = !m.hidden && !(m.d && m.d.npc && m.mode !== 'run') && Math.abs(m.x - 424) < 8 && Math.abs(m.y - FENCE.y1) < 10;
+    const near = !m.hidden && !(m.d && m.d.npc && m.mode !== 'run') && Math.abs(m.x - 424) < 9 && Math.abs(m.y - FENCE.y1) < 17;
     const inYard = m.y < FENCE.y1, dest = m.path && m.wp < m.path.length ? m.path[m.wp] : (m.tx != null ? [m.tx, m.ty] : null);
     const crossing = (dest && (dest[1] < FENCE.y1) !== inYard) || (m.gy != null && (m.gy < FENCE.y1) !== inYard);   // headed for the other side, or just stepped across
-    if (near && crossing) gateHold = 24;                // walking in or out: hold it open a moment so it doesn't flicker
+    if (near && (crossing || m === PLAY.e && PLAY.on || m.mode === 'remote')) gateHold = 24;                // walking in or out: hold it open a moment so it doesn't flicker
     m.gy = m.y;
   }
   if (gateHold > 0) gateHold--;
-  const gateOpen = gateHold > 0;
-  if (gateOpen) { P(f, GATE.x0, FENCE.y1 - 8, '#7a7e80', 1, 8); P(f, GATE.x1, FENCE.y1 - 8, '#7a7e80', 1, 8); }
-  else for (let X = GATE.x0; X <= GATE.x1; X++) { P(f, X, FENCE.y1, (X + FENCE.y1) % 2 ? '#7a7e80' : '#55585a'); P(f, X, FENCE.y1 - 1, (X + FENCE.y1) % 2 ? '#55585a' : '#7a7e80'); if (X === 424 && !hasFeature('gary_cuffs')) P(f, X, FENCE.y1 - 1, '#c9a24a', 1, 2); }
-  if (hasFeature('gary_cuffs')) {     // Gary's fix after the Day 42 breach: a pair of pink fuzzy handcuffs from his old shop holds the gate shut
-    const ring = (X, Y) => { for (const [dx, dy] of [[1, 0], [2, 0], [0, 1], [3, 1], [0, 2], [3, 2], [1, 3], [2, 3]]) P(f, X + dx, Y + dy, (dx * 3 + dy * 5 + X) % 4 ? '#f27bb8' : '#ffd3ea');
-      P(f, X + 1, Y + 1, 'rgba(0,0,0,.25)', 2, 2); P(f, X, Y + 3, '#c7558f'); };
-    if (gateOpen) { ring(GATE.x0 - 2, FENCE.y1 - 7); P(f, GATE.x0 - 1, FENCE.y1 - 3, '#b8bcc0', 1, 2); ring(GATE.x0 - 2, FENCE.y1 - 1); }   // swung open: they hang off the post
-    else { ring(GATE.x0, FENCE.y1 - 3); ring(GATE.x1 - 3, FENCE.y1 - 3); for (let X = GATE.x0 + 4; X <= GATE.x1 - 4; X++) P(f, X, FENCE.y1 - 2, X % 2 ? '#c8ccd0' : '#8e9296'); }
-  }
+  { const was = gateQ; gateQ = clamp(gateQ + (gateHold > 0 ? .09 : -.05), 0, 1);      // the doors swing in, and shut behind whoever it was
+    if (PLAY.on && PLAY.e && Math.hypot(PLAY.e.x - 424, PLAY.e.y - FENCE.y1) < 60 && (!was && gateQ || was && !gateQ)) sfx('gate', 424, FENCE.y1, { vol: .6, shut: !gateQ }); }
   // generators (bodies; their status lights are emissive)
   for (const g of DATA.power) {
     if (!preview && g.status === 'rumor') continue;
@@ -6190,6 +6204,7 @@ function draw() {
   if (inView(CARDS_AT[0], CARDS_AT[1] - 4, 20)) actors.push({ kind: 'cards', y: CARDS_AT[1] - 1 });
   if (STILL_ON && inView(HOME.box[0] + 24, HOME.box[1] + 8, 40)) actors.push({ kind: 'still', y: HOME.box[1] + 1 });
   if (inView(BOARD.x, BOARD.y - 8, 20)) actors.push({ kind: 'board', y: BOARD.y });
+  if (inView(424, FENCE.y1 - 6, 20)) actors.push({ kind: 'gate', y: FENCE.y1 + .2 });
   actors.sort((a, b) => a.y - b.y);
   FRONT = actors;
   if (xmasOn()) drawXmas(inView);       // part of the building: anyone standing in front of it covers it
@@ -6200,6 +6215,7 @@ function draw() {
     if (fSeen) fNext(a.y);
     if (a.kind === 'dog') { drawDog(a); continue; }
     if (a.kind === 'tree') { drawTree(); continue; }
+    if (a.kind === 'gate') { drawGate(); continue; }
     if (a.kind === 'mirror') { drawMirror(); continue; }
     if (a.kind === 'cards') { drawCards(); continue; }
     if (a.kind === 'still') { drawStill(); continue; }
@@ -6214,6 +6230,7 @@ function draw() {
       const spin = (a.spinUntil > frame && !a.moving) || (a.look.role === 'Decoy' && !a.moving && runWait < 1e8 && (frame + (a.x | 0) * 7) % 540 < 40);   // now and then the decoy throws a quick spin, just to stay loose
       if (FISH.on && PLAY.on && a === PLAY.e) drawSprite(sprite(bareLook(a.look), 'stand'), a.x, a.y, a.flip, 1, 1);
       else if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade)); swingers.push(a); }
+      else if (a === PLAY.e && PLAY.on && !spin && (bothArms(a.d) ? bowPick(a.d) : a.bowT > frame)) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade)); drawBow(a); }      // the bow's in their hands
       else drawSprite(sprite(gunUp(a), poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, (a.fade == null ? 1 : a.fade));
     }
   }
@@ -7441,25 +7458,34 @@ const GUNS = {
   shotgun: { name: 'shotgun', rounds: 5, range: 44, kill: [1, .75], loud: 230, cd: 36, spread: 12 },   // short and brutal: the spread can drop a second one right behind
   bow:     { name: 'bow',     rounds: 8, range: 58, kill: [.9, .5],  loud: 12,  cd: 40, bow: true },   // Hudson's hunting bow: quiet, eight arrows a day
 };
-function gunOf(d) {
+// a gun and a bow: SHOOT uses whichever you've picked (Q, or the button by SHOOT). It stays picked until you change it back.
+const bowPick = d => { try { return (JSON.parse(localStorage.getItem('oak-bow') || '[]') || []).includes(d.name); } catch (e) { return !!PLAY.bowPick; } };
+const bothArms = d => !!(d && bowOf(d) && fireOf(d));
+function armSwap() {
+  const d = PLAY.on && PLAY.e && PLAY.e.d; if (!bothArms(d) || PLAY.down || PLAY.bleed || HUNT.aim) return; const to = !bowPick(d); PLAY.bowPick = to;
+  try { const l = (JSON.parse(localStorage.getItem('oak-bow') || '[]') || []).filter(n => n !== d.name); if (to) l.push(d.name); localStorage.setItem('oak-bow', JSON.stringify(l)); } catch (e) {}
+  sfx('click'); PLAY.e.gunT = 0; gunHud(); const g = gunOf(d), n = roundsLeft(d); scavToast(to ? `Bow out. Quiet, ${n} arrow${n === 1 ? '' : 's'} left today.` : `${g.name[0].toUpperCase() + g.name.slice(1)} out. Loud, ${n} round${n === 1 ? '' : 's'} left today.`, 2200); if (PACK.open) packDraw();
+}
+const gunOf = d => d ? bothArms(d) ? (bowPick(d) ? GUNS.bow : fireOf(d)) : fireOf(d) || bowOf(d) : null;
+function fireOf(d) {
   if (!d) return null;
   const g = d.gear || [];
   if (g.some(x => x.kind === 'weapon' && /shotgun/i.test(x.name || ''))) return GUNS.shotgun;
   if (g.some(x => x.kind === 'weapon' && x.icon === 'rifle') || d.role === 'Sharpshooter') return GUNS.rifle;
   if (g.some(x => x.kind === 'weapon' && x.icon === 'pistol')) return GUNS.pistol;
-  if (g.some(x => x.kind === 'bow')) return GUNS.bow;          // no gun: the bow does the shooting
   return null;
 }
-const roundsMax = d => { const g = gunOf(d) || bowOf(d); return g ? g.rounds + (d.role === 'Sharpshooter' ? 2 : 0) + (modsOn(d, 'gun').has('rounds') ? 2 : 0) : 0; };
-const ammoKey = (d, w) => w && w.bow && gunOf(d) !== w ? d.name + '#bow' : d.name;   // someone with a gun and a bow keeps the arrows separate
+const roundsMax = d => { const g = gunOf(d); return g && g.bow && fireOf(d) ? g.rounds : g ? g.rounds + (d.role === 'Sharpshooter' ? 2 : 0) + (modsOn(d, 'gun').has('rounds') ? 2 : 0) : 0; };
+const ammoKey = (d, w) => (w = w || gunOf(d)) && w.bow && fireOf(d) ? d.name + '#bow' : d.name;   // someone with a gun and a bow keeps the arrows separate
 function roundsUsed(d, w) { try { const t = JSON.parse(localStorage.getItem('oak-rounds') || 'null'); return t && t.day === DATA.day ? t.used[ammoKey(d, w)] || 0 : 0; } catch (e) { return PLAY.roundsUsed || 0; } }
 function roundsSpend(d, w) {
   PLAY.roundsUsed = (PLAY.roundsUsed || 0) + 1; const k = ammoKey(d, w);
   try { let t = JSON.parse(localStorage.getItem('oak-rounds') || 'null'); if (!t || t.day !== DATA.day) t = { day: DATA.day, used: {} }; t.used[k] = (t.used[k] || 0) + 1; localStorage.setItem('oak-rounds', JSON.stringify(t)); } catch (e) {}
 }
-const roundsLeft = (d, w) => Math.max(0, (ammoKey(d, w) !== d.name ? w.rounds : roundsMax(d)) - roundsUsed(d, w));
+const roundsLeft = (d, w) => Math.max(0, (ammoKey(d, w) !== d.name ? GUNS.bow.rounds : roundsMax(d)) - roundsUsed(d, w));
 function gunHud() {
   const d = PLAY.e && PLAY.e.d, g = gunOf(d), b = $('pShoot');
+  const two = bothArms(d), q = $('pSwap'); q.hidden = !two; if (two) q.innerHTML = g.bow ? 'USE<br>GUN' : 'USE<br>BOW'; $('pHintQ').hidden = !two;
   b.hidden = !g; if (!g) { PACK.gun = ''; return; }
   const n = roundsLeft(d); $('pShootN').textContent = `${n} left`; b.disabled = !n;
   PACK.gun = `${g.name}: ${n}/${roundsMax(d)} ${g.bow ? 'arrows' : 'rounds'}`;
@@ -7475,7 +7501,7 @@ function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot();
   const e = PLAY.e, d = e.d, g = gunOf(d);
   if (!g || FISH.on || FISH.idle || SCAV.srch || e.hidden || (PLAY.shotCool || 0) > 0) return;
   if (inSolid(e.x, e.y)) { scavToast('Not in here. Get outside first.', 1800); return; }
-  if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
+  if (!roundsLeft(d)) { scavToast(g.bow ? 'Out of arrows until morning. Swing instead.' : `Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
   let t = null, td = g.range, twin = false;
   for (const z of zombies) {
     if (z.dying || z.vanish) continue;
@@ -7485,7 +7511,7 @@ function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot();
     td = dd; t = z;
   }
   if (!t) { scavToast(twin ? "Don't. Nothing you carry can hurt them." : 'Nothing in range to shoot at.', 2000); return; }
-  roundsSpend(d); PLAY.shotCool = g.cd; e.gunT = frame + 55; faceToward(e, t.x, t.y); sfx(g.bow ? 'bow' : g.name, e.x, e.y, { vol: modsOn(d, 'gun').has('suppressor') ? .35 : 1 });
+  roundsSpend(d); PLAY.shotCool = g.cd; if (g.bow) e.bowT = frame + 55; else e.gunT = frame + 55; faceToward(e, t.x, t.y); sfx(g.bow ? 'bow' : g.name, e.x, e.y, { vol: !g.bow && modsOn(d, 'gun').has('suppressor') ? .35 : 1 });
   const close = td < g.range * .5, hit = rand() < (close ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
   const ty = t.y - (t.brute ? Math.round(6 * BRUTE_SC) : 6);
   const [mx, my] = muzzle(e);
@@ -7495,7 +7521,7 @@ function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot();
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
     shots.push({ x1: mx, y1: my, x2: z.x, y2: z.y - 6, life: 4 }); zHit(z, e, 2); if ((z.hp -= 2) <= 0) { z.dying = 1; killAdd(z); } break;
   }
-  const sup = modsOn(d, 'gun').has('suppressor'), loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1) * (sup ? .3 : 1));
+  const sup = !g.bow && modsOn(d, 'gun').has('suppressor'), loud = Math.round(g.loud * (isNight() ? 1.25 : 1) * (PLAY.T.horde ? 1.3 : 1) * (sup ? .3 : 1));
   PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 3500, reach: loud };
   PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.max(PLAY.reach, loud);
   if (!PLAY.gunWarned && !g.bow) { PLAY.gunWarned = true; scavToast(sup ? "Hudson's suppressor: a dull thump. Only the ones close by heard it." : `That was loud. Every one of them for blocks heard it.`, 2600); }
@@ -7600,6 +7626,7 @@ window.addEventListener('keydown', ev => {
   if (k === 'e' && PLAY.bleed) return;
   if (k === 'e') { const pr = !scavNear(PLAY.e) && propNear(PLAY.e); if (pr) { if (!ev.repeat) pr.open(); } else if (!MB.on && !ROOM.on && !scavNear(PLAY.e) && fishNear(PLAY.e)) { if (!ev.repeat) fishStart(); } else scavTrySearch(); }                  // a quick tap counts too
   if (k === 'f' && !ev.repeat) playShoot();
+  if (k === 'q' && !ev.repeat && !ev.ctrlKey && !ev.metaKey) armSwap();
   if (k === ' ' && HUNT.aim && !ev.repeat) { huntFire(); PLAY.noSwing = performance.now() + 500; }
   if (k === ' ' && FISH.on && !ev.repeat) fishTap();   // Space sets the hook on a bite (and is too early before one)
 });
@@ -7620,6 +7647,7 @@ window.addEventListener('blur', () => PLAY.keys.clear());
   for (const id of ['pAtk', 'pShoot']) $(id).addEventListener('touchstart', ev => ev.preventDefault(), { passive: false });   // a held finger never starts a text selection
   document.addEventListener('selectstart', ev => { if (PLAY.on) ev.preventDefault(); });
   $('pShoot').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); playShoot(); });
+  $('pSwap').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); armSwap(); });
 }
 
 // ------------------------------------------------------------------ play mode: what your role is good for, and how the dark changes things
@@ -8185,7 +8213,7 @@ function packDraw() {
   const wear = (e.d.gear || []).filter(g => g.kind !== 'pack');
   if (wear.length) h += `<h5>On you</h5><div class="bpg">${wear.map(g => packTile(LOOT_ART[g.name] ? g.name : PACK_ART[g.icon], esc(g.name))).join('')}</div>`;
   if (slow) h += `<p>The weight is slowing you down ${slow}%.</p>`;
-  if (PACK.gun) h += `<p>${esc(cap1(PACK.gun))}</p>`;
+  if (PACK.gun) h += `<p>${esc(cap1(PACK.gun))}${PLAY.e && bothArms(PLAY.e.d) ? ` <button type="button" class="bpsw" data-arm>${gunOf(PLAY.e.d).bow ? 'use the gun' : 'use the bow'}</button>` : ''}</p>`;
   if (PACK.perk) h += `<p>${esc(PACK.perk)}</p>`;
   if (st) h += `<p>Runs left today: ${st.runsLeft} of ${st.runsPerDay || 3}</p>`;
   if (run && all && !run.counted) h += '<p class="warn">This trip isn\u2019t one of your counted runs, so this haul won\u2019t go to the camp.</p>';
@@ -8194,7 +8222,7 @@ function packDraw() {
 function packShut() { if (PACK.swap) { PACK.swap = false; packSettle(); } PACK.open = false; PACK.html = ''; const b = $('bpBox'); if (b) { b.hidden = true; $('bpBtn').setAttribute('aria-expanded', 'false'); } }
 function packTog() { if (PACK.swap) return; if (PACK.open) return packShut(); if (!PLAY.on || FISH.on || FISH.idle) return; PACK.open = true; $('bpBox').hidden = false; $('bpBtn').setAttribute('aria-expanded', 'true'); packDraw(); $('bpBox').scrollTop = 0; }
 $('bpBtn').addEventListener('click', ev => { ev.stopPropagation(); packTog(); ev.currentTarget.blur(); });
-$('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) return packShut(); const d = ev.target.closest('[data-drop]'); if (d && PACK.swap && SCAV.run) { const w = packDrop(SCAV.run, d.dataset.drop[0], +d.dataset.drop.slice(1)); if (w) { sfx('door', null, null, { vol: .3 }); scavToast(`You left ${w} behind.`, 2200); } packDraw(); } });
+$('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) return packShut(); if (ev.target.closest('[data-arm]')) return armSwap(); const d = ev.target.closest('[data-drop]'); if (d && PACK.swap && SCAV.run) { const w = packDrop(SCAV.run, d.dataset.drop[0], +d.dataset.drop.slice(1)); if (w) { sfx('door', null, null, { vol: .3 }); scavToast(`You left ${w} behind.`, 2200); } packDraw(); } });
 for (const n of ['pointerdown', 'wheel', 'touchstart']) $('bpBox').addEventListener(n, ev => ev.stopPropagation(), { passive: true });
 setInterval(() => { if (PLAY.on) packDraw(); }, 400);
 function scavHud() {
@@ -8700,7 +8728,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 92, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 93, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9808,10 +9836,10 @@ function mbSwing() {
   for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td && (!MB.oak || hsSee(m, z))) { td = d; t = z; } } if (!t) return; m.v = mbFace(t.x - m.x, t.y - m.y); if (rand() < PLAY.T.hit && mbHurt(t, 1.8, 1)) killAdd(t, true);
 }
 function mbShoot() {
-  if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || PLAY.bleed || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(`Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
+  if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || PLAY.bleed || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(g.bow ? 'Out of arrows until morning. Swing instead.' : `Out of rounds. ${d.name}'s ${g.name} gets more in the morning. Swing instead.`, 3200); return; }
   const clear = z => { if (MB.oak) return hsSee(m, z); const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
   let t = null, td = g.range; for (const z of MB.dead) if (!z.dying) { const q = Math.hypot(z.x - m.x, z.y - m.y); if (q < td && clear(z)) { td = q; t = z; } } if (!t) { scavToast('Nothing in range to shoot at.', 2000); return; }
-  roundsSpend(d); PLAY.shotCool = g.cd; m.gunT = frame + 55; m.v = mbFace(t.x - m.x, t.y - m.y); const quiet = modsOn(d, 'gun').has('suppressor'); sfx(g.bow ? 'bow' : g.name, null, null, { vol: quiet ? .35 : 1 }); const hit = rand() < (td < g.range * .5 ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
+  roundsSpend(d); PLAY.shotCool = g.cd; if (!g.bow) m.gunT = frame + 55; m.v = mbFace(t.x - m.x, t.y - m.y); const quiet = !g.bow && modsOn(d, 'gun').has('suppressor'); sfx(g.bow ? 'bow' : g.name, null, null, { vol: quiet ? .35 : 1 }); const hit = rand() < (td < g.range * .5 ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
   MB.shots.push([m.x, m.y - 6, t.x + (hit ? 0 : (rand() - .5) * 10), t.y - 6 + (hit ? 0 : (rand() - .5) * 8), 5, g.bow ? 1 : 0]); if (hit && mbHurt(t, g === GUNS.shotgun ? 2.6 : 1.4, g === GUNS.pistol || g.bow ? 2 : 3)) killAdd(t);
   if (g.spread) for (const z of MB.dead) if (z !== t && !z.dying && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) { if (mbHurt(z, 2, 2)) killAdd(z); break; }
   PLAY.loud = { x: m.x, y: m.y, until: performance.now() + 3500, reach: Math.round(g.loud * (isNight() ? 1.25 : 1) * (quiet ? .3 : 1)) }; gunHud();
