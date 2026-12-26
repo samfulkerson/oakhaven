@@ -684,6 +684,11 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .down{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;color:#ddd;font-family:var(--f-head);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .screen.playing .ctrls{display:none}
 .playui .bpbtn{position:absolute;left:18px;bottom:152px;display:flex;align-items:center;gap:7px;height:46px;padding:0 12px 0 8px;background:rgba(10,13,15,.85);border:2px solid rgba(224,196,140,.55);border-radius:8px;color:#f6efe0;font-family:var(--f-head);font-weight:700;font-size:15px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.playui .embtn{position:absolute;left:18px;bottom:206px;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(10,13,15,.85);border:2px solid rgba(224,196,140,.55);border-radius:8px;pointer-events:auto;touch-action:manipulation;cursor:pointer}.playui .embtn canvas{width:33px;height:24px;image-rendering:pixelated}.playui .embtn[aria-expanded="true"]{background:#3a2c1c}
+.playui .emwheel{position:absolute;left:50%;top:50%;width:252px;height:252px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(10,13,15,.72);border:2px solid rgba(224,196,140,.45);pointer-events:auto;touch-action:none;z-index:7}.playui .emwheel[hidden]{display:none}
+.playui .emwheel button{position:absolute;transform:translate(-50%,-50%);width:66px;height:62px;padding:3px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;border:2px solid rgba(224,196,140,.5);background:#f3ead2;color:#2a2118;font:700 11px/1 var(--f-head);cursor:pointer;touch-action:none}.playui .emwheel button:hover,.playui .emwheel button:active{background:#ffe9a8;border-color:#e0b44a}
+.playui .emwheel canvas{width:33px;height:24px;image-rendering:pixelated}.playui .emwheel i{display:none;position:absolute;right:5px;top:3px;font:700 10px var(--f-mono);font-style:normal;color:#8a7654}.playui .emwheel .mid{left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:rgba(10,13,15,.9);color:#e6d8b8;font-size:16px;padding:0}
+@media (pointer:fine){.playui .embtn{bottom:98px}.playui .emwheel i{display:block}}.playui.fishing .embtn,.screen.onboat .embtn,.screen.mbtalk .embtn,.screen.inroom .embtn,.playui:has(#bpBox:not([hidden])) .embtn{display:none}
 .playui .bpbtn img{width:30px;height:30px;image-rendering:pixelated}
 .playui .bpbtn.full{border-color:#ff7a4a;color:#ff9a6a}.playui .bpbtn[aria-expanded="true"]{background:#3a2c1c}
 .playui .bpbtn.bump{animation:bpb .35s ease-out}@keyframes bpb{40%{transform:scale(1.16)}}
@@ -1053,6 +1058,8 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
               <div class="stick" id="pStick" aria-label="Move"><b></b></div>
               <button type="button" class="bpbtn" id="bpBtn" aria-expanded="false" aria-controls="bpBox" aria-label="Backpack"><img id="bpImg" alt=""><b id="bpN"></b></button>
               <div class="bpbox" id="bpBox" role="dialog" aria-label="Backpack" hidden></div>
+              <button type="button" class="embtn" id="emBtn" aria-expanded="false" aria-controls="emWheel" aria-label="Emotes"><canvas width="11" height="8" id="emIco"></canvas></button>
+              <div class="emwheel" id="emWheel" role="group" aria-label="Emotes" hidden></div>
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
               <div class="ptoast" id="pToast"></div>
               <button type="button" class="atk" id="pAtk">HIT</button>
@@ -1061,7 +1068,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
               <button type="button" class="sneak" id="pSneak" hidden>SNEAK</button>
               <div class="aimbar" id="pAim" hidden><b>TAKE THE SHOT</b><div class="at"><i class="az"></i><i class="an"></i></div><small class="ak"></small></div>
               <div class="fishkeys" id="pFishKeys" hidden></div>
-              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun<span id="pHintQ" hidden> · Q to swap gun and bow</span> · E to search, fish or use · B for your backpack · Esc to stop</div>
+              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun<span id="pHintQ" hidden> · Q to swap gun and bow</span> · E to search, fish or use · B for your backpack · T to emote · Esc to stop</div>
               <div class="party" id="pParty"></div>
               <div class="down" id="pDown">Knocked down</div>
               <div class="fishbar" id="pFish" hidden><div class="fl">LINE</div><div class="ft"><i class="fz"></i><i class="fn"></i></div><div class="fl">REELED</div><div class="fp"><i></i></div><div class="fw" id="pFishTxt"></div></div>
@@ -1115,6 +1122,10 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="arm" hidden><h3>The armory <small id="cbArmNote"></small></h3><div id="armBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 50 · The emote wheel</h4>
+                    <ul><li>Wave, cheer, laugh, dance, sit down, shush somebody or call them over. Everyone playing sees it. On a phone it's the <b>smiley button</b> above your backpack; on a computer, <b>T</b>.</li>
+                    <li><b>High five:</b> pick it next to somebody else who's picked it.</li>
+                    <li>The people in the yard join in, too.</li></ul>
                     <h4>Day 50 · The armory opens</h4>
                     <p class="hand">Hudson's boat hook went missing, and that's how we found the hole in the floor: anything that didn't fit in a footlocker went in a crate nobody could open. Now everybody can.</p>
                     <ul><li><b>The armory</b> has its own sheet on this board. Take one thing a day. Finders get first pick for 3 days.</li>
@@ -5092,6 +5103,7 @@ function sfx(name, x, y, opt = {}) {
     case 'drop': sTone(b, 'sine', 165 * v, 60, .12, .7); sNoise(b, .08, .35, 'lowpass', 1300 * v, 350); sTone(b, 'triangle', 420 * v, 260, .05, .16, .03); break;                       // set down on the ground
     case 'boat': for (let i = 0; i < 9; i++) { const d = .15 + i * (.17 - i * .006); sTone(b, 'sine', 74 + i * 2, 44, .11, .55 + i * .03, d); sNoise(b, .08, .2, 'lowpass', 420, 160, 1, d); } sTone(b, 'square', 620 * v, 380, .04, .1); sNoise(b, 1.4, .16, 'bandpass', 700, 1100, .8, .3, .5); break;      // the engine catches, and water behind it
     case 'motor': sTone(b, 'square', 760 * v, 520, .04, .1); sTone(b, 'sawtooth', 48, 92, 1.1, .16, .06, .3); sTone(b, 'triangle', 96, 184, 1.1, .2, .06, .3); for (let i = 0; i < 5; i++) sNoise(b, .04, .2, 'bandpass', 1500, 1100, 3, .2 + i * .19); break;                                      // the lift takes the strain and ticks upward
+    case 'clap': sNoise(b, .05, 1, 'bandpass', 1700 * v, 1200, 1.1); sNoise(b, .12, .35, 'highpass', 2600, 1800, .8, .012); sTone(b, 'triangle', 420 * v, 240, .05, .25); break;      // a high five
     case 'nothing': sTone(b, 'triangle', 190, 120, .13, .4); break;
     case 'bell': [[.5, .5, 3.6], [1, .6, 3], [1.19, .32, 2.4], [1.5, .2, 2], [2, .28, 1.7], [2.74, .12, 1.1], [4.1, .06, .6]].forEach(([q, g0, d]) => sTone(b, 'sine', 262 * q, 261 * q, d, g0, 0, .006)); sNoise(b, .05, .3, 'bandpass', 2400, 1500, 2); break;      // the church bell, struck
     case 'rare': [523, 659, 784, 1047, 1319].forEach((f, i) => { sTone(b, 'triangle', f, f, .32, .26, i * .075); sTone(b, 'sine', f * 2, f * 2, .2, .06, i * .075 + .02); }); sTone(b, 'sine', 2093, 2093, .7, .07, .38, .05); break;
@@ -6262,6 +6274,7 @@ function draw() {
       if (a.dying) drawFall(img, a, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667));   // bodies go down, lie where they fell, then fade
       else drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.fade == null ? 1 : a.fade);   // a.fade: going in through a doorway
     } else {
+      { const m = emOf(a.d && a.d.name); if (m && !a.lying && !a.moving && !(a.swingT > 0)) { emPose(f, a.look, a.x, a.y, m, 1); continue; } }
       if (a.lying) { drawSprite(sprite(a.look, 'stand'), a.x, a.y, a.flip, 1, 1, true); continue; }   // down, waiting for a teammate
       const spin = (a.spinUntil > frame && !a.moving) || (a.look.role === 'Decoy' && !a.moving && runWait < 1e8 && (frame + (a.x | 0) * 7) % 540 < 40);   // now and then the decoy throws a quick spin, just to stay loose
       if (FISH.on && PLAY.on && a === PLAY.e) drawSprite(sprite(bareLook(a.look), 'stand'), a.x, a.y, a.flip, 1, 1);
@@ -6273,7 +6286,7 @@ function draw() {
   if (fSeen) fNext(1e9);
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
   candleTag(inView);
-  liveTags(performance.now() / 1000, inView);   // other players, live: names over their heads
+  emStep(); liveTags(performance.now() / 1000, inView); emBubbles(inView);   // other players, live: names over their heads
   grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
   if (PLAY.on) { drawScav(inView); drawFish(inView); }
   dropSmoke(inView);
@@ -7562,7 +7575,7 @@ function startPlay(e) {
   if (playBlocked(e.x, e.y, e.x, e.y)) { e.x = HOME.door[0]; e.y = HOME.door[1] + 5; }   // anywhere else you couldn't walk out of
   Object.assign(e, { mode: 'player', inside: false, hidden: false, wait: 0, yk: null, fade: 1 });
   Object.assign(PLAY, { on: true, e, hp: PLAY.max, ax: 0, ay: 0, atkCool: 0, down: 0, bleed: 0, revT: null, grace: 0, heal: 0, guard: null, shotCool: 0, loud: null, roundsUsed: 0, gunWarned: false });
-  PACK.gun = ''; packShut(); setTimeout(gunHud, 0);
+  PACK.gun = ''; packShut(); emShut(); setTimeout(gunHud, 0);
   PLAY.keys.clear(); PLAY.started = false; PLAY.mood = undefined; PLAY.dz = 0; PLAY.bigOut = false; playTune(); PLAY.started = true; PLAY.hp = PLAY.max; playHud(); scavReset(); scavStatus(); selected = e; follow = true; setZoom(Math.max(zi, 5), e.x, e.y);
   $('pWho').textContent = e.d.name; $('playUI').hidden = false; $('playBtn').hidden = true; screenEl.classList.add('playing');
   if (matchMedia('(pointer:coarse)').matches && !screenEl.classList.contains('full')) { setFull(true); PLAY.full = true; }
@@ -7767,7 +7780,9 @@ window.addEventListener('keydown', ev => {
   if (!PLAY.on || ev.target.closest('input,textarea,select')) return;
   const k = ev.key.toLowerCase();
   if (k === 'b' && !ev.repeat && !ev.ctrlKey && !ev.metaKey) { packTog(); return; }
-  if (k === 'escape') { if (PACK.open) packShut(); else stopPlay(); return; }
+  if (k === 't' && !ev.repeat && !ev.ctrlKey && !ev.metaKey) { emTog(); return; }
+  if (emOpen() && k >= '1' && k <= '8' && k.length === 1) { emDo(EMO[k - 1][0]); return; }
+  if (k === 'escape') { if (emOpen()) emShut(); else if (PACK.open) packShut(); else stopPlay(); return; }
   if (PLAY_KEYS.has(k)) { ev.preventDefault(); PLAY.keys.add(k); }
   if (k === 'e' && PLAY.bleed) return;
   if (k === 'e') { const pr = !scavNear(PLAY.e) && propNear(PLAY.e); if (pr) { if (!ev.repeat) pr.open(); } else if (!MB.on && !ROOM.on && !scavNear(PLAY.e) && fishNear(PLAY.e)) { if (!ev.repeat) fishStart(); } else scavTrySearch(); }                  // a quick tap counts too
@@ -7950,11 +7965,12 @@ function liveConnect() {
 function liveDrop() { const w = NET.ws; NET.ws = null; if (w) try { w.close(); } catch (err) {} liveClear(); }
 function liveGot(m) {
   if (EPI.on) return;
-  if (m.t === 'all') { liveClear(); for (const a of m.list) if (a.n !== NET.as) livePut(a); NET.visitors = m.visitors; }
+  if (m.t === 'all') { liveClear(); for (const a of m.list) if (a.n !== NET.as) { livePut(a); if (a.e && a.st !== 'look') emGot(a.n, a.e, true); } NET.visitors = m.visitors; }
   else if (m.t === 'p') { if (m.n !== NET.as) { const old = NET.others.get(m.n), was = (old || {}).dn, same = old && old.st === m.st && old.g === (m.g || '') && old.dn === (m.dn ? 1 : 0); livePut(m); if (same && !$('liveBox').classList.contains('open')) return; if (PLAY.on && GRP.id && m.g === GRP.id && m.dn && !was) scavToast(`${m.n.split(' ')[0]} is down! Stand over them to get them up.`, 3400); } }
   else if (m.t === 'bye') liveLeave(m.n);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
   else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
+  else if (m.t === 'e') { if (m.n !== NET.as) emGot(m.n, m.k); return; }
   else if (m.t === 'candle') { candleGot(m); return; }
   else if (m.t === 'cards') { if (m.b) bjGot(m.b); return; }
   else if (m.t === 'feed') { if (Array.isArray(m.l)) feedGot(m.l, false); return; }
@@ -7979,7 +7995,7 @@ function livePut(a) {
     if (buf.length > 40) buf.splice(0, buf.length - 40);
   }
 }
-function liveLeave(n) { NET.others.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
+function liveLeave(n) { NET.others.delete(n); EM.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
 function liveRelease(e) {          // they stopped playing: back to their own life (in the yard they carry on; out in town they head home, off screen)
   const sv = e.liveSaved || {}; e.liveSaved = null; e.lying = false;
   e.mode = sv.mode && sv.mode !== 'remote' && sv.mode !== 'player' ? sv.mode : 'wander'; e.wait = 60; e.hidden = false;
@@ -8024,6 +8040,91 @@ function liveTags(t, inView) {           // names over the heads of everyone pla
     text(f, nm, X, Y, '#e8f4ff');
   }
 }
+// ---- the emote wheel: eight things you can do that everybody else sees. No words, so nobody can say anything they shouldn't. Out in town,
+// in the yard, inside buildings and over in Millbrook. The people who live in the yard join in, so it's never just you.
+const EMO = [['wave', 'Wave', 2400], ['cheer', 'Cheer', 2200], ['laugh', 'Laugh', 2400], ['five', 'High five', 6000], ['here', 'Over here', 3200], ['shh', 'Shh', 2600], ['sit', 'Sit', 0], ['dance', 'Dance', 0]];      // [id, name, how long; 0 = until you move]
+const EM = new Map(), EM_MS = Object.fromEntries(EMO.map(q => [q[0], q[2]]));
+const EM_PAL = { y: '#e8a52e', Y: '#b8741a', k: '#2a2118', r: '#c8322a', o: '#f07a2a', b: '#3a8ad0', g: '#2f8a3c', p: '#8a3ab0', d: '#7a4a26', w: '#ffffff' };
+const EM_ART = {
+  wave: ['..y.y.y..b.', '..y.y.y.y.b', '..yyyyy.y..', 'y.yyyyyyy..', 'yyyyyyyy...', '.yyyyyYy...', '..yyyYy....', '..yyyyy....'],
+  cheer: ['r....y....b', '....yyy....', 'yyyyyyyyyyy', '.yyyyyyyyy.', '..yyyyyyy..', '..yyyyyyy..', '.yyyy.yyyy.', '.yy..r..yy.'],
+  laugh: ['...yyyyy...', '..yyyyyyy..', '.ykkyyykky.', 'byyyyyyyyyb', 'byykkkkkyyb', '.yykrrrkyy.', '..yykkkyy..', '...yyyyy...'],
+  five: ['r...y.y.y.r', '.r..y.y.y..', '....yyyyy.y', 'rr..yyyyyyy', '....yyyyyy.', '.r..yyyyy..', 'r...yyyyy.r', '....yyyyy..'],
+  here: ['....ggg....', '....ggg....', '....ggg....', '.ggggggggg.', '..ggggggg..', '...ggggg...', '....ggg....', '.....g.....'],
+  shh: ['...........', '.kk.k.k.k.k', 'k...k.k.k.k', 'k...k.k.k.k', '.k..kkk.kkk', '..k.k.k.k.k', '..k.k.k.k.k', 'kk..k.k.k.k'],
+  sit: ['.....o.....', '....oo..o..', '..o.oyo.o..', '..ooyyooo..', '...oywyo...', '...oywyo...', '.dddddddd..', '..dddddddd.'],
+  dance: ['...pppppp..', '...pppppp..', '...p....p..', '...p....p..', '...p....p..', '.ppp..ppp..', '.ppp..ppp..', '..p....p...'] };
+const emOf = n => n ? EM.get(n) || null : null;
+const emWhere = n => { if (PLAY.on && PLAY.e && PLAY.e.d.name === n) return MB.on ? [MB.me.x, MB.me.y] : [PLAY.e.x, PLAY.e.y]; const o = NET.others.get(n); if (o && o.st === 'mill') return o.mx == null ? null : [o.mx, o.my]; const e = byName[n] || people.find(p => p.d && p.d.name === n); return e ? [e.x, e.y] : null; };
+function emGot(n, k, old) {                          // somebody did something: put it on their survivor, wherever they are
+  if (EPI.on) return; if (!k) { EM.delete(n); return; } if (!(k in EM_MS)) return;
+  const t = performance.now(), w = emWhere(n); EM.set(n, { k, t0: old ? t - 6000 : t, at: null, n }); if (old || !w) return;
+  const mb = MB.on || (NET.others.get(n) || {}).st === 'mill'; if (!mb || MB.on) sfx('pop', mb ? null : w[0], mb ? null : w[1], { vol: .22, f: { laugh: 700, shh: 300, here: 620 }[k] || 523 });
+  if (k === 'five') emFive(n, w); if (!mb) emYard(n, k, w);
+}
+function emFive(n, w) {                               // two people close together, both up for it: that's a high five
+  for (const [q, m] of EM) { if (q === n || m.k !== 'five' || m.clap) continue; const v = emWhere(q); if (!v || Math.hypot(v[0] - w[0], v[1] - w[1]) > 18) continue;
+    const t = performance.now(), me = EM.get(n); for (const [z, a, b] of [[me, w, v], [m, v, w]]) { z.clap = t; z.side = b[0] >= a[0] ? 1 : -1; } me.mid = [(w[0] + v[0]) / 2, (w[1] + v[1]) / 2]; sfx('clap', MB.on ? null : w[0], MB.on ? null : w[1], { vol: .7 }); return true; }
+  return false;
+}
+// the yard joins in: a few of the people near you wave back, dance along, come over when you call
+function emYard(n, k, w) {
+  if (!inFence(w[0], w[1]) || k === 'sit' || k === 'shh') return;
+  const near = people.filter(e => e.mode === 'wander' && !e.hidden && !e.inside && !e.atCards && !(e.d && e.d.npc) && e.d && !EM.has(e.d.name) && Math.hypot(e.x - w[0], e.y - w[1]) < (k === 'five' ? 26 : 42)).sort((a, b) => Math.hypot(a.x - w[0], a.y - w[1]) - Math.hypot(b.x - w[0], b.y - w[1]));
+  near.slice(0, k === 'five' ? 1 : k === 'here' ? 2 : 4).forEach((e, i) => setTimeout(() => {
+    if (e.mode !== 'wander' || e.hidden || !EM.has(n) || EM.has(e.d.name)) return; const p = emWhere(n); if (!p) return; const m = EM.get(n);
+    if (k === 'here' || k === 'five') { if (m.clap) return; e.wait = 0; e.tx = p[0] + (e.x < p[0] ? -11 : 11) + (i ? 4 : 0); e.ty = p[1] + (i ? 5 : .5); e.emCome = k === 'five' ? n : ''; e.emTill = performance.now() + 5000; return; }
+    e.wait = Math.max(e.wait || 0, 200); e.moving = false; EM.set(e.d.name, { k, t0: performance.now(), at: [e.x, e.y], n: e.d.name, quiet: true, till: k === 'dance' ? performance.now() + 5200 + i * 700 : 0 });
+  }, 350 + i * 260 + Math.random() * 300));
+}
+function emStep() {                                   // who's finished, who's moved, who's arrived for their high five
+  if (!EM.size) return; const t = performance.now();
+  for (const [n, m] of EM) {
+    const w = emWhere(n), mine = PLAY.on && PLAY.e && PLAY.e.d.name === n; if (!w || (mine && (PLAY.down || PLAY.bleed || FISH.on || SCAV.srch || MB.srch || MB.ride))) { emEnd(n, mine); continue; }
+    if (!m.at && (mine || t - m.t0 > 700)) m.at = w; const ms = EM_MS[m.k];
+    if (m.clap ? t - m.clap > 900 : m.till ? t > m.till : ms ? t - m.t0 > ms : 0) { emEnd(n, false); continue; }
+    if (!ms && m.at && Math.hypot(w[0] - m.at[0], w[1] - m.at[1]) > 1.5) emEnd(n, mine);
+  }
+  for (const e of people) if (e.emCome) { const p = emWhere(e.emCome), m = EM.get(e.emCome); if (!m || m.clap || t > e.emTill) { e.emCome = ''; continue; } if (p && Math.hypot(e.x - p[0], e.y - p[1]) < 14) { const n = e.d.name; e.emCome = ''; e.wait = 120; e.moving = false; EM.set(n, { k: 'five', t0: t, at: [e.x, e.y], n }); emFive(n, [e.x, e.y]); } }
+}
+function emEnd(n, tell) { EM.delete(n); if (tell && NET.ws && NET.ws.readyState === 1) try { NET.ws.send('{"t":"e","k":""}'); } catch (err) {} }
+let emAt = 0;
+function emDo(k) {                                    // you, from the wheel
+  emShut(); if (!PLAY.on || !PLAY.e || PLAY.down || PLAY.bleed || FISH.on || FISH.idle || SCAV.srch || MB.srch || MB.ride || MB.lift) return; if (ROOM.on) { scavToast('Nobody out there can see you in here. Step outside first.', 2400); return; }
+  const t = performance.now(); if (t - emAt < 900) return; emAt = t; const n = PLAY.e.d.name; emGot(n, k); if (NET.as === n && NET.ws && NET.ws.readyState === 1) try { NET.ws.send(JSON.stringify({ t: 'e', k })); } catch (err) {}
+}
+function emPose(g, L, x, y, m, sc) {                  // the same little person, doing it: only their own sprite, hopping, turning, bobbing. Nothing drawn on top
+  const now = performance.now(), t = (now - m.t0) / 1000, k = m.k, calmly = CALM.matches, B = bareLook(L), hop = (sp, h) => Math.round(Math.abs(Math.sin(t * sp)) * h);
+  let v = 's', up = 0, dx = 0;
+  if (k === 'dance') { v = calmly ? 's' : ['s', 'se', 's', 'sw', 's', 'e', 'n', 'w'][(t * 3.4 | 0) % 8]; up = (t * 6.8 | 0) % 2; }
+  else if (k === 'wave') { v = ['se', 's', 'sw', 's'][(t * 4 | 0) % 4]; up = t < .5 ? hop(6.3, 2) : 0; }      // a little hop, then a look side to side
+  else if (k === 'cheer') up = hop(7, 4);
+  else if (k === 'laugh') up = (t * 9 | 0) % 2;
+  else if (k === 'here') up = t % 1 < .45 ? Math.round(Math.sin(t % 1 / .45 * Math.PI) * 3) : 0;
+  else if (k === 'five') { if (m.side) v = m.side > 0 ? 'e' : 'w'; const c = m.clap ? (now - m.clap) / 260 : 1; if (c < 1) { up = Math.round(Math.sin(c * Math.PI) * 3); dx = (m.side || 1) * Math.round(Math.sin(c * Math.PI) * 2); } }      // they turn to each other and jump in
+  if (calmly) up = dx = 0; if (calmly && k === 'wave') v = 's';
+  const fl = { w: 'e', sw: 'se', nw: 'ne' }[v], q = g === f ? 1 : MB.S || 1, im = sprite(B, 'stand:' + (fl || v)); g.save(); g.translate(Math.round(x * q) / q, Math.round(y * q) / q); g.scale(sc, sc); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-3, 0, 7, 1);
+  if (k === 'sit') { g.drawImage(im, 0, 0, GW, 10, -5, -9, GW, 10); g.fillStyle = '#0e0c0a'; g.fillRect(-4, 0, 9, 2); g.fillStyle = L.pants || '#2f3540'; g.fillRect(-3, 0, 7, 1); g.fillStyle = '#231c16'; g.fillRect(-3, 0, 2, 1); g.fillRect(2, 0, 2, 1); g.restore(); return; }
+  g.translate(dx, -up); if (fl) g.scale(-1, 1); g.drawImage(im, -5, 1 - GH); g.restore();
+}
+function emBubble(g, m, x, y) {                       // the picture over their head
+  if (!m) return; const t = performance.now(), u = (t - m.t0) / 1000;
+  if (m.clap && m.mid) { const c = (t - m.clap) / 1000, X = Math.round(m.mid[0]), Y = Math.round(m.mid[1]) - 9; if (c < .4) for (let i = 0; i < 8; i++) { const a = i * .785, r = 2 + c * 22; P(g, Math.round(X + Math.cos(a) * r), Math.round(Y + Math.sin(a) * r * .8), i % 2 ? '#ffe26b' : '#ffffff', c < .2 ? 2 : 1, c < .2 ? 2 : 1); } const w = textW('HIGH FIVE!'), up = Math.round(c * 9); P(g, X - (w >> 1) - 2, Y - 19 - up, 'rgba(0,0,0,.7)', w + 3, 7); text(g, 'HIGH FIVE!', X - (w >> 1), Y - 18 - up, '#ffe26b'); }
+  if (m.clap || m.quiet || u > 2.6 || u < 0) return; const A = EM_ART[m.k], pop = u < .12 ? 2 : u < .2 ? -1 : 0, X = Math.round(x) - 7, Y = Math.round(y) - 13 + pop + (u > 2.3 ? -Math.round((u - 2.3) * 10) : 0);
+  P(g, X, Y + 1, '#1a1612', 15, 10); P(g, X + 1, Y, '#1a1612', 13, 12); P(g, X + 1, Y + 1, '#fbf6e6', 13, 10); P(g, X + 5, Y + 11, '#1a1612', 5, 2); P(g, X + 6, Y + 11, '#fbf6e6', 3, 1); P(g, X + 7, Y + 12, '#fbf6e6'); P(g, X + 6, Y + 13, '#1a1612', 3, 1);
+  A.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') P(g, X + 2 + i, Y + 2 + j, EM_PAL[r[i]]); });
+}
+function emBubbles(inView) { for (const [n, m] of EM) { const e = byName[n] || people.find(p => p.d && p.d.name === n); if (!e || e.hidden || MB.on || (NET.others.get(n) || {}).st === 'mill' || !inView(e.x, e.y, 30)) continue; emBubble(f, m, e.x, e.y - (e.mode === 'remote' ? 25 : 15)); } }
+function emWheel() {                                  // built the first time it's opened
+  const W = $('emWheel'); if (W.childElementCount) return W;
+  W.innerHTML = EMO.map(([k, n], i) => { const a = (i / 8) * 6.2832 - 1.5708; return `<button type="button" data-em="${k}" style="left:${(50 + Math.cos(a) * 36.5).toFixed(2)}%;top:${(50 + Math.sin(a) * 36.5).toFixed(2)}%"><canvas width="11" height="8"></canvas>${n}<i>${i + 1}</i></button>`; }).join('') + '<button type="button" class="mid" data-em="" aria-label="Close">✕</button>';
+  W.querySelectorAll('[data-em]').forEach(b => { const c = b.querySelector('canvas'); if (c) { const g = c.getContext('2d'); EM_ART[b.dataset.em].forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') { g.fillStyle = EM_PAL[r[i]]; g.fillRect(i, j, 1, 1); } }); } });
+  W.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); const b = ev.target.closest('[data-em]'); if (b) b.dataset.em ? emDo(b.dataset.em) : emShut(); });
+  W.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.detail === 0 && ev.target.closest('[data-em]'); if (b) b.dataset.em ? emDo(b.dataset.em) : emShut(); }); return W;
+}
+const emOpen = () => !$('emWheel').hidden;
+function emShut() { $('emWheel').hidden = true; $('emBtn').setAttribute('aria-expanded', 'false'); clearTimeout(EM.t); }
+function emTog() { if (emOpen()) return emShut(); if (!PLAY.on || PLAY.down || FISH.on || FISH.idle) return; if (PACK.open) packShut(); emWheel().hidden = false; $('emBtn').setAttribute('aria-expanded', 'true'); clearTimeout(EM.t); EM.t = setTimeout(emShut, 9000); }
 // send where you are a few times a second while you play (only when you've moved); once in a while otherwise
 setInterval(() => {
   if (!NET.on || EPI.on) return;
@@ -8366,8 +8467,10 @@ function packDraw() {
   if (h !== PACK.html) { const y = $('bpBox').scrollTop; PACK.html = h; $('bpBox').innerHTML = h; $('bpBox').scrollTop = y; }
 }
 function packShut() { if (PACK.swap) { PACK.swap = false; packSettle(); } PACK.open = false; PACK.html = ''; const b = $('bpBox'); if (b) { b.hidden = true; $('bpBtn').setAttribute('aria-expanded', 'false'); } }
-function packTog() { if (PACK.swap) return; if (PACK.open) return packShut(); if (!PLAY.on || FISH.on || FISH.idle) return; PACK.open = true; $('bpBox').hidden = false; $('bpBtn').setAttribute('aria-expanded', 'true'); packDraw(); $('bpBox').scrollTop = 0; }
+function packTog() { if (PACK.swap) return; emShut(); if (PACK.open) return packShut(); if (!PLAY.on || FISH.on || FISH.idle) return; PACK.open = true; $('bpBox').hidden = false; $('bpBtn').setAttribute('aria-expanded', 'true'); packDraw(); $('bpBox').scrollTop = 0; }
 $('bpBtn').addEventListener('click', ev => { ev.stopPropagation(); packTog(); ev.currentTarget.blur(); });
+$('emBtn').addEventListener('click', ev => { ev.stopPropagation(); emTog(); ev.currentTarget.blur(); });
+{ const g = $('emIco').getContext('2d'); EM_ART.laugh.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') { g.fillStyle = EM_PAL[r[i]]; g.fillRect(i, j, 1, 1); } }); }
 $('bpBox').addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-bpx]')) return packShut(); if (ev.target.closest('[data-arm]')) return armSwap(); const d = ev.target.closest('[data-drop]'); if (d && PACK.swap && SCAV.run) { const w = packDrop(SCAV.run, d.dataset.drop[0], +d.dataset.drop.slice(1)); if (w) { sfx('drop', null, null, { vol: .28 }); scavToast(`You left ${w} behind.`, 2200); } packDraw(); } });
 for (const n of ['pointerdown', 'wheel', 'touchstart']) $('bpBox').addEventListener(n, ev => ev.stopPropagation(), { passive: true });
 setInterval(() => { if (PLAY.on) packDraw(); }, 400);
@@ -8875,7 +8978,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 99, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 100, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10295,7 +10398,8 @@ function mbDraw() {
   if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, Math.floor(cx), Math.floor(cy), w + 1, h + 1, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
   const L = []; if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] > cx - 60 && o[1] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); const oth = mbOthers(); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) L.push([lp.y + 34, 7]); else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
   const HL = MB.oak ? hsLight() : null;
-  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), me[0], me[1], FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else mbMe(g, m, me, sc); }
+  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), me[0], me[1], FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
+  emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
   if (!inn && see(1300, 400, 90)) mbMist(g, t, dark);
