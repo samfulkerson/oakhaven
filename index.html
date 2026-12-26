@@ -1139,6 +1139,9 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="arm" hidden><h3>The armory <small id="cbArmNote"></small></h3><div id="armBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 50 · Five more places to walk into</h4>
+                    <ul><li>You can go inside the <b>Pier 9 warehouse</b>, the <b>Harbor Master</b>, <b>Cold Storage</b>, the <b>ranger station</b> and the <b>hunter’s cabin</b>. Walk up to the door and press <b>ENTER</b>.</li>
+                    <li>Each one has a locked door, and its key is somewhere inside.</li></ul>
                     <h4>Day 50 · Hold the signal</h4>
                     <ul><li>The <b>radio tower</b> on the east side can go on the air. Walk to the yellow generator by the KOAK building and press <b>GO ON AIR</b>. The noise brings five waves of the dead, from the west and the south.</li>
                     <li>Stand still at the <b>fence</b> or the <b>generator</b> to mend it. If the fence comes down, they come in. If the generator dies, it's over.</li>
@@ -9110,7 +9113,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 109, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 110, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10123,8 +10126,38 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2'];               // add new floors at the end, never reorder (at most 40: ten to a column of x, and the server lets x reach 8000)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0'];               // add new floors at the end, never reorder (at most 40: ten to a column of x, and the server lets x reach 8000)
 const INDOOR = {
+  hunter: {
+    name: "Hunter’s cabin", where: "in the hunter’s cabin", door: [140, 872], out: [140, 879], spot: [140, 877], floors: ["hc0"], start: ["hc0", 140, 292, "n"],
+    doors: [["hc0", 124, 304, 32, 12, "out", 140, 292, "s"]], beams: {"hc0": [[41, 66, 312], [197, 222, 312], [331, 356, 312]]},
+    dead: {"hc0": 10}, from: {"hc0": [140, 292]}, wear: ['', '', ''], dark: {"hc0": [0.55, 0.3, 18]},
+    lock: {"map": "hc0", "bar": [54, 129, 34, 25], "at": [48, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Cabin key", "opens": "The lock turns.", "name": "Store room", "shut": "Locked. Somebody has the key.", "no": "Locked. The key is out in the smokehouse.", "have": "You’ve got the key. The store room is yours.", "hook": "A tobacco tin on a stump. It rattles.", "got": "The store key. It’s back in the cabin."},
+    mark: {}, hello: "Hunter’s cabin. Search what’s marked, and keep it short: every search makes noise.", fun: {"cupboard": "shelf", "trunk": "bags", "shelf": "crate", "bunk": "bags", "meat": "shelf", "card": "bags", "bench": "crate", "barrel": "shelf", "lk1": "shelf", "lk2": "crate"}, any: "bags" },
+  ranger: {
+    name: "Ranger station", where: "in the ranger station", door: [98, 418], out: [98, 425], spot: [98, 423], floors: ["rs0"], start: ["rs0", 224, 292, "n"],
+    doors: [["rs0", 208, 304, 32, 12, "out", 224, 292, "s"]], beams: {"rs0": [[41, 68, 312], [161, 188, 312], [261, 288, 312], [371, 398, 312], [206, 223, 308], [225, 242, 308]]},
+    dead: {"rs0": 11}, from: {"rs0": [224, 292]}, wear: ['', '', ''], dark: {"rs0": [0.55, 0.3, 18]},
+    lock: {"map": "rs0", "bar": [342, 129, 34, 25], "at": [336, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Gun locker key", "opens": "The lock turns.", "name": "Gun locker", "shut": "Locked. Somebody has the key.", "no": "Locked. The ranger kept the key on him.", "have": "You’ve got the key. The gun locker is yours.", "hook": "A key in the pocket of the ranger’s coat.", "got": "The locker key. It’s past the shed."},
+    mark: {}, hello: "Ranger station. Search what’s marked, and keep it short: every search makes noise.", fun: {"desk": "bags", "brochures": "crate", "bench": "bags", "card": "bags", "foot": "bags", "radio": "crate", "aid": "shelf", "packs": "bags", "pantry": "shelf", "lk1": "cop", "lk2": "cop"}, any: "bags" },
+  cold: {
+    name: "Cold Storage", where: "in Cold Storage", door: [816, 646], out: [816, 653], spot: [816, 651], floors: ["cs0"], start: ["cs0", 96, 292, "n"],
+    doors: [["cs0", 80, 304, 32, 12, "out", 96, 292, "s"]], beams: {"cs0": [[31, 58, 312], [151, 178, 312], [381, 402, 312], [78, 95, 308], [97, 114, 308]]},
+    dead: {"cs0": 12}, from: {"cs0": [96, 292]}, wear: ['', '', ''], dark: {"cs0": [0.7, 0.15, 18]},
+    lock: {"map": "cs0", "bar": [64, 125, 34, 25], "at": [58, 150, 46, 18], "led": [0, 0, 0, 0], "item": "Store key", "opens": "The lock turns.", "name": "Export store", "shut": "Locked. Somebody has the key.", "no": "Locked. The engineer kept the keys.", "have": "You’ve got the key. The export store is yours.", "hook": "A tag that says EXPORT, in the engineer’s locker.", "got": "The store key. Coffee, if anyone’s left any."},
+    mark: {}, hello: "Cold Storage. Search what’s marked, and keep it short: every search makes noise.", fun: {"scale": "bags", "crates": "shelf", "lockers": "bags", "barrels": "shelf", "salt": "shelf", "hooks": "shelf", "ice": "shelf", "tools": "crate", "card": "bags", "lk1": "shelf", "lk2": "shelf"}, any: "shelf" },
+  harbor: {
+    name: "Harbor Master", where: "in the Harbor Master’s office", door: [822, 488], out: [822, 495], spot: [822, 493], floors: ["hb0", "hb1"], start: ["hb0", 224, 292, "n"],
+    doors: [["hb0", 208, 304, 32, 12, "out", 224, 292, "s"], ["hb0", 206, 44, 36, 12, "hb1", 224, 74, "s"], ["hb1", 206, 44, 36, 12, "hb0", 224, 74, "s"]], beams: {"hb0": [[41, 68, 312], [121, 148, 312], [301, 328, 312], [381, 408, 312], [206, 223, 308], [225, 242, 308]], "hb1": [[25, 56, 312], [69, 100, 312], [113, 144, 312], [157, 188, 312], [201, 232, 312], [245, 276, 312], [289, 320, 312], [333, 364, 312], [377, 408, 312]]},
+    dead: {"hb0": 11, "hb1": 14}, from: {"hb0": [224, 292], "hb1": [224, 74]}, wear: ['', '', ''], dark: {"hb0": [0.45, 0.3, 16], "hb1": [0.4, 0.4, 18]},
+    lock: {"map": "hb1", "bar": [54, 129, 34, 25], "at": [48, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Locker key", "opens": "The lock turns.", "name": "Signal locker", "shut": "Locked. Somebody has the key.", "no": "Locked. The key is downstairs, with the charts.", "have": "You’ve got the key. The signal locker is yours.", "hook": "A small brass key, under the chart weights.", "got": "The signal locker key. It’s upstairs."},
+    mark: {}, hello: "Harbor Master’s office. Search what’s marked, and keep it short: every search makes noise.", fun: {"charts": "crate", "card": "bags", "radio": "crate", "aid": "shelf", "desk": "bags", "bench": "bags", "lockers": "bags", "log": "bags", "drawer": "crate", "shelf": "shelf", "slicker": "bags", "cot": "bags", "lk1": "crate", "lk2": "crate"}, any: "bags" },
+  port: {
+    name: "Pier 9 warehouse", where: "in the Pier 9 warehouse", door: [826, 378], out: [826, 385], spot: [826, 383], floors: ["pr0"], start: ["pr0", 224, 292, "n"],
+    doors: [["pr0", 208, 304, 32, 12, "out", 224, 292, "s"]], beams: {"pr0": [[61, 88, 312], [151, 178, 312], [291, 318, 312], [381, 408, 312], [206, 223, 308], [225, 242, 308]]},
+    dead: {"pr0": 12}, from: {"pr0": [224, 292]}, wear: ['', '', ''], dark: {"pr0": [0.5, 0.3, 16]},
+    lock: {"map": "pr0", "bar": [352, 129, 34, 25], "at": [346, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Cage key", "opens": "The lock turns.", "name": "Bonded cage", "shut": "Locked. Somebody has the key.", "no": "Locked. The night crew kept the key.", "have": "You’ve got the key. The bonded cage is yours.", "hook": "Three hooks by the lockers. One key left.", "got": "The cage key. Now for the bonded goods."},
+    mark: {}, hello: "Pier 9 warehouse. Search what’s marked, and keep it short: every search makes noise.", fun: {"shoes": "bags", "rations": "shelf", "bench": "crate", "racks": "crate", "desk": "bags", "files": "crate", "lockers": "bags", "vend": "shelf", "card": "bags", "lk1": "crate", "lk2": "crate"}, any: "crate" },
   // Fort Corran: shut until the story opens it (see SEARCHED_PLACES). In by the rear vehicle gate the evacuation buses used, in the south wall
   fort: {
     name: 'Fort Corran', where: 'inside Fort Corran', door: [1470, 421], out: [1470, 432], spot: [1470, 424], floors: ['fc0', 'fc1', 'fc2'], start: ['fc0', 230, 286, 'n'],
