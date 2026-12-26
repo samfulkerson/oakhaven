@@ -971,6 +971,7 @@ footer a{color:var(--muted)}
   .topbar .inner{gap:12px 10px}
   .topbar .btn.sb svg{display:none}
   .topbar #notesTop,.topbar #acctTop{margin-left:0}
+  .topbar #acctTop.go{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:13px;letter-spacing:.03em;padding:9px 10px;min-height:44px}
   .status-strip{order:2}
   .tfind{width:100%;order:3}
   .ctrls button{padding:6px 8px;font-size:11px}
@@ -1011,6 +1012,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
 .hsbtn{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:10px 12px;text-align:left;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;color:var(--fg);font:500 13px/1.35 var(--f-body,inherit);cursor:pointer}.hsbtn:hover{border-color:var(--accent)}.hsbtn img,.hshead img,#homeCard img{border-radius:22%;flex:none}.hsbtn b{display:block;font-weight:600;font-size:15px}
 .hshead{display:flex;align-items:center;gap:14px;margin-bottom:14px}.hshead h3,.hshead p{margin:0!important}.hsteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.hsteps li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel-2);border-radius:10px;font-size:15px;line-height:1.35}.hsteps i{flex:none;width:38px;height:38px;border-radius:9px;background:var(--accent);display:grid;place-items:center}.hsteps svg{width:22px;height:22px;fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #homeCard{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;display:flex;gap:14px;padding:14px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 12px 40px #000a}#homeCard b{display:block;font-size:16px}#homeCard span{color:var(--muted);font-size:14px}#homeCard .row{display:flex;gap:8px;margin-top:10px}
+#acctTop.go ~ #joinTop{display:none}
 </style>
 
 <header class="topbar gut">
@@ -8010,7 +8012,7 @@ const acctUrl = k => { const u = new URL(location.href); u.searchParams.set('k',
 const acctLink = () => SITE_URL + '/?k=' + ACCT.key;
 function acctTop() {
   const b = $('acctTop'); if (!b) return;
-  b.querySelector('span').textContent = ACCT.me || 'My survivor';
+  b.querySelector('span').textContent = ACCT.me ? `Play as ${ACCT.me}` : 'My survivor'; b.classList.toggle('go', !!ACCT.me); b.classList.toggle('ghost', !ACCT.me);
   b.title = ACCT.me ? `This device plays as ${ACCT.me}` : 'Play as your own survivor';
 }
 async function acctRefresh() {
@@ -8021,6 +8023,10 @@ async function acctRefresh() {
     const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   acctTop();
   if (ACCT.fresh || ACCT.dead) acctOpen();
+}
+function acctPlay() {                            // straight into the game as yourself; if you can't play right now (away on a mission), your card says why
+  const me = ACCT.me; if ($('acctBox').open) $('acctBox').close(); const e = people.find(p => p.d && p.d.name === me);
+  if (e && playable(e)) startPlay(e); else { $('tq').value = me; $('tfind').requestSubmit(); }
 }
 function acctOpen() { acctRender(); const d = $('acctBox'); if (!d.open) d.showModal(); }
 // ---- an icon on the Home Screen: it opens full screen and signed in. Android can ask; an iPhone has to be shown how; and Instagram's own browser
@@ -8066,8 +8072,7 @@ function acctRender() {
       if (!ok) { const t = document.createElement('textarea'); t.value = link; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, link.length); try { ok = document.execCommand('copy'); } catch (err) {} t.remove(); }
       b.textContent = ok ? 'Copied!' : 'Copy failed'; if (!ok) prompt('Copy your link:', link); setTimeout(() => { b.textContent = 'Copy my link'; }, 2200); };
     if ($('aHome')) $('aHome').onclick = homeOpen;
-    $('aPlay').onclick = () => { $('acctBox').close(); const e = people.find(p => p.d && p.d.name === me);
-      if (e && playable(e)) startPlay(e); else { $('tq').value = me; $('tfind').requestSubmit(); } };
+    $('aPlay').onclick = acctPlay;
     $('aOut').onclick = ev => { ev.preventDefault(); if (!confirm(`Forget ${me} on this device? You'll need your link from Sam to sign back in.`)) return;
       ACCT.key = null; ACCT.me = null; try { localStorage.removeItem('oak-key'); } catch (err) {}
       const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); acctTop(); acctRender(); };
@@ -8080,7 +8085,7 @@ function acctRender() {
   }
   ACCT.fresh = false; ACCT.dead = false;
 }
-$('acctTop').addEventListener('click', acctOpen);
+$('acctTop').addEventListener('click', () => ACCT.me ? acctPlay() : acctOpen());
 acctRefresh();
 
 // ---- live: other players' survivors walk the map as they play, with their name over their head; an "online" list shows
@@ -9116,7 +9121,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 111, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 112, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -11044,7 +11049,7 @@ function nbClose() { NB.open = false; $('nbook').classList.remove('open'); $('nb
 $('nbTab').addEventListener('click', ev => { ev.stopPropagation(); nbOpen(); });
 $('nbClose').addEventListener('click', nbClose); $('nbScrim').addEventListener('click', nbClose);
 document.querySelectorAll('#nbook .nbtabs button').forEach(b => b.addEventListener('click', () => nbSheet(b.dataset.nb)));
-$('nbAcct').addEventListener('click', () => { nbClose(); $('acctTop').click(); });
+$('nbAcct').addEventListener('click', () => { nbClose(); acctOpen(); });
 $('nbook').addEventListener('click', ev => {
   const g = ev.target.closest('[data-go]'); if (g) { nbClose(); campGo(g.dataset.go); return; }
   if (ev.target.closest('[data-name]') && innerWidth < 760) setTimeout(nbClose, 0);   // on a phone the notebook gets out of the way of the survivor you picked
