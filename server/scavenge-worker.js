@@ -59,6 +59,9 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  freight: {'tuna': ['shelf'], 'pallet': ['crate'], 'crates': ['crate'], 'lk1': ['in_pantry', 1], 'lk2': ['in_cooler', 1], 'desk': ['bags'], 'lockers': ['bags'], 'fridge': ['in_cooler'], 'scale': ['bags'], 'parcels': ['bags'], 'card': ['bags'], 'bench': ['in_scrap'], 'coal': ['in_scrap']},
+  fair: {'prizes': ['crate'], 'top': ['bags'], 'candy': ['shelf'], 'cooler': ['in_cooler'], 'lk1': ['in_riot', 1], 'lk2': ['in_vault', 1], 'till': ['bags'], 'spool': ['bags'], 'card': ['bags'], 'lost': ['bags'], 'aid': ['med'], 'costumes': ['bags']},
+  greenhouse: {'seeds': ['shelf'], 'trays': ['shelf'], 'bench': ['in_scrap'], 'tools': ['in_scrap'], 'lk1': ['in_stock', 1], 'lk2': ['in_vault', 1], 'bed1': ['shelf'], 'bed2': ['shelf'], 'card': ['bags'], 'pump': ['in_cooler'], 'crate': ['in_scrap']},
   hangar: {'card': ['bags'], 'drums': ['in_scrap'], 'parts': ['in_scrap'], 'chest': ['in_scrap'], 'lk1': ['in_vault', 1], 'lk2': ['in_riot', 1], 'table': ['shelf'], 'cooler': ['in_cooler'], 'locker': ['bags'], 'bench': ['in_scrap'], 'spares': ['crate']},
   radio: {'desk': ['in_scrap'], 'tapes': ['crate'], 'records': ['bags'], 'sleeves': ['bags'], 'lk1': ['in_lost', 1], 'lk2': ['in_stock', 1], 'card': ['bags'], 'fridge': ['in_cooler'], 'cupboard': ['shelf'], 'rack': ['in_scrap'], 'radio': ['in_scrap']},
   maple: {'toys': ['bags'], 'medicine': ['med'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1], 'fridge': ['in_cooler'], 'cupboards': ['shelf'], 'couch': ['bags'], 'card': ['bags'], 'bench': ['in_scrap'], 'car': ['bags']},
@@ -197,7 +200,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 78;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 79;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
