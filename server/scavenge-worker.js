@@ -59,6 +59,14 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  milllumber: {'card': ['crate'], 'stack': ['mb_scrap'], 'offcuts': ['crate'], 'bench': ['in_scrap'], 'files': ['in_scrap'], 'table': ['shelf'], 'icebox': ['shelf'], 'desk': ['bags'], 'lockers': ['bags'], 'lk1': ['in_stock', 1], 'lk2': ['in_stock', 1]},
+  millboatshop: {'card': ['crate'], 'motors': ['mb_scrap'], 'chandlery': ['in_scrap'], 'paint': ['in_scrap'], 'bench': ['crate'], 'counter': ['bags'], 'desk': ['bags'], 'files': ['crate'], 'lk1': ['in_stock', 1], 'lk2': ['in_stock', 1]},
+  milltruckstop: {'card': ['bags'], 'pie': ['shelf'], 'cooler': ['in_cooler'], 'aisle1': ['shelf'], 'aisle2': ['shelf'], 'aisle3': ['shelf'], 'till': ['bags'], 'logs': ['bags'], 'lockers': ['bags'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
+  milldepot: {'card': ['bags'], 'till': ['bags'], 'vend': ['shelf'], 'table': ['shelf'], 'bags1': ['bags'], 'bags2': ['bags'], 'shelf': ['bags'], 'cart': ['bags'], 'lk1': ['in_lost', 1], 'lk2': ['in_lost', 1]},
+  millmotel: {'card': ['bags'], 'case3': ['bags'], 'bags2': ['bags'], 'letter': ['bags'], 'dresser': ['bags'], 'wash': ['crate'], 'linen': ['bags'], 'desk': ['bags'], 'vend': ['in_cooler'], 'lk1': ['in_pantry', 1], 'lk2': ['in_cooler', 1]},
+  milllodge: {'card': ['bags'], 'chair': ['bags'], 'coffee': ['shelf'], 'supper': ['mb_food'], 'wood': ['shelf'], 'fridge': ['mb_food'], 'pantry': ['shelf'], 'lockers': ['bags'], 'skis': ['crate'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
+  millbrewery: {'card': ['crate'], 'kettle': ['in_scrap'], 'tank': ['in_cooler'], 'malt': ['shelf'], 'line': ['crate'], 'crates': ['in_cooler'], 'empties': ['shelf'], 'bar': ['shelf'], 'table': ['bags'], 'lk1': ['in_cooler', 1], 'lk2': ['in_pantry', 1]},
+  milllindas: {'card': ['bags'], 'armchair': ['bags'], 'coffee': ['bags'], 'books': ['bags'], 'drawer': ['bags'], 'trunk': ['bags'], 'fridge': ['shelf'], 'cups': ['shelf'], 'potting': ['crate'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
   millcannery: {'card': ['shelf'], 'dock': ['mb_food'], 'dock2': ['bags'], 'fork': ['in_scrap'], 'desk': ['bags'], 'lockers': ['bags'], 'line': ['mb_scrap'], 'knives': ['crate'], 'valve': ['mb_scrap'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
   millhigh: {'card': ['med'], 'cots': ['bags'], 'bags': ['bags'], 'aid': ['med'], 'lockers': ['bags'], 'lockers2': ['bags'], 'teacher': ['bags'], 'kitchen': ['shelf'], 'lk1': ['mb_med', 1], 'lk2': ['in_guard', 1]},
   millsheriff: {'card': ['cop'], 'cell2': ['bags'], 'cell3': ['bags'], 'evid': ['bags'], 'evid2': ['med'], 'frontd': ['bags'], 'vend': ['shelf'], 'desk': ['cop'], 'lockers': ['mb_ammo'], 'lk1': ['in_armory', 1], 'lk2': ['in_riot', 1]},
@@ -225,7 +233,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 81;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 82;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
