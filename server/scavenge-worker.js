@@ -59,6 +59,11 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  hunter: {'cupboard': ['shelf'], 'trunk': ['bags'], 'shelf': ['crate'], 'bunk': ['bags'], 'meat': ['shelf'], 'card': ['bags'], 'bench': ['in_scrap'], 'barrel': ['in_cooler'], 'lk1': ['in_pantry', 1], 'lk2': ['in_riot', 1]},
+  ranger: {'desk': ['bags'], 'brochures': ['crate'], 'bench': ['bags'], 'card': ['bags'], 'foot': ['bags'], 'radio': ['in_scrap'], 'aid': ['med'], 'packs': ['bags'], 'pantry': ['shelf'], 'lk1': ['in_armory', 1], 'lk2': ['in_guard', 1]},
+  cold: {'scale': ['bags'], 'crates': ['shelf'], 'lockers': ['bags'], 'barrels': ['shelf'], 'salt': ['shelf'], 'hooks': ['shelf'], 'ice': ['in_cooler'], 'tools': ['in_scrap'], 'card': ['bags'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
+  harbor: {'charts': ['crate'], 'card': ['bags'], 'radio': ['in_scrap'], 'aid': ['med'], 'desk': ['bags'], 'bench': ['bags'], 'lockers': ['bags'], 'log': ['bags'], 'drawer': ['crate'], 'shelf': ['crate'], 'slicker': ['bags'], 'cot': ['bags'], 'lk1': ['in_riot', 1], 'lk2': ['in_guard', 1]},
+  port: {'shoes': ['bags'], 'rations': ['shelf'], 'bench': ['in_scrap'], 'racks': ['crate'], 'desk': ['bags'], 'files': ['crate'], 'lockers': ['bags'], 'vend': ['shelf'], 'card': ['bags'], 'lk1': ['in_pantry', 1], 'lk2': ['in_stock', 1]},
   fort: { t1: ['bags'], t2: ['bags'], t3: ['bags'], red: ['med'], mess: ['in_pantry'], water: ['in_cooler'], supply: ['in_stock'], wreck: ['in_scrap'], cot1: ['bags'], cot2: ['bags'], cot3: ['bags'], cot4: ['bags'], bleach: ['crate'], card: ['bags'],
   nurse: ['med'], sheet: ['bags'], lock: ['in_lost'], lk1: ['in_armory', 1], lk2: ['in_armory', 1], lk3: ['in_guard', 1], heli: ['med'], flight: ['bags'], hum1: ['in_scrap'], hum2: ['in_guard'], gen: ['in_scrap'], fuel: ['crate'] },
   ship: { c1: ['crate'], c2: ['crate'], c3: ['crate'], bosun: ['in_scrap'], raft: ['med'], paint: ['in_scrap'], lk1: ['in_armory', 1], lk2: ['in_stock', 1], seabag: ['bags'], sick: ['med'], fridge: ['in_cooler'],
@@ -182,7 +187,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 75;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 76;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
