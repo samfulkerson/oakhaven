@@ -1461,6 +1461,34 @@
      "icon": "pack"
     }
    ]
+  },
+  {
+   "name": "Albert",
+   "ig": "",
+   "role": "Soldier",
+   "bio": "Albert was a soldier in the Army. The Army’s gone. He still gets up before sunrise and makes his bed.",
+   "joined": 49,
+   "sam": true,
+   "look": {
+    "jacket": "#4a5232",
+    "pants": "#3a3f28",
+    "hat": "cap",
+    "hatc": "#3a4229"
+   }
+  },
+  {
+   "name": "Don",
+   "ig": "don.tyson.338",
+   "role": "Truck Driver",
+   "bio": "Don drove a truck for a living. The roads are jammed now, but he still knows every one of them by heart.",
+   "joined": 49,
+   "sam": true,
+   "look": {
+    "jacket": "#8a3328",
+    "pants": "#33425a",
+    "hat": "cap",
+    "hatc": "#2f4a6a"
+   }
   }
  ],
  "runs": [
@@ -8759,5 +8787,22 @@
     "scare": "Weston: Something knocked over a shelf in the back. We didn't wait to see what."
    }
   ]
- }
+ },
+ "molotovs": {
+  "from_day": 50,
+  "n": 0,
+  "by": {}
+ },
+ "camp_bonus": [
+  {
+   "item": "Food",
+   "amt": 4,
+   "why": "new survivors' packs"
+  },
+  {
+   "item": "Water",
+   "amt": 4,
+   "why": "new survivors' packs"
+  }
+ ]
 }

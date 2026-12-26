@@ -37,7 +37,7 @@ RAIN_CATCH_SKY = {"rain": 2, "storm": 2, "snow": 0.5}   # how the night's sky ch
 CHEF_STRETCH = 0.1          # a chef at home stretches every meal: this share of the camp's food comes back
 PACK = {"Food": 2, "Water": 2}  # what each new survivor carries in; counted the next night, when they start eating
 ROLES = ["Scavenger", "Medic", "EMT", "Scout", "Sharpshooter", "Gunsmith", "Farmer", "Builder", "Radio Operator", "Mechanic", "Guard", "Cook", "Engineer"]
-ACTS_AS = {"EMT": "Medic"}     # roles that do another role's job in the game: an EMT patches people up like a medic
+ACTS_AS = {"EMT": "Medic", "Soldier": "Guard", "Truck Driver": "Mechanic"}     # roles that do another role's job in the game: an EMT patches people up like a medic
 SHINY_TITLE = {"mackerel": "Gold mackerel", "sea bass": "Electric blue sea bass", "striper": "Violet striped bass", "scup": "Rose scup", "summer flounder": "Calico flounder",
                "bluefish": "Emerald bluefish", "black drum": "Crimson black drum", "bluegill": "Gold bluegill", "largemouth bass": "Albino largemouth bass", "catfish": "Albino catfish",
                "yellow perch": "Blue yellow perch", "crappie": "Golden crappie", "common carp": "Koi carp"}
@@ -557,7 +557,7 @@ def horde_night(data, rng, day):
     h = data.get("horde")
     if not h or h.get("day") != day:
         return None
-    home = [s for s in data["survivors"] if s.get("status") not in ("dead", "away") and s.get("joined", 1) <= day]
+    home = [s for s in data["survivors"] if s.get("status") not in ("dead", "away") and s.get("joined", 1) <= day and not (s.get("sam") and s.get("joined") == day)]      # anyone Sam added by hand today sits out their first night, like every new arrival
     fit = [s for s in home if s.get("status") != "injured"]
     roles = Counter(role_of(s) for s in fit)
     lit = any(g.get("status") == "running" and not g.get("dry") for g in data.get("power", []))
@@ -577,6 +577,10 @@ def horde_night(data, rng, day):
     trap_run = next((r for r in data.get("runs", []) if r.get("dest") == traps.get("needs")), None)
     trapped = traps.get("defense", 0) if traps.get("horde_day") == day and (not traps.get("needs") or (trap_run and trap_run.get("done_day"))) else 0
     defense += trapped                                                              # booby traps on the wall, built from what a run brought back
+    M = data.get("molotovs") or {}
+    fire, fire_by = min(M.get("n", 0), MOLO_MAX), dict(M.get("by") or {})      # the crate of Molotovs: they throw every one of them
+    defense += MOLO_DEFENSE * fire
+    if fire: M["n"], M["by"] = 0, {}
     flood = 0
     if lit:                                               # the floodlights: the light draws more of them in, but now the shooters can see
         shooters = sum(1 for s in fit if s.get("role") == "Sharpshooter" or any(g.get("icon") in ("rifle", "pistol") for g in s.get("gear", [])))
@@ -629,7 +633,7 @@ def horde_night(data, rng, day):
     if stock_get(data, "Barricades") < 10:
         stock_row(data, "Barricades")[1] = 10
     res = {"day": day, "week": h.get("week", 1), "outcome": outcome, "strength": round(strength), "defense": round(defense),
-           "defenders": [s["name"] for s in fit], "hurt": hurt_list, "dead": dead, "lit": lit, "flood": flood, "intel": scouted, "intel_by": intel.get("by", []) if scouted else [], "traps": trapped, "traps_note": traps.get("note", "") if trapped else "", "cut": cut_lost,
+           "defenders": [s["name"] for s in fit], "hurt": hurt_list, "dead": dead, "lit": lit, "flood": flood, "intel": scouted, "intel_by": intel.get("by", []) if scouted else [], "traps": trapped, "traps_note": traps.get("note", "") if trapped else "", "cut": cut_lost, "fire": fire, "fire_by": fire_by,
            "fence": stock_get(data, "Barricades"), "ammo": stock_get(data, "Ammo")}
     if twins_here(data, day):        # the twins walk at the front of every horde: the story's, not the dice's. Same night, same odds, and they can't die.
         res["led"] = True
@@ -1177,7 +1181,7 @@ def looks_sync(data):
         s["look"] = lk
 # ---- the Weaponsmith (Day 44, Hudson's idea): parts from runs go in each survivor's parts pouch; orders placed at the yard
 # workbench are built overnight by Hudson and go on the weapon for good (g["mods"]). Same list as the scavenging server's MODS.
-PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister"]
+PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Empty bottle"]
 PARTS_MAX = 12
 MODS = {
     "suppressor": ("Makeshift suppressor", {"Oil filter": 1, "Duct tape": 1}, "gun"),
@@ -1186,7 +1190,9 @@ MODS = {
     "grip": ("Wrapped grip", {"Duct tape": 1, "Insulated wire": 1}, "hand"),
     "edge": ("Sharpened edge", {"Small fuel canister": 1, "Duct tape": 1}, "hand"),
     "bow": ("Hunting bow", {"Springs": 1, "Insulated wire": 1, "Duct tape": 1}, "build"),   # a new piece, not an upgrade
+    "molotov": ("Molotov", {"Empty bottle": 1}, "crate"),      # for the shared crate, with MOLO_FUEL liters of the camp's fuel
 }
+MOLO_MAX, MOLO_FUEL, MOLO_KEEP, MOLO_DEFENSE = 15, 2, 20, 2      # the crate holds 15; 2 L each, never below 20 L; +2 defense each on horde night
 SMITH = "Hudson"
 def part_in(data, who, name, notes):
     p = who.setdefault("parts", {})
@@ -1267,11 +1273,20 @@ def crafts_settle(data, notes, day):
         log(f"!! crafts unavailable: {e}"); return
     if j.get("day") != day: return
     S = {x["name"]: x for x in data.get("survivors", [])}
-    built = []
+    built, filled = [], []
     for o in j.get("orders") or []:
         who, m = S.get(o.get("who")), MODS.get(o.get("mod"))
         if not who or not m: continue
         name, need, on = m
+        if on == "crate":                                   # a Molotov for the shared crate: their bottle, the camp's fuel
+            M, have, fuel = data.setdefault("molotovs", {}), who.get("parts") or {}, stock_row(data, "Fuel")
+            if have.get("Empty bottle", 0) < 1: notes.append(f"Molotovs: {who['name']} didn't have a bottle left by tonight."); continue
+            if M.get("n", 0) >= MOLO_MAX: notes.append(f"Molotovs: the crate is full, so {who['name']} kept the bottle."); continue
+            if not fuel or fuel[1] - MOLO_FUEL < MOLO_KEEP: notes.append(f"Molotovs: not enough fuel to spare tonight, so {who['name']} kept the bottle."); continue
+            have["Empty bottle"] -= 1
+            if not have["Empty bottle"]: have.pop("Empty bottle")
+            fuel[1] -= MOLO_FUEL; data.setdefault("stock_change", {})["Fuel"] = data.get("stock_change", {}).get("Fuel", 0) - MOLO_FUEL
+            M["n"] = M.get("n", 0) + 1; b = M.setdefault("by", {}); b[who["name"]] = b.get(who["name"], 0) + 1; filled.append(who["name"]); continue
         if on == "build":                                   # the bow: Hudson builds it from scratch
             have = who.get("parts") or {}
             if any(g.get("kind") == "bow" for g in who.get("gear", []) + who.get("locker", [])):
@@ -1298,6 +1313,9 @@ def crafts_settle(data, notes, day):
         w.setdefault("mods", []).append(o["mod"])
         built.append(f"{name.lower()} for {who['name']}'s {w['name'].lower()}")
         data["craft_log"] = (data.get("craft_log") or [])[-200:] + [{"day": day, "who": who["name"], "weapon": w["name"], "mod": o["mod"]}]
+    if filled:
+        M = data["molotovs"]
+        notes.append(f"Molotovs: {len(filled)} more in the crate ({', '.join(dict.fromkeys(filled))}), {MOLO_FUEL * len(filled)} L of fuel. {M['n']} of {MOLO_MAX} for the horde, +{MOLO_DEFENSE * M['n']} defense. Most filled: {max(M['by'], key=M['by'].get)}.")
     if built:
         notes.append(f"The workbench: {SMITH}, the camp's Weaponsmith, built " + "; ".join(built) + ". Shout him out in the Reel.")
 RARE_PARTS = ["Springs", "Oil filter", "Small fuel canister"]
@@ -2120,6 +2138,8 @@ def main():
                      + (f" (the floodlight drew more in, but it gave the shooters +{horde.get('flood', 0)} defense)" if horde["lit"] else "")
                      + (f" ({' and '.join(horde['intel_by'])}'s scouting: +{horde['intel']} defense, the camp knew which side to hold)" if horde.get("intel") else "")
                      + (f" ({horde['traps_note']}: +{horde['traps']} defense)" if horde.get("traps") else "") + f". Defenders: {', '.join(horde['defenders']) or 'nobody'}.")
+        if horde.get("fire"):
+            lines.append(f"- **{horde['fire']} Molotovs** went over the fence: +{MOLO_DEFENSE * horde['fire']} defense. Filled by " + ", ".join(f"{w} ({n})" for w, n in sorted(horde["fire_by"].items(), key=lambda q: -q[1])) + ".")
         if horde.get("cut"):
             lines.append(f"- Partway through the night, the **northeast floodlight went dark** (-{horde['cut']} defense, and the fence took more at that corner). "
                          "In the morning Frost found the power line cut clean on the outside of the fence. Not chewed. Cut. Nobody saw who did it. "
