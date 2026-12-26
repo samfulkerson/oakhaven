@@ -138,12 +138,29 @@ function fishWeight([, lo, hi]) {
 const GAME_SP = [['rabbit', 1, 2, 4.5, 30], ['squirrel', 1, .8, 1.6, 22], ['turkey', 2, 10, 24, 20], ['deer', 4, 90, 220, 15], ['boar', 3, 80, 260, 7]];
 const GAME_COLD = 12, HUNT_READS = 6, HUNT_BAG = 3;      // the trail goes cold about one time in nine; six reads and three animals a trip
 const STAG_P = 1 / 150, STAG_FOOD = 8;                   // one deer in 150 is the white stag
-const GEAR = [
-  [{ kind: 'weapon', name: 'Crowbar', icon: 'club' }, 30], [{ kind: 'weapon', name: 'Machete', icon: 'blade' }, 20],
-  [{ kind: 'weapon', name: 'Fire axe', icon: 'axe' }, 15], [{ kind: 'weapon', name: 'Boat hook', icon: 'hook' }, 10],
-  [{ kind: 'armor', name: 'Kevlar vest', icon: 'vest' }, 10], [{ kind: 'weapon', name: 'Revolver', icon: 'pistol' }, 10],
-  [{ kind: 'weapon', name: 'Hunting rifle', icon: 'rifle' }, 5],
+// Hand weapons: the harder one hits, the fewer places have it. dmg is the page's HANDW number, and a weapon is kept in 1000 / dmg squared places (at least one):
+// 10 damage, ten places. 20, three. 35, one. Wherever it is kept, every search has the same HAND_P chance of it.
+const HAND_P = 1 / 107, handPlaces = dmg => Math.max(1, Math.round(1000 / (dmg * dmg)));
+const HAND = [
+  { name: 'Crowbar', icon: 'club', dmg: 10, at: ['hardware', 'storage', 'freight', 'airfreight', 'harbor', 'port', 'hangar', 'maple', 'gas', 'mall'] },
+  { name: 'Boat hook', icon: 'hook', dmg: 10, at: ['harbor', 'port', 'cold', 'freight', 'ranger', 'market', 'diner', 'hangar', 'fair', 'terminal'] },
+  { name: 'Padlock chain', icon: 'chain', dmg: 10, at: ['storage', 'police', 'gunshop', 'checkpoint', 'arcade', 'funhouse', 'freight', 'airfreight', 'surplus', 'cold'] },
+  { name: 'Sickle', icon: 'sickle', dmg: 10, at: ['farm', 'greenhouse', 'showbarn', 'hunter', 'ranger', 'fair', 'maple', 'market', 'funhouse', 'diner'] },
+  { name: 'Machete', icon: 'blade', dmg: 12, at: ['hunter', 'surplus', 'gunshop', 'farm', 'checkpoint', 'port', 'police'] },
+  { name: 'Nail bat', icon: 'nailbat', dmg: 15, at: ['arcade', 'maple', 'mall', 'pharmacy'] },
+  { name: 'Fire axe', icon: 'axe', dmg: 20, at: ['firestation', 'hospital', 'terminal'] },
+  { name: 'Stop sign', icon: 'sign', dmg: 20, at: ['checkpoint', 'gas', 'pharmacy'] },
+  { name: 'Sledgehammer', icon: 'sledge', dmg: 35, at: ['hardware'] },
 ];
+const OTHER_GEAR = [[{ kind: 'armor', name: 'Kevlar vest', icon: 'vest' }, 10], [{ kind: 'weapon', name: 'Revolver', icon: 'pistol' }, 10], [{ kind: 'weapon', name: 'Hunting rifle', icon: 'rifle' }, 5]], OTHER_P = .00625;      // guns and vests: anywhere
+const handItem = w => ({ kind: 'weapon', name: w.name, icon: w.icon });
+const GEAR = [...HAND.map(w => [handItem(w), handPlaces(w.dmg) * 75 / HAND.reduce((a, q) => a + handPlaces(q.dmg), 0)]), ...OTHER_GEAR];      // no building to go by (a supply crate, across the bay): the same balance
+const gearPick = list => ({ ...roll(list.map(([g, w]) => [g, 0, 0, w]))[0] });
+function gearAt(place, r = Math.random()) {      // what this search turned up, or null
+  if (!HAND.some(w => w.at.includes(place))) return r < RARE_P ? gearPick(GEAR) : null;
+  for (const w of HAND) if (w.at.includes(place) && (r -= HAND_P) < 0) return handItem(w);
+  return r < OTHER_P ? gearPick(OTHER_GEAR) : null;
+}
 // ---- the Weaponsmith (Day 44, Hudson's idea): parts turn up in searches, go in a survivor's parts pouch, trade on the board,
 // and Hudson builds weapon upgrades from them at the yard workbench overnight (the nightly reads GET /crafts).
 const PART_P = 1 / 12, PARTS_PER_DAY = 16, PARTS_PER_RUN = 2;
@@ -200,7 +217,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 79;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 80;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -352,7 +369,8 @@ const worker = {
         } else if (amt) run.f.push([item, amt]);
         if (run.x) return json({ item: amt ? item : null, amt, gear: null, note: null, part: null, fish: catchOf, infest: null, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: SEARCHES_PER_RUN - run.s.length });
         let gear = null, note = null;
-        if (!run.g.length && (t.gear || 0) < RARE_PER_DAY && Math.random() < RARE_P) { gear = { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: placeOf(spot) }; run.g.push(gear); }
+        const got = !run.g.length && (t.gear || 0) < RARE_PER_DAY ? gearAt(fish ? '' : placeOf(spot)) : null;
+        if (got) { gear = { ...got, at: placeOf(spot) }; run.g.push(gear); }
         else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P * (PACK_AT[spot] || PACK_AT[spot.replace(/^(i:[a-z]+):.*/, '$1')] || 1)) {
           const have = geared(game, await usesToday(env, game)).packs[run.w] || 3, bigger = PACKS.filter(([g]) => g.carry > have);
           if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: placeOf(spot) }; run.g.push(gear); }
@@ -569,6 +587,7 @@ function armoryIds(list) { const n = {}; return list.map(x => { const k = [x.fro
 // ---- breaking gear down at Hudson's workbench: a little scrap for the camp, and sometimes a part for your pouch. [scrap, chance of a part, which parts]
 // Anything not on this list (somebody's own axe, the greataxe, a bow) can't be broken down. Kept low on purpose: runs are where parts come from.
 const BREAK = {
+  'Sledgehammer': [5, .25, ['Duct tape']], 'Nail bat': [2, .25, ['Duct tape']], 'Stop sign': [4, .2, ['Duct tape']], 'Padlock chain': [4, .2, ['Duct tape']], 'Sickle': [2, .2, ['Duct tape']],
   'Crowbar': [3, .2, ['Duct tape']], 'Boat hook': [3, .2, ['Duct tape']], 'Machete': [3, .25, ['Duct tape']], 'Fire axe': [3, .25, ['Duct tape']], 'Hatchet': [2, .2, ['Duct tape']], 'Pawn shop hatchet': [2, .2, ['Duct tape']], 'Pitchfork': [2, .2, ['Duct tape']],
   'Revolver': [4, .5, ['Springs']], 'Hunting rifle': [5, .7, ['Springs']], 'Pump shotgun': [5, .7, ['Springs']], 'Kevlar vest': [2, .35, ['Duct tape', 'Insulated wire']], 'Riot vest': [3, .35, ['Duct tape', 'Insulated wire']], 'Plate carrier': [4, .35, ['Duct tape', 'Insulated wire']], 'Hockey shin guards': [1, .2, ['Duct tape']],
   'Daypack': [1, .3, ['Duct tape']], 'Hiking pack': [1, .35, ['Duct tape']], 'Military rucksack': [2, .4, ['Duct tape', 'Insulated wire']] };
