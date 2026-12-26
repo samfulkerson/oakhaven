@@ -9270,5 +9270,11 @@
  },
  "armory": {
   "from_day": 50
+ },
+ "tower_defense": {
+  "from_day": 50,
+  "hour": 20,
+  "hours": 2,
+  "supply_from": 59
  }
 }

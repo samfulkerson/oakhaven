@@ -81,7 +81,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,.surv:focus-visible,.pl
 main{display:grid;gap:18px;padding-block:18px 40px}
 
 /* ---------- readouts ---------- */
-.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.tiles[hidden],.card-f[hidden]{display:none}
 @media (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{position:relative;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:11px 14px 12px;display:grid;gap:2px;min-width:0;overflow:hidden}
@@ -684,6 +684,9 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .down{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;color:#ddd;font-family:var(--f-head);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .screen.playing .ctrls{display:none}
 .playui .bpbtn{position:absolute;left:18px;bottom:152px;display:flex;align-items:center;gap:7px;height:46px;padding:0 12px 0 8px;background:rgba(10,13,15,.85);border:2px solid rgba(224,196,140,.55);border-radius:8px;color:#f6efe0;font-family:var(--f-head);font-weight:700;font-size:15px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.screen.playing .playui:has(.twrbox:not([hidden])) .ptoast{top:calc(258px + env(safe-area-inset-top,0px))}.screen.playing .playui:has(.twrbox:not([hidden])) .pstreak{top:calc(326px + env(safe-area-inset-top,0px))}.screen:has(.twrbox:not([hidden]):not(.end)) #nbTab{display:none}.screen.playing .playui:has(.twrbox:not([hidden])) .party{display:none}@media (min-width:601px){.screen.playing .playui:has(.twrbox:not([hidden])) .ptoast{top:178px}.screen.playing .playui:has(.twrbox:not([hidden])) .pstreak{top:178px}}@media (max-height:440px){.screen.playing .playui:has(.twrbox:not([hidden])) .ptoast,.screen.playing .playui:has(.twrbox:not([hidden])) .pstreak{top:92px}}
+.playui .twrbox{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(290px,72vw);padding:8px 12px 9px;background:rgba(10,13,15,.86);border:2px solid rgba(224,196,140,.55);border-radius:8px;color:#f3ead2;font:600 13px/1.3 var(--f-body,inherit);pointer-events:none}.playui .twrbox[hidden]{display:none}.playui .twrbox b{display:block;font:700 14px/1.25 var(--f-head);margin-bottom:5px}.playui .twrbox div{display:flex;align-items:center;gap:8px;margin-top:4px}.playui .twrbox em{flex:none;width:66px;font-style:normal;font-size:12px;color:#d8cba8}.playui .twrbox u{flex:1;height:8px;background:#2a1a16;border:1px solid #000;text-decoration:none}.playui .twrbox i{display:block;height:100%;background:#e8604a}.playui .twrbox .g i{background:#7ac05a}.playui .twrbox .f u{height:13px}.playui .twrbox .f i{background:#9fb4c4}.playui .twrbox .f em{font-weight:700;color:#fff}.playui .twrbox s{flex:none;width:42px;text-align:right;text-decoration:none;font-size:12px;font-variant-numeric:tabular-nums}.playui .twrbox .hit u{border-color:#fff}.playui .twrbox .low i{background:#e8503a}.playui .twrbox .low s{color:#ff8a70}.playui .twrbox.end b{font-size:18px}.playui .twrbox.end span{display:block}
+@media (max-width:600px){.screen.playing .playui .twrbox{top:calc(136px + env(safe-area-inset-top,0px));width:min(270px,68vw)}}@media (max-height:440px){.screen.playing .playui .twrbox{top:auto;bottom:10px;padding:5px 10px 6px}}
 .playui .embtn{position:absolute;left:18px;bottom:206px;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(10,13,15,.85);border:2px solid rgba(224,196,140,.55);border-radius:8px;pointer-events:auto;touch-action:manipulation;cursor:pointer}.playui .embtn canvas{width:33px;height:24px;image-rendering:pixelated}.playui .embtn[aria-expanded="true"]{background:#3a2c1c}
 .playui .emwheel{position:absolute;left:50%;top:50%;width:252px;height:252px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(10,13,15,.72);border:2px solid rgba(224,196,140,.45);pointer-events:auto;touch-action:none;z-index:7}.playui .emwheel[hidden]{display:none}
 .playui .emwheel button{position:absolute;transform:translate(-50%,-50%);width:66px;height:62px;padding:3px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;border:2px solid rgba(224,196,140,.5);background:#f3ead2;color:#2a2118;font:700 11px/1 var(--f-head);cursor:pointer;touch-action:none}.playui .emwheel button:hover,.playui .emwheel button:active{background:#ffe9a8;border-color:#e0b44a}
@@ -1030,7 +1033,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
 <main class="gut" id="top">
 <div class="inner" style="display:grid;gap:18px">
 
-  <section class="tiles" aria-label="Camp readouts">
+  <section class="tiles" aria-label="Camp readouts" hidden>
     <div class="tile amber"><span class="k">Day</span><span class="v" id="tDayN">1</span><span class="s" id="tDayS">The first day</span></div>
     <div class="tile"><span class="k">Survivors</span><span class="v" id="tPop">1</span><span class="s"><span id="hNamed">0</span> injured · <span id="tFallen">0</span> fallen</span></div>
     <div class="tile hot"><span class="k">Undead in city</span><span class="v" id="tHorde">0</span><span class="s" id="tHordeS">Roaming the streets</span></div>
@@ -1059,6 +1062,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
               <button type="button" class="bpbtn" id="bpBtn" aria-expanded="false" aria-controls="bpBox" aria-label="Backpack"><img id="bpImg" alt=""><b id="bpN"></b></button>
               <div class="bpbox" id="bpBox" role="dialog" aria-label="Backpack" hidden></div>
               <button type="button" class="embtn" id="emBtn" aria-expanded="false" aria-controls="emWheel" aria-label="Emotes"><canvas width="11" height="8" id="emIco"></canvas></button>
+              <div class="twrbox" id="twrBox" role="status" hidden></div>
               <div class="emwheel" id="emWheel" role="group" aria-label="Emotes" hidden></div>
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
               <div class="ptoast" id="pToast"></div>
@@ -1122,6 +1126,12 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="arm" hidden><h3>The armory <small id="cbArmNote"></small></h3><div id="armBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 50 · Hold the signal</h4>
+                    <ul><li>The <b>radio tower</b> on the east side can go on the air. Walk to the yellow generator by the KOAK building and press <b>GO ON AIR</b>. The noise brings five waves of the dead, from the west and the south.</li>
+                    <li>Stand still at the <b>fence</b> or the <b>generator</b> to mend it. If the fence comes down, they come in. If the generator dies, it's over.</li>
+                    <li><b>Anyone can join</b>: walk into the lot while it's running. Play it any time. Your first win of the day pays 10 laundry tokens.</li>
+                    <li><b>Signal Night</b>, the night before every horde, 8 to 10 PM Central: every wave held is +4 defense for the horde, +20 for all five, and holding all five earns the <b>KOAK jacket</b>. <b>Supply Call</b>, four nights before the horde, starts Day 59: every wave held brings 10 food and 10 water.</li>
+                    <li>You can see everybody else <b>swing and shoot</b> now.</li></ul>
                     <h4>Day 50 · The emote wheel</h4>
                     <ul><li>Wave, cheer, laugh, dance, sit down, shush somebody or call them over. Everyone playing sees it. On a phone it's the <b>smiley button</b> above your backpack; on a computer, <b>T</b>.</li>
                     <li><b>High five:</b> pick it next to somebody else who's picked it.</li>
@@ -1453,13 +1463,12 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
     </aside>
   </div>
 
-  <section class="card-f quiet" aria-label="Operations">
+  <section class="card-f quiet" aria-label="Operations" hidden>
     <div class="tabs" role="tablist" aria-label="Operations board">
       <span id="nRuns" hidden></span>
       <button class="tab" role="tab" id="tab-missions" aria-controls="p-missions" aria-selected="true" data-tab="missions">Missions <span class="n" id="nMissions"></span></button>
       <button class="tab" role="tab" id="tab-power" aria-controls="p-power" aria-selected="false" data-tab="power">Power grid <span class="n" id="nPower"></span></button>
       <button class="tab" role="tab" id="tab-people" aria-controls="p-people" aria-selected="false" data-tab="people">Survivors <span class="n" id="rosterCount"></span></button>
-      <button class="tab" role="tab" id="tab-miles" aria-controls="p-miles" aria-selected="false" data-tab="miles">Milestones</button>
     </div>
 
     <div class="tabpanel" role="tabpanel" id="p-runs">
@@ -1487,7 +1496,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
         <div class="roster" id="roster"></div>
       </div>
     </div>
-    <div class="tabpanel" role="tabpanel" id="p-miles" aria-labelledby="tab-miles" hidden>
+    <div class="tabpanel" role="tabpanel" id="p-miles" aria-label="Milestones" hidden>
       <ul class="miles" id="miles"></ul>
     </div>
   </section>
@@ -1625,7 +1634,7 @@ const DATA = {
 const LIVE = !!window.LIVE_DATA;
 if (LIVE) for (const k of ['trades', 'surplus', 'boat', 'millbrook', 'molotovs']) if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
 if (LIVE) document.querySelectorAll('.sample').forEach(e => e.remove());   // real numbers: drop the 'Sample data' badge
-if (LIVE) for (const k of ['handle', 'day', 'followers', 'timezone', 'stock', 'stock_change', 'cache', 'hungry_days', 'horde', 'broadcast', 'day_runs', 'features', 'highlights', 'zombie_types', 'milestones_hit', 'undead', 'survivors', 'runs', 'vote', 'power', 'missions', 'milestones', 'log', 'weather', 'twins', 'dog', 'npcs', 'lamps_out'])
+if (LIVE) for (const k of ['tower_defense', 'handle', 'day', 'followers', 'timezone', 'stock', 'stock_change', 'cache', 'hungry_days', 'horde', 'broadcast', 'day_runs', 'features', 'highlights', 'zombie_types', 'milestones_hit', 'undead', 'survivors', 'runs', 'vote', 'power', 'missions', 'milestones', 'log', 'weather', 'twins', 'dog', 'npcs', 'lamps_out'])
   if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
 function lampOut(i) { const d = DATA.day || 0; return (DATA.lamps_out || []).some(l => l.lamp === i && d > l.since && d < l.until); }   // a fence floodlight whose line was cut (data.json lamps_out)
 DATA.survivors = DATA.survivors.filter(d => d && d.name).map(d => ({ ig: '', role: 'Scavenger', bio: '', joined: 1, ...d }));
@@ -3617,9 +3626,7 @@ function buildBG() {
   const rdY = bldg(x, POIS.radio.box, { roof: '#7a7a74', roof2: '#6a6a64', wall: '#d8d6cc', wall2: '#c8c6bc', trim: '#b8302a', face: 14 });
   P(x, 1506, rdY + 1, '#b8302a', 38, 7); textC(x, 'KOAK 88.1', 1525, rdY + 2, '#ffffff'); win(x, 1494, rdY + 9, 8, 3, 'broken'); P(x, 1522, rdY + 8, '#100f0d', 6, 6);
   for (let a = 0; a < 20; a++) { const an = a / 20 * 3.14; P(x, 1504 + Math.round(Math.cos(an) * 6), 966 - Math.round(Math.sin(an) * 4), '#d8d6cc'); }
-  for (let i = 0; i < 96; i++) { const w = Math.round(9 * (1 - i / 110)); P(x, 1548 - w, 956 - i, '#8a8e90'); P(x, 1548 + w, 956 - i, '#8a8e90'); if (i % 8 === 0) P(x, 1548 - w, 956 - i, '#b8302a', w * 2 + 1, 1); if (i % 8 === 4) { for (let k2 = -w; k2 <= w; k2++) P(x, 1548 + k2, 956 - i + Math.round(k2 / Math.max(1, w) * 3), '#6e7276'); } }
-  P(x, 1547, 856, '#5a1a16', 3, 3);
-  for (let i = 0; i < 60; i++) { P(x, 1548 - 6 - i, 900 + i * .9 | 0, '#4a4e52'); P(x, 1548 + 6 + i * .7 | 0, 900 + i * .9 | 0, '#4a4e52'); }
+  // (the mast itself goes up last of all, at the end of this: it stands in front of the road and the fairground)
   P(x, 1440, 980, '#d8d6cc', 18, 8); P(x, 1440, 980, '#b8302a', 18, 2); P(x, 1452, 976, '#8a8e90', 4, 4); P(x, 1442, 988, '#0b0b0b', 3, 1); P(x, 1454, 988, '#0b0b0b', 3, 1);
   LIGHTS.push([1548, 858, 14, .8, '255,50,40', 'blink', 'radio'], [624, 1124, 30, .6, '255,240,210', 'steady', 'mall'], [560, 1150, 24, .55, '230,235,255', 'steady', 'mall'], [690, 1150, 24, .55, '230,235,255', 'steady', 'mall'], [1525, 986, 18, .6, '255,235,190', 'steady', 'radio']);
   // ---- around the tower: a gravel drive and lot, a fenced tower base, guy-wire anchors, a transmitter hut, dishes, solar panels,
@@ -3628,10 +3635,9 @@ function buildBG() {
   for (let y = 972; y < 1002; y++) for (let X = 1430; X < 1474; X++) if (hash2(X, y, 196) > .2) P(x, X, y, hash2(X, y, 197) > .5 ? '#6a6252' : '#5e574a');
   car(x, 1440, 980, '#d8d6cc'); P(x, 1442, 981, '#b8302a', 12, 1); text(x, 'TV', 1446, 983, '#2a52c8'); P(x, 1452, 976, '#8a8e90', 4, 4); P(x, 1450, 974, '#d8d6cc', 8, 2);
   car(x, 1456, 990, '#4a4f3a');
-  for (let X = 1528; X <= 1570; X++) { P(x, X, 930, (X % 2) ? '#7a7e80' : '#55585a'); P(x, X, 964, (X % 2) ? '#7a7e80' : '#55585a'); if (X % 2) { P(x, X, 929, '#a6aaac'); P(x, X, 963, '#a6aaac'); } }
+  for (let X = 1528; X <= 1570; X++) { P(x, X, 930, (X % 2) ? '#7a7e80' : '#55585a'); if (X > 1561) P(x, X, 964, (X % 2) ? '#7a7e80' : '#55585a'); if (X % 2) { P(x, X, 929, '#a6aaac'); if (X > 1561) P(x, X, 963, '#a6aaac'); } }      // the building covers the rest
   for (let y = 930; y <= 964; y++) { P(x, 1528, y, (y % 2) ? '#7a7e80' : '#55585a'); if (y < 944 || y > 952) P(x, 1570, y, (y % 2) ? '#7a7e80' : '#55585a'); }
-  P(x, 1532, 932, '#e2c25a', 25, 7); text(x, 'DANGER', 1533, 933, '#1a1a1a');
-  for (const [ax, ay] of [[1480, 952], [1592, 952]]) { P(x, ax - 3, ay - 2, '#8a8a84', 7, 5); P(x, ax - 3, ay - 2, '#a8a8a0', 7, 1); }
+    for (const [ax, ay] of [[1480, 952], [1592, 952]]) { P(x, ax - 3, ay - 2, '#8a8a84', 7, 5); P(x, ax - 3, ay - 2, '#a8a8a0', 7, 1); }
   P(x, 1572, 938, 'rgba(0,0,0,.4)', 26, 14); const thY = bldg(x, [1572, 936, 24, 18], { roof: '#6a6e72', roof2: '#5a5e62', wall: '#a8aaa6', wall2: '#989a96', trim: '#2a2a2a', face: 8 });
   P(x, 1576, 938, '#7a7e80', 6, 4); P(x, 1584, thY + 2, '#100f0d', 5, 6); solid([1572, 936, 24, 18]);
   for (let X = 1552; X < 1572; X += 2) P(x, X, 944, '#4a4e52');
@@ -4310,6 +4316,20 @@ function buildBG() {
     x.putImageData(id, 0, 0);
   }
   if (LOOK) overgrow(x);
+  // the mast: red and white the way every broadcast tower is painted, four legs you can see through, dishes, a call sign, a beacon on a spike
+  { const B = 957, T = 868, n = B - T, half = i => 2.5 + 14.5 * Math.pow(1 - i / n, 1.55), O = '#141014', RED = '#d23a2c', RD = '#8e2018', WH = '#f0ece0', WD = '#a8a498', band = i => (i / 11 | 0) % 2 === 0;
+    for (const s of [-1, 1]) for (let i = 0; i < 62; i++) { P(x, 1548 + s * (10 + Math.round(i * .72)), 892 + i, i % 2 ? '#8a9096' : '#4a4e52'); }                                   // the stays
+    for (let i = 0; i < 22; i++) for (let k = -18; k <= 18; k++) if (k * k / 324 + (i - 11) * (i - 11) / 60 < 1 && hash2(k, i, 412) > .25) P(x, 1552 + k, B - 7 + i * .6 | 0, 'rgba(0,0,0,.28)');
+    for (const s of [-1, 1]) { const X = 1548 + s * 16; P(x, X - 4, B - 2, O, 9, 6); P(x, X - 3, B - 1, '#a8a8a0', 7, 4); P(x, X - 3, B - 1, '#c8c8c0', 7, 1); }                      // concrete feet
+    for (let i = 0; i < n; i++) { const w = half(i), y = B - i, a = Math.round(1548 - w), b = Math.round(1548 + w), r = band(i), t = w > 6 ? 3 : 2; P(x, a - 1, y, O); P(x, b + 1, y, O); P(x, a, y, r ? RED : WH, t); P(x, b - t + 1, y, r ? RD : WD, t); if (w > 5) { P(x, a + t, y, O); P(x, b - t, y, O); } }
+    for (let lo = 4; lo < n - 8;) { const h = Math.max(7, Math.round(half(lo) * 1.05)), hi = Math.min(n - 3, lo + h), w0 = half(lo) - 3, w1 = half(hi) - 3; for (let i = lo; i <= hi; i++) { const u = (i - lo) / (hi - lo), w = w0 + (w1 - w0) * u, X = Math.round(w * (1 - 2 * u)), c = band(i) ? RED : WH, d = band(i) ? RD : WD; if (w > 1) { P(x, 1548 + X, B - i, c, 2); P(x, 1548 - X, B - i, d, 2); } } const w = Math.round(half(hi)); P(x, 1548 - w, B - hi, O, w * 2 + 1, 3); P(x, 1548 - w, B - hi, band(hi) ? RED : WH, w * 2 + 1, 2); lo = hi; }
+    for (const [i, e] of [[44, 4], [70, 3]]) { const w = Math.round(half(i)) + e, y = B - i; P(x, 1548 - w - 1, y - 1, O, w * 2 + 3, 4); P(x, 1548 - w, y, '#8a9096', w * 2 + 1, 2); for (let k = -w; k <= w; k += 3) P(x, 1548 + k, y - 4, '#b4b8ba', 1, 4); P(x, 1548 - w, y - 4, '#d0d4d6', w * 2 + 1); }      // two catwalks
+    const drum = (X, Y, R) => { for (let a = -R - 1; a <= R + 1; a++) for (let b = -R - 1; b <= R + 1; b++) { const d = Math.hypot(a, b); if (d < R + 1.2) P(x, X + a, Y + b, d > R + .1 ? O : d > R - 1 ? '#b4b8b8' : a + b < -1 ? '#ffffff' : '#dde0e0'); } P(x, X, Y, '#5a5e62'); };
+    drum(1536, B - 53, 5); drum(1560, B - 50, 4); drum(1540, B - 77, 3); drum(1556, B - 75, 3);
+    P(x, 1547, 857, O, 4, 12); P(x, 1548, 858, '#e8e4d8', 2, 11); for (const y of [861, 864, 867]) { P(x, 1543, y, O, 12, 2); P(x, 1544, y, '#c8ccd0', 10); }                              // the aerial on top
+    P(x, 1545, 853, O, 7, 6); P(x, 1546, 854, '#8a2018', 5, 4); P(x, 1547, 854, '#d23a2c', 3, 2);
+    P(x, 1536, B - 33, O, 25, 11); P(x, 1537, B - 32, '#b8302a', 23, 9); P(x, 1537, B - 32, '#e05a48', 23, 1); text(x, 'KOAK', 1541, B - 30, '#ffffff'); }
+  P(x, 1535, 949, '#0e0c10', 27, 9); P(x, 1536, 950, '#e2c25a', 25, 7); text(x, 'DANGER', 1537, 951, '#1a1a1a');
   TOWN.bg = null; if (LOOK) townStand(x);
   return c;
 }
@@ -4422,6 +4442,7 @@ const FITS = {
   suit: { n: 'Black suit', j: '#1e1e24', p: '#1e1e24', px: q => { q.chest(3, 5, '#f2eee4'); q.chest(3, 6, '#a02430'); q.chest(3, 7, '#a02430'); } },
   fatigues: { n: 'Military fatigues', j: '#66704a', p: '#5e6843', px: q => { q.sleeves('#66704a'); q.camo(['#66704a', '#5e6843'], ['#3a4529', '#3a4529', '#5c4830', '#8c875e']); q.chest(4, 5, '#b9b184'); } },
   hazmat: { n: 'Hazmat suit', j: '#d8d032', p: '#d8d032', px: q => { q.hood('#d8d032', '#b8b020'); q.visor('#7ab8c0', '#b8e4e8'); q.row(7, '#2a2a28'); } },
+  koak: { n: 'KOAK jacket', j: '#b8302a', p: '#22242c', px: q => { q.arms('#f0ece0'); q.collar('#f0ece0'); q.col('#8e2018'); q.chest(4, 5, '#ffe07a'); } },      // earned at the radio tower, never sold
   goldsuit: { n: 'Gold tracksuit', j: '#d8a21e', p: '#d8a21e', px: q => { q.col('#fff0b0'); q.collar('#fff0b0'); q.arms('#fff0b0'); q.pants('#fff0b0', 8); } },
   gloves: { n: 'Military gloves', px: q => { q.gloves('#26282b', '#4c5257'); } }
 };
@@ -5104,6 +5125,7 @@ function sfx(name, x, y, opt = {}) {
     case 'drop': sTone(b, 'sine', 165 * v, 60, .12, .7); sNoise(b, .08, .35, 'lowpass', 1300 * v, 350); sTone(b, 'triangle', 420 * v, 260, .05, .16, .03); break;                       // set down on the ground
     case 'boat': for (let i = 0; i < 9; i++) { const d = .15 + i * (.17 - i * .006); sTone(b, 'sine', 74 + i * 2, 44, .11, .55 + i * .03, d); sNoise(b, .08, .2, 'lowpass', 420, 160, 1, d); } sTone(b, 'square', 620 * v, 380, .04, .1); sNoise(b, 1.4, .16, 'bandpass', 700, 1100, .8, .3, .5); break;      // the engine catches, and water behind it
     case 'motor': sTone(b, 'square', 760 * v, 520, .04, .1); sTone(b, 'sawtooth', 48, 92, 1.1, .16, .06, .3); sTone(b, 'triangle', 96, 184, 1.1, .2, .06, .3); for (let i = 0; i < 5; i++) sNoise(b, .04, .2, 'bandpass', 1500, 1100, 3, .2 + i * .19); break;                                      // the lift takes the strain and ticks upward
+    case 'horn': for (const [q, d] of [[0, .5], [.62, .8]]) { sTone(b, 'sawtooth', 233, 226, d, .16, q); sTone(b, 'sawtooth', 294, 286, d, .13, q); sTone(b, 'triangle', 116, 113, d, .2, q); } break;      // the tower's siren: they're coming
     case 'clap': sNoise(b, .05, 1, 'bandpass', 1700 * v, 1200, 1.1); sNoise(b, .12, .35, 'highpass', 2600, 1800, .8, .012); sTone(b, 'triangle', 420 * v, 240, .05, .25); break;      // a high five
     case 'nothing': sTone(b, 'triangle', 190, 120, .13, .4); break;
     case 'bell': [[.5, .5, 3.6], [1, .6, 3], [1.19, .32, 2.4], [1.5, .2, 2], [2, .28, 1.7], [2.74, .12, 1.1], [4.1, .06, .6]].forEach(([q, g0, d]) => sTone(b, 'sine', 262 * q, 261 * q, d, g0, 0, .006)); sNoise(b, .05, .3, 'bandpass', 2400, 1500, 2); break;      // the church bell, struck
@@ -5799,9 +5821,10 @@ function update() {
     if (z.kbT > 0) { z.kbT--; const nx = z.x + z.kb[0] / 4, ny = z.y + z.kb[1] / 4; if (!inWall(nx, ny)) { z.x = nx; z.y = ny; } }
     if (z.dying === 9 && parts.length < 420 && !z.vanish) for (let i = 0; i < 3; i++) parts.push({ x: z.x + (z.fallDir || 1) * (4 + rand() * 6), y: z.y + (rand() - .5) * 2, vx: (rand() - .5) * .5, vy: -rand() * .2, life: 16, col: '#6a6458' });   // the thud
     if (z.twin != null) { twinStep(z, dark); twinKeepOut(z); continue; }
-    if (z.dying) { if (z.ghost) ghostHit(z); z.dying++; continue; }   // a ghost we just dropped: tell whoever runs it
+    if (z.dying) { if (z.tg) twrHit(z); if (z.ghost) ghostHit(z); z.dying++; continue; }   // a ghost we just dropped: tell whoever runs it
     if (z.vanish) { z.fade = Math.max(0, (z.fade == null ? 1 : z.fade) - .06); if (z.fade <= 0) z.dying = CORPSE + 1; continue; }   // giving way to a shared one
     if (z.ghost) { ghostStep(z); continue; }         // someone else's game is running this one (shared zombies, below)
+    if (z.tw) { twrZ(z); continue; }
     if (z.horde) {
       if (z.intoDoor != null) {                        // a mob point [x, y, 0, 0, 'poiKey'] at a door: they file inside and fade into the dark doorway
         const d = POIS[z.intoDoor]; if (d) { moveToward(z, d.door[0], d.door[1] - 3, z.spd); openDoor(d, 20); }
@@ -5846,6 +5869,7 @@ function update() {
         }
       } else { if (z.state === 'chase' || z.state === 'roam') { if (!z.street) nearestStreet(z); } z.state = 'toHome'; stepTowardHome(z); }
     } else {
+      if (!z.free && !z.street) nearestStreet(z);      // called out of nowhere by a noise: give it somewhere to wander, or the next line trips over it
       if (z.state !== 'roam') { z.state = 'roam'; z.sx = undefined; if (!z.free) nearestStreet(z); else retarget(z); }
       if (z.wait > 0) z.wait--;
       else if (moveToward(z, z.tx, z.ty, z.spd)) {
@@ -6150,7 +6174,7 @@ function collectLights(inView) {
   for (const [x, y, col] of xmasBulbs()) { const n = parseInt(col.slice(1), 16); out.push([x + .5, y + .5, 3.5, .5, `${n >> 16},${(n >> 8) & 255},${n & 255}`, false]); }
   candleLights(out, inView); if (EPI.on && MOLO.length) moloLights(out);
   if (people.some(e => e.inside)) out.push([440, 488, 10, .9, '255,190,90', true]);   // somebody's home
-  for (const [x, y, r, a, col, kind, grid] of LIGHTS) {
+  for (const [x, y, r, a, col, kind, grid] of TWR.on ? [...LIGHTS, ...TWR_LIGHTS] : LIGHTS) {
     if (grid && !powered(grid)) continue;
     if (kind === 'beam') { const an = frame * .02; for (let i = 1; i <= 3; i++) out.push([x + Math.cos(an) * i * 22, y + Math.sin(an) * i * 16, 14 + i * 4, .7 - i * .12, col, false]); continue; }
     if (kind === 'blink' && !((frame >> 5) % 2)) continue;
@@ -6254,6 +6278,7 @@ function draw() {
   if (STILL_ON && inView(HOME.box[0] + 24, HOME.box[1] + 8, 40)) actors.push({ kind: 'still', y: HOME.box[1] + 1 });
   if (inView(BOARD.x, BOARD.y - 8, 20)) actors.push({ kind: 'board', y: BOARD.y });
   if (inView(424, FENCE.y1 - 6, 20)) actors.push({ kind: 'gate', y: FENCE.y1 + .2 });
+  if (twrOk() && inView(1536, 973, 110)) for (const b of TWR_BITS) actors.push(b);
   actors.sort((a, b) => a.y - b.y);
   FRONT = actors;
   if (xmasOn()) drawXmas(inView);       // part of the building: anyone standing in front of it covers it
@@ -6269,6 +6294,7 @@ function draw() {
     if (a.kind === 'cards') { drawCards(); continue; }
     if (a.kind === 'still') { drawStill(); continue; }
     if (a.kind === 'board') { drawBoard(); continue; }
+    if (a.kind === 'twr') { twrDraw(a); continue; }
     if (a.kind === 'z' && a.ztype === 'crawler') { drawCrawler(a); continue; }
     if (a.kind === 'z') {
       let img = sprite(a.look, a.dying ? 'stand' : poseOf(a)); if (a.flash > 2) img = whiteOf(img);
@@ -6287,7 +6313,7 @@ function draw() {
   if (fSeen) fNext(1e9);
   for (const a of swingers) drawSwing(a, weaponPix(a.look));
   candleTag(inView);
-  emStep(); liveTags(performance.now() / 1000, inView); emBubbles(inView);   // other players, live: names over their heads
+  emStep(); liveTags(performance.now() / 1000, inView); emBubbles(inView); if (twrOk()) twrTop();   // other players, live: names over their heads
   grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
   if (PLAY.on) { drawScav(inView); drawFish(inView); }
   dropSmoke(inView);
@@ -7588,7 +7614,7 @@ function playBlocked(x, y, px, py) {
   const F = FENCE, band = x > F.x0 - 3 && x < F.x1 + 3 && y > F.y0 - 2 && y < F.y1 + 3 && !(x > F.x0 + 3 && x < F.x1 - 3 && y > F.y0 + 6 && y < F.y1 - 2);
   if (band && !(x >= GATE.x0 + 1 && x <= GATE.x1 - 1 && y > F.y1 - 8)) return true;   // keep off the wire itself
   for (const r of SOLIDS) if (!(r[0] === FENCE.x0 && r[1] === FENCE.y0) && inRect(x, y, r, 1)) return true;
-  if (inWire(x, y)) return true;
+  if (inWire(x, y)) return true; if (twrOk() && twrWall(x, y)) return true;
   if (now) for (const [x0, y0, x1, y1] of YARD_BLOCKS) if (x > x0 && x < x1 && y > y0 && y < y1) return true;
   return false;
 }
@@ -7718,7 +7744,7 @@ function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot();
   const close = td < g.range * .5, hit = rand() < (close ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
   const ty = t.y - (t.brute ? Math.round(6 * BRUTE_SC) : 6);
   const [mx, my] = muzzle(e);
-  shots.push({ x1: mx, y1: my, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!g.bow });
+  shots.push({ x1: mx, y1: my, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!g.bow }); { const S = shots[shots.length - 1]; actSay(g.bow ? 2 : 1, S.x2, S.y2, g.name, !g.bow && modsOn(d, 'gun').has('suppressor')); }
   if (!g.bow) SHAKE = Math.max(SHAKE, g === GUNS.shotgun ? 8 : g === GUNS.rifle ? 6 : 4);
   if (hit) { zHit(t, e, g === GUNS.shotgun ? 2.6 : 1.4); t.hp -= g === GUNS.pistol || g.bow ? 2 : 3; if (t.hp <= 0) { t.dying = 1; killAdd(t); } }
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
@@ -7741,16 +7767,34 @@ function protectTwin(tw) {
   for (let i = 0; i < 6; i++) parts.push({ x: tw.x + (rand() - .5) * 4, y: tw.y - 6 + (rand() - .5) * 4, vx: (rand() - .5) * .4, vy: -.2 - rand() * .2, life: 18, col: '#5a2a2a' });
   scavToast(n ? `The cut closes before you can pull back. And every one of them on the street is coming for you. Run.` : 'The cut closes before you can pull back. He doesn\'t even turn around.', 3600);
 }
+// ---- everyone sees what everyone's doing: a swing or a shot goes out to whoever's near enough to watch, on the street, indoors and in Millbrook.
+// It's only the picture and the sound. What gets hit is sorted out separately, by whoever's running that one.
+function actSay(k, tx, ty, s, q) {
+  const e = PLAY.e; if (!e || !NET.ws || NET.ws.readyState !== 1 || NET.as !== e.d.name || !NET.others.size) return; const me = NET.sent || {}, mill = MB.on; let near = false;
+  for (const o of NET.others.values()) if (o.st !== 'look' && (o.st === 'mill') === mill && Math.abs(o.x - me.x) < 320 && Math.abs(o.y - me.y) < 320) { near = true; break; } if (!near) return;
+  try { NET.ws.send(JSON.stringify({ t: 'a', k, f: e.flip ? 1 : 0, v: mill ? MB.me.v : e.view || '', ...(k ? { x: Math.round(tx), y: Math.round(ty), s, q: q ? 1 : 0 } : {}) })); } catch (err) {}
+}
+function actGot(m) {
+  const n = String(m.n || ''); if (!n || n === NET.as || EPI.on || ROOM.on) return; const snd = (x, y) => m.k ? sfx(m.k === 2 ? 'bow' : GUNS[m.s] ? m.s : 'pistol', x, y, { vol: m.q ? .25 : .7 }) : sfx('swing', x, y, { vol: .5 });
+  if (MB.on) {
+    const q = mbOthers().find(q => q.o.n === n); if (!q) return; const o = q.o; if (m.v) o.mv2 = m.v; const far = Math.hypot(o.mx - MB.me.x, o.my - MB.me.y); if (far < 260) snd(null, null);
+    if (!m.k) { o.asw = 12; return; } if (m.k === 1) o.agun = frame + 55; o.mv2 = mbFace(m.x - o.mx, m.y - o.my); MB.shots.push([o.mx, o.my - 6, m.x, m.y - 6, 5, m.k === 2 ? 1 : 0]); return;
+  }
+  const e = byName[n] || people.find(p => p.d && p.d.name === n); if (!e || e.mode !== 'remote' || e.hidden || e.lying) return; snd(e.x, e.y);
+  if (!m.k) { e.flip = !!m.f; if (m.v) e.view = m.v; const w = weaponPix(e.look); if (w && w.px.length) e.swingT = SWING; else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); return; }
+  if (Math.abs(m.x - e.x) > 320 || Math.abs(m.y - e.y) > 320) return; if (m.k === 2) e.bowT = frame + 55; else e.gunT = frame + 55; faceToward(e, m.x, m.y); const [mx, my] = muzzle(e); shots.push({ x1: mx, y1: my, x2: m.x, y2: m.y, life: 5, arrow: m.k === 2 });
+}
 function playSwing() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbSwing(); return; }
   if (!PLAY.on || PLAY.down || PLAY.bleed || PLAY.atkCool > 0) return;
   const e = PLAY.e; PLAY.atkCool = PLAY.T.cd; sfx('swing', e.x, e.y, { vol: .8 });
-  let t = null, td = PLAY.T.atkReach;
-  for (const z of zombies) if (!z.dying && !z.vanish && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (d < 6 || (z.x < e.x) === !!e.flip)) { td = d; t = z; } }
+  const wire = TWR.on && Math.hypot(e.x - 1536, e.y - 973) < 90; let t = null, td = PLAY.T.atkReach + (wire ? 4 : 0);      // through the chain-link
+  for (const z of zombies) if (!z.dying && !z.vanish && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (wire || d < 6 || (z.x < e.x) === !!e.flip || Math.abs(z.y - e.y) >= Math.abs(z.x - e.x))) { td = d; t = z; } }      // the side you're facing, or straight above or below you; at the station, whichever is nearest: you turn to it
   let tw = null;
   if (!t) for (const z of zombies) if (z.twin != null && !z.dying) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < PLAY.T.atkReach && (d < 6 || (z.x < e.x) === !!e.flip)) tw = z; }
   if (t) melee(e, t, PLAY.T.hit);
   else if (tw) { const w = weaponPix(e.look); if (w && w.px.length) e.swingT = SWING; else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); protectTwin(tw); }
   else { const w = weaponPix(e.look); if (w && w.px.length) e.swingT = SWING; else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); }
+  actSay(0);
 }
 function playStep() {
   if (!PLAY.on) return;
@@ -7764,6 +7808,7 @@ function playStep() {
   if (PLAY.atkCool > 0) PLAY.atkCool--;
   if (PLAY.shotCool > 0) PLAY.shotCool--;
   infestStep();
+  if (TWR.on && twrStep(e, Math.hypot(PLAY.ax, PLAY.ay) > .15 || ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].some(k => PLAY.keys.has(k)))) return;
   if (PLAY.loud && performance.now() > PLAY.loud.until) { PLAY.loud = null; if (!SCAV.srch && !FISH.on && !FISH.idle) { PLAY.reach = PLAY.T.reach; PLAY.noise = null; } }
   if (PLAY.bleed) {                                 // down in a group: ten seconds for a teammate to get you up
     const left = GRP_BLEED - (performance.now() - PLAY.bleed);
@@ -7808,6 +7853,7 @@ function playStep() {
     if ((z.bite = (z.bite || 0) - 1) <= 0) { z.bite = 50; if (rand() < PLAY.T.biteP) { PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } }
   }
   if (hit) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
+  if (PLAY.hp <= 0 && TWR.on) { twrDown(e); return; }
   if (PLAY.hp <= 0 && grpHelp() && !inFence(e.x, e.y)) { PLAY.bleed = performance.now(); e.lying = true; PLAY.keys.clear(); $('pDown').style.opacity = .6; scavToast('You\u2019re down. Hang on: a teammate has 10 seconds to get you up.', 4000); return; }   // a teammate is out here: wait for them
   if (PLAY.hp <= 0) { PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; }
   grpReviveStep(e);
@@ -7895,7 +7941,7 @@ function playTune() {                               // the role's perk, then the
   }
   PACK.perk = role ? `${role}: ${k.label || 'no special edge'}` : '';
 }
-function playDanger(e) {                            // after dark the dead keep coming; on horde night, a lot of them, and now and then a big one
+function playDanger(e) { if (TWR.on) return;                            // after dark the dead keep coming; on horde night, a lot of them, and now and then a big one
   if (!isNight() || inFence(e.x, e.y) || e.hidden) return;
   const horde = PLAY.T.horde, every = horde ? 240 : 720;
   if (++PLAY.dz % every) return;
@@ -8015,6 +8061,9 @@ function liveGot(m) {
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
   else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
   else if (m.t === 'e') { if (m.n !== NET.as) emGot(m.n, m.k); return; }
+  else if (m.t === 'a') { actGot(m); return; }
+  else if (m.t === 'tw') { twrGot(m); return; }
+  else if (m.t === 'twn') { twrNews(m); return; }
   else if (m.t === 'candle') { candleGot(m); return; }
   else if (m.t === 'cards') { if (m.b) bjGot(m.b); return; }
   else if (m.t === 'feed') { if (Array.isArray(m.l)) feedGot(m.l, false); return; }
@@ -8039,7 +8088,7 @@ function livePut(a) {
     if (buf.length > 40) buf.splice(0, buf.length - 40);
   }
 }
-function liveLeave(n) { NET.others.delete(n); EM.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
+function liveLeave(n) { NET.others.delete(n); if (TWR.on && TWR.role === 'guest' && TWR.host === n) TWR.seen = Math.min(TWR.seen, performance.now() - TWR_GONE); EM.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
 function liveRelease(e) {          // they stopped playing: back to their own life (in the yard they carry on; out in town they head home, off screen)
   const sv = e.liveSaved || {}; e.liveSaved = null; e.lying = false;
   e.mode = sv.mode && sv.mode !== 'remote' && sv.mode !== 'player' ? sv.mode : 'wander'; e.wait = 60; e.hidden = false;
@@ -8176,7 +8225,7 @@ setInterval(() => {
   if (NET.ws && NET.as !== liveWant()) { liveDrop(); liveConnect(); return; }    // just signed in (or out): rejoin as the right person
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
   const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
-  const m = mine && MB.on ? mbLive() : mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
+  const m = mine && MB.on ? mbLive() : mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed || TWR.out ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
   m.ts = Math.round(performance.now());
   const was = NET.sent, now = Date.now();
   const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || was.pc !== m.pc || was.q !== m.q || was.ho !== m.ho || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
@@ -8355,7 +8404,7 @@ function shareGot(m) {
     z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl;
     (z.rb || (z.rb = [])).push({ t: ts, x: z.rx, y: z.ry }); if (z.rb.length > 16) z.rb.shift();   // replayed a moment behind, like the players
     const p = SHARE.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0;
-    z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;
+    if (hp < z.lastHp) z.flash = 6; z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;      // somebody else landed one on it
     if (dy) z.dying = 1;
   }
   for (const [id, z] of SHARE.ghosts) if (!seen.has(id)) { if (z.mb) { if (!z.dying) z.gone = 1; } else if (!z.dying) z.dying = CORPSE + 1; SHARE.ghosts.delete(id); }   // walked off out of everyone's sight
@@ -9022,7 +9071,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 103, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 104, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9086,6 +9135,199 @@ function scavStep(e, moving) {
   const near = scavNear(e), fn = !near && !FISH.on && fishNear(e), bn = !near && !fn && propNear(e), show = (!!near || !!fn || !!bn) && !SCAV.srch && !FISH.on, lbl = bn ? bn.lbl : fn ? (FISH.idle ? 'CAST' : 'FISH') : 'SEARCH';
   if (show !== SCAV.btn || lbl !== SCAV.lbl) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', !!bn); }
 }
+// ---- hold the signal: KOAK 88.1. Start the generator, and everything on the east side hears it. One fence with two gates, five waves, one generator
+// to keep running until the message is out. The wire and the engine mend while somebody stands at them. Going down costs you time, not the night.
+const TWR_CFG = DATA.tower_defense || null, twrOk = () => !!TWR_CFG && ((DATA.day || 0) >= (TWR_CFG.from_day || 0) || !!ACCT.me && (TWR_CFG.testers || []).includes(ACCT.me));      // testers: named in data.json, they can play it before it opens
+const TWR_GEN = [1569, 1001], TWR_F = { x0: 1474, y0: 925, x1: 1597, y1: 1021 };      // one chain-link fence round the lot: the building, the mast, the hut
+const TWR_G = [{ v: 1, x: 1474, y: 1003, n: 10 }, { v: 0, x: 1532, y: 1021, n: 7 }];       // the gates, west and south: [which way the fence runs there, the middle, half of how wide]
+const TWR_SIDE = ['WEST', 'SOUTH'], TWR_LIGHTS = [[1500, 1003, 46, .5, '255,244,214', 'steady'], [1537, 1003, 50, .45, '255,244,214', 'steady'], [1574, 1003, 46, .5, '255,244,214', 'steady'], [1462, 1000, 38, .5, '255,244,214', 'steady'], [1533, 1044, 40, .5, '255,244,214', 'steady'], [1474, 950, 36, .45, '255,244,214', 'steady'], [1510, 926, 44, .5, '255,244,214', 'steady'], [1566, 926, 44, .5, '255,244,214', 'steady'], [1548, 858, 40, .8, '255,70,50', 'blink']];      // the floodlights come on with the engine
+const TWR_WAVES = [[[0, 5]], [[1, 7]], [[0, 5], [1, 5]], [[1, 8], [0, 7]], [[0, 10], [1, 11]]], TWR_HP = 100, TWR_UP = 35;      // [side, how many]. A flattened fence stands up again once it's mended to TWR_UP
+const TWR = { on: false, wave: 0, st: '', t: 0, gen: TWR_HP, fence: TWR_HP, flat: false, dent: new Map(), q: [], left: 0, all: 0, kills: 0, sig: 0, out: 0, res: null, hurt: 0, hit: 0, mend: 0, warn: [0, 0], gate: [0, 0], hold: [0, 0], role: '', host: '', ep: 0, seen: 0, sent: 0, help: new Map(), gh: new Map(), pend: new Map(), told: 0, air: null };
+const twrIn = (x, y) => x > TWR_F.x0 && x < TWR_F.x1 && y > TWR_F.y0 && y < TWR_F.y1, twrLive = () => zombies.filter(z => z.tw && !z.dying);
+// can't step here: the wire, unless it's down or this is a gateway
+function twrWall(x, y) {
+  const F = TWR_F; if (TWR.flat && TWR.on || x < F.x0 - 2 || y < F.y0 - 2 || y > F.y1 + 2) return false;
+  if (Math.abs(x - F.x0) < 2) return Math.abs(y - TWR_G[0].y) > TWR_G[0].n - 1; if (Math.abs(y - F.y1) < 2) return Math.abs(x - TWR_G[1].x) > TWR_G[1].n - 1;
+  return Math.abs(y - F.y0) < 2 || x > F.x1 - 2;
+}
+function twrGates() {                                 // the gates only swing for somebody walking at them, and never shut on anybody
+  const e = PLAY.e, who = PLAY.on && e && !e.hidden && !TWR.out ? [e] : []; for (const p of people) if (p.mode === 'remote' && !p.hidden && Math.hypot(p.x - 1530, p.y - 980) < 110) who.push(p);
+  TWR_G.forEach((G, i) => { for (const p of who) { const off = G.v ? p.x - G.x : p.y - G.y, al = G.v ? p.y - G.y : p.x - G.x, d = (G.v ? p.x - (p.tgx ?? p.x) : p.y - (p.tgy ?? p.y)); if (Math.abs(al) < G.n + 1 && (Math.abs(off) < 4 || Math.abs(off) < 14 && d * off < 0 && Math.abs(d) > .1)) { TWR.hold[i] = 12; if (G.v && !TWR.gate[i]) TWR.way = off < 0 ? 1 : -1; } }
+    if (TWR.hold[i] > 0) TWR.hold[i]--; const was = TWR.gate[i]; TWR.gate[i] = clamp(was + (TWR.hold[i] > 0 ? .1 : -.05), 0, 1); if (!was !== !TWR.gate[i]) sfx('gate', G.x, G.y, { vol: .6, shut: !TWR.gate[i] }); });
+  for (const p of who) { p.tgx = p.x; p.tgy = p.y; }
+}
+function twrStart() {
+  if (TWR.on || !PLAY.on || PLAY.down || PLAY.bleed) return;
+  if (TWR.air && twrPeers().length && performance.now() - TWR.airAt < 3000) return; twrWipe();
+  Object.assign(TWR, { role: 'host', host: PLAY.e.d.name, ep: TWR.ep + 1, on: true, wave: 0, st: 'rest', t: 60 * 7, gen: TWR_HP, fence: TWR_HP, flat: false, q: [], left: 0, all: 0, kills: 0, sig: 0, out: 0, res: null, hurt: 0, hit: 0, warn: [0, 0] }); TWR.dent.clear();
+  sfx('motor', ...TWR_GEN, { vol: .9 }); PLAY.hp = PLAY.max; playHud(); scavToast('She\u2019s running. Now everything on the east side knows where you are.', 4200); twrHud(); twrSay({ k: 'go' }); twrTell();
+}
+// ---- more than one of you. Whoever started it runs the dead and tells the rest eight times a second; everybody else's game draws what it's told and
+// sends back what they hit and what they mended. If the one running it goes quiet, the next in line carries on from where things stood.
+const TWR_LOT = [1330, 830, 1600, 1110], TWR_GONE = 2600, TWR_Z = ['', 'runner', 'brute'];
+const twrLot = (x, y) => x > TWR_LOT[0] && x <= TWR_LOT[2] && y > TWR_LOT[1] && y < TWR_LOT[3], twrLinked = () => !!(NET.ws && NET.ws.readyState === 1 && PLAY.on && PLAY.e && NET.as === PLAY.e.d.name);
+const twrPeers = () => twrLinked() ? [...NET.others.values()].filter(o => o.st === 'town' && twrLot(o.x, o.y)) : [], twrMul = () => Math.min(2.4, 1 + .45 * twrPeers().length);      // more of you, more of them
+function twrUp() { if (TWR.upAt === frame) return TWR.upL; const L = [], e = PLAY.e; if (PLAY.on && !TWR.out && !PLAY.down && !e.hidden) L.push(e); for (const o of twrPeers()) { if (o.dn || o.h) continue; const p = byName[o.n] || people.find(q => q.d && q.d.name === o.n); if (p && p.mode === 'remote' && !p.hidden) L.push(p); } TWR.upAt = frame; return TWR.upL = L; }      // everybody on their feet
+function twrSay(d) { if (twrLinked()) try { NET.ws.send(JSON.stringify({ t: 'tw', d })); } catch (err) {} }
+function twrWipe() { for (const z of zombies) if (z.tw && !z.dying) z.dying = CORPSE + 1; TWR.gh.clear(); TWR.pend.clear(); TWR.help.clear(); }
+function twrTell() {
+  if (TWR.role !== 'host' || !twrPeers().length) return; const r10 = v => Math.round(v * 10), Z = zombies.filter(z => z.tw && !z.tg && (!z.dying || z.dying < 40)).slice(0, 44);
+  twrSay({ k: 's', e: TWR.ep, w: TWR.wave, r: TWR.st === 'rest' ? 1 : 0, c: TWR.t, g: r10(TWR.gen), f: r10(TWR.fence), x: TWR.flat ? 1 : 0, i: TWR.hit > 0 ? 1 : 0, u: TWR.hurt > 0 ? 1 : 0, s: r10(TWR.sig), l: TWR.left, a: TWR.all, n: TWR.kills, v: TWR.warn, d: [...TWR.dent].slice(0, 14).map(([k, v]) => [k, r10(v)]),
+    z: Z.map(z => [z.id, r10(z.x), r10(z.y), Math.max(0, TWR_Z.indexOf(z.ztype || '')), Math.max(0, z.hp), z.flip ? 1 : 0, z.dying ? 1 : 0]) });
+}
+function twrLeave(why) {                              // you're off: hand it to whoever's left, or shut it down if there's nobody
+  if (!TWR.on) return; const host = TWR.role === 'host', mates = twrPeers().length || (host && [...NET.others.values()].some(o => o.st === 'town' && twrLot(o.x, o.y)));
+  if (host && !mates) return twrEnd(false, why || 'You left the generator running on its own.');
+  if (host && NET.ws && NET.ws.readyState === 1) try { NET.ws.send(JSON.stringify({ t: 'tw', d: { k: 'x' } })); } catch (err) {}
+  TWR.on = false; TWR.role = ''; TWR.out = 0; if (PLAY.e) PLAY.e.lying = false; $('pDown').style.opacity = 0; $('pDown').textContent = 'Knocked down'; twrWipe(); twrHud(); if (why && PLAY.on) scavToast('You left the tower. The others are still holding it.', 3000);
+}
+function twrLost() {                                  // the one running it has gone quiet: first in line takes over, the rest give them a moment
+  const me = PLAY.e.d.name, q = [me, ...twrPeers().map(o => o.n).filter(n => n !== TWR.host)].sort(), i = q.indexOf(me); if (!twrLinked()) { if (performance.now() - TWR.seen > 6000) twrEnd(false, 'You lost touch with the others.', 1); return false; }
+  if (performance.now() - TWR.seen < TWR_GONE + i * 1300) return false; twrTake(); return false;
+}
+function twrTake() {
+  TWR.role = 'host'; TWR.host = PLAY.e.d.name; TWR.ep++; TWR.gh.clear(); TWR.pend.clear(); TWR.help.clear(); const F = TWR_F; let n = 0;
+  for (const z of zombies) if (z.tw && z.tg) { z.tg = false; z.own = true; z.bang = 20; z.fade = null; z.path = null; z.wp = 1; if (z.dying) continue; n++; z.gap = z.y > F.y1 && z.x > F.x0 ? 1 : 0; z.way = z.gap ? [[z.x, z.y], [clamp(z.x, F.x0 + 8, F.x1 - 11), F.y1 + 5]] : [[z.x, z.y], [F.x0 - 5, clamp(z.y, 936, 1014)]]; z.spd = z.brute ? .13 : z.ztype === 'runner' ? .34 : .17 + Math.random() * .07; }
+  TWR.q = []; if (TWR.st === 'wave') for (let i = 0; i < TWR.left - n; i++) TWR.q.push([TWR.t + 60 + i * 80, i % 2, '']); scavToast('You\u2019re running it now. Keep it on the air.', 2600); twrTell();
+}
+function twrHit(z) {                                  // you hit one of theirs: tell whoever runs it
+  if (z.lastHp == null || !(z.hp < z.lastHp)) return; const h = z.lastHp - z.hp, p = TWR.pend.get(z.rid) || { h: 0 }; p.h += h; p.at = performance.now(); TWR.pend.set(z.rid, p); twrSay({ k: 'h', i: z.rid, h: Math.round(h * 10) / 10 }); z.lastHp = z.hp;
+}
+function twrGhost(z) {                                // glide to where it is in their game
+  twrHit(z); if (z.fade < 1) z.fade = Math.min(1, z.fade + .06); const dx = z.rx - z.x, dy = z.ry - z.y, d = Math.hypot(dx, dy); if (d > 40) { z.x = z.rx; z.y = z.ry; return; }
+  z.vx = z.vx || 0; if (d > .15) { const k = Math.min(1, .11 + d * .006); z.x += dx * k; z.y += dy * k; z.moving = true; z.step += d * k; if (Math.abs(dx) > .5) z.flip = dx < 0; } else z.flip = z.rf;
+}
+function twrGot(m) {
+  const d = m.d, me = PLAY.on && PLAY.e ? PLAY.e.d.name : ''; if (!d || !me || NET.as !== me || MB.on || ROOM.on || !twrOk()) return; const num = v => Number.isFinite(+v) ? +v : 0;
+  if (d.k === 's') {
+    if (!twrLot(PLAY.e.x, PLAY.e.y)) return; const ep = num(d.e);
+    if (TWR.on && TWR.role === 'host') { if (ep < TWR.ep || ep === TWR.ep && m.from > me) return; twrWipe(); TWR.role = 'guest'; }      // two of us think we're running it: the newer one is, and on a tie the first by name
+    else if (TWR.on && TWR.host !== m.from && ep < TWR.ep) return;
+    if (!TWR.on) { twrWipe(); Object.assign(TWR, { on: true, role: 'guest', out: 0, res: null, q: [], kills: 0 }); TWR.dent.clear(); const p = NET.others.get(m.from); scavToast(`You\u2019re in, with ${m.from.split(' ')[0]}. Hold the fence, keep the engine running.`, 3600); if (p) sfx('motor', ...TWR_GEN, { vol: .5 }); }
+    const was = [TWR.st, TWR.wave, TWR.flat, TWR.gen]; Object.assign(TWR, { host: m.from, ep, seen: performance.now(), wave: Math.max(0, Math.min(TWR_WAVES.length, num(d.w) | 0)), st: d.r ? 'rest' : 'wave', t: num(d.c), gen: clamp(num(d.g) / 10, 0, 100), fence: clamp(num(d.f) / 10, 0, 100), flat: !!d.x, sig: clamp(num(d.s) / 10, 0, 100), left: num(d.l), all: Math.max(1, num(d.a)), kills: num(d.n), warn: Array.isArray(d.v) ? d.v.map(num) : [0, 0] });
+    if (d.i) TWR.hit = 20; if (d.u) TWR.hurt = 20; TWR.dent = new Map((Array.isArray(d.d) ? d.d : []).filter(q => Array.isArray(q)).map(([k, v]) => [String(k), clamp(num(v) / 10, 0, 3)]));
+    if (was[0] === 'rest' && TWR.st === 'wave') sfx('horn', null, null, { vol: .5 }); if (was[0] === 'wave' && TWR.st === 'rest') { sfx('pop', null, null, { f: 660 }); scavToast('That\u2019s the lot of them. Mend the fence.', 2600); } if (!was[2] && TWR.flat) { sfx('planks', null, null, { shut: true }); SHAKE = Math.max(SHAKE, 6); scavToast('The fence is down! Mend it to stand it back up.', 3000); }
+    const seen = new Set(), now = performance.now(); for (const r of Array.isArray(d.z) ? d.z.slice(0, 50) : []) {
+      if (!Array.isArray(r) || r.length < 7 || !r.every(Number.isFinite)) continue; const [id, x, y, ty, hp, fl, dy] = r; seen.add(id); let z = TWR.gh.get(id);
+      if (!z) { if (dy) continue; const big = ty === 2; z = { kind: 'z', tw: 1, tg: true, own: true, id: zId++, rid: id, wait: 0, state: 'chase', spd: .2, step: 0, flip: !!fl, hp, lastHp: hp, brute: big, dying: 0, bang: 60, stuck: 0, free: [1300, 920, 290, 100], look: lookFor('tw' + (id + 1), '', true), x: x / 10, y: y / 10, rx: x / 10, ry: y / 10, fade: 0 }; if (TWR_Z[ty]) z.look.ztype = z.ztype = TWR_Z[ty]; zOutfit(z); TWR.gh.set(id, z); zombies.push(z); }
+      twrHit(z); if (z.dying) continue; z.rx = x / 10; z.ry = y / 10; z.rf = !!fl; const p = TWR.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0; if (p && !owed) TWR.pend.delete(id); if (hp < z.lastHp) z.flash = 6; z.hp = Math.max(owed ? .5 : 0, hp - owed); z.lastHp = z.hp; if (dy) z.dying = 1;
+    }
+    for (const [id, z] of TWR.gh) if (!seen.has(id)) { if (!z.dying) z.dying = CORPSE + 1; TWR.gh.delete(id); }
+    return;
+  }
+  if (!TWR.on) return;
+  if (d.k === 'x' && m.from === TWR.host) { TWR.seen = performance.now() - TWR_GONE; return; }
+  if (d.k === 'over' && (m.from === TWR.host || TWR.role === 'guest')) { Object.assign(TWR, { wave: num(d.w), kills: num(d.c), sig: num(d.s), gen: num(d.g), fence: num(d.f) }); twrEnd(!!d.o, String(d.y || '').slice(0, 90), 1); return; }
+  if (TWR.role !== 'host') return;
+  if (d.k === 'h') { const z = zombies.find(q => q.tw && !q.tg && q.id === num(d.i)); if (!z || z.dying) return; z.flash = 6; if ((z.hp -= clamp(num(d.h), 0, 5)) <= 0) z.dying = 1; }
+  else if (d.k === 'm' && (d.w === 1 || d.w === 2)) { const o = NET.others.get(m.from); if (o) TWR.help.set(m.from, { w: d.w, e: num(d.e) > 1 ? 1.5 : 1, x: o.x, y: o.y, till: performance.now() + 450 }); }
+}
+// what tonight is (the server decides for real: airNight in the worker, the same sums)
+function twrTonight() { const T = TWR_CFG, h = (DATA.horde || {}).day, D = DATA.day || 0; if (!T || D < (T.from_day || 0)) return null; const k = h === D + 1 ? 'signal' : h === D + 4 && D >= (T.supply_from || 0) ? 'supply' : ''; if (!k) return null; const a = T.hour == null ? 20 : T.hour, n = hourNow(); return { k, at: a, now: n >= a && n < a + (T.hours || 2), past: n >= a + (T.hours || 2) }; }
+setTimeout(() => { const q = twrTonight(); if (!q || q.past) return; const t = `${q.at % 12 || 12} ${q.at < 12 ? 'AM' : 'PM'} Central`; banner({ k: 'gold', top: TWR_KIND[q.k].toUpperCase(), big: q.now ? 'It\u2019s on now' : `Tonight, ${t}`, sub: q.k === 'signal' ? 'Everyone to the radio tower. Every wave you hold is defense against tomorrow\u2019s horde.' : 'Everyone to the radio tower. Every wave you hold brings the camp food and water.' }); }, 9000);
+const TWR_KIND = { signal: 'Signal Night', supply: 'Supply Call' };
+function twrNews(m) {                                 // from the server, to everyone on the site
+  if (!twrOk()) return; TWR.airAt = performance.now(); TWR.air = m.on ? { by: String(m.by || ''), w: m.w || 0, n: m.n || 1, kind: m.kind || '' } : null; const who = String(m.by || '').split(' ')[0];
+  if (m.on && !m.w && m.by !== NET.as && !(PLAY.on && PLAY.e && twrLot(PLAY.e.x, PLAY.e.y))) scavToast(`${who} has put KOAK on the air${TWR_KIND[m.kind] ? ` for ${TWR_KIND[m.kind]}` : ''}. Get over to the radio tower and help hold it.`, 6000);
+  if (m.won) { const g = m.news && m.news[NET.as]; if (TWR.res) TWR.res.extra = `${(m.held || []).map(n => n.split(' ')[0]).join(', ')} held it.${g && g[0] ? ` +${g[0]} tokens.` : ''}${g && g[1] ? ' The KOAK jacket is yours: it\u2019s in the lost and found.' : ''}`; twrHud(); }
+}
+setInterval(() => { if (TWR.air && performance.now() - TWR.airAt > 300000) TWR.air = null; }, 20000);
+function twrSend() {                                  // the next wave, spread out so they arrive as a line and not a lump
+  const m = twrMul(), w = TWR_WAVES[TWR.wave].map(([g, n]) => [g, Math.round(n * m)]); TWR.wave++; TWR.st = 'wave'; TWR.q = []; TWR.warn = [0, 0];
+  for (const [g, n] of w) { TWR.warn[g] = 240; for (let i = 0; i < n; i++) TWR.q.push([20 + i * (150 - TWR.wave * 14) / m + Math.random() * 40, g, TWR.wave >= 3 && Math.random() < .12 + TWR.wave * .04 ? 'run' : '']); }
+  if (TWR.wave === TWR_WAVES.length) for (let i = 0; i < (m > 1.9 ? 2 : 1); i++) TWR.q.push([420 + i * 300, i, 'big']); TWR.q.sort((a, b) => a[0] - b[0]); TWR.all = TWR.left = TWR.q.length; TWR.t = 0; sfx('horn', null, null, { vol: .5 });
+}
+function twrSpawn(g, k) {                             // west: up the drive. South: out of the trees, across the highway. The road and the mast are at their backs, and nothing comes from there
+  const F = TWR_F, r = Math.random, big = k === 'big', z = { kind: 'z', tw: 1, own: true, id: zId++, wait: 0, state: 'chase', spd: big ? .13 : k ? .34 : .17 + r() * .07, step: r() * 10, flip: false, hp: big ? 8 : k ? 1 : 2, brute: big, dying: 0, bang: 20, stuck: 0, free: [1300, 920, 290, 100], look: lookFor('tw' + zId, '', true), gap: g, wp: 1, fade: 0, fpass: 1e9 };
+  if (g === 0) { const y = 936 + r() * 78; z.way = [[1376, y + (r() - .5) * 20], [F.x0 - 5, y]]; } else { const x = F.x0 + 8 + r() * 104; z.way = [[x + (r() - .5) * 24, 1094], [x, 1046], [x, F.y1 + 5]]; }
+  [z.x, z.y] = z.way[0]; if (big) { z.look.ztype = z.ztype = 'brute'; } else if (k) { z.look.ztype = z.ztype = 'runner'; } zOutfit(z); zombies.push(z);
+}
+function twrRoute(z) {                                // through the wire: round the building, not into it
+  const x = z.x, y = z.y, r = []; if (y < 992) { if (x < 1489) r.push([1482, y], [1482, 1001]); else if (y < 958) x < 1526 ? r.push([1482, 957], [1482, 1001]) : r.push([1566, 957], [1566, 990]); }
+  const a = z.id * 2.4; r.push([TWR_GEN[0] + Math.cos(a) * 9, TWR_GEN[1] + 3 + Math.sin(a) * 4]); return r;
+}
+function twrZ(z) {                                    // one of theirs: up to the wire, through it when it's down, at the generator. You're the shortcut if you're close
+  if (!TWR.on) { z.fade = Math.max(0, (z.fade == null ? 1 : z.fade) - .02); moveToward(z, z.x + (z.x < 1530 ? -40 : 40), z.y + 30, z.spd); if (z.fade <= 0) z.dying = CORPSE + 1; return; }
+  if (z.fade != null && z.fade < 1) z.fade = Math.min(1, z.fade + .025); else z.fade = null;
+  if (z.tg) { twrGhost(z); return; }
+  let e = null, d = 1e9; for (const q of twrUp()) { const k = Math.hypot(q.x - z.x, q.y - z.y); if (k < d) { d = k; e = q; } } const up = !!e, inn = twrIn(z.x, z.y), pin = up && twrIn(e.x, e.y);      // whoever's nearest, yours or theirs
+  if (z.shy > 0) z.shy--;
+  else if (up && (inn === pin || TWR.flat) && d < (inn ? 26 : 38)) { const px = z.x, py = z.y; if (d > 4) moveToward(z, e.x, e.y, z.spd * 1.15); z.state = 'chase'; z.path = null; if (twrWall(z.x, z.y) || inSolid(z.x, z.y)) { z.x = px; z.y = py; z.shy = 90; } else return; }
+  if (!inn) {
+    const n = z.way.length - 1, p = z.way[Math.min(z.wp, n)]; if (!moveToward(z, p[0], p[1], z.spd)) return; if (z.wp < n) { z.wp++; return; }
+    if (TWR.flat) { const F = TWR_F; if (z.gap === 0) z.x = F.x0 + 1; else z.y = F.y1 - 1; z.path = null; return; }
+    if (--z.bang <= 0) { z.bang = 46 + Math.random() * 16; TWR.fence = Math.max(0, TWR.fence - (z.brute ? 6 : 1.4) / Math.pow(twrMul(), .65)); TWR.hit = 20; const k = twrPiece(z.x, z.y); TWR.dent.set(k, Math.min(3, (TWR.dent.get(k) || 0) + (z.brute ? 1 : .25))); if (z.gap === 0) z.flip = false; twrChip(z.x + (z.gap ? 0 : 4), z.y - 5, '#c9ced2', 3); sfx('gate', z.x, z.y, { vol: .22 });
+      if (!TWR.fence) { TWR.flat = true; sfx('planks', z.x, z.y, { shut: true }); SHAKE = Math.max(SHAKE, 6); scavToast('The fence is down! Mend it to stand it back up.', 3000); } }
+    return;
+  }
+  if (!z.path) { z.path = twrRoute(z); z.wp = 0; } const w = z.path[Math.min(z.wp, z.path.length - 1)]; if (!moveToward(z, w[0], w[1], z.spd)) return; if (z.wp < z.path.length - 1) { z.wp++; return; }
+  if (--z.bang <= 0) { z.bang = 46 + Math.random() * 16; z.flip = z.x > TWR_GEN[0]; TWR.gen = Math.max(0, TWR.gen - (z.brute ? 9 : 3) / Math.pow(twrMul(), .5)); TWR.hurt = 30; twrChip(TWR_GEN[0], TWR_GEN[1] - 5, '#ffd86a', 4); sfx('hit', ...TWR_GEN, { vol: .6 }); if (!TWR.gen) twrEnd(false); }
+}
+const twrPiece = (x, y) => { const F = TWR_F; return Math.abs(x - F.x0) < 9 ? 'w' + ((y - F.y0) / 12 | 0) : (y < F.y0 + 9 ? 'n' : 's') + ((x - F.x0) / 12 | 0); };      // which panel, so the one they're leaning on is the one that bends
+function twrChip(x, y, col, n) { for (let i = 0; i < n && parts.length < 420; i++) parts.push({ x, y, vx: (Math.random() - .5) * .8, vy: -.2 - Math.random() * .5, life: 20 + Math.random() * 14, col }); }
+function twrStep(e, moving) {                         // once a tick while it's on. true: you're on the floor, nothing else happens
+  if (!TWR.on) return false; TWR.t++; const host = TWR.role !== 'guest'; for (let i = 0; i < 2; i++) if (TWR.warn[i] > 0) TWR.warn[i]--; if (TWR.hurt > 0) TWR.hurt--; if (TWR.hit > 0) TWR.hit--;
+  if (!host) { if (twrLost()) return false; } else if (TWR.st === 'wave') { while (TWR.q.length && TWR.q[0][0] <= TWR.t && twrLive().length < 26) { const [, g, k] = TWR.q.shift(); twrSpawn(g, k); } const live = twrLive().length + TWR.q.length; TWR.kills += Math.max(0, TWR.left - live); TWR.left = live; TWR.sig = Math.max(TWR.sig, (TWR.wave - 1 + (1 - live / TWR.all)) / TWR_WAVES.length * 100);
+    if (!live) { twrSay({ k: 'wv', w: TWR.wave }); if (TWR.wave >= TWR_WAVES.length) return twrEnd(true), false; TWR.st = 'rest'; TWR.t = 0; sfx('pop', null, null, { f: 660 }); scavToast('That\u2019s the lot of them. Mend the fence.', 2600); } }
+  else if (TWR.t > 60 * 11) twrSend();
+  if (TWR.t % 6 === 0) twrHud();
+  if (!twrLot(e.x, e.y)) { twrLeave('You left the generator running on its own.'); return false; }
+  if (host && TWR.t % 8 === 0) twrTell();
+  if (TWR.out) { if (performance.now() < TWR.out) return true; TWR.out = 0; e.lying = false; PLAY.hp = Math.ceil(PLAY.max * .6); PLAY.grace = performance.now() + 2500; $('pDown').style.opacity = 0; $('pDown').textContent = 'Knocked down'; e.x = 1525; e.y = 994; playHud(); }
+  // stand at the wire or the engine and you mend it. Swinging, walking off or company stops you; with the dead on the fence anywhere it goes slower
+  TWR.mend = 0; if (!moving && !(PLAY.atkCool > 0) && !(PLAY.shotCool > 0)) { const m = twrAt(e), L = twrLive(), busy = m && L.some(z => m === 2 ? twrIn(z.x, z.y) && Math.hypot(z.x - TWR_GEN[0], z.y - TWR_GEN[1]) < 16 : Math.hypot(z.x - e.x, z.y - e.y) < 28); if (m && !busy && (m === 2 ? TWR.gen : TWR.fence) < TWR_HP) { TWR.mend = m; const eng = /Engineer|Mechanic|Builder/.test(e.d.role) ? 1.5 : 1; if (host) twrMend(m, eng, e.x, e.y); else if (TWR.t % 12 === 0) twrSay({ k: 'm', w: m, e: eng });
+    if (TWR.t % 22 === 0) { sfx('hit', e.x, e.y, { vol: .5 }); twrChip(e.x + (e.flip ? -4 : 4), e.y - 5, m === 2 ? '#ffd86a' : '#c9ced2', 2); } } }
+  if (host) for (const [n, h] of TWR.help) { if (performance.now() > h.till) { TWR.help.delete(n); continue; } twrMend(h.w, h.e, h.x, h.y); }
+  return false;
+}
+function twrMend(m, eng, x, y) {                      // one tick of somebody's mending, yours or theirs
+  const v = eng * (m === 2 ? .2 : TWR.hit ? .05 : .1); if (m === 2) { TWR.gen = Math.min(TWR_HP, TWR.gen + v); return; }
+  TWR.fence = Math.min(TWR_HP, TWR.fence + v); if (TWR.flat && TWR.fence >= TWR_UP) { TWR.flat = false; TWR.dent.clear(); sfx('gate', x, y, { shut: true }); scavToast('The fence is back up.', 2000); }
+  if (TWR.t % 30 === 0) { const k = twrPiece(x, y), D = TWR.dent.has(k) ? k : TWR.dent.keys().next().value; if (D) { const n = TWR.dent.get(D) - 1; n > 0 ? TWR.dent.set(D, n) : TWR.dent.delete(D); } } if (TWR.fence >= TWR_HP) TWR.dent.clear();
+}
+function twrAt(e) { const F = TWR_F; if (Math.hypot(e.x - TWR_GEN[0], e.y - TWR_GEN[1]) < 13) return 2; return e.x > F.x0 - 10 && e.y > F.y0 - 9 && e.y < F.y1 + 10 && (Math.abs(e.x - F.x0) < 10 || Math.abs(e.y - F.y0) < 9 || Math.abs(e.y - F.y1) < 10 || e.x > F.x1 - 9) ? 1 : 0; }
+function twrDown(e) { TWR.out = performance.now() + 7000; e.lying = true; PLAY.keys.clear(); $('pDown').textContent = 'Out cold'; $('pDown').style.opacity = .6; scavToast('You\u2019re out for a few seconds. The generator isn\u2019t.', 3000); return true; }
+function twrEnd(won, why, from) {
+  if (!TWR.on) return; if (!from && TWR.role === 'host') { if (!won) twrSay({ k: 'end' }); twrSay({ k: 'over', o: won ? 1 : 0, y: why || '', w: TWR.wave, c: TWR.kills, s: Math.floor(TWR.sig), g: Math.round(TWR.gen), f: Math.round(TWR.fence) }); } TWR.role = ''; TWR.gh.clear(); TWR.pend.clear(); TWR.help.clear(); TWR.on = false; TWR.out = 0; const e = PLAY.e; if (e) { e.lying = false; if (twrWall(e.x, e.y)) e.y += e.y < 960 ? 5 : -5; } $('pDown').style.opacity = 0; $('pDown').textContent = 'Knocked down'; if (won) TWR.sig = 100; TWR.dent.clear();
+  TWR.res = { won, why, wave: TWR.wave, kills: TWR.kills, sig: Math.floor(TWR.sig), gen: Math.round(TWR.gen), fence: Math.round(TWR.fence), until: performance.now() + 14000 }; sfx(won ? 'coin' : 'planks', null, null, { shut: true }); if (won) setTimeout(() => sfx('pop', null, null, { f: 784 }), 250); twrHud();
+}
+function twrHud() {
+  const b = $('twrBox'), R = TWR.res; if (!TWR.on && R && performance.now() > R.until) TWR.res = null; const r = TWR.res; b.hidden = !(PLAY.on && (TWR.on || r)); if (b.hidden) return; b.classList.toggle('end', !TWR.on);
+  if (!TWR.on) { const h = r.won ? `<b>The message is out.</b><span>KOAK 88.1 held for all ${TWR_WAVES.length} waves. ${r.kills} put down, fence at ${r.fence}%, generator at ${r.gen}%.${r.extra ? ' ' + esc(r.extra) : ''}</span>` : `<b>Dead air.</b><span>${r.why || 'They got the generator.'} Wave ${Math.max(1, r.wave)} of ${TWR_WAVES.length}, ${r.kills} put down, signal at ${r.sig}%.</span>`; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; } return; }
+  const n = (TWR.st === 'rest' ? `${TWR.wave ? 'Next wave' : 'They\u2019re coming'} in ${Math.max(0, 11 - Math.floor(TWR.t / 60))}` + ` \u00b7 ${(TWR_WAVES[TWR.wave] || []).map(q => TWR_SIDE[q[0]].toLowerCase()).join(', ')}` : `Wave ${TWR.wave} of ${TWR_WAVES.length} \u00b7 ${TWR.left} left`) + (twrPeers().length ? ` \u00b7 ${twrPeers().length + 1} of you` : '');
+  if (!b.querySelector('i')) b.innerHTML = '<b></b><div class="f"><em>Fence</em><u><i></i></u><s></s></div><div class="g"><em>Generator</em><u><i></i></u><s></s></div><div><em>Signal</em><u><i></i></u><s></s></div>'; b.dataset.h = '';
+  const t = b.querySelector('b'); if (t.textContent !== n) t.textContent = n; const v = [TWR.fence, TWR.gen, TWR.sig]; b.querySelectorAll('i').forEach((q, i) => { q.style.width = v[i] + '%'; }); b.querySelectorAll('s').forEach((q, i) => { const x = i === 0 && TWR.flat ? 'DOWN' : Math.ceil(v[i]) + '%'; if (q.textContent !== x) q.textContent = x; });
+  b.querySelector('.f').classList.toggle('low', TWR.flat || TWR.fence < 30); b.querySelector('.f').classList.toggle('hit', TWR.hit > 0); b.querySelector('.g').classList.toggle('low', TWR.gen < 35 || TWR.hurt > 0);
+}
+setInterval(() => { if (TWR.res || (TWR.on && !PLAY.on)) { if (TWR.on && !PLAY.on) twrLeave(''); twrHud(); } }, 500);
+addEventListener('pagehide', () => { if (TWR.on) twrLeave(''); });
+// the fence is the same chain-link as the one at home: a steel rail, a mesh you can see through, a post every so often
+const TWR_BITS = (() => { const F = TWR_F, o = [], S = TWR_G[1], w = (y, side) => { for (let x = F.x0; x < F.x1; x += 12) { let a = x, b = Math.min(F.x1, x + 12); if (side === 's') { const g0 = S.x - S.n, g1 = S.x + S.n; if (a >= g0 && b <= g1) continue; if (a < g0 && b > g0) b = g0; else if (a < g1 && b > g1) a = g1; } o.push({ kind: 'twr', y: y + .4, h: [a, y, b - a, side + ((x - F.x0) / 12 | 0)] }); } };
+  w(F.y0, 'n'); w(F.y1, 's'); for (const [X, k] of [[F.x0, 'w'], [F.x1, 'e']]) for (let y = F.y0; y < F.y1; y += 12) { const G = TWR_G[0], b = Math.min(F.y1, y + 12); if (k === 'w' && b > G.y - G.n && y < G.y + G.n) { if (y < G.y - G.n) o.push({ kind: 'twr', y: G.y - G.n, v: [X, y, G.y - G.n - y, k + ((y - F.y0) / 12 | 0)] }); if (b > G.y + G.n) o.push({ kind: 'twr', y: b, v: [X, G.y + G.n, b - G.y - G.n, k + ((y - F.y0) / 12 | 0)] }); continue; } o.push({ kind: 'twr', y: b, v: [X, y, b - y, k + ((y - F.y0) / 12 | 0)] }); }
+  o.push({ kind: 'twr', y: F.y1 + .5, gate: 1 }, { kind: 'twr', y: TWR_G[0].y - TWR_G[0].n, gate: 0, leaf: 0 }, { kind: 'twr', y: TWR_G[0].y + TWR_G[0].n + 1, gate: 0, leaf: 1 }); return o; })();
+function twrDraw(a) {
+  const S = (x, y, c, w = 1, h = 1) => P(f, x, y, c, w, h), mesh = (x, y) => S(x, y, (x + y) % 2 ? '#7a7e80' : '#55585a'), post = (x, y) => { S(x, y - 7, '#3e4144', 1, 9); S(x, y - 7, '#a6aaac'); }, flat = TWR.flat && TWR.on;
+  if (a.h) { const [x, y, w, k] = a.h, d = TWR.dent.get(k) || 0; if (flat) { for (let i = 0; i < w; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) S(x + i, y + j, '#6a6e70'); S(x, y + 3, '#8e9296', w); return; } S(x, y + 1, 'rgba(0,0,0,.3)', w); for (let i = 0; i < w; i++) { if (y === TWR_F.y0 && x + i > 1535 && x + i < 1561) continue; const n = Math.round(Math.sin((i + .5) / w * Math.PI) * d); for (let j = 0; j < 5; j++) if (d < 2.5 || i < 4 || i > 7 || j > 2) mesh(x + i, y - 4 + j + (j < 4 ? Math.min(n, 3 - j > 0 ? n : 0) : 0)); S(x + i, y - 5 + n, d >= 1 ? '#8e9296' : '#b4b8ba'); } if (!(y === TWR_F.y0 && x > 1535 && x < 1561)) post(x, y); return; }
+  if (a.v) { const [x, y, h, k] = a.v, d = TWR.dent.get(k) || 0; if (flat) { for (let j = 0; j < h; j++) for (let i = 0; i < 4; i++) if ((i + j) % 2) S(x + i, y + j, '#6a6e70'); return; } S(x + 1, y, 'rgba(0,0,0,.28)', 2, h); for (let j = 0; j < h; j++) { const n = Math.round(Math.sin((j + .5) / h * Math.PI) * d); mesh(x + n, y + j); S(x + n, y + j - 5, j % 2 ? '#a6aaac' : '#8e9296'); } for (let j = h - 5; j < h; j++) mesh(x, y + j); post(x, y + h); return; }
+  const G = TWR_G[a.gate], q = TWR.gate[a.gate], n = G.n, tall = (X, Y, H = 10) => { S(X - 1, Y - H - 1, '#0e0c0a', 4, H + 3); S(X, Y - H, '#8e9296', 2, H + 1); S(X, Y - H, '#f0c840', 2, 4); S(X, Y - H + 2, '#2a2622', 2, 1); }; if (flat) { if (G.v) tall(G.x - 1, a.leaf ? G.y + n + 1 : G.y - n - 1, 7); else { tall(G.x - n - 2, G.y); tall(G.x + n, G.y); } return; }
+  if (!G.v) { const w = Math.max(1, Math.round(n * Math.cos(q * 1.4))), up = Math.round(q * 3), y = G.y; for (const s of [0, 1]) { const x0 = s ? G.x + n - w : G.x - n; for (let i = 0; i < w; i++) { const r = (i + .5) / w, X = x0 + i, Y = y - 6 - Math.round(up * (s ? 1 - r : r)), edge = i === (s ? 0 : w - 1); S(X, Y, '#d0d4d6'); for (let k = 1; k < 7; k++) edge ? S(X, Y + k, '#8e9296') : mesh(X, Y + k); } } if (q < .05) { S(G.x, y - 5, '#2c2f32', 1, 6); S(G.x - 1, y - 3, '#c9ced2', 3); S(G.x, y - 3, '#c9a24a', 1, 2); } for (const X of [G.x - n - 2, G.x + n]) tall(X, y); return; }
+  // the west one runs up and down the screen, so you see its doors edge-on. Each hangs off its own post and swings away from whoever's coming:
+  // a slice at a time from the hinge out, every slice as tall as the fence. The far door is behind you as you go through and the near one in front
+  { const k = q * q * (3 - 2 * q), an = k * 1.5, x = G.x, d = TWR.way || 1, lo = a.leaf, hy = lo ? G.y + n : G.y - n, len = n + (lo ? 0 : 1), o = [];
+    for (let i = 0; i < len; i += .5) o.push([Math.round(x + d * Math.sin(an) * i), Math.round(hy + (lo ? -1 : 1) * Math.cos(an) * i), i >= len - 1]); o.sort((p, r) => p[1] - r[1]);
+    for (const [X, Y] of o) S(X, Y + 1, 'rgba(0,0,0,.25)'); for (const [X, Y, end] of o) { for (let h = 0; h < 6; h++) end ? S(X, Y - h, '#8e9296') : mesh(X, Y - h); S(X, Y - 6, end ? '#e8ecee' : '#d0d4d6'); }
+    if (lo && q < .05) { S(x - 1, G.y - 4, '#c9ced2', 3); S(x, G.y - 4, '#c9a24a', 1, 2); } tall(x - 1, lo ? G.y + n + 1 : G.y - n - 1, 7); }
+}
+function twrSign(t) { const on = (t * 1.6 | 0) % 2; P(f, 1514, 970, '#0e0c0a', 1, 4); P(f, 1535, 970, '#0e0c0a', 1, 4); P(f, 1511, 961, '#0e0c0a', 28, 9); P(f, 1512, 962, on ? '#c8322a' : '#5a1a16', 26, 7); text(f, 'ON AIR', 1514, 963, on ? '#fff3d0' : '#b88a7a'); }
+function twrTop() {                                   // over everything: which way they're coming, what you're mending, the signal going out
+  if (PLAY.on) twrGates(); if (!TWR.on) { if (TWR.air) twrSign(performance.now() / 1000); return; } const F = TWR_F, t = performance.now() / 1000, e = PLAY.e;
+  [[F.x0 - 14, 975, 1, 0], [1536, F.y1 + 14, 0, -1]].forEach((q, i) => { if ((TWR.warn[i] > 0 || (TWR.st === 'rest' && (TWR_WAVES[TWR.wave] || []).some(w => w[0] === i))) && (t * 3 | 0) % 2) for (let j = 0; j < 5; j++) for (let s = -j; s <= j; s++) P(f, q[0] - q[2] * j + (q[3] ? s : 0), q[1] - q[3] * j + (q[2] ? s : 0), '#ff5a3c'); });
+  const bar = (x, y, v) => { x = Math.round(x); y = Math.round(y); P(f, x - 8, y - 1, '#0e0c0a', 17, 4); P(f, x - 7, y, '#4a2018', 15, 2); P(f, x - 7, y, v > 50 ? '#7ac05a' : v > 25 ? '#f0c040' : '#e8503a', Math.round(15 * v / 100), 2); };
+  if (TWR.mend === 1 && e) { bar(e.x, e.y - 19, TWR.fence); P(f, Math.round(e.x) + Math.round(Math.sin(t * 14)), Math.round(e.y) - 24, '#ffe26b', 3, 2); } if (TWR.gen < TWR_HP || TWR.mend === 2) bar(TWR_GEN[0], TWR_GEN[1] - 16, TWR.gen);
+  if (TWR.hurt > 0 && TWR.hurt % 6 < 3) { f.globalAlpha = .4; P(f, TWR_GEN[0] - 7, TWR_GEN[1] - 8, '#ff4a2a', 14, 9); f.globalAlpha = 1; } else if ((frame >> 3) % 3 === 0 && parts.length < 400) parts.push({ x: TWR_GEN[0] + 5, y: TWR_GEN[1] - 8, vx: .05 + Math.random() * .08, vy: -.25, life: 30, col: 'rgba(120,120,116,.6)' });
+  if (!CALM.matches) for (let i = 0; i < 3; i++) { const q = (t * .5 + i / 3) % 1; f.globalAlpha = (1 - q) * .6; for (let a = 0; a < 36; a++) P(f, Math.round(1548 + Math.cos(a / 5.73) * q * 34), Math.round(858 + Math.sin(a / 5.73) * q * 34), '#ff8a6a'); f.globalAlpha = 1; }
+  twrSign(t);
+}
 // ---- the camp bulletin board, by the gate: walk up and press E (or tap READ); watching, just tap it on the map
 const BOARD = { x: 441, y: 533 };
 function drawBoard() {
@@ -9136,6 +9378,7 @@ window.addEventListener('keydown', ev => { if (!CB.open) return; if (ev.target.c
 const RADIO_AT = [406, 476], BOOK_AT = [439, 465];
 const PROP_MARKS = [[441, 508], [424, 460], [394, 480], [434, 477], [442, 499], [CARDS_AT[0], CARDS_AT[1] - 13]];   // + the map table inside, the generator in the yard   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
 const PROPS = [
+  { k: 'twr', lbl: 'GO ON AIR', near: e => twrOk() && !TWR.on && Math.hypot(e.x - TWR_GEN[0], e.y - TWR_GEN[1] - 2) < 13, open: () => twrStart() },
   { k: 'board', lbl: 'READ', near: e => boardNear(e), open: () => openBoard() },
   { k: 'radio', lbl: 'LISTEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - RADIO_AT[0], e.y - RADIO_AT[1]) < 9, open: () => openRadio() },
   { k: 'book', lbl: 'OPEN', near: e => inHouse(e.x, e.y) && Math.hypot(e.x - BOOK_AT[0], e.y - BOOK_AT[1]) < 8, open: () => openBook() },
@@ -9673,7 +9916,7 @@ async function shopDo(op, id) {
       if (r.error) SHP.err = r.error; else { if (e) { e.look = { ...e.look, xh: r.look.xh || '', xf: r.look.xf || '', xo: r.look.xo || '', xg: r.look.xg || '' }; } SHP.art = {}; SHP.tryId = ''; SHP.ok = op === 'wear' ? `You're wearing it.` : 'Taken off.'; }
     } else {
       const r = await scavCall('/cards/' + op, { survivor: ACCT.me, key: ACCT.key, id });
-      if (r.prices) SHP.v = r; if (r.error) SHP.err = r.error; if (r.late) SHP.ok = `Yesterday's winnings: +${r.late} tokens.`;
+      if (r.prices) { SHP.v = r; if ((r.own || []).includes('koak')) r.prices = { koak: ['xo', 0], ...r.prices }; } if (r.error) SHP.err = r.error; if (r.late) SHP.ok = `Yesterday's winnings: +${r.late} tokens.`;
       if (op === 'buy' && r.ok) { sfx('rare', null, null, { vol: .5 }); SHP.busy = false; await shopDo('wear', id); if (!SHP.err) SHP.ok = /s$/.test(FITS[id].n) && !/ss$/.test(FITS[id].n) ? `The ${FITS[id].n.toLowerCase()} are yours, and you're wearing them.` : `The ${FITS[id].n.toLowerCase()} is yours, and you're wearing it.`; return shopRender(); }
     }
   } catch (err) { SHP.err = "Can't reach the camp right now. Try again."; }
@@ -10202,14 +10445,14 @@ function mbDeadStep(reach, noise) {
 function mbHurt(z, kb, n) { z.flash = 6; const dx = z.x - MB.me.x, dy = z.y - MB.me.y, d = Math.hypot(dx, dy) || 1; if (!z.brute) { z.kx = dx / d * kb; z.ky = dy / d * kb; z.kt = 4; } z.fall = dx < 0 ? -1 : 1; sfx('hit'); for (let i = 0; i < 4; i++) MB.bits.push({ x: z.x, y: z.y - 6, vx: dx / d * (.3 + rand() * .5), vy: (rand() - .7) * .5, t: 14 + rand() * 10 | 0, k: rand() < .6 ? '#4a1a14' : '#2e2a24' }); const dead = (z.hp -= n) <= 0; if (z.ghost) { z.lastHp = z.lastHp == null ? z.hp + n : z.lastHp; ghostHit(z); } if (dead) { z.dying = 1; sfx('kill'); return true; } return false; }
 function mbSwing() {
   if (PLAY.down || PLAY.bleed || PLAY.atkCool > 0 || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk || MB.next) return; const m = MB.me; PLAY.atkCool = PLAY.T.cd; sfx('swing', null, null, { vol: .8 }); m.sw = 12; let t = null, td = PLAY.T.atkReach * (MB.oak ? 1.35 : 1);
-  for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td && (!MB.oak || hsSee(m, z))) { td = d; t = z; } } if (!t) return; m.v = mbFace(t.x - m.x, t.y - m.y); if (rand() < PLAY.T.hit && mbHurt(t, 1.8, 1)) killAdd(t, true);
+  for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td && (!MB.oak || hsSee(m, z))) { td = d; t = z; } } if (t) m.v = mbFace(t.x - m.x, t.y - m.y); actSay(0); if (!t) return; if (rand() < PLAY.T.hit && mbHurt(t, 1.8, 1)) killAdd(t, true);
 }
 function mbShoot() {
   if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || PLAY.bleed || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(emptyMsg(d, g), 3200); return; }
   const clear = z => { if (MB.oak) return hsSee(m, z); const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
   let t = null, td = g.range; for (const z of MB.dead) if (!z.dying) { const q = Math.hypot(z.x - m.x, z.y - m.y); if (q < td && clear(z)) { td = q; t = z; } } if (!t) { scavToast('Nothing in range to shoot at.', 2000); return; }
   roundsSpend(d); PLAY.shotCool = g.cd; if (!g.bow) m.gunT = frame + 55; m.v = mbFace(t.x - m.x, t.y - m.y); const quiet = !g.bow && modsOn(d, 'gun').has('suppressor'); sfx(g.bow ? 'bow' : g.name, null, null, { vol: quiet ? .35 : 1 }); const hit = rand() < (td < g.range * .5 ? g.kill[0] : g.kill[1]) * (t.brute ? .7 : 1);
-  MB.shots.push([m.x, m.y - 6, t.x + (hit ? 0 : (rand() - .5) * 10), t.y - 6 + (hit ? 0 : (rand() - .5) * 8), 5, g.bow ? 1 : 0]); if (hit && mbHurt(t, g === GUNS.shotgun ? 2.6 : 1.4, g === GUNS.pistol || g.bow ? 2 : 3)) killAdd(t);
+  MB.shots.push([m.x, m.y - 6, t.x + (hit ? 0 : (rand() - .5) * 10), t.y - 6 + (hit ? 0 : (rand() - .5) * 8), 5, g.bow ? 1 : 0]); { const S = MB.shots[MB.shots.length - 1]; actSay(g.bow ? 2 : 1, S[2], S[3] + 6, g.name, quiet); } if (hit && mbHurt(t, g === GUNS.shotgun ? 2.6 : 1.4, g === GUNS.pistol || g.bow ? 2 : 3)) killAdd(t);
   if (g.spread) for (const z of MB.dead) if (z !== t && !z.dying && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) { if (mbHurt(z, 2, 2)) killAdd(z); break; }
   PLAY.loud = { x: m.x, y: m.y, until: performance.now() + 3500, reach: Math.round(g.loud * (isNight() ? 1.25 : 1) * (quiet ? .3 : 1)) }; gunHud();
 }
@@ -10217,7 +10460,7 @@ const mbWall = (x, y) => { const m = MB.A[MB.map]; return !!m.g[(y >> 2) * m.cw 
 function mbWater(x, y) { if (MB.map !== 'town') return false; if (!MB.wet) { const T = MB.A.town, [c, g] = mk(T.W / 4, T.H / 4); g.imageSmoothingEnabled = false; g.drawImage(MB.A.sea, 0, 0, T.W / 4, T.H / 4); MB.wet = g.getImageData(0, 0, T.W / 4, T.H / 4).data; } const i = ((y >> 2) * (MB.A.town.W / 4) + (x >> 2)) * 4; return MB.wet[i] + MB.wet[i + 1] + MB.wet[i + 2] > 25; }
 // ---- one sixtieth of a second over there, from playStep
 function mbStep(e) {
-  if (PLAY.atkCool > 0) PLAY.atkCool--; if (PLAY.shotCool > 0) PLAY.shotCool--; const m = MB.me; m.mv = 0; if (m.sw > 0) m.sw--;
+  if (PLAY.atkCool > 0) PLAY.atkCool--; if (PLAY.shotCool > 0) PLAY.shotCool--; const m = MB.me; m.mv = 0; if (m.sw > 0) m.sw--; for (const o of NET.others.values()) if (o.asw > 0) o.asw--;
   if (MB.ride) { if (performance.now() - MB.ride.t > 5200 && (MB.ride.home || MB.A)) mbArrive(); return; } if (!MB.A) return;
   if (PLAY.loud && performance.now() > PLAY.loud.until) PLAY.loud = null;
   if (PLAY.down && MB.oak) { if (++PLAY.down === 70) { const e2 = PLAY.e; mbClose(); e2.x = HOME.door[0]; e2.y = HOME.door[1] + 6; PLAY.hp = PLAY.max; playHud(); if (follow) centerOn(e2.x, e2.y - 6); } return; }
@@ -10387,8 +10630,8 @@ function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
   g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - Math.round(3 * sc), y, Math.round(7 * sc), sc > 1 ? 2 : 1); g.save(); g.translate(x, y); g.scale(f ? -sc : sc, sc); g.drawImage(s, -5, 1 - GH); if (o.flash) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(s, -5, 1 - GH); } g.restore();
 }
 // you, indoors or in Millbrook: mid-swing the weapon leaves your hands and goes round, the same as out on the street
-function mbMe(g, m, me, sc) {
-  const look = PLAY.e.look, w = m.sw > 0 && weaponPix(look), [x, y] = me;
+function mbMe(g, m, me, sc, look = PLAY.e.look) {      // look: or one of the others, mid-swing
+  const w = m.sw > 0 && weaponPix(look), [x, y] = me;
   if (!w || !w.px.length) { mbWho(g, m.sw > 0 ? look : gunUp({ look, gunT: m.gunT }), x, y, m.v, m.mv, m.step, sc); if (m.sw > 0) mbArc(g, { x, y, v: m.v, sw: m.sw }); return; }
   const f = { w: 'e', sw: 'se', nw: 'ne' }[m.v], draw = () => { g.save(); g.translate(x, y); g.scale(sc, sc); drawSwing({ x: 0, y: 0, view: f || m.v, flip: !!f, swingT: m.sw * SWING / 12 }, w, g); g.restore(); };
   mbWho(g, bareLook(look), x, y, m.v, m.mv, m.step, sc); draw();                      // on top, as on the street
@@ -10442,7 +10685,7 @@ function mbDraw() {
   if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, Math.floor(cx), Math.floor(cy), w + 1, h + 1, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
   const L = []; if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] > cx - 60 && o[1] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); const oth = mbOthers(); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) L.push([lp.y + 34, 7]); else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
   const HL = MB.oak ? hsLight() : null;
-  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), me[0], me[1], FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
+  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame)) mbMe(g, { sw: q.o.asw || 0, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), me[0], me[1], FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
   emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
@@ -10894,7 +11137,7 @@ function huntFire() {
   const pos = huntAimPos(), hit = Math.abs(pos - A.c) <= A.half, w = A.w; huntAimEnd();
   roundsSpend(e.d, w); gunHud(); faceToward(e, a.x, a.y); sfx(w.bow ? 'bow' : w.name, e.x, e.y);
   const [mx, my] = muzzle(e);
-  shots.push({ x1: mx, y1: my, x2: a.x + (hit ? 0 : (rand() - .5) * 12), y2: a.y - 3 + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!w.bow });
+  shots.push({ x1: mx, y1: my, x2: a.x + (hit ? 0 : (rand() - .5) * 12), y2: a.y - 3 + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!w.bow }); { const S = shots[shots.length - 1]; actSay(w.bow ? 2 : 1, S.x2, S.y2, w.name, 0); }
   if (!w.bow) {                                              // a gunshot carries: everything dead for blocks heard that
     const sup = modsOn(e.d, 'gun').has('suppressor'), loud = Math.round(w.loud * (isNight() ? 1.25 : 1) * (sup ? .3 : 1));
     PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 3500, reach: loud }; PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.max(PLAY.reach, loud);

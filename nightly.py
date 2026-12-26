@@ -553,6 +553,35 @@ def come_home(data, new_day):
 
 # ---------------------------------------------------------------- 3c. horde nights
 # Once a week the dead come all at once. The fence, the ammo and the people standing at the wire decide how it goes.
+AIR_DEFENSE, AIR_FULL, AIR_SUPPLY = 4, 20, 10          # the radio tower: defense for each wave held on Signal Night (all five: AIR_FULL), rations of food and of water for each wave on a Supply Call
+
+
+def air_night(data, notes, day):
+    """How the radio tower went on the day that's closing (the server keeps the book). Signal Night's defense waits in data.json "signal" for the
+    horde the next morning; a Supply Call's rations are returned for the stockpile. Never pays the same day twice."""
+    T = data.get("tower_defense") or {}
+    if not T or day < T.get("from_day", 0) or T.get("paid", 0) >= day: return {}
+    try:
+        import requests
+        r = requests.get(f"{SCAV_API}/air", params={"day": day}, timeout=20); r.raise_for_status(); j = r.json()
+    except Exception as e:
+        log(f"!! radio tower unavailable: {e}")
+        if (data.get("horde") or {}).get("day") == day + 1: notes.append("!! SIGNAL NIGHT NOT COUNTED (the server didn't answer). Tell Claude before the next nightly.")
+        return {}
+    T["paid"] = day; got = {}
+    names = lambda q: ", ".join(sorted(q.get("who") or {}, key=lambda n: (-q["who"][n], n))) or "nobody"
+    S = j.get("signal")
+    if S and S.get("w"):
+        w = max(0, min(5, int(S["w"]))); n = AIR_FULL if w == 5 else AIR_DEFENSE * w
+        data["signal"] = {"day": day, "horde_day": day + 1, "defense": n, "w": w, "who": sorted(S.get("who") or {}), "won": S.get("won") or []}
+        notes.append(f"Signal Night at the radio tower: {w} of 5 waves held, +{n} defense against the horde. There: {names(S)}." + (f" Earned the KOAK jacket: {', '.join(S['won'])}." if S.get("won") else ""))
+    Q = j.get("supply")
+    if Q and Q.get("w"):
+        w = max(0, min(5, int(Q["w"]))); got = {"Food": AIR_SUPPLY * w, "Water": AIR_SUPPLY * w}
+        notes.append(f"Supply Call at the radio tower: {w} of 5 waves held, and somebody answered: +{got['Food']} food and +{got['Water']} water. There: {names(Q)}.")
+    return got
+
+
 def horde_night(data, rng, day):
     h = data.get("horde")
     if not h or h.get("day") != day:
@@ -573,6 +602,9 @@ def horde_night(data, rng, day):
     intel = data.get("intel") or {}
     scouted = intel.get("defense", 0) if intel.get("horde_day") == day else 0      # scouts who watched the horde gather: the camp knows where to hold
     defense += scouted
+    sig = data.get("signal") or {}
+    aired = max(0, min(AIR_FULL, int(sig.get("defense", 0)))) if sig.get("horde_day") == day else 0      # they held the radio tower last night, and help got here first
+    defense += aired
     traps = data.get("traps") or {}
     trap_run = next((r for r in data.get("runs", []) if r.get("dest") == traps.get("needs")), None)
     trapped = traps.get("defense", 0) if traps.get("horde_day") == day and (not traps.get("needs") or (trap_run and trap_run.get("done_day"))) else 0
@@ -634,7 +666,7 @@ def horde_night(data, rng, day):
         stock_row(data, "Barricades")[1] = 10
     res = {"day": day, "week": h.get("week", 1), "outcome": outcome, "strength": round(strength), "defense": round(defense),
            "defenders": [s["name"] for s in fit], "hurt": hurt_list, "dead": dead, "lit": lit, "flood": flood, "intel": scouted, "intel_by": intel.get("by", []) if scouted else [], "traps": trapped, "traps_note": traps.get("note", "") if trapped else "", "cut": cut_lost, "fire": fire, "fire_by": fire_by,
-           "fence": stock_get(data, "Barricades"), "ammo": stock_get(data, "Ammo")}
+           "aired": aired, "aired_w": sig.get("w", 0) if aired else 0, "aired_by": sig.get("who", []) if aired else [], "fence": stock_get(data, "Barricades"), "ammo": stock_get(data, "Ammo")}
     if twins_here(data, day):        # the twins walk at the front of every horde: the story's, not the dice's. Same night, same odds, and they can't die.
         res["led"] = True
     h["last"] = res
@@ -1762,6 +1794,7 @@ def keep_stockpile(data, outings, rng, new_day):
             notes.append(f"Fishing records for the week (Days {ws}-{done_day}): {recs}. Name the winners in the Reel.")
             data.setdefault("fish_records", []).append({"week": [ws, done_day], "best": {sp: {"who": w, "lb": lb, "day": d} for sp, (lb, w, d) in best.items()}})
     gear_orders(data, notes, new_day - 1, add)       # spares moved today: the armory, the workbench, what they chose to carry
+    for item, amt in air_night(data, notes, new_day - 1).items(): add(item, amt, "Supply Call")      # the radio tower, if they held it last night
     gear_selftest(notes)                             # the hand-out rules still keep every find (see gear_selftest)
     for r in runs:                                   # rare finds: the gear goes on the finder's card
         who = next((x for x in data.get("survivors", []) if x.get("name") == r.get("who")), None)
@@ -2181,6 +2214,7 @@ def main():
                      + (" — the twins at the front" if horde.get("led") else "")
                      + (f" (the floodlight drew more in, but it gave the shooters +{horde.get('flood', 0)} defense)" if horde["lit"] else "")
                      + (f" ({' and '.join(horde['intel_by'])}'s scouting: +{horde['intel']} defense, the camp knew which side to hold)" if horde.get("intel") else "")
+                     + (f" (the radio tower, held for {horde['aired_w']} of 5 waves: +{horde['aired']} defense)" if horde.get("aired") else "")
                      + (f" ({horde['traps_note']}: +{horde['traps']} defense)" if horde.get("traps") else "") + f". Defenders: {', '.join(horde['defenders']) or 'nobody'}.")
         if horde.get("fire"):
             lines.append(f"- **{horde['fire']} Molotovs** went over the fence: +{MOLO_DEFENSE * horde['fire']} defense. Filled by " + ", ".join(f"{w} ({n})" for w, n in sorted(horde["fire_by"].items(), key=lambda q: -q[1])) + ".")
