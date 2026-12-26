@@ -182,7 +182,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 72;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 73;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -247,6 +247,7 @@ const worker = {
       if (req.method === 'GET' && path === '/live') return live(req, url, env);   // the town, live: who's on and where (see Room below)
       if (req.method === 'GET' && path === '/crafts') return json(await craftsGet(env, game));
       if (req.method === 'GET' && path === '/swaps') return json(await swapsPublic(env, await swapsLoad(env, game), game));
+      if (req.method === 'GET' && path === '/air') { const day = +url.searchParams.get('day') || game.day; return json({ day, ...await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/air', { headers: { 'X-Air': String(day) } })).json() }); }      // the radio tower: the nightly reads this
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method === 'GET' && path === '/boat') return json(boatPublic(game, await boatLoad(env)));   // how far along the tugboat is (the page and the nightly read this)
       if (req.method === 'GET' && path === '/mill') return json(await millAsk(env, 'get', { mode: millMode(game), day: +url.searchParams.get('day') || game.day }));   // how clearing Millbrook's going (the nightly reads this too)
@@ -510,6 +511,7 @@ async function gameData(env) {
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
+  GAME.air = d.tower_defense || null; GAME.horde = d.horde || null;
   return GAME;
 }
 // ---- carrying something out of your footlocker counts right away: a 'use' in today's list moves it on everything the server checks (and on
@@ -600,8 +602,19 @@ const SHOP = { straw: ['xh', 120], hardhat: ['xh', 120], santa: ['xh', 180], cow
   patch: ['xf', 120], clown: ['xf', 160], goggles: ['xf', 240], gasmask: ['xf', 650],
   gloves: ['xg', 150],
   hivis: ['xo', 200], flannel: ['xo', 220], raincoat: ['xo', 300], hawaii: ['xo', 380], stripes: ['xo', 420], fatigues: ['xo', 500], suit: ['xo', 700], hazmat: ['xo', 1000], goldsuit: ['xo', 2000] };
+// earned, never sold: the jacket goes to whoever held the tower on Signal Night
+const EARNED = { koak: 'xo' };
 const x2Days = game => (game.gifts || []).filter(g => g.tokens === 2).map(g => g.day);
 const cardsAsk = async (env, op, b) => (await env.ROOM.get(env.ROOM.idFromName('cards')).fetch('https://room/cards', { method: 'POST', headers: { 'X-Cards': op }, body: JSON.stringify(b) })).json();
+// ---- the radio tower (KOAK 88.1): everyone in the lot fights the same fight. One player's game runs the dead and tells the others; this end only
+// passes the messages along and keeps the book: when it started, which waves were held, and who was standing there for each. A wave can't be held
+// faster than it can be walked, so nobody gets a win by asking for one. data.json tower_defense: { from_day, testers, hour, hours, supply_from }.
+const TW_LOT = [1330, 830, 1600, 1110], TW_WAVES = 5, TW_MIN_MS = 14000, TW_STAY = 3, TW_TOK = 10;
+const inLot = a => a && a.n && a.st === 'town' && a.x > TW_LOT[0] && a.x <= TW_LOT[2] && a.y > TW_LOT[1] && a.y < TW_LOT[3];
+function airNight(T, horde, day, now, tz) {         // what tonight is: 'signal' the night before the horde, 'supply' four before it, '' a practice, 'test' before it opens
+  if (!T) return null; if (day < (T.from_day || 0)) return 'test'; const h = horde && horde.day, k = h === day + 1 ? 'signal' : h === day + 4 && day >= (T.supply_from || 0) ? 'supply' : ''; if (!k) return '';
+  const m = localTime(now, tz).min, a = (T.hour == null ? 20 : T.hour) * 60; return m >= a && m < a + (T.hours || 2) * 60 ? k : '';
+}
 function newDeck() {                               // 52 cards ('AS', 'TD', '7H'...), shuffled with real randomness
   const d = []; for (const s of 'SHDC') for (const r of 'A23456789TJQK') d.push(r + s);
   for (let i = d.length - 1; i > 0; i--) { const lim = Math.floor(4294967296 / (i + 1)) * (i + 1); let v; do { v = crypto.getRandomValues(new Uint32Array(1))[0]; } while (v >= lim); const j = v % (i + 1); [d[i], d[j]] = [d[j], d[i]]; }
@@ -625,6 +638,10 @@ async function cardsOp(S, op, q) {
     W.refs.push(q.ref); if (W.refs.length > 60) W.refs = [...W.refs.filter(x => /notes$/.test(x)), ...W.refs.filter(x => !/notes$/.test(x)).slice(-40)]; if (!/notes$/.test(q.ref)) W.jn += got; W.tok += got; await S.put('w:' + who, W); return wallet({ paid: got });
   }
   if (op === 'gift') { if (W.gf !== day) { W.gf = day; W.tok += Math.max(0, Math.floor(q.n) || 0); await S.put('w:' + who, W); } return wallet(); }      // tokens out of a present: once a day at most
+  if (op === 'air') {                              // the radio tower: the first win of the day pays a few tokens, and a full Signal Night earns the jacket
+    let paid = 0, got = null; if (W.air !== day && q.n > 0) { W.air = day; paid = Math.min(50, Math.floor(q.n)); W.tok += paid; } if (q.item && Object.hasOwn(EARNED, q.item) && !W.own.includes(q.item)) { W.own.push(q.item); got = q.item; }
+    if (paid || got) await S.put('w:' + who, W); return { paid, got };
+  }
   if (op === 'purse') return wallet();
   if (op === 'buy') {
     const it = Object.hasOwn(SHOP, q.id) && SHOP[q.id]; if (!it) return wallet({ error: "That isn't in the box." });
@@ -939,7 +956,7 @@ async function lookSave(body, env, key, game) {
 async function wearSave(body, env, key, game) {
   const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'Sign in with your own link first.' }, 403];
   const slot = String(body.slot || ''), id = String(body.id || ''); if (!['xh', 'xf', 'xo', 'xg'].includes(slot)) return [{ error: 'not found' }, 404];
-  if (id) { const it = Object.hasOwn(SHOP, id) && SHOP[id]; if (!it || it[0] !== slot) return [{ error: 'not found' }, 404]; const w = await cardsAsk(env, 'purse', { day: game.day, who, x2: x2Days(game) }); if (!w.own.includes(id)) return [{ error: "You haven't bought that one." }, 400]; }
+  if (id) { const it = Object.hasOwn(EARNED, id) ? [EARNED[id]] : Object.hasOwn(SHOP, id) && SHOP[id]; if (!it || it[0] !== slot) return [{ error: 'not found' }, 404]; const w = await cardsAsk(env, 'purse', { day: game.day, who, x2: x2Days(game) }); if (!w.own.includes(id)) return [{ error: "You haven't bought that one." }, 400]; }
   const looks = JSON.parse(await env.SCAV.get('looks') || '{}'), l = { ...(looks[who] || {}) };
   if (id) l[slot] = id; else l[slot] = ''; looks[who] = l;
   await env.SCAV.put('looks', JSON.stringify(looks)); return [{ ok: true, look: l }];
@@ -1134,7 +1151,7 @@ async function live(req, url, env) {
     const lv = await env.SCAV.get('lv:' + s), l = await verify(await signingKey(env), k);
     if (lv != null && l && l.k === 'l' && l.n === s && l.v === +lv) who = s;
   }
-  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where', 'X-On', 'X-Ver', 'X-Book', 'X-Cards']) h.delete(x);   // those are the worker's own: nobody outside may send them
+  const h = new Headers(req.headers); for (const x of ['X-Kills', 'X-Daily', 'X-Cast', 'X-Where', 'X-On', 'X-Ver', 'X-Book', 'X-Cards', 'X-Mill', 'X-Air']) h.delete(x);   // those are the worker's own: nobody outside may send them
   h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
@@ -1248,6 +1265,7 @@ export class Room {
     const cq = req.headers.get('X-Cards'); if (cq) { const b = await req.json(), run = (this.cardq || Promise.resolve()).then(async () => { b.off = await this.dealerOn(); return cardsOp(this.ctx.storage, cq, b); }); this.cardq = run.catch(() => {}); return Response.json(await run); }   // only the copy named 'cards'
     const mq = req.headers.get('X-Mill'); if (mq) { const b = await req.json(), go = (this.millq || Promise.resolve()).then(() => millOp(this.ctx.storage, mq, b)); this.millq = go.catch(() => {}); return Response.json(await go); }   // only the copy named 'mill'
     if (req.headers.get('X-Cast')) { this.cast(await req.json()); return Response.json({ ok: true }); }                            // the town: big moments, from the worker only
+    const aq = req.headers.get('X-Air'); if (aq) return Response.json((await this.ctx.storage.get('air:' + aq)) || {});      // how the tower went on that day
     const oq = req.headers.get('X-On'); if (oq) return Response.json({ on: this.ctx.getWebSockets(decodeURIComponent(oq)).length > 0 });      // is this survivor on the site right now?
     const wq = req.headers.get('X-Where'); if (wq) { const w = this.ctx.getWebSockets(decodeURIComponent(wq))[0], a = w && w.deserializeAttachment(); return Response.json({ at: a && a.st !== 'look' && a.x ? [a.x, a.y] : null }); }
     const who = req.headers.get('X-Who') || '';
@@ -1277,12 +1295,24 @@ export class Room {
     return Response.json({ day, today: (await S.get('d:' + day)) || {}, all: (await S.get('all')) || {}, best: (await S.get('b:' + day)) || {} });
   }
   webSocketMessage(ws, raw) {
-    const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"z"') ? 3200 : 240)) return;   // the shared-zombie updates are the only big ones
+    const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"z"') || raw.startsWith('{"t":"tw"') ? 3200 : 240)) return;   // the shared-zombie updates are the only big ones
     let m; try { m = JSON.parse(raw); } catch (err) { return; }
     if (m.t) {                       // group runs and shared zombies: passed on to the player(s) it's for, nothing kept
       if (m.t === 'e') {             // an emote: everyone on the site sees it
         const now = Date.now(), k = EMOTES.includes(m.k) ? m.k : ''; if (k && (a.st === 'look' || now - (a.et || 0) < 700) || !k && !a.e) return;
         a.et = now; a.e = EMOTE_STAY.includes(k) ? k : ''; ws.serializeAttachment(a); this.cast({ t: 'e', n: a.n, k }, ws); return;
+      }
+      if (m.t === 'a') {             // a swing or a shot: whoever's close enough to see it. A picture and nothing more: hits are sent on their own
+        const now = Date.now(); if (a.st === 'look' || !a.x || now - (a.wt || 0) < 90) return; a.wt = now; ws.serializeAttachment(a); const q = v => Math.max(-500, Math.min(9000, Math.round(+v) || 0));
+        const out = JSON.stringify({ t: 'a', n: a.n, k: [0, 1, 2].includes(m.k) ? m.k : 0, f: m.f ? 1 : 0, v: /^[ns]?[ew]?$/.test(m.v || '') ? m.v || '' : '', x: q(m.x), y: q(m.y), s: /^[a-z]{1,10}$/.test(m.s || '') ? m.s : '', q: m.q ? 1 : 0 });
+        for (const w of this.open()) { if (w === ws) continue; const o = w.deserializeAttachment() || {}; if (o.n && o.st !== 'look' && (o.st === 'mill') === (a.st === 'mill') && Math.abs(o.x - a.x) < 320 && Math.abs(o.y - a.y) < 320) { try { w.send(out); } catch (err) {} } }
+        return;
+      }
+      if (m.t === 'tw') {            // the radio tower: everyone playing in the lot hears it
+        if (!inLot(a) || !m.d || typeof m.d !== 'object') return; const out = JSON.stringify({ t: 'tw', from: a.n, d: m.d });
+        for (const w of this.open()) if (w !== ws && inLot(w.deserializeAttachment())) { try { w.send(out); } catch (err) {} }
+        if (m.d.k === 'go' || m.d.k === 'wv' || m.d.k === 'end') { const go = (this.airq || Promise.resolve()).then(() => this.air(a.n, m.d)); this.airq = go.catch(() => {}); return go; }
+        return;
       }
       if (!LIVE_T.includes(m.t)) return;
       const to = [...new Set((Array.isArray(m.to) ? m.to : [m.to]).filter(n => typeof n === 'string' && n && n !== a.n))].slice(0, 3);
@@ -1296,6 +1326,19 @@ export class Room {
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
     ws.serializeAttachment(a);
     this.cast({ t: 'p', ...a }, ws);
+  }
+  async air(who, d) {                              // the tower's book
+    const S = this.ctx.storage, now = Date.now(), here = () => [...new Set(this.open().map(w => w.deserializeAttachment()).filter(inLot).map(a => a.n))];
+    if (d.k === 'go') { const g = await gameData(this.env), kind = airNight(g.air, g.horde, g.day, now, g.tz); if (kind == null) return; await S.put('air', { by: who, at: now, last: now, w: 0, day: g.day, kind, who: {} }); this.cast({ t: 'twn', on: 1, by: who, kind, w: 0, n: here().length }); return; }
+    const R = await S.get('air'); if (!R || R.over) return;
+    if (d.k === 'end') { R.over = 1; await S.put('air', R); this.cast({ t: 'twn', on: 0, by: R.by, kind: R.kind, w: R.w, n: here().length }); return; }
+    if (d.w !== R.w + 1 || d.w > TW_WAVES || now - R.last < TW_MIN_MS) return; R.w = d.w; R.last = now; for (const n of here()) R.who[n] = (R.who[n] || 0) + 1; const won = R.w === TW_WAVES; if (won) R.over = 1; await S.put('air', R);
+    const held = Object.keys(R.who).filter(n => R.who[n] >= TW_STAY), news = {};
+    if (R.kind === 'signal' || R.kind === 'supply') {      // the camp gets the best run of the night, not the sum of them
+      const D = (await S.get('air:' + R.day)) || {}, q = D[R.kind] || { w: 0, who: {} }; q.w = Math.max(q.w, R.w); for (const n of Object.keys(R.who)) q.who[n] = Math.max(q.who[n] || 0, R.who[n]); if (won) q.won = [...new Set([...(q.won || []), ...held])]; D[R.kind] = q; await S.put('air:' + R.day, D);
+    }
+    if (won && R.kind !== 'test') for (const n of held) { try { const r = await cardsAsk(this.env, 'air', { day: R.day, who: n, n: TW_TOK, item: R.kind === 'signal' ? 'koak' : '' }); if (r.paid || r.got) news[n] = [r.paid, r.got]; } catch (err) {} }
+    this.cast({ t: 'twn', on: won ? 0 : 1, won: won ? 1 : 0, by: R.by, kind: R.kind, w: R.w, n: here().length, ...(won ? { held, news } : {}) });
   }
   webSocketClose(ws, code) { this.gone(ws, code); }
   webSocketError(ws) { this.gone(ws, 0); }
