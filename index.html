@@ -1131,7 +1131,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <li>Stand still at the <b>fence</b> or the <b>generator</b> to mend it. If the fence comes down, they come in. If the generator dies, it's over.</li>
                     <li><b>Anyone can join</b>: walk into the lot while it's running. Play it any time. Your first win of the day pays 10 laundry tokens.</li>
                     <li><b>Signal Night</b>, the night before every horde, 8 to 10 PM Central: every wave held is +4 defense for the horde, +20 for all five, and holding all five earns the <b>KOAK jacket</b>. <b>Supply Call</b>, four nights before the horde, starts Day 59: every wave held brings 10 food and 10 water.</li>
-                    <li>You can see everybody else <b>swing and shoot</b> now.</li></ul>
+                    <li>You can see everybody else <b>swing, shoot and fish</b> now.</li></ul>
                     <h4>Day 50 · The emote wheel</h4>
                     <ul><li>Wave, cheer, laugh, dance, sit down, shush somebody or call them over. Everyone playing sees it. On a phone it's the <b>smiley button</b> above your backpack; on a computer, <b>T</b>.</li>
                     <li><b>High five:</b> pick it next to somebody else who's picked it.</li>
@@ -1492,8 +1492,8 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
           <input id="q" type="search" autocomplete="off" placeholder="Name or @handle">
           <div id="card" hidden></div>
         </div>
-        <div class="twins" id="twinsBox" hidden></div>
         <div class="roster" id="roster"></div>
+        <div class="twins" id="twinsBox" hidden></div>
       </div>
     </div>
     <div class="tabpanel" role="tabpanel" id="p-miles" aria-label="Milestones" hidden>
@@ -6304,7 +6304,7 @@ function draw() {
       { const m = emOf(a.d && a.d.name); if (m && !a.lying && !a.moving && !(a.swingT > 0)) { emPose(f, a.look, a.x, a.y, m, 1); continue; } }
       if (a.lying) { drawSprite(sprite(a.look, 'stand'), a.x, a.y, a.flip, 1, 1, true); continue; }   // down, waiting for a teammate
       const spin = (a.spinUntil > frame && !a.moving) || (a.look.role === 'Decoy' && !a.moving && runWait < 1e8 && (frame + (a.x | 0) * 7) % 540 < 40);   // now and then the decoy throws a quick spin, just to stay loose
-      if (FISH.on && PLAY.on && a === PLAY.e) drawSprite(sprite(bareLook(a.look), 'stand'), a.x, a.y, a.flip, 1, 1);
+      if (FISH.on && PLAY.on && a === PLAY.e || a.mode === 'remote' && FISHERS.size && !a.moving && fisher(a.d.name)) drawSprite(sprite(bareLook(a.look), 'stand'), a.x, a.y, a.flip, 1, 1);
       else if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade)); swingers.push(a); }
       else if (a === PLAY.e && PLAY.on && !spin && (bothArms(a.d) ? bowPick(a.d) : a.bowT > frame)) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade)); drawBow(a); }      // the bow's in their hands
       else drawSprite(sprite(gunUp(a), poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, (a.fade == null ? 1 : a.fade));
@@ -6316,6 +6316,7 @@ function draw() {
   emStep(); liveTags(performance.now() / 1000, inView); emBubbles(inView); if (twrOk()) twrTop();   // other players, live: names over their heads
   grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
   if (PLAY.on) { drawScav(inView); drawFish(inView); }
+  for (const n of FISHERS.keys()) { const F = fisher(n), e = F && fishWho(n); if (F && inView(e.x, e.y, 60)) { fishEase(F, e); e.flip = F.s.flip; e.fh = Math.atan2(F.s.bob[1] - e.y, F.s.bob[0] - e.x); drawFish(inView, f, e, F); } }
   dropSmoke(inView);
     // the weapon on top, so a blow is never hidden behind the one it lands on
   townOver(inView); drawCrows(inView); if (fSeen) forestOver(inView, dark);
@@ -7464,24 +7465,26 @@ function cardOf(d) {
 }
 function renderRoster(q = '') {
   const s = q.trim().toLowerCase().replace(/^@/, '');
+  const fit = d => { const n = d.name.toLowerCase(), g = d.ig.toLowerCase(); return n === s || g === s ? 0 : n.startsWith(s) ? 1 : n.split(' ').some(w => w.startsWith(s)) ? 2 : g.startsWith(s) ? 3 : n.includes(s) ? 4 : g.includes(s) ? 5 : 6; };
   const list = DATA.survivors.filter(d => !s || d.name.toLowerCase().includes(s) || d.ig.toLowerCase().includes(s) || d.role.toLowerCase().includes(s))
-    .sort((a, b) => (a.status === 'dead') - (b.status === 'dead'));            // the living first, the fallen after
+    .sort((a, b) => (s ? fit(a) - fit(b) : 0) || (a.status === 'dead') - (b.status === 'dead'));            // the closest match first, then the living before the fallen
+  const tw = twinsOn() && (!s || s.length > 1 && [...TW.names, ...(TW.ig || []), 'the twins', 'patient zero'].some(n => String(n).toLowerCase().includes(s))); $('twinsBox').hidden = !tw;      // the twins come after everybody, and only turn up in a search for them
   $('roster').innerHTML = list.length
     ? list.map(cardOf).join('')
-    : `<p class="empty">No survivor by that name yet. Comment on the latest Reel to move in.</p>`;
+    : tw ? '' : `<p class="empty">No survivor by that name yet. Comment on the latest Reel to move in.</p>`;
   for (const c of $('roster').querySelectorAll('canvas[data-portrait]')) {
     const d = DATA.survivors.find(x => x.name === c.dataset.portrait), e = byName[c.dataset.portrait];
     const pc = c.getContext('2d'); pc.imageSmoothingEnabled = false; pc.drawImage(sprite(e ? e.look : lookFor(d.ig || d.name, d.role), 'stand'), 0, 0);
   }
 }
-// the twins' cards: the first dead, above the survivors. Clicking one finds them on the map.
+// the twins' cards: the first dead, below the survivors. Clicking one finds them on the map.
 function twinWhere() {
   const z = TWINS[0]; if (!z) return '';
   return z.state === 'front' ? 'At the fence, at the front of the dead' : z.state === 'toFence' ? 'Walking toward the laundromat' : z.state === 'back' ? 'Heading back to the east side' : 'Walking the east side, where it started';
 }
 function renderTwins() {
   const box = $('twinsBox'); if (!twinsOn()) return;
-  box.hidden = false;
+  box.hidden = !!$('q').value.trim();
   box.innerHTML = `<h4>The first dead · Incident #0001</h4><div class="row">${TW.names.map((n, k) => `<article class="card" data-twin="${k}" tabindex="0" aria-label="${esc(n)}: show on the map">
     <canvas width="${GW}" height="${GH}" data-twinpic="${k}"></canvas><div><h3>${esc(n)}<span class="tag" style="color:#9ab4ff">Patient zero</span></h3>
     ${TW.ig && TW.ig[k] ? `<div class="ig">@${esc(TW.ig[k])}</div>` : ''}<p>${esc((TW.bio || [])[k] || '')}</p>
@@ -8062,6 +8065,7 @@ function liveGot(m) {
   else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
   else if (m.t === 'e') { if (m.n !== NET.as) emGot(m.n, m.k); return; }
   else if (m.t === 'a') { actGot(m); return; }
+  else if (m.t === 'f') { fishGot(m); return; }
   else if (m.t === 'tw') { twrGot(m); return; }
   else if (m.t === 'twn') { twrNews(m); return; }
   else if (m.t === 'candle') { candleGot(m); return; }
@@ -8088,7 +8092,7 @@ function livePut(a) {
     if (buf.length > 40) buf.splice(0, buf.length - 40);
   }
 }
-function liveLeave(n) { NET.others.delete(n); if (TWR.on && TWR.role === 'guest' && TWR.host === n) TWR.seen = Math.min(TWR.seen, performance.now() - TWR_GONE); EM.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
+function liveLeave(n) { NET.others.delete(n); FISHERS.delete(n); if (TWR.on && TWR.role === 'guest' && TWR.host === n) TWR.seen = Math.min(TWR.seen, performance.now() - TWR_GONE); EM.delete(n); const e = people.find(p => p.d && p.d.name === n); if (e && e.mode === 'remote') liveRelease(e); }
 function liveRelease(e) {          // they stopped playing: back to their own life (in the yard they carry on; out in town they head home, off screen)
   const sv = e.liveSaved || {}; e.liveSaved = null; e.lying = false;
   e.mode = sv.mode && sv.mode !== 'remote' && sv.mode !== 'player' ? sv.mode : 'wander'; e.wait = 60; e.hidden = false;
@@ -8127,7 +8131,7 @@ function liveTags(t, inView) {           // names over the heads of everyone pla
   for (const e of people) {
     if (e.mode !== 'remote' || e.hidden || !inView(e.x, e.y, 20)) continue;
     const nm = e.d.name.split(' ')[0].toUpperCase().replace(/[^A-Z0-9 ]/g, ''), w = textW(nm);
-    const X = Math.round(e.x - w / 2), Y = Math.round(e.y - 23);
+    const X = Math.round(e.x - w / 2), Y = Math.round(FISHERS.size && fisher(e.d.name) && FISHERS.get(e.d.name).s.bob[1] < e.y ? e.y + 5 : e.y - 23);      // fishing: under their feet, out of the way of the line
     P(f, X - 4, Y - 1, 'rgba(0,0,0,.65)', w + 6, 7);
     P(f, X - 3, Y + 2, (t * 2 | 0) % 2 ? '#5ad16a' : '#3a9a48', 2, 2);
     text(f, nm, X, Y, '#e8f4ff');
@@ -9071,7 +9075,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 105, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 106, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10685,7 +10689,7 @@ function mbDraw() {
   if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, Math.floor(cx), Math.floor(cy), w + 1, h + 1, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
   const L = []; if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] > cx - 60 && o[1] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); const oth = mbOthers(); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) L.push([lp.y + 34, 7]); else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
   const HL = MB.oak ? hsLight() : null;
-  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame)) mbMe(g, { sw: q.o.asw || 0, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), me[0], me[1], FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
+  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); mbWho(g, bareLook(q.e.look), at.x, at.y, F.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame)) mbMe(g, { sw: q.o.asw || 0, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (FISH.on) { mbWho(g, bareLook(PLAY.e.look), me[0], me[1], FISH.s.flip ? 'sw' : 'se', 0, 0, sc); drawFish(null, g, m); } else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
   emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
@@ -11266,6 +11270,7 @@ function fishStep(e, moving, held) {
       if (run && r.item === 'Food' && r.amt) run.stringer.push(['Food', r.amt, r.fish && r.fish.species, r.fish && r.fish.lb]);
       else if (run && r.item && r.amt) run.finds.push([r.item, r.amt]);          // the tackle box's shells go in your arms
       if (!r.fish) SCAV.floats.push({ x: e.x, y: e.y - 16, s: r.item ? `+${r.amt} ${r.item.toUpperCase()}` : 'JUNK', col: r.item ? '#8fd0ff' : '#9a9a9a', life: 160 });
+      if (r.fish) FISH.got = { s: r.fish.species, w: r.fish.lb, at: now };
       if (r.fish && run) (run.catches = run.catches || []).push(r.fish);
       if (r.fish) fishCard(r.fish, r.amt);
       if (r.gear && run) { run.gear = r.gear; SCAV.floats.push({ x: e.x, y: e.y - 26, s: `RARE: ${r.gear.name.toUpperCase()}`, col: '#ff9a3c', life: 220 }); }
@@ -11276,8 +11281,31 @@ function fishStep(e, moving, held) {
     }
   }
 }
-function drawFish(inView, c = f, e = PLAY.e) {
-  const F = FISH; if (!F.on || !F.s || F.phase === 'walk') return;
+// ---- other people's lines: their game says when they cast, when it bites and how the reeling's going; yours draws the same rod, line and bobber
+// it draws for you. Said again every few seconds, so somebody walking up sees it too.
+const FISHERS = new Map(), FISH_P = ['', 'cast', 'wait', 'bite', 'reel'], FSAY = { p: 0, at: 0, nib: false };
+setInterval(() => {
+  const e = PLAY.e, p = PLAY.on && FISH.on && FISH.s ? Math.max(0, FISH_P.indexOf(FISH.phase)) : 0, now = performance.now(), nib = !!FISH.nibble && p === 2; if (!p && !FSAY.p) return;
+  if (p === FSAY.p && !(p === 4 && now - FSAY.at > 190) && !(nib && !FSAY.nib) && now - FSAY.at < 4000) { FSAY.nib = nib; return; }
+  const was = FSAY.p, got = !p && FISH.got && now - FISH.got.at < 1500 ? FISH.got : null; FSAY.p = p; FSAY.at = now; FSAY.nib = nib; if (was && !p) FISH.got = null;
+  if (!e || !NET.ws || NET.ws.readyState !== 1 || NET.as !== e.d.name) return; const me = NET.sent || {}, mill = MB.on; let near = false;
+  for (const o of NET.others.values()) if (o.st !== 'look' && (o.st === 'mill') === mill && Math.abs(o.x - me.x) < 320 && Math.abs(o.y - me.y) < 320) { near = true; break; } if (!near) { if (p) FSAY.at = now - 3000; return; }
+  try { NET.ws.send(JSON.stringify(p ? { t: 'f', p, x: FISH.s.bob[0], y: FISH.s.bob[1], l: FISH.s.flip ? 1 : 0, g: Math.round(FISH.prog * 100) / 100, k: Math.round(FISH.tension * 100) / 100, u: FISH.surge > 0 ? 1 : 0, b: nib ? 1 : 0 } : { t: 'f', p: 0, ...(got ? { s: got.s, w: got.w } : {}) })); } catch (err) {}
+}, 60);
+const fishWho = n => { if (MB.on) { const q = mbOthers().find(q => q.o.n === n); return q ? { x: q.o.mx, y: q.o.my } : null; } const e = byName[n] || people.find(p => p.d && p.d.name === n); return e && e.mode === 'remote' && !e.hidden && !e.lying ? e : null; };
+function fishGot(m) {
+  const n = String(m.n || ''); if (!n || n === NET.as || EPI.on) return; const e = fishWho(n), snd = (k, x, y, vol) => { if (e && !ROOM.on) sfx(k, MB.on ? null : x, MB.on ? null : y, { vol }); };
+  if (!m.p) { const F = FISHERS.get(n); FISHERS.delete(n); if (F && e && m.s) { SCAV.floats.push({ x: e.x, y: e.y - 28, s: `${m.w} LB ${String(m.s).toUpperCase()}`, col: '#8fd0ff', life: 170 }); snd('plop', e.x, e.y, .7); } return; }
+  const phase = FISH_P[m.p], now = performance.now(); let F = FISHERS.get(n); if (!F || F.s.bob[0] !== m.x || F.s.bob[1] !== m.y) { F = { on: true, s: { bob: [m.x, m.y] }, prog: 0, tension: .3, nibble: 0, surge: 0 }; FISHERS.set(n, F); }
+  if (F.phase !== phase) { F.phase = phase; F.t0 = now; if (phase === 'cast') snd('cast', e && e.x, e && e.y, .6); if (phase === 'wait') snd('plop', m.x, m.y, .6); if (phase === 'bite') { snd('bite', m.x, m.y, .6); if (e) SCAV.floats.push({ x: m.x, y: m.y - 8, s: '!', col: '#ffffff', life: 40 }); } if (phase === 'reel') F.prog = m.g; }
+  F.s.flip = !!m.l; F.gp = m.g; F.gt = m.k; F.surge = m.u ? 1 : 0; if (m.b) F.nibble = 18; F.at = now; F.mb = MB.on;
+}
+function fisher(n) {                                  // their line, if it's still in the water and they're still standing at it
+  const F = FISHERS.get(n); if (!F) return null; if (performance.now() - F.at > 9000 || F.mb !== MB.on) { FISHERS.delete(n); return null; } const e = fishWho(n); if (!e || Math.hypot(e.x - F.s.bob[0], e.y - F.s.bob[1]) > 70) return null; return F;
+}
+function fishEase(F, e) { F.prog += ((F.gp || 0) - F.prog) * .12; F.tension += ((F.gt || 0) - F.tension) * .15; if (F.nibble > 0) F.nibble--; if (F.phase === 'reel' && frame % 9 === 0 && !MB.on) sfx('click', e.x, e.y, { vol: .3 }); }
+function drawFish(inView, c = f, e = PLAY.e, F = FISH) {
+  if (!F.on || !F.s || F.phase === 'walk') return;
   const t = performance.now() / 1000, s = F.s, dir = s.flip ? -1 : 1;
   // the rod: from his hands up and out over the water, bending when something's on the line
   const hx = Math.round(e.x) + dir * 2, hy = Math.round(e.y) - 6, bend = F.phase === 'reel' ? 2 + F.tension * 3 + (F.surge > 0 ? Math.sin(t * 40) : 0) : 0;
