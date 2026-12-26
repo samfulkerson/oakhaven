@@ -182,7 +182,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 73;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 74;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1305,6 +1305,12 @@ export class Room {
       if (m.t === 'a') {             // a swing or a shot: whoever's close enough to see it. A picture and nothing more: hits are sent on their own
         const now = Date.now(); if (a.st === 'look' || !a.x || now - (a.wt || 0) < 90) return; a.wt = now; ws.serializeAttachment(a); const q = v => Math.max(-500, Math.min(9000, Math.round(+v) || 0));
         const out = JSON.stringify({ t: 'a', n: a.n, k: [0, 1, 2].includes(m.k) ? m.k : 0, f: m.f ? 1 : 0, v: /^[ns]?[ew]?$/.test(m.v || '') ? m.v || '' : '', x: q(m.x), y: q(m.y), s: /^[a-z]{1,10}$/.test(m.s || '') ? m.s : '', q: m.q ? 1 : 0 });
+        for (const w of this.open()) { if (w === ws) continue; const o = w.deserializeAttachment() || {}; if (o.n && o.st !== 'look' && (o.st === 'mill') === (a.st === 'mill') && Math.abs(o.x - a.x) < 320 && Math.abs(o.y - a.y) < 320) { try { w.send(out); } catch (err) {} } }
+        return;
+      }
+      if (m.t === 'f') {             // a line in the water: where the bobber is and how the fight's going, for whoever can see them. Again, only the picture
+        const now = Date.now(); if (a.st === 'look' || !a.x || now - (a.ft || 0) < 90 && m.p) return; a.ft = now; ws.serializeAttachment(a); const q = v => Math.max(-500, Math.min(9000, Math.round(+v) || 0)), u = v => Math.max(0, Math.min(1, Math.round((+v || 0) * 100) / 100));
+        const out = JSON.stringify({ t: 'f', n: a.n, p: [0, 1, 2, 3, 4].includes(m.p) ? m.p : 0, x: q(m.x), y: q(m.y), l: m.l ? 1 : 0, g: u(m.g), k: u(m.k), u: m.u ? 1 : 0, b: m.b ? 1 : 0, ...(/^[a-z ]{2,24}$/i.test(m.s || '') ? { s: m.s, w: Math.max(0, Math.min(999, +m.w || 0)) } : {}) });
         for (const w of this.open()) { if (w === ws) continue; const o = w.deserializeAttachment() || {}; if (o.n && o.st !== 'look' && (o.st === 'mill') === (a.st === 'mill') && Math.abs(o.x - a.x) < 320 && Math.abs(o.y - a.y) < 320) { try { w.send(out); } catch (err) {} } }
         return;
       }
