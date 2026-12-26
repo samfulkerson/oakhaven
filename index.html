@@ -7087,9 +7087,97 @@ function roomBuild(cast = [], only) {                 // cast: [[name, x, y, fac
   ROOM.folk = folk.map(f => ({ ...f, hx: f.x, hy: f.y }));
 }
 function roomLight() { ROOM.L = homeLight(ROOM.M); }
+// ---- a life indoors: everyone in the laundromat gets up, goes somewhere and does something there. Only when you're in or looking in: a Reel puts people where its script says
+// [what, x, y, facing, seconds, who it's really for (they pick it far more), only them]
+const RL_AT = [
+  ['laundry', 149, 52, 'n', 14], ['laundry', 179, 52, 'n', 14], ['laundry', 209, 52, 'n', 14], ['map', 170, 73, 's', 14, /Scout|Sharpshooter|Guard|Soldier|Tanny/], ['map', 198, 73, 's', 14, /Scout|Scavenger|Driver|Tanny/], ['map', 184, 115, 'n', 12, /Scout|Tanny/],
+  ['eat', 164, 163, 'n', 20], ['eat', 184, 163, 'n', 20], ['eat', 204, 163, 'n', 20], ['eat', 174, 139, 's', 20], ['eat', 206, 139, 's', 20], ['eat', 40, 188, 's', 18], ['eat', 60, 188, 's', 18],
+  ['read', 251, 141, 'n', 16], ['vend', 251, 196, 'n', 7], ['pet', 206, 209, 'e', 12, /Kim/], ['write', 127, 119, 's', 26, /Felipe/, 1], ['sort', 123, 160, 'w', 11, /Felipe|Scavenger/], ['sort', 123, 180, 'w', 11, /Scavenger/], ['read', 160, 243, 'n', 8, /Guard/], ['watch', 202, 243, 's', 20, /Guard|Soldier|Sharpshooter/],
+  ['tend', 20, 62, 'n', 18, /Medic|EMT/, 1], ['tend', 36, 62, 'n', 14, /Medic|EMT/, 1], ['meds', 83, 55, 'n', 12, /Medic|EMT/, 1], ['cook', 25, 164, 'n', 26, /Victoria|Chef/], ['chop', 58, 164, 'n', 20, /Victoria|Chef|Farmer/], ['scrub', 25, 188, 'w', 14], ['water', 38, 240, 'w', 10, /Farmer/],
+  ['radio', 294, 58, 'n', 28, /Seth|Radio/, 1], ['radio', 322, 58, 'n', 28, /Seth|Radio/, 1], ['read', 333, 52, 'e', 12], ['lab', 312, 113, 'n', 22, /Medic|Engineer/, 1], ['lab', 330, 112, 'n', 18, /Medic|Engineer/, 1],
+  ['sleep', 278, 180, 'n', 60, null, 0, [272, 148]], ['sleep', 314, 180, 'n', 60, null, 0, [308, 148]], ['sleep', 332, 180, 'n', 60, null, 0, [326, 148]], ['sleep', 278, 216, 'n', 60, null, 0, [272, 184]], ['sleep', 332, 216, 'n', 60, null, 0, [326, 184]], ['sleep', 350, 216, 'n', 60, null, 0, [344, 184]],
+  ['guitar', 283, 226, 's', 24], ['cards', 304, 230, 'n', 24], ['cards', 326, 230, 'n', 24]
+].map(([k, x, y, v, s, who, only, bed], i) => ({ i, k, x, y, v, s, who, only, bed }));
+const RL_SAY = { laundry: 'doing a load of washing', map: 'studying the map', eat: 'having something to eat', read: 'reading', vend: 'arguing with the vending machine', pet: 'fussing over Tex', write: 'writing up the ledger', sort: 'sorting through the lockers', watch: 'watching the door', tend: 'checking on a patient', meds: 'counting the medicine', cook: 'cooking', chop: 'chopping something up', scrub: 'washing up', water: 'filling the water jug', radio: 'listening to the radio', lab: 'working at the bench', sleep: 'asleep', guitar: 'playing guitar', cards: 'playing cards', talk: 'talking' };
+const RL_DIR = (x, y) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.round(Math.atan2(y, x) * 4 / Math.PI) + 8) % 8], rlIn = e => e.d && !e.d.npc && e.inside && e.mode === 'wander' && e.d.status !== 'injured' && e.d.status !== 'dead';
+// where feet can go, in squares of four pixels
+function rlGrid(M) { const W = M.W >> 2, H = M.H >> 2, g = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y * W + x] = roomHit(x * 4 + 2, y * 4 + 2) ? 0 : 1; return { W, H, g }; }
+const rlSee = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / .6); for (let i = 1; i < n; i++) if (roomHit(lerp(x0, x1, i / n), lerp(y0, y1, i / n))) return false; return true; };
+function rlPath(x0, y0, x1, y1) {                      // the short way round the furniture, corners cut where there's a clear line. null: no way there
+  const { W, H, g } = ROOM.nav, near = (x, y) => { let b = -1, d = 14; for (let j = -3; j < 4; j++) for (let i = -3; i < 4; i++) { const a = (x >> 2) + i, c = (y >> 2) + j; if (a < 0 || c < 0 || a >= W || c >= H || !g[c * W + a]) continue; const k = Math.hypot(a * 4 + 2 - x, c * 4 + 2 - y); if (k < d && rlSee(a * 4 + 2, c * 4 + 2, x, y)) { d = k; b = c * W + a; } } return b; }, s = near(x0, y0), e = near(x1, y1);
+  if (s < 0 || e < 0) return null; const from = new Int32Array(W * H).fill(-1), Q = [s]; from[s] = s;
+  for (let i = 0; i < Q.length && from[e] < 0; i++) { const c = Q[i], x = c % W; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const n = c + a + b * W; if (x + a < 0 || x + a >= W || n < 0 || n >= W * H || !g[n] || from[n] >= 0 || a && b && !(g[c + a] && g[c + b * W])) continue; from[n] = c; Q.push(n); } }
+  if (from[e] < 0) return null; const P = [[x1, y1]]; for (let c = e; c !== s; c = from[c]) P.push([c % W * 4 + 2, (c / W | 0) * 4 + 2]); P.push([s % W * 4 + 2, (s / W | 0) * 4 + 2]); P.reverse();
+  const out = []; let x = x0, y = y0; for (let i = 0; i < P.length;) { let j = i; while (j + 1 < P.length && rlSee(x, y, P[j + 1][0], P[j + 1][1])) j++; out.push(P[j]); [x, y] = P[j]; i = j + 1; } return out;
+}
+function rlPick(f) {                                   // what they feel like doing next
+  const n = f.e.d.name + ' ' + (f.e.d.role || ''), night = darkness(hourNow()) / .78, m = ROOM.me, L = []; let sum = 0;
+  for (const s of RL_AT) { const mine = s.who && s.who.test(n); if (s.only && !mine || s === f.last || ROOM.folk.some(q => q.at === s) || ROOM.play && Math.hypot(m.x - s.x, m.y - s.y) < 12) continue; if (s.bed && ROOM.folk.some(q => q.act === 'sleep' && q.at === s)) continue;
+    let w = mine ? 7 : s.who ? .5 : 1; if (s.k === 'sleep') w = .12 + 1.6 * night; if (f.last && f.last.k === s.k) w *= .3; if (f.hold === 'bowl') w = s.k === 'eat' ? 9 : w * .1; L.push([s, w]); sum += w; }
+  let r = Math.random() * sum; for (const [s, w] of L) if ((r -= w) <= 0) return s; return L.length ? L[0][0] : null;
+}
+function rlGo(f, s) { const p = rlPath(f.x, f.y, s.x, s.y); if (!p) { f.wait = 2; return false; } f.at = s; f.path = p; f.act = null; f.mv = 0; return true; }
+function rlStart(f) { const s = f.at; f.mv = 0; f.act = s.k; f.v = s.v; f.x = s.x; f.y = s.y; f.t0 = performance.now() / 1000; f.wait = s.s * (.7 + Math.random() * .7); f.hold = null; }
+function rlDone(f) { f.last = f.at; f.hold = { laundry: 'cloth', cook: 'bowl', water: 'jug', sort: 'box' }[f.act] || null; f.act = null; f.at = null; f.wait = .3 + Math.random() * 1.2; }
+function rlOpen() {                                    // you've just walked in, and they were all in the middle of something
+  ROOM.nav = rlGrid(ROOM.M); ROOM.ft = 0; ROOM.chk = 0; for (const f of ROOM.folk) { f.sp = 21 + Math.random() * 9; f.step = 0; f.at = null; f.last = null; f.path = null; f.hold = null; f.act = null; }
+  for (const f of ROOM.folk) { const s = rlPick(f); if (!s || !rlPath(184, 240, s.x, s.y)) { f.wait = 1; continue; } f.at = s; rlStart(f); f.wait *= .15 + Math.random() * .85; }
+}
+function rlChat(f) {                                   // go and stand by somebody
+  const c = ROOM.folk.filter(q => q !== f && q.act && !q.pal && !/sleep|talk|tend|cards|guitar/.test(q.act) && !ROOM.folk.some(z => z.pal === q)); if (!c.length) return false; const q = c[Math.random() * c.length | 0];
+  for (const a of Math.random() < .5 ? [13, -13] : [-13, 13]) { const x = q.x + a, y = q.y + 1; if (roomHit(x, y) || !rlSee(q.x, q.y, x, y) || ROOM.folk.some(z => z !== f && Math.hypot((z.at || z).x - x, (z.at || z).y - y) < 9)) continue; if (rlGo(f, { k: 'talk', x, y, v: a > 0 ? 'w' : 'e', s: 11 })) { f.pal = q; return true; } } return false;
+}
+function rlStep(t) {                                   // t: seconds. Real time, so it's the same pace on a slow phone
+  const dt = Math.min(.1, ROOM.ft ? t - ROOM.ft : 0), m = ROOM.me; ROOM.ft = t; if (!ROOM.nav || !dt) return;
+  if ((ROOM.chk += dt) > 3) { ROOM.chk = 0; for (const f of ROOM.folk) if (!f.out && !rlIn(f.e)) { f.out = true; f.pal = null; if (!rlGo(f, { k: 'out', x: 184, y: 257, v: 's', s: 0 })) f.gone = true; }      // off out: they leave by the door
+    if (ROOM.folk.length < 18) { const e = people.find(q => rlIn(q) && !ROOM.folk.some(f => f.e === q)); if (e) ROOM.folk.push({ e, x: 184, y: 254, v: 'n', step: 0, mv: 0, sp: 21 + Math.random() * 9, wait: .1 }); } }
+  for (const f of ROOM.folk) {
+    const met = ROOM.play && !f.out && f.act !== 'sleep' && Math.hypot(f.x - m.x, f.y - m.y) < 15;      // you've come up to them: they stop and look at you
+    if (f.path) { if (met && f.path.length && (f.met = (f.met || 0) + dt) < 5) { f.mv = 0; f.v = RL_DIR(m.x - f.x, m.y - f.y); continue; } if (!met) f.met = 0; let go = f.sp * dt; f.mv = 1;
+      while (go > 0 && f.path.length) { const [x, y] = f.path[0], dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy); if (d > .4) f.v = RL_DIR(dx, dy); if (d <= go) { f.x = x; f.y = y; f.path.shift(); go -= d; f.step += d; } else { f.x += dx / d * go; f.y += dy / d * go; f.step += go; go = 0; } }
+      if (!f.path.length) { f.path = null; if (f.at.k === 'out') { f.gone = true; continue; } if (f.at.k === 'talk' && !(f.pal && f.pal.act && !f.pal.out)) { f.pal = null; rlDone(f); continue; } rlStart(f); if (f.pal) f.pal.wait = Math.max(f.pal.wait, f.wait + .5); } continue; }
+    f.mv = 0; f.see = met ? RL_DIR(m.x - f.x, m.y - f.y) : null; if ((f.wait -= dt) > 0) continue;
+    if (f.act) { f.pal = null; rlDone(f); continue; } if (Math.random() < .2 && rlChat(f)) continue; const s = rlPick(f); s ? rlGo(f, s) : f.wait = 3;
+  }
+  if (ROOM.folk.some(f => f.gone)) ROOM.folk = ROOM.folk.filter(f => !f.gone);
+}
+// how someone stands while they do it: [x, y, facing, walking?, step, sitting?]
+function rlPose(f, t) {
+  const u = Math.max(0, t - (f.t0 || 0)), pal = ROOM.folk.find(q => q.pal === f && q.act === 'talk'); if (!f.act) return [f.x, f.y, f.v, f.mv, f.step, 0]; if (f.see) return [f.x, f.y, f.see, 0, 0, f.act === 'cards' || f.act === 'guitar'];
+  const v = pal ? (pal.x > f.x ? 'e' : 'w') : f.act === 'watch' ? ['s', 'sw', 's', 'se'][(u / 2.6 | 0) % 4] : f.act === 'map' && f.v === 's' ? ['s', 'se', 's', 'sw'][(u / 3.1 | 0) % 4] : f.v, bob = { chop: 5, scrub: 7, vend: 9, write: 0, cook: 2.2, laundry: 2 }[f.act] || 0;
+  return [f.x + (f.act === 'vend' && u % 3 < .8 ? Math.round(Math.sin(u * 30)) : 0), f.y - (bob && !pal && Math.sin(u * bob) > .3 ? .67 : 0), v, 0, 0, f.act === 'cards' || f.act === 'guitar'];
+}
+function rlProp(g, f, t) {                             // what's in their hands, and what comes off it
+  const u = Math.max(0, t - (f.t0 || 0)), x = Math.round(f.x), y = Math.round(f.y), R = (a, b, w, h, k) => { g.fillStyle = k; g.fillRect(x + a, y + b, w, h); }, sd = /w/.test(f.v) ? -1 : 1, rise = (a, b, n, k, h = 12, s = 1) => { for (let i = 0; i < n; i++) { const q = (u * .45 + i / n) % 1; g.fillStyle = `rgba(${k},${(.75 * (1 - q)).toFixed(2)})`; g.fillRect(Math.round(x + a + Math.sin(u * 2 + i * 2.1) * 2), Math.round(y + b - q * h), s, s); } };
+  if (!f.act) { if (!f.hold || /n/.test(f.v)) return; const a = f.v === 's' ? -3 : sd > 0 ? 2 : -8; if (f.hold === 'cloth') { R(a, -10, 6, 2, '#d8d0bc'); R(a, -8, 6, 2, '#5a7aa0'); } else if (f.hold === 'bowl') { R(a, -9, 6, 3, '#c8c4b4'); R(a + 1, -9, 4, 1, '#a8602a'); rise(a + 3, -10, 3, '230,232,236', 7); } else if (f.hold === 'jug') { R(a, -10, 5, 6, '#6aa0c0'); R(a + 1, -11, 2, 1, '#e8e4da'); } else { R(a, -10, 6, 5, '#8a6a3a'); R(a, -10, 6, 1, '#b8925a'); } return; }
+  if (f.see && f.act !== 'sleep') return;
+  switch (f.act) {
+    case 'laundry': R(5, -8, 5, 4, u % 2 < 1 ? '#5a7aa0' : '#4a6a90'); R(5, -8, 5, 1, '#d8d0bc'); rise(0, -20, 5, '225,240,250', 12); break;
+    case 'map': { const a = Math.round(Math.sin(u * 1.1) * 5); if (f.v === 's') { R(a - 1, 9, 2, 2, '#c03a2e'); R(a, 8, 1, 1, '#ff9a8a'); } else R(5, -16, 1, 4, '#e8e4da'); break; }
+    case 'eat': if (f.v === 's') { const b = y > 180 ? 5 : 5; R(b, 4, 6, 3, '#e8e4da'); R(b + 1, 4, 4, 1, '#a8602a'); rise(b + 3, 3, 3, '230,232,236', 8); } else { R(7, -16, 6, 3, '#e8e4da'); R(8, -16, 4, 1, '#a8602a'); rise(10, -17, 3, '230,232,236', 8); } break;
+    case 'read': case 'write': if (f.v === 'n') { R(5, -12, 5, 4, '#f0ece0'); R(7, -12, 1, 4, '#a89a7a'); } else if (f.act === 'write') { R(3 + Math.round(Math.sin(u * 6) * 2), 0, 1, 3, '#e0b44a'); } else { R(sd > 0 ? 4 : -9, -10, 5, 4, '#f0ece0'); R(sd > 0 ? 6 : -7, -10, 1, 4, '#a89a7a'); } break;
+    case 'pet': { R(5 + Math.round(Math.sin(u * 5)), -6, 3, 1, '#c8956a'); const q = u * .5 % 1; g.globalAlpha = 1 - q; const a = 13, b = -14 - Math.round(q * 9); R(a, b, 1, 1, '#ff6a7a'); R(a + 2, b, 1, 1, '#ff6a7a'); R(a, b + 1, 3, 1, '#ff6a7a'); R(a + 1, b + 2, 1, 1, '#ff6a7a'); g.globalAlpha = 1; break; }
+    case 'sort': { const q = Math.abs(Math.sin(u * 1.4)); R(-10, -5 - Math.round(q * 5), 5, 4, ['#8a6a3a', '#5a7a4a', '#7a3b33'][(u / 2.25 | 0) % 3]); break; }
+    case 'tend': R(6, -11, 4, 3, '#f0ece2'); R(7, -11, 2, 1, '#c03a2e'); break;
+    case 'meds': R(6, -13 - (u % 2 < 1 ? 1 : 0), 2, 4, '#e8a040'); R(6, -14 - (u % 2 < 1 ? 1 : 0), 2, 1, '#f0ece2'); break;
+    case 'cook': rise(-4, -26, 7, '225,226,230', 16, 2); R(6 + Math.round(Math.sin(u * 3) * 2), -17, 1, 5, '#a8784a'); break;
+    case 'chop': R(6, -14 - (Math.sin(u * 10) > 0 ? 2 : 0), 4, 1, '#dfe4e6'); for (let i = 0; i < 4; i++) R(7 + i * 2, -11 - i % 2, 1, 1, i % 2 ? '#6aaa4a' : '#d8703a'); break;
+    case 'scrub': rise(-9, -7, 6, '230,242,250', 8); R(-9 + Math.round(Math.sin(u * 7) * 1.5), -7, 3, 2, '#e8e4da'); break;
+    case 'water': R(-8, -6, 4, 5, '#6aa0c0'); for (let i = 0; i < 3; i++) R(-7, -11 + ((u * 9 + i * 2) % 5 | 0), 1, 1, '#a8d8f0'); break;
+    case 'radio': for (let i = 0; i < 3; i++) { const q = (u * .6 + i / 3) % 1; g.strokeStyle = `rgba(120,255,150,${(.7 * (1 - q)).toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.arc(289, 30, 3 + q * 10, -2.4, -.75); g.stroke(); } break;
+    case 'lab': rise(-4, -21, 4, '120,235,150', 10); rise(6, -21, 3, '190,140,255', 9); break;
+    case 'guitar': { R(-6, -7, 6, 5, '#a8602a'); R(-5, -6, 3, 3, '#5a2e14'); R(0, -7, 8, 1, '#5a3a20'); R(8, -8, 2, 2, '#3a2414'); R(-4, -6 + (Math.sin(u * 9) > 0 ? 1 : 0), 1, 2, '#f1c9a5'); for (let i = 0; i < 2; i++) { const q = (u * .4 + i / 2) % 1, a = Math.round(8 + i * 5 + Math.sin(q * 6) * 2), b = Math.round(-16 - q * 14); g.globalAlpha = 1 - q; R(a, b, 2, 2, '#ffe08a'); R(a + 1, b - 4, 1, 4, '#ffe08a'); R(a + 2, b - 4, 1, 1, '#ffe08a'); } g.globalAlpha = 1; break; }
+    case 'cards': { const s = f.x < 314 ? 1 : -1; for (let i = 0; i < 3; i++) R(s * 6 + i * 2 - 2, -11 - (i === 1 ? 1 : 0), 2, 4, i % 2 ? '#f0ece0' : '#e0d8c4'); if (u % 4 < .7) R(s * 11, -13, 3, 4, '#c03a2e'); break; }
+    case 'talk': { const me = (u / 1.8 | 0) % 2 === 0, q = me ? f : f.pal; if (!q) break; const X = Math.round(q.x), Y = Math.round(q.y) - 29; g.fillStyle = '#f0ece0'; g.fillRect(X - 6, Y, 13, 7); g.fillRect(X - 1, Y + 7, 2, 2); g.fillStyle = '#3a342c'; for (let i = 0; i < 3; i++) if (u % 1.8 > .25 * i) g.fillRect(X - 4 + i * 4, Y + 3, 2, 2); break; }
+  }
+}
+function rlBed(g, f, t) {                              // tucked up in a cot: a face on the pillow, the blanket going up and down
+  const [X, Y] = f.at.bed, L = f.e.look, u = Math.max(0, t - f.t0), R = (a, b, w, h, k) => { g.fillStyle = k; g.fillRect(X + a, Y + b, w, h); }; R(3, 4, 6, 5, L.skin || '#f1c9a5'); R(3, 3, 6, 2, L.hair || '#3a2a1c'); R(4, 6, 1, 1, '#4a3428'); R(7, 6, 1, 1, '#4a3428'); if (Math.sin(u * 1.5) > 0) R(2, 9, 8, 1, 'rgba(255,255,255,.22)');
+  for (let i = 0; i < 2; i++) { const q = (u * .3 + i / 2) % 1, a = Math.round(10 + q * 5), b = Math.round(1 - q * 12); g.globalAlpha = 1 - q; R(a, b, 3, 1, '#dfe8ff'); R(a + 1, b + 1, 1, 1, '#dfe8ff'); R(a, b + 2, 3, 1, '#dfe8ff'); } g.globalAlpha = 1;
+}
 function roomOpen(play, at) {                          // play: you walk around as your survivor. Otherwise you're looking in: drag, and tap things
   if (EPI.on) return; if (!ROOM.c) { const c = ROOM.c = document.createElement('canvas'); c.id = 'roomCv'; c.setAttribute('aria-label', 'Inside the laundromat'); view.parentNode.insertBefore(c, view.nextSibling); ROOM.g = c.getContext('2d'); const k = ROOM.cardEl = document.createElement('div'); k.id = 'roomCard'; k.setAttribute('aria-live', 'polite'); const b = ROOM.back = document.createElement('button'); b.type = 'button'; b.id = 'roomBack'; b.textContent = '✕ Leave'; b.addEventListener('click', () => roomClose()); c.after(k, b); roomTouch(c); }
-  roomBuild(); ROOM.on = true; ROOM.play = !!play; ROOM.zAdj = 0; ROOM.next = null; ROOM.fade = 1; Object.assign(ROOM.me, at ? { x: at[0], y: at[1], v: at[2] } : { x: 184, y: 240, v: 'n' }, { mv: 0 }); ROOM.cam = play ? [ROOM.me.x, ROOM.me.y] : [184, 112];
+  roomBuild(); rlOpen(); ROOM.on = true; ROOM.play = !!play; ROOM.zAdj = 0; ROOM.next = null; ROOM.fade = 1; Object.assign(ROOM.me, at ? { x: at[0], y: at[1], v: at[2] } : { x: 184, y: 240, v: 'n' }, { mv: 0 }); ROOM.cam = play ? [ROOM.me.x, ROOM.me.y] : [184, 112];
   if (play) { const e = PLAY.e; e.hidden = true; e.x = HOME.door[0]; e.y = INSIDE_HOME.y + 13; if (PLAY.keys) PLAY.wasIn = true; }
   ROOM.c.hidden = ROOM.cardEl.hidden = false; ROOM.back.hidden = !!play; screenEl.classList.add('inroom'); roomDraw();
 }
@@ -7104,21 +7192,22 @@ function roomStep(e) {                                 // one sixtieth of a seco
   const p = roomProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show); }
 }
 function roomZoom() { const w = ROOM.c.clientWidth || 640, h = ROOM.c.clientHeight || 400; return Math.max(1, Math.min(8, Math.round(Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0)) + ROOM.zAdj)); }
-function roomWho(g, L, x, y, v, mv, step, q = 1) { const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x * q) / q; y = Math.round(y * q) / q; ROOM.L.shadow(g, x, y, 7); g.save(); g.translate(x, y); g.scale(f ? -ROOM_SC : ROOM_SC, ROOM_SC); g.drawImage(s, -5, 1 - GH); g.restore(); }
+function roomWho(g, L, x, y, v, mv, step, q = 1, sit = 0) { const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x * q) / q; y = Math.round(y * q) / q; ROOM.L.shadow(g, x, y, 7); g.save(); g.translate(x, y); g.scale(f ? -ROOM_SC : ROOM_SC, ROOM_SC); sit ? g.drawImage(s, 0, 0, GW, GH - 3, -5, 3 - GH, GW, GH - 3) : g.drawImage(s, -5, 1 - GH); g.restore(); }
 const ROOM_SC = 1.5;      // people stand half again as big in here: the room's drawn close up, and at map size they were lost among the washing machines
 function roomDraw() {
   const M = ROOM.M, c = ROOM.c, g = ROOM.g, m = ROOM.me, z = roomZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * (devicePixelRatio || 1))), S = zd % 4 === 0 && zd > 4 ? zd / 2 : zd; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
   if (ROOM.next) { ROOM.fade = Math.min(1, ROOM.fade + .09); if (ROOM.fade >= 1) { sfx('door', null, null, { vol: .45, shut: true }); roomClose(); return; } } else ROOM.fade = Math.max(0, ROOM.fade - .07);
   if (ROOM.play) { ROOM.cam[0] += (m.x - ROOM.cam[0]) * .12; ROOM.cam[1] += (m.y - 6 - ROOM.cam[1]) * .12; } const pad = 18, cl = (v, V, S) => V >= S + pad * 2 ? (S - V) / 2 : clamp(v - V / 2, -pad, S + pad - V), rx = cl(ROOM.cam[0], w, M.W), ry = cl(ROOM.cam[1], h, M.H), q = ROOM.play ? S : 1, cx = Math.round(rx * q) / q, cy = Math.round(ry * q) / q; ROOM.at = ROOM.play ? [cx + Math.round((m.x - rx) * q) / q, cy + Math.round((m.y - ry) * q) / q, q] : null; if (!ROOM.play) { ROOM.cam[0] = clamp(ROOM.cam[0], 0, M.W); ROOM.cam[1] = clamp(ROOM.cam[1], 0, M.H); } ROOM.o = [cx, cy, z];
-  g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); roomPaint(g, t);
+  g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); ROOM.sq = S; rlStep(t); roomPaint(g, t);
   const bob = Math.round(Math.sin(t * 4.3) * .8); for (const p of ROOM_PROPS) { if (p.k === 'pantry') continue; const [x, y0] = p.at, y = y0 + bob; g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = '#ffd23a'; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); g.fillStyle = '#fff3b0'; g.fillRect(x, y, 1, 1); }
   if (ROOM.fade > .01) { g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = `rgba(8,9,12,${ROOM.fade})`; g.fillRect(0, 0, w, h); }
   if (ROOM.play) roomNear();
 }
 function roomPaint(g, t) {                            // the room, everyone in it, and the light. g is in room pixels
   const M = ROOM.M, m = ROOM.me; g.drawImage(M.c, 0, 0);
-  const L = [...M.cars.map(q => [q.by, 0, q]), ...ROOM.folk.map(f => [f.y, 1, f])]; if (ROOM.play) L.push([m.y, 2]); L.sort((a, b) => a[0] - b[0]);
-  for (const [, k, q] of L) if (!k) g.drawImage(q.c, q.x, q.y, q.c.width * (q.s || 1), q.c.height * (q.s || 1)); else if (k === 1) roomWho(g, q.e.look, q.x, q.y, q.v, q.mv, q.step); else roomWho(g, PLAY.e.look, ...(ROOM.at || [m.x, m.y]).slice(0, 2), m.v, m.mv, m.step, ROOM.at ? ROOM.at[2] : 1);
+  const live = ROOM.on && !EPI.on, gtr = live && ROOM.folk.some(f => f.act === 'guitar'), L = [...(gtr ? M.cars.filter(q => q.x !== 270 || q.y !== 206) : M.cars).map(q => [q.by, 0, q]), ...ROOM.folk.map(f => [f.y, 1, f])]; if (ROOM.play) L.push([m.y, 2]); L.sort((a, b) => a[0] - b[0]);
+  for (const [, k, q] of L) if (!k) g.drawImage(q.c, q.x, q.y, q.c.width * (q.s || 1), q.c.height * (q.s || 1)); else if (k === 1 && live) { if (q.act !== 'sleep') { const [x, y, v, mv, st, sit] = rlPose(q, t); roomWho(g, q.e.look, x, y, v, mv, st, ROOM.sq || 1, sit); } } else if (k === 1) roomWho(g, q.e.look, q.x, q.y, q.v, q.mv, q.step); else roomWho(g, PLAY.e.look, ...(ROOM.at || [m.x, m.y]).slice(0, 2), m.v, m.mv, m.step, ROOM.at ? ROOM.at[2] : 1);
+  if (live) for (const f of ROOM.folk) f.act === 'sleep' ? rlBed(g, f, t) : rlProp(g, f, t);
   for (const [x, y] of M.smoke) for (let i = 0; i < 6; i++) { const q = (t * .35 + i / 6) % 1; g.fillStyle = `rgba(210,212,214,${.3 * (1 - q)})`; const s = 1 + q * 3 | 0; g.fillRect(Math.round(x + Math.sin(t + i) * 2), Math.round(y - q * 16), s, s); }
   const hr = hourNow(); ROOM.L.draw(g, t, hr, darkness(hr) / .78, { clear: 1, wind: 1 }[wxNow()] || .35, ROOM.play ? [m.x, m.y] : null);
 }
@@ -7126,7 +7215,7 @@ function roomCard(t, s) { const k = t + '|' + s; if (k === ROOM.card) return; RO
 const roomLine = e => { const L = ROOM_TALK[e.d.name] || ROOM_TALK[e.d.role] || ROOM_TALK.any; return L[(performance.now() / 6000 | 0) % L.length]; };
 function roomSay(n) { if (!n.startsWith('BED:')) return [n, ROOM_SAY[n] || '']; const d = (people.find(e => e.d && e.d.name === n.slice(4)) || {}).d || {}, t = d.injury || 'hurt on a run'; return [n.slice(4), t[0].toUpperCase() + t.slice(1) + '.' + (d.injured_until ? ` Back on their feet on Day ${d.injured_until}.` : '')]; }
 function roomNear() {
-  const m = ROOM.me; let f = null, d = 24; for (const q of ROOM.folk) { const k = Math.hypot(q.x - m.x, q.y - m.y); if (k < d) { d = k; f = q; } } if (f) return roomCard(f.e.d.name, roomLine(f.e));
+  const m = ROOM.me; let f = null, d = 24; for (const q of ROOM.folk) { const k = q.act === 'sleep' ? rdist(m.x, m.y, [...q.at.bed, 12, 20]) + 12 : Math.hypot(q.x - m.x, q.y - m.y); if (k < d) { d = k; f = q; } } if (f) return roomCard(f.e.d.name + (RL_SAY[f.act] ? ', ' + RL_SAY[f.act] : ''), f.act === 'sleep' ? 'Out cold. Let them have it.' : roomLine(f.e));
   let b = '', q = 14; for (const [n, x, y, w, h] of ROOM.M.places) { const k = rdist(m.x, m.y, [x, y, w, h]) + (w * h > 2200 ? 7 : 0); if (k < q) { q = k; b = n; } } b ? roomCard(...roomSay(b)) : roomCard('', '');
 }
 function roomTouch(c) {                                // looking in: drag to move, tap to use something or read about it
@@ -7135,7 +7224,7 @@ function roomTouch(c) {                                // looking in: drag to mo
   c.addEventListener('pointermove', ev => { const D = ROOM.drag; if (!D || ROOM.play) return; const dx = ev.clientX - D.x, dy = ev.clientY - D.y; D.far = Math.max(D.far, Math.hypot(dx, dy)); if (D.far > 5) ROOM.cam = [D.c[0] - dx / ROOM.o[2], D.c[1] - dy / ROOM.o[2]]; });
   c.addEventListener('pointerup', ev => { const D = ROOM.drag; ROOM.drag = null; if (!D || D.far > 5) return; const [x, y] = at(ev), p = ROOM_PROPS.find(q => rdist(x, y, q.r) < 2 || rdist(x, y, [q.at[0] - 5, q.at[1] - 3, 11, 14]) < 1);
     if (p && (!ROOM.play || roomProp() === p)) return p.open(); if (ROOM.play) return; if (x > 166 && x < 202 && y > 256) return roomClose();
-    const f = ROOM.folk.find(q => Math.abs(q.x - x) < 9 && y > q.y - 21 && y < q.y + 3); if (f) return roomCard(f.e.d.name, roomLine(f.e)); let b = '', q = 5; for (const [n, X, Y, w, h] of ROOM.M.places) { const k = rdist(x, y, [X, Y, w, h]) + (w * h > 2200 ? 4 : 0); if (k < q) { q = k; b = n; } } b ? roomCard(...roomSay(b)) : roomCard('', ''); });
+    const f = ROOM.folk.find(q => q.act === 'sleep' ? rdist(x, y, [...q.at.bed, 12, 20]) < 1 : Math.abs(q.x - x) < 9 && y > q.y - 21 && y < q.y + 3); if (f) return roomCard(f.e.d.name + (RL_SAY[f.act] ? ', ' + RL_SAY[f.act] : ''), f.act === 'sleep' ? 'Out cold. Let them have it.' : roomLine(f.e)); let b = '', q = 5; for (const [n, X, Y, w, h] of ROOM.M.places) { const k = rdist(x, y, [X, Y, w, h]) + (w * h > 2200 ? 4 : 0); if (k < q) { q = k; b = n; } } b ? roomCard(...roomSay(b)) : roomCard('', ''); });
   c.addEventListener('pointercancel', () => { ROOM.drag = null; }); c.addEventListener('wheel', ev => { ev.preventDefault(); const n = Date.now(); if (n - (ROOM.wt || 0) < 140) return; ROOM.wt = n; ROOM.zAdj = clamp(ROOM.zAdj + (ev.deltaY < 0 ? 1 : -1), -2, 4); }, { passive: false });
   for (const [id, f] of [['zIn', () => { ROOM.zAdj = Math.min(4, ROOM.zAdj + 1); }], ['zOut', () => { ROOM.zAdj = Math.max(-2, ROOM.zAdj - 1); }], ['zHome', () => { if (!ROOM.play) roomClose(); }], ['zMap', () => { if (!ROOM.play) roomClose(); }]]) $(id).addEventListener('click', ev => { if (ROOM.on) { f(); if (ROOM.on || id[1] !== 'M' ) ev.stopImmediatePropagation(); } }, true);
 }
@@ -8786,7 +8875,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 98, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 99, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
