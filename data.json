@@ -1654,6 +1654,18 @@
    "parts": {
     "Springs": 1
    }
+  },
+  {
+   "name": "EJ",
+   "ig": "",
+   "role": "Computer Scientist",
+   "bio": "EJ was a computer scientist. There’s nothing left to log in to, so now he fixes whatever still has a wire in it.",
+   "joined": 50,
+   "sam": true,
+   "look": {
+    "jacket": "#3f5466",
+    "pants": "#2f3540"
+   }
   }
  ],
  "runs": [
@@ -9276,5 +9288,17 @@
   "hour": 20,
   "hours": 2,
   "supply_from": 59
- }
+ },
+ "camp_bonus": [
+  {
+   "item": "Food",
+   "amt": 2,
+   "why": "new survivor's pack"
+  },
+  {
+   "item": "Water",
+   "amt": 2,
+   "why": "new survivor's pack"
+  }
+ ]
 }
