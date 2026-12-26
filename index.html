@@ -1139,6 +1139,9 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="arm" hidden><h3>The armory <small id="cbArmNote"></small></h3><div id="armBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 50 · The fairground, Air Freight and the checkpoint open up</h4>
+                    <ul><li>You can go inside the <b>Fun House</b>, the <b>Starlight Arcade</b>, the <b>4-H show barn</b>, the <b>Air Freight terminal</b> and the <b>Army checkpoint</b>. Walk up to the door and press <b>ENTER</b>.</li>
+                    <li>Each one has a locked door, and its key is somewhere inside.</li></ul>
                     <h4>Day 50 · Five more places to walk into</h4>
                     <ul><li>You can go inside the <b>Pier 9 warehouse</b>, the <b>Harbor Master</b>, <b>Cold Storage</b>, the <b>ranger station</b> and the <b>hunter’s cabin</b>. Walk up to the door and press <b>ENTER</b>.</li>
                     <li>Each one has a locked door, and its key is somewhere inside.</li></ul>
@@ -9113,7 +9116,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 110, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 111, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10126,8 +10129,38 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0'];               // add new floors at the end, never reorder (at most 40: ten to a column of x, and the server lets x reach 8000)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0'];               // add new floors at the end, never reorder (at most 40: ten to a column of x, and the server lets x reach 8000)
 const INDOOR = {
+  funhouse: {
+    name: 'Fun House', where: "in the Fun House", door: [1350, 634], out: [1350, 641], spot: [1350, 639], floors: ["fh0"], start: ["fh0", 356, 292, "n"],
+    doors: [["fh0", 340, 304, 32, 12, "out", 356, 292, "s"]], beams: {"fh0": [[71, 95, 312], [197, 221, 312], [395, 419, 312], [342, 359, 308]]},
+    dead: {"fh0": 11}, from: {"fh0": [356, 292]}, wear: ["", "", ""], dark: {"fh0": [0.55, 0.3, 18]},
+    lock: {"map": "fh0", "bar": [350, 129, 34, 25], "at": [344, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Stockroom key", "opens": "The lock turns.", "name": "Back stock", "shut": "Locked. Somebody took the key.", "no": "Locked. Somebody past the mirrors has the key.", "have": "You’ve got the key. It’s yours.", "hook": "A coffee tin on a crate. Something rattles.", "got": "The stockroom key. Back to the snack stand."},
+    mark: {}, hello: "Fun House. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "popper": "shelf", "counter": "shelf", "booth": "crate", "toolbox": "crate", "bench": "crate", "costumes": "bags", "bulbs": "crate", "lk1": "shelf", "lk2": "shelf"}, any: "bags" },
+  arcade: {
+    name: 'Starlight Arcade', where: "in the Starlight Arcade", door: [1341, 850], out: [1341, 857], spot: [1341, 855], floors: ["ar0"], start: ["ar0", 196, 292, "n"],
+    doors: [["ar0", 180, 304, 32, 12, "out", 196, 292, "s"]], beams: {"ar0": [[31, 55, 312], [111, 135, 312], [271, 295, 312], [381, 405, 312], [182, 199, 308]]},
+    dead: {"ar0": 11}, from: {"ar0": [196, 292]}, wear: ["", "", ""], dark: {"ar0": [0.6, 0.3, 18]},
+    lock: {"map": "ar0", "bar": [195, 129, 34, 25], "at": [189, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Back door key", "opens": "The lock turns.", "name": "Staff room", "shut": "Locked. Staff only.", "no": "Locked. The key got dropped somewhere silly.", "have": "You’ve got the key. It’s yours.", "hook": "A key tag in the claw machine chute.", "got": "The staff key. It fits the door on the game floor."},
+    mark: {}, hello: "Starlight Arcade. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "cab": "crate", "change": "crate", "skee": "crate", "prize": "shelf", "lost": "bags", "soda": "shelf", "snack": "shelf", "bench": "crate", "lk1": "shelf", "lk2": "crate"}, any: "bags" },
+  showbarn: {
+    name: '4-H show barn', where: "in the 4-H show barn", door: [1494, 870], out: [1494, 877], spot: [1494, 875], floors: ["sb0"], start: ["sb0", 224, 292, "n"],
+    doors: [["sb0", 208, 304, 32, 12, "out", 224, 292, "s"]], beams: {"sb0": [[51, 75, 312], [131, 155, 312], [291, 315, 312], [381, 405, 312], [210, 227, 308]]},
+    dead: {"sb0": 10}, from: {"sb0": [224, 292]}, wear: ["farm", "", ""], dark: {"sb0": [0.5, 0.3, 18]},
+    lock: {"map": "sb0", "bar": [212, 129, 34, 25], "at": [206, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Supply key", "opens": "The lock turns.", "name": "Supply room", "shut": "Locked. Earl kept it that way.", "no": "Locked. Try the goat pens.", "have": "You’ve got the key. It’s yours.", "hook": "A key on a nail by the last pen.", "got": "The supply key. Earl’s room is yours."},
+    mark: {}, hello: "4-H show barn. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "stand": "bags", "stall": "crate", "tack": "crate", "bales": "crate", "barrow": "crate", "wash": "shelf", "desk": "bags", "vet": "shelf", "lk1": "shelf", "lk2": "shelf"}, any: "bags" },
+  airfreight: {
+    name: 'Air Freight terminal', where: "in the Air Freight terminal", door: [784, 136], out: [784, 143], spot: [784, 141], floors: ["af0"], start: ["af0", 384, 292, "n"],
+    doors: [["af0", 368, 304, 32, 12, "out", 384, 292, "s"]], beams: {"af0": [[41, 65, 312], [131, 155, 312], [261, 285, 312], [411, 429, 312], [370, 387, 308]]},
+    dead: {"af0": 12}, from: {"af0": [384, 292]}, wear: ["ramp", "crew", ""], dark: {"af0": [0.5, 0.3, 18]},
+    lock: {"map": "af0", "bar": [48, 129, 34, 25], "at": [42, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Cage key", "opens": "The lock turns.", "name": "Bonded store", "shut": "Locked and sealed.", "no": "Locked. The driver had the key.", "have": "You’ve got the key. It’s yours.", "hook": "A key left in the forklift.", "got": "The bonded store key. It’s past the forklift lanes."},
+    mark: {}, hello: "Air Freight. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "meals": "shelf", "water": "shelf", "uld": "bags", "belt": "crate", "radio": "crate", "desk": "bags", "vend": "shelf", "locker": "bags", "lk1": "shelf", "lk2": "shelf"}, any: "bags" },
+  checkpoint: {
+    name: 'Army checkpoint', where: "in the Army checkpoint", door: [1244, 290], out: [1244, 297], spot: [1244, 295], floors: ["ck0"], start: ["ck0", 240, 292, "n"],
+    doors: [["ck0", 224, 304, 32, 12, "out", 240, 292, "s"]], beams: {"ck0": [[51, 75, 312], [177, 201, 312], [287, 311, 312], [393, 417, 312], [226, 243, 308]]},
+    dead: {"ck0": 12}, from: {"ck0": [240, 292]}, wear: ["army", "army", "army"], dark: {"ck0": [0.55, 0.3, 18]},
+    lock: {"map": "ck0", "bar": [362, 129, 34, 25], "at": [356, 154, 46, 18], "led": [0, 0, 0, 0], "item": "Gun room key", "opens": "The lock turns.", "name": "Arms room", "shut": "Locked. Army property.", "no": "Locked. The sergeant had the key.", "have": "You’ve got the key. It’s yours.", "hook": "A field jacket. Heavy pocket.", "got": "The arms room key. Past the lane."},
+    mark: {}, hello: "Army checkpoint. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "ammocan": "cop", "table": "bags", "luggage": "bags", "aid": "shelf", "cot": "cop", "foot": "crate", "mre": "shelf", "radio": "crate", "lk1": "cop", "lk2": "cop"}, any: "bags" },
   hunter: {
     name: "Hunter’s cabin", where: "in the hunter’s cabin", door: [140, 872], out: [140, 879], spot: [140, 877], floors: ["hc0"], start: ["hc0", 140, 292, "n"],
     doors: [["hc0", 124, 304, 32, 12, "out", 140, 292, "s"]], beams: {"hc0": [[41, 66, 312], [197, 222, 312], [331, 356, 312]]},
