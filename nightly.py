@@ -1151,6 +1151,8 @@ def gear_rank(g):
     if ic == "rifle": return 4 if "shotgun" in n else 3
     if ic == "pistol": return 2
     if "hatchet" in n: return 3
+    if n == "sledgehammer": return 5
+    if n in ("stop sign", "nail bat"): return 4
     if ic in ("axe", "blade") or re.search(r"halligan|maul", n): return 4
     return 3                                              # crowbars, clubs, spears, hooks
 def stow(data, who, g, notes, why=""):
