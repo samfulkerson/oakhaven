@@ -1122,14 +1122,14 @@ def gear_rank(g):
     if ic in ("axe", "blade") or re.search(r"halligan|maul", n): return 4
     return 3                                              # crowbars, clubs, spears, hooks
 def stow(data, who, g, notes, why=""):
-    """Into the footlocker; if it's full, the camp's surplus crate takes it."""
+    """Into the footlocker; if it's full, the camp's armory takes it, and whoever found it gets first pick for three days."""
     if g.get("kind") == "part":                       # parts go in the parts pouch (they never fill the footlocker)
         return part_in(data, who, g["name"], notes)
     item = {k: g[k] for k in ("kind", "name", "icon", "mods") if k in g}
     if len(who.setdefault("locker", [])) < LOCKER:
         who["locker"].append(item); return "footlocker"
-    data.setdefault("surplus", []).append({**item, "from": who["name"], "day": data.get("day")})
-    notes.append(f"{who['name']}'s footlocker is full: the {item['name'].lower()} went into the camp's surplus crate{why}.")
+    data.setdefault("surplus", []).append({**item, "from": who["name"], "day": data.get("day"), "hold": (data.get("day") or 0) + 3})
+    notes.append(f"{who['name']}'s footlocker is full: the {item['name'].lower()} went to the camp's armory{why}. They get first pick of it until Day {(data.get('day') or 0) + 4}.")
     return "surplus"
 def gear_held(data, who, name):
     """How many of this item someone has: carried, in their footlocker, or sent to the surplus crate in their name."""
@@ -1411,6 +1411,55 @@ def daily_settle(data, notes, day):
     for f in j.get("feed") or []:
         if f.get("b"): notes.append(f"Big moment: {f['who']} {f['s']}.")
 
+BROKEN = {}                                         # finds broken down before they were ever handed out: {(who, name): how many}
+def gear_orders(data, notes, day, add):
+    """What people did with their spares today (GET /swaps), before tonight's finds are handed out, so the room they made counts. The same order the
+    server and the page use: out of the armory (claim), carried instead (use), then broken down at the bench (break, fbreak) or left in the armory (store)."""
+    BROKEN.clear()
+    try:
+        import requests
+        j = requests.get(f"{SCAV_API}/swaps", timeout=20).json()
+    except Exception as e:
+        log(f"!! gear orders unavailable: {e}"); return
+    S = {x["name"]: x for x in data.get("survivors", [])}
+    deals = [d for d in j.get("deals") or [] if d.get("day") == day and d.get("a") in S]
+    slim = lambda g: {k: g[k] for k in ("kind", "name", "icon", "mods") if g.get(k)}
+    seen, ids = {}, {}
+    for x in data.get("surplus") or []:
+        k = "|".join([str(x.get("from") or ""), str(x.get("name")), str(x.get("day") or 0)]); seen[k] = seen.get(k, 0) + 1; ids[f"{k}|{seen[k]}"] = x
+    took, broke, left = [], [], []
+    for d in (x for x in deals if x["kind"] == "claim"):
+        a, it = S[d["a"]], ids.pop(d.get("sid"), None)
+        if not it: notes.append(f"!! GEAR CHECK: {a['name']} took a {str(d.get('ag')).lower()} from the armory, but it isn't there."); continue
+        data["surplus"] = [x for x in data["surplus"] if x is not it]
+        a.setdefault("locker", []).append(slim(it)); took.append(f"{a['name']} took a {it['name'].lower()}")
+    def pull(a, name):
+        it = next((g for g in a.get("locker", []) if g.get("name") == name), None)
+        if it: a["locker"] = [g for g in a["locker"] if g is not it]
+        return it
+    for d in (x for x in deals if x["kind"] == "use"):
+        a = S[d["a"]]; it = pull(a, d.get("ag"))
+        if not it: notes.append(f"!! GEAR CHECK: {a['name']} asked to carry their {str(d.get('ag')).lower()}, but it isn't in their footlocker. Nothing moved."); continue
+        sl = gear_slot(it)
+        for cur in [x for x in a.get("gear", []) if sl and gear_slot(x) == sl]:
+            a["gear"] = [x for x in a["gear"] if x is not cur]; a.setdefault("locker", []).append({**slim(cur), **({"keep": True} if cur.get("keep") else {})})
+        a.setdefault("gear", []).append(it)
+        notes.append(f"Footlocker: {a['name']} took the {it['name'].lower()} out of their footlocker and carries it now.")
+    scrap = 0
+    for d in (x for x in deals if x["kind"] in ("break", "fbreak", "store")):
+        a, name = S[d["a"]], str(d.get("ag"))
+        if d["kind"] == "fbreak": BROKEN[(a["name"], name)] = BROKEN.get((a["name"], name), 0) + 1
+        else:
+            it = pull(a, name)
+            if not it: notes.append(f"!! GEAR CHECK: {a['name']}'s {name.lower()} was meant to be {'broken down' if d['kind'] == 'break' else 'left in the armory'}, but it isn't in their footlocker. Nothing moved."); continue
+            if d["kind"] == "store": data.setdefault("surplus", []).append({**slim(it), "from": a["name"], "day": data.get("day")}); left.append(f"{a['name']} left a {name.lower()}"); continue
+        scrap += int(d.get("scrap") or 0)
+        if d.get("part") in PARTS: part_in(data, a, d["part"], notes)
+        broke.append(f"{a['name']}'s {name.lower()}" + (f" ({d['part'].lower()})" if d.get("part") else ""))
+    if scrap: add("Scrap", scrap, "gear broken down at the workbench")
+    if broke: notes.append(f"Broken down at the workbench: {'; '.join(broke)}. +{scrap} scrap.")
+    if took or left: notes.append(f"The armory: {'; '.join(took + left)}. {len(data.get('surplus') or [])} things in it now.")
+
 def swaps_settle(data, notes, day):
     """Trades agreed on the camp board today go through tonight."""
     try:
@@ -1433,17 +1482,8 @@ def swaps_settle(data, notes, day):
         else: who.setdefault("locker", []).append(it)
     done = []
     for d in j.get("deals") or []:
-        if d.get("day") != day: continue
+        if d.get("day") != day or d.get("kind") not in ("gift", "swap"): continue      # everything else went through in gear_orders
         a, b = S.get(d.get("a")), S.get(d.get("b"))
-        if d.get("kind") == "use" and a:
-            it = take(a, d.get("ag"))
-            if not it: notes.append(f"!! GEAR CHECK: {a['name']} asked to carry their {str(d.get('ag')).lower()}, but it isn't in their footlocker. Nothing moved."); continue
-            sl = gear_slot(it)
-            for cur in [x for x in a.get("gear", []) if sl and gear_slot(x) == sl]:
-                a["gear"].remove(cur); a.setdefault("locker", []).append({k: cur[k] for k in ("kind", "name", "icon", "mods") if k in cur})
-            a.setdefault("gear", []).append(it)
-            notes.append(f"Footlocker: {a['name']} took the {it['name'].lower()} out of their footlocker and carries it now.")
-            continue
         if not a or not b: continue
         if d.get("kind") == "gift":
             it = take(a, d.get("ag"))
@@ -1721,6 +1761,7 @@ def keep_stockpile(data, outings, rng, new_day):
             recs = "; ".join(f"{sp}: {best[sp][1]}, {best[sp][0]} lb" for sp in order if sp in best)
             notes.append(f"Fishing records for the week (Days {ws}-{done_day}): {recs}. Name the winners in the Reel.")
             data.setdefault("fish_records", []).append({"week": [ws, done_day], "best": {sp: {"who": w, "lb": lb, "day": d} for sp, (lb, w, d) in best.items()}})
+    gear_orders(data, notes, new_day - 1, add)       # spares moved today: the armory, the workbench, what they chose to carry
     gear_selftest(notes)                             # the hand-out rules still keep every find (see gear_selftest)
     for r in runs:                                   # rare finds: the gear goes on the finder's card
         who = next((x for x in data.get("survivors", []) if x.get("name") == r.get("who")), None)
@@ -1728,6 +1769,9 @@ def keep_stockpile(data, outings, rng, new_day):
             if not isinstance(g, dict): continue
             if who is None:
                 notes.append(f"!! GEAR CHECK: a {g.get('name', 'rare find')} was found by {r.get('who')}, who isn't on the roster. Add it by hand."); continue
+            if BROKEN.get((who["name"], g.get("name")), 0) > 0:      # they chose to break it down instead of keeping it
+                BROKEN[(who["name"], g.get("name"))] -= 1
+                data["gear_log"] = (data.get("gear_log") or [])[-300:] + [{"day": done_day, "who": who["name"], "name": g.get("name"), "at": g.get("at"), "went": "broken down"}]; continue
             before = gear_held(data, who, g.get("name"))
             went = gear_in(data, who, g, notes)            # better than what's in that slot: carried (the old one to the footlocker); else stowed
             if gear_held(data, who, g.get("name")) <= before:   # it should always be one more than before; never let a find vanish
@@ -1735,7 +1779,7 @@ def keep_stockpile(data, outings, rng, new_day):
                 notes.append(f"!! GEAR CHECK: {who['name']}'s {g.get('name', 'find').lower()} didn't land on their card, so it went to their {went}. Tell Claude: the hand-out code has a bug.")
             data["gear_log"] = (data.get("gear_log") or [])[-300:] + [{"day": done_day, "who": who["name"], "name": g.get("name"), "at": g.get("at"), "went": went}]
             where = (POI_NAMES.get(g.get("at")) or "town") if isinstance(g.get("at"), str) else "town"
-            notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. " + ("They carry it now." if went == "carried" else "It went in their footlocker (they've got better, or it's a spare to trade)." if went == "footlocker" else "Their footlocker was full: it's in the camp's surplus crate."))
+            notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. " + ("They carry it now." if went == "carried" else "It went in their footlocker (they've got better, or it's a spare to trade)." if went == "footlocker" else "Their footlocker was full: it's in the camp's armory, on hold for them for 3 days."))
         nid = r.get("note")                          # a scavenger found one of the townspeople's notes
         if nid:
             n = next((n for n in data.get("notes") or [] if n.get("id") == nid and not n.get("found_day")), None)

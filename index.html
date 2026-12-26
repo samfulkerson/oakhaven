@@ -527,7 +527,10 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .cboard .swp li{margin:2px 0}
 .cboard .sbtn{all:unset;cursor:pointer;display:inline-block;margin:2px 6px 2px 0;padding:0 10px;font:700 18px "Caveat",var(--f-body);color:#b3261e;border:2px solid currentColor;border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
 .cboard .sbtn:hover{background:rgba(179,38,30,.08)}
-.cboard .sbtn.go{color:#2f7a2a}
+.cboard .sbtn.go{color:#2f7a2a}.cboard .sbtn.sure{background:#b3261e;color:#fff;border-color:#b3261e}
+.fr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed rgba(42,33,24,.28)}.fr>div{flex:1;min-width:0}.fr small{display:block;font-size:12.5px;line-height:1.3;opacity:.85}.fr>span{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:0 1 auto;max-width:72%}.fr>div{min-width:26%!important}.fr .sure{white-space:normal!important;text-align:left;line-height:1.25}.fr em.no{font-style:normal;font-size:12px;color:#8a7a60;white-space:nowrap}
+.cboard .fr b{font:700 20px "Caveat",var(--f-body)}.cboard .fr small{font-family:var(--f-body)}.fr.arm img,.fr.arm>i{width:34px;height:34px;image-rendering:pixelated;flex:none}.fr.own{background:rgba(224,180,74,.16)}
+.ffind{margin:8px 0 12px;padding:8px 10px;border:2px solid #b8862e;border-radius:7px;background:rgba(224,180,74,.14)}.ffind>b{font-weight:800}.ffind p{margin:8px 0 2px;font-weight:600}.lmenu .fr b{font-size:14px}.lmenu .bbtn.sure{background:#b03a2e;border-color:#7a2a20;color:#fff}.lmenu .sdeal{color:#2f6a3c;font-weight:700}.lmenu .serr{color:#a3271d;font-weight:700}
 .cboard .sform{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0 10px}
 .cboard .sform select,.cboard .sform input{font:600 18px "Caveat",var(--f-body);color:#1f2a44;background:transparent;border:0;border-bottom:2px solid #1f2a44;padding:1px 2px;max-width:100%}
 .cboard .sform input{min-width:180px;flex:1}
@@ -1097,6 +1100,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <button type="button" role="tab" class="kraft" data-sheet="field" style="--r:-1.5deg"><i class="tk g"></i>Out there</button>
                   <button type="button" role="tab" class="blue" data-sheet="runs" style="--r:2.5deg"><i class="tk y"></i>Runs</button>
                   <button type="button" role="tab" class="pink" data-sheet="swaps" style="--r:-2deg"><i class="tk g"></i>Swaps</button>
+                  <button type="button" role="tab" class="kraft" data-sheet="arm" style="--r:1.5deg"><i class="tk y"></i>Armory</button>
                   <button type="button" role="tab" class="mint" data-sheet="info" style="--r:1.5deg"><i class="tk b"></i>Info</button>
                   <button type="button" role="tab" class="blood" data-sheet="kills" style="--r:-2.5deg"><i class="tk w"></i>Kills</button>
                   <button type="button" role="tab" class="sun" data-sheet="updates" style="--r:2deg"><i class="tk g"></i>Updates</button>
@@ -1109,7 +1113,15 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="field" hidden><h3>Out there <small id="cbFieldNote"></small></h3></div>
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
+                  <div data-sheet="arm" hidden><h3>The armory <small id="cbArmNote"></small></h3><div id="armBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 50 · The armory opens</h4>
+                    <p class="hand">Hudson's boat hook went missing, and that's how we found the hole in the floor: anything that didn't fit in a footlocker went in a crate nobody could open. Now everybody can.</p>
+                    <ul><li><b>The armory</b> has its own sheet on this board. Take one thing a day. Finders get first pick for 3 days.</li>
+                    <li><b>Break gear down</b> at Hudson's workbench for scrap, and sometimes a part. 2 a day each.</li>
+                    <li><b>You choose</b> when you bring something home and your footlocker's full.</li>
+                    <li>Carry a gun and a bow? Swap with <b>USE BOW</b>, or Q on a computer.</li>
+                    <li>A new front gate, and doors you can hear.</li></ul>
                     <h4>Day 48 · You can go into Fire Station 3</h4>
                     <p class="hand">The run log is still on the desk. We've been in the doorway plenty of times. Now there's the rest of it.</p>
                     <ul><li><b>Go in.</b> Walk up to the door between the two bays on a run and tap <b>ENTER</b>. Downstairs: Engine 3, the empty bay, the turnout gear and the watch desk. Upstairs: the bunk room, the kitchen and Cap's office.</li>
@@ -1282,7 +1294,9 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <ul><li>Every search at a building, by anyone, makes the next one there a little likelier to turn up nothing. After <b>10 searches</b> in a day it's <b>picked clean</b>. Inside the hospital that goes for each cabinet, after <b>5</b>.</li>
                     <li>Once a building has nothing left, it says <b>PICKED CLEAN</b> over the door. Everything refills at the nightly. Early birds get the spots near camp; later, it pays to go further out.</li></ul>
                     <h4>Footlockers and swaps</h4>
-                    <ul><li>Your footlocker holds <b>3 spare items</b>. When it's full, extras go to the camp's surplus crate.</li>
+                    <ul><li>Your footlocker holds <b>3 spare items</b>. Bring something home when it's full and you choose: make room, break it down, or let it go to the armory.</li>
+                    <li><b>The armory</b> (its own sheet on this board): anyone can take <b>one thing a day</b>, free. Whoever found it gets first pick for <b>3 days</b>.</li>
+                    <li><b>Breaking gear down</b> at Hudson's workbench gives the camp a little scrap, and sometimes a part for your pouch. <b>2 a day each.</b> Named and one-of-a-kind gear can't be broken down.</li>
                     <li>At camp, you can carry something from your footlocker instead of what you have on you. It <b>counts right away</b>, as often as you like, and what you had goes in the footlocker.</li>
                     <li><b>One trade a day.</b> Giving something away uses the giver's trade, not the one who gets it. Posts stay up 7 days, and deals go through at the nightly.</li></ul>
                     <h4>Jaylozy's table</h4>
@@ -1339,7 +1353,12 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
             <div class="gov" id="benchOv" hidden role="dialog" aria-modal="true" aria-label="Hudson's workbench">
               <div class="lmenu bench"><button type="button" class="x" id="benchClose">✕ step away</button>
                 <h3>Hudson's workbench</h3><p class="sub">Bring Hudson the parts and pick an upgrade. He builds it tonight, and it stays on the weapon for good.</p>
-                <div id="benchBody"></div>
+                <div id="benchBody"></div><div id="benchGear"></div>
+              </div>
+            </div>
+            <div class="gov" id="fullOv" hidden role="dialog" aria-modal="true" aria-label="Your footlocker is full">
+              <div class="lmenu bench"><button type="button" class="x" id="fullClose">✕ leave it</button>
+                <h3>Your footlocker's full</h3><p class="sub">Nice find. There's nowhere to put it yet.</p><div id="fullBody"></div>
               </div>
             </div>
             <div class="gov" id="boatOv" hidden role="dialog" aria-modal="true" aria-label="The tugboat">
@@ -4362,6 +4381,8 @@ function lookFor(seed, role, zombie) {
 }
 const ROLE_AS = { EMT: 'Medic', Soldier: 'Guard', 'Truck Driver': 'Mechanic' };     // roles that look and work like another: an EMT is a medic in the field
 const CACHE = new Map();
+// an engineer's goggles go with whatever else they've got on: a bought outfit or a hat doesn't take them off (a face covering, or leaving the job's outfit off, does)
+const gogglesOn = L => (ROLE_AS[L.role] || L.role) === 'Engineer' && !L.zombie && !(L.custom && !L.jobfit) && !L.xf && L.xo !== 'hazmat';
 // ---- things a survivor chose for themselves in the camp mirror: a buzz cut, a hat, a bandana, sunglasses (never over a job's own hat)
 const HAT_JOBS = ['Chef', 'Farmer', 'Builder', 'Cook', 'Mechanic'];   // these jobs already wear a hat
 const darken = c => '#' + c.slice(1).match(/../g).map(h => Math.max(0, Math.round(parseInt(h, 16) * .72)).toString(16).padStart(2, '0')).join('');
@@ -4484,7 +4505,7 @@ function spriteFront(look, pose) {   // the front picture; sprite() below turns 
   if (role === 'Builder') { for (let c = 1; c <= 5; c++) { set(c, 0, '#d9b02a'); set(c, 1, '#d9b02a'); } set(0, 1, '#b08a1a'); set(6, 1, '#b08a1a'); }
   if (role === 'Cook') { for (let c = 2; c <= 4; c++) { set(c, -1, '#e8e4da'); set(c, 0, '#e8e4da'); } set(1, 0, '#e8e4da'); set(5, 0, '#e8e4da'); }
   if (role === 'Decoy') { for (let c = 1; c <= 5; c++) set(c, 1, '#f2efe8'); set(0, 5, '#f2efe8'); set(0, 6, '#f2efe8'); set(6, 5, '#f2efe8'); set(6, 6, '#f2efe8'); }   // white headband, white stripes down the sleeves
-  if (role === 'Engineer') { set(2, 3, '#8fd0e0'); set(4, 3, '#8fd0e0'); set(1, 2, '#2a2a2a'); set(5, 2, '#2a2a2a'); }
+  if (gogglesOn(look)) { set(2, 3, '#8fd0e0'); set(4, 3, '#8fd0e0'); set(1, 2, '#2a2a2a'); set(5, 2, '#2a2a2a'); }
   if (!look.zombie) { lookExtras(g, look.xh || HAT_JOBS.includes(role) ? { ...look, hat: '' } : look, 's', hair, look.skin); fitPaint(g, look, 's', look.skin); }   // their own choices; a job's hat wins
   if (look.px) for (const [c, r, col] of look.px) set(c, r, col);       // hand-placed pixels for one-off characters (an NPC's glasses, buttons)
   if (look.zombie && !look.ztype) zDress(g, look, 's');
@@ -4611,7 +4632,7 @@ function sprite(look, pose) {
     const dx = side ? 1 : 0;
     if (role === 'Gunsmith') for (let c = 2; c <= 4; c++) { raw(c + dx, 6, '#4a3424'); raw(c + dx, 7, '#4a3424'); }
     if (role === 'Medic') { raw(3 + dx, 5, '#b03a2e'); raw(3 + dx, 6, '#b03a2e'); raw(2 + dx, 6, '#b03a2e'); raw(4 + dx, 6, '#b03a2e'); }
-    if (role === 'Engineer') { if (side) { raw(4, 3, '#8fd0e0'); raw(2, 2, '#2a2a2a'); } else { raw(2 + (v === 'se'), 3, '#8fd0e0'); raw(4 + (v === 'se'), 3, '#8fd0e0'); } }
+    if (gogglesOn(look)) { if (side) { raw(4, 3, '#8fd0e0'); raw(2, 2, '#2a2a2a'); } else { raw(2 + (v === 'se'), 3, '#8fd0e0'); raw(4 + (v === 'se'), 3, '#8fd0e0'); } }
   }
   if (role === 'Gunsmith') { for (let r = 5; r <= 8; r++) hand(7, r, '#6b4a2a'); hand(6, 4, '#8a8e92'); hand(7, 4, '#9aa0a4'); hand(8, 4, '#8a8e92'); }
   if (role === 'Mechanic') { hand(7, 6, '#9aa0a4'); hand(7, 7, '#9aa0a4'); hand(8, 6, '#9aa0a4'); for (let c = 1; c <= 5; c++) raw(c, 0, '#3f5a7a'); raw(back ? 0 : 6, 1, '#3f5a7a'); }
@@ -8289,13 +8310,14 @@ async function scavHome() {                        // back in the yard: drop off
     if (r.daily) setTimeout(() => dayResult(r.daily), 900);
     if (r.counted) {
       const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
-      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} keeps the ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} go${r.parts.length > 1 ? '' : 'es'} in your parts pouch tonight` : '', r.note ? 'the note goes up on Found Notes tomorrow' : '', r.aboard && Object.keys(r.aboard).length ? `${boatList(r.aboard)} went down to the tugboat` : ''].filter(Boolean).join(', and ');
+      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} found ${/^[aeiou]/i.test(r.gear[0].name) ? 'an' : 'a'} ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} go${r.parts.length > 1 ? '' : 'es'} in your parts pouch tonight` : '', r.note ? 'the note goes up on Found Notes tomorrow' : '', r.aboard && Object.keys(r.aboard).length ? `${boatList(r.aboard)} went down to the tugboat` : ''].filter(Boolean).join(', and ');
       scavToast((got.length && cached.length ? `Dropped off: ${scavList(got)} for the stockpile, and ${scavList(cached)} into the Cache.`
         : got.length ? `Dropped off for the stockpile: ${scavList(got)}.`
         : cached.length ? `The stockpile's had its fill today, so ${scavList(cached)} went into the Cache. It all counts for you.`
         : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : ''), 5600);
       for (const g of r.gear || []) if (g.kind === 'pack' && PLAY.e) { try { localStorage.setItem('oak-pack', JSON.stringify({ day: DATA.day, name: PLAY.e.d.name, carry: g.carry || 4 })); } catch (e) {} }
       SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, cache: r.cache, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
+      if ((r.gear || []).length && ACCT.me) setTimeout(findsAsk, 1500);
       if (r.aboard) boatLoad();
       scavLive(r.camp); scavLivePoll();
     } else if (r.why === 'runs') scavToast("That run didn't count: no counted runs left today.");
@@ -8747,7 +8769,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 95, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 96, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -8844,7 +8866,7 @@ function cbSheet(key) {
   document.querySelectorAll('#cbSheet > [data-sheet]').forEach(d => d.hidden = d.dataset.sheet !== key);
   $('cbSheet').scrollTop = 0; CB.sheet = key;
   if (key === 'today') { daySheet(); dayPoll(); }
-  if (key === 'swaps' && typeof swLoad === 'function') swLoad();
+  if ((key === 'swaps' || key === 'arm') && typeof swLoad === 'function') { SW.ok = SW.err = SW.sure = ''; swLoad(); }
   if (key === 'kills' && typeof killLoad === 'function') killLoad();
   if (key === 'stock' && typeof scavLeftLoad === 'function') scavLeftLoad();
 }
@@ -8879,8 +8901,8 @@ const boatHere = e => !!DATA.boat && (DATA.day >= (DATA.boat.from_day || 0) || m
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) PROP_MARKS.push([930, 834]);
 const propNear = e => MB.on ? mbProp() : ROOM.on ? roomProp() : PROPS.find(p => p.near(e)) || null;
 const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.cards || GOV.shop || GOV.boat || GOV.mbt;
-var GOV = { map: false, gen: false, look: false, bench: false, grave: false, cards: false, shop: false, boat: false, mbt: false };
-const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.cards || GOV.shop || GOV.boat || GOV.mbt || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
+var GOV = { map: false, gen: false, look: false, bench: false, grave: false, cards: false, shop: false, boat: false, full: false, mbt: false };
+const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.cards || GOV.shop || GOV.boat || GOV.full || GOV.mbt || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
 
 // the radio: calls type themselves out on the little screen as they come in
 var RD = { open: false, typing: null };   // var: radio() can run before this line does
@@ -9024,14 +9046,17 @@ const meD = () => ACCT.me && DATA.survivors.find(d => d.name === ACCT.me);
 // ---- carrying something out of a footlocker counts right away: the server keeps today's changes, every page puts them on, and the
 // nightly writes them into the data. Everything that reads what a survivor carries (weapon, armor, pack, gun, card, sprite) follows.
 const gearSlot = g => g.kind === 'pack' || g.kind === 'armor' || g.kind === 'bow' ? g.kind : g.kind === 'weapon' ? (g.icon === 'rifle' || g.icon === 'pistol' ? 'gun' : 'hand') : null;
+const GEAR_OPS = ['claim', 'use', 'break', 'store'];
 const GEAR0 = new Map();                              // what they had as of last night, for anyone who's changed something today
-function gearSync(uses) {
-  const by = {}; for (const u of uses || []) (by[u.a] = by[u.a] || []).push(u.ag);
+function gearSync(ops) {                              // [{k: 'claim' | 'use' | 'break' | 'store', a: who, ag: what, it}], and always in that order: the server and the nightly do the same
+  const by = {}; for (const u of ops || []) (by[u.a] = by[u.a] || []).push(u);
   for (const n of new Set([...Object.keys(by), ...GEAR0.keys()])) {
     const d = DATA.survivors.find(x => x.name === n); if (!d) continue;
     if (!GEAR0.has(n)) GEAR0.set(n, [d.gear || [], d.locker || []]);
     let [g, l] = GEAR0.get(n);
-    for (const ag of by[n] || []) { const it = l.find(x => x.name === ag); if (!it) continue; const sl = gearSlot(it), off = sl ? g.filter(x => gearSlot(x) === sl) : []; l = [...l.filter(x => x !== it), ...off]; g = [...g.filter(x => !off.includes(x)), it]; }
+    for (const u of by[n] || []) if (u.k === 'claim') l = [...l, u.it];
+    for (const { ag, k } of by[n] || []) { if (k !== 'use') continue; const it = l.find(x => x.name === ag); if (!it) continue; const sl = gearSlot(it), off = sl ? g.filter(x => gearSlot(x) === sl) : []; l = [...l.filter(x => x !== it), ...off]; g = [...g.filter(x => !off.includes(x)), it]; }
+    for (const u of by[n] || []) if (u.k === 'break' || u.k === 'store') { const q = l.findIndex(x => x.name === u.ag); if (q >= 0) l = l.filter((x, z) => z !== q); }
     if (JSON.stringify([g, l]) === JSON.stringify([d.gear || [], d.locker || []])) continue;
     d.gear = g; d.locker = l;
     for (const p of people) if (p.d === d) { const { weapon, sling, armor, shins, pack, ...rest } = p.look; p.look = { ...rest, ...gearLook(d) }; }
@@ -9039,34 +9064,95 @@ function gearSync(uses) {
     if (n === ACCT.me) benchRender();
   }
 }
-const gearFrom = r => { if (r && r.day === DATA.day && r.deals) gearSync(r.deals.filter(x => x.kind === 'use' && x.day === DATA.day)); };
+const gearFrom = r => { if (r && r.day === DATA.day && r.deals) gearSync(r.deals.filter(x => GEAR_OPS.includes(x.kind) && x.day === DATA.day).map(x => ({ k: x.kind, a: x.a, ag: x.ag, it: x.it }))); };
 async function swLoad() { try { SW.data = await scavCall('/swaps'); gearFrom(SW.data); SW.err = ''; } catch (e) { SW.err = 'The board is out of reach right now. Try again in a minute.'; } swRender(); }
 async function swDo(act, extra) {
   if (SW.busy) return; SW.ok = ''; SW.act = act;
-  if (act === 'use' && PLAY.on && PLAY.e && PLAY.e.d.name === ACCT.me && !inFence(PLAY.e.x, PLAY.e.y)) { SW.err = 'Your footlocker is back at camp. Get home first, then change your gear.'; return swRender(); }
+  if (['use', 'claim', 'break', 'store'].includes(act) && PLAY.on && PLAY.e && PLAY.e.d.name === ACCT.me && !inFence(PLAY.e.x, PLAY.e.y)) { SW.err = 'Your footlocker is back at camp. Get home first, then change your gear.'; return swRender(); }
   SW.busy = true; SW.err = '';
-  try { const r = await scavCall('/swap/' + act, { survivor: ACCT.me, key: ACCT.key, ...extra }); if (r.error) SW.err = r.error; else { SW.data = r; gearFrom(r); if (act === 'use') SW.ok = `Done. You're carrying the ${extra.give.toLowerCase()} now.`; } }
+  try { const r = await scavCall('/swap/' + act, { survivor: ACCT.me, key: ACCT.key, ...extra }); if (r.error) SW.err = r.error; else { SW.data = r; gearFrom(r); SW.ok = swSaid(act, extra, r); } }
   catch (e) { SW.err = "Couldn't reach the board. Try again."; }
-  SW.busy = false; swRender();
+  SW.busy = false; SW.sure = ''; swRender();
 }
+const swSaid = (act, x, r) => act === 'use' ? `Done. You're carrying the ${x.give.toLowerCase()} now.` : act === 'claim' ? `The ${String(x.name || 'item').toLowerCase()} is in your footlocker.` : act === 'store' ? `The ${x.give.toLowerCase()} goes in the armory tonight, for anybody who needs it.`
+  : r.broke ? `Hudson took the ${r.broke.name.toLowerCase()} apart: +${r.broke.scrap} scrap for the camp${r.broke.part ? `, and ${/s$/.test(r.broke.part) || r.broke.part === 'Duct tape' || r.broke.part === 'Insulated wire' ? '' : 'a '}${r.broke.part.toLowerCase()} for your pouch` : '. No parts worth keeping this time'}. It all comes through tonight.` : '';
+const swMine = k => ((SW.data && SW.data.deals) || []).filter(x => x.a === ACCT.me && x.day === DATA.day && (k ? k.includes(x.kind) : true));
+const breaksLeft = () => Math.max(0, ((SW.data && SW.data.breakPerDay) || 2) - swMine(['break', 'fbreak']).length);
+const canBreak = n => !!(SW.data && SW.data.armOn && SW.data.breaks && SW.data.breaks[n]);
+const breakTxt = n => { const [sc, p] = SW.data.breaks[n]; return `${sc} scrap, and maybe ${p.map(q => q.toLowerCase()).join(' or ')}`; };
+// a button you press twice: the first press tells you what you'd get
+const breakBtn = (n, act, cls) => { if (!canBreak(n)) return ''; if (!breaksLeft()) return `<em class="no">2 a day each</em>`; const k = act + ':' + n, on = SW.sure === k; return `<button type="button" class="${cls}${on ? ' go sure' : ''}" data-sw="${act}" data-give="${swEsc(n)}">${on ? `sure? ${swEsc(breakTxt(n))}` : 'break it down'}</button>`; };
+// ---- where today's finds will end up tonight. The same rules as the nightly: carried if it's better than what's in that hand, else the footlocker, else the armory
+const gearRank = g => { const n = (g.name || '').toLowerCase(), ic = g.icon; if (g.kind === 'pack') return { Daypack: 4, 'Hiking pack': 5, 'Military rucksack': 6 }[g.name] || 4; if (g.kind === 'armor') return /plate|riot/.test(n) ? 3 : /coat|jacket/.test(n) ? 2 : 1; return ic === 'greataxe' ? 6 : ic === 'rifle' ? (n.includes('shotgun') ? 4 : 3) : ic === 'pistol' ? 2 : n.includes('hatchet') ? 3 : ic === 'axe' || ic === 'blade' || /halligan|maul/.test(n) ? 4 : 3; };
+function findFates() {
+  const me = meD(), sw = SW.data; if (!me || !sw || !sw.finds) return []; let g = [...(me.gear || [])], l = [...(me.locker || [])]; const cap = sw.locker || 3, gone = swMine(['fbreak']).map(x => x.ag), out = [];
+  const stow = x => { if (l.length < cap) { l.push(x); return 'footlocker'; } return 'armory'; };
+  for (const f of sw.finds.filter(x => x.who === ACCT.me)) {
+    const q = gone.indexOf(f.name); if (q >= 0) { gone.splice(q, 1); continue; }
+    const s = gearSlot(f), have = s ? g.filter(x => gearSlot(x) === s) : []; let to, bump = null;
+    if ([...g, ...l].some(x => x.name === f.name)) to = stow(f);
+    else if (!have.length) { g.push(f); to = 'carried'; }
+    else { const cur = have.reduce((a, b) => gearRank(b) > gearRank(a) ? b : a); if (gearRank(f) > gearRank(cur) && !cur.keep) { g = g.filter(x => x !== cur); g.push(f); to = 'carried'; if (stow(cur) === 'armory') bump = cur; } else to = stow(f); }
+    out.push({ f, to, bump });
+  }
+  return out;
+}
+const findsFull = () => findFates().some(x => x.to === 'armory' || x.bump);
+// what you brought home today, what happens to it tonight, and (if there's no room) what you can do about it. On the Swaps sheet, and in its own window when you get home
+function findsHtml(btn) {
+  const F = findFates(); if (!F.length) return ''; const me = meD(), full = findsFull(), a = n => (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n.toLowerCase();
+  let h = `<div class="ffind"><b>Found today</b>`;
+  for (const { f, to, bump } of F) h += `<div class="fr"><div><b>${swEsc(f.name)}</b><small>${to === 'carried' ? `You'll carry it from tonight.${bump ? ` Your ${swEsc(bump.name.toLowerCase())} has nowhere to go, so it goes to the armory.` : ''}` : to === 'footlocker' ? 'Goes in your footlocker tonight.' : 'No room in your footlocker. Tonight it goes to the armory, and you get first pick of it for 3 days.'}</small></div>${to === 'armory' ? breakBtn(f.name, 'fbreak', btn) : ''}</div>`;
+  if (full && SW.data.armOn) { h += `<p>Want to keep it? Make room in your footlocker:</p>`; for (const g of me.locker || []) h += lockerRow(g, btn, true); }
+  return h + `</div>`;
+}
+const promisedNow = () => { const d = (SW.data && SW.data.deals) || []; return new Set(d.filter(x => x.kind === 'swap' || x.kind === 'gift').flatMap(x => [x.a === ACCT.me ? x.ag : null, x.b === ACCT.me && x.kind === 'swap' ? x.bg : null]).filter(Boolean)); };
+function lockerRow(g, btn, room) {
+  const p = promisedNow().has(g.name), m = (g.mods || []).length ? ` <small>${g.mods.map(k => MODS[k] ? swEsc(MODS[k].name.toLowerCase()) : '').join(', ')}</small>` : '';
+  return `<div class="fr"><div><b>${swEsc(g.name)}</b>${m}${p ? '<small>promised to somebody tonight</small>' : ''}</div><span>${p ? '' : (room ? '' : `<button type="button" class="${btn} go" data-sw="use" data-give="${swEsc(g.name)}">carry it</button>`) + (g.keep || !SW.data.armOn ? '' : breakBtn(g.name, 'break', btn) + `<button type="button" class="${btn}" data-sw="store" data-give="${swEsc(g.name)}">to the armory</button>`)}</span></div>`;
+}
+const swMsg = c => SW.ok ? `<p class="${c} sdeal">✓ ${swEsc(SW.ok)}</p>` : SW.err ? `<p class="${c} serr">${swEsc(SW.err)}</p>` : '';
+function armRender() {                                 // the Armory sheet
+  const box = $('armBody'); if (!box) return; const sw = SW.data; if (!sw) { box.innerHTML = `<p class="hand">${SW.err || 'Reading the board…'}</p>`; return; }
+  const L = sw.armory || [], me = meD(), took = swMine(['claim']), left = swMine(['store']), n = ((me && me.locker) || []).length, cap = sw.locker || 3; $('cbArmNote').textContent = L.length ? `· ${L.length} in it` : '';
+  let h = `<p class="hand">Finds that don't fit in a footlocker end up here, and so does anything people leave for somebody else. Take one a day, free. It goes straight in your footlocker. Whoever found a thing gets first pick of it for 3 days.</p>`;
+  if (!sw.armOn) { box.innerHTML = h + '<p class="hand">It opens tomorrow.</p>'; return; }
+  if (SW.act !== 'use') h += swMsg('hand');
+  if (!ACCT.me) h += `<p class="hand">Sign in with your own link (<b>My survivor</b>) to take something.</p>`;
+  else { h += `<p class="hand"><b>Your footlocker:</b> ${n} of ${cap}${n >= cap ? '. It\'s full, so make room first (Swaps, or the workbench)' : ''}.</p>`; if (took.length) h += `<p class="hand sdeal">✓ You took the ${swEsc(took[0].ag)} today. <button type="button" class="sbtn" data-sw="cancel" data-id="${took[0].id}">put it back</button></p>`;
+    for (const x of left) h += `<p class="hand">Your ${swEsc(x.ag)} goes in tonight. <button type="button" class="sbtn" data-sw="cancel" data-id="${x.id}">keep it</button></p>`; }
+  if (!L.length) h += `<p class="hand">Empty right now.</p>`;
+  for (const x of [...L].sort((p, q) => (q.from === ACCT.me) - (p.from === ACCT.me))) {
+    const held = x.hold >= DATA.day && x.from !== ACCT.me && DATA.survivors.some(d => d.name === x.from && d.status !== 'dead'), art = LOOT_ART[x.name] || LOOT_ART[PACK_ART[x.icon]];
+    h += `<div class="fr arm${x.from === ACCT.me ? ' own' : ''}">${art ? `<img alt="" src="${art}">` : '<i></i>'}<div><b>${swEsc(x.name)}</b><small>${x.from === ACCT.me ? 'You found this one' : `From ${swEsc(x.from)}`}, Day ${x.day}${(x.mods || []).length ? ' · ' + x.mods.map(k => MODS[k] ? swEsc(MODS[k].name.toLowerCase()) : '').join(', ') : ''}${held ? ` · ${swEsc(x.from)} has first pick until Day ${x.hold + 1}` : ''}</small></div>${!ACCT.me || took.length || held ? '' : n >= cap ? '<em class="no">no room</em>' : `<button type="button" class="sbtn go" data-sw="claim" data-sid="${swEsc(x.id)}" data-give="${swEsc(x.name)}">take it</button>`}</div>`;
+  }
+  box.innerHTML = h;
+}
+function fullRender() {                                // the window when you get home with something and there's nowhere to put it
+  const box = $('fullBody'); if (!box || !GOV.full) return; const F = findFates();
+  box.innerHTML = swMsg('sub') + (F.length ? findsHtml('bbtn') : '') + (findsFull() ? '<p class="note">You can also leave it. Tonight it goes to the armory with your name on it, and you have 3 days to come back for it.</p>' : '<p class="sub"><b>All sorted.</b> There\'s room for it tonight.</p>');
+}
+async function findsAsk() { await swLoad(); if (ACCT.me && SW.data && SW.data.armOn && findsFull()) { SW.ok = SW.err = SW.sure = ''; if (CB.open) closeBoard(); govOpen('full'); fullRender(); } }
 function swRender() {
+  armRender(); fullRender(); benchRender();
   const box = $('swapBody'); if (!box) return;
   const sw = SW.data, me = meD(), gearL = (me && me.locker) || [], pouch = Object.entries((me && me.parts) || {}).flatMap(([p, n]) => Array.from({ length: n }, () => ({ kind: 'part', name: p })));
   const locker = [...gearL, ...pouch];
   if (!sw) { box.innerHTML = `<p class="hand">${SW.err || 'Reading the board…'}</p>`; return; }
-  const promised = new Set(sw.deals.filter(x => x.a === ACCT.me && x.kind !== 'use').map(x => x.ag).concat(sw.deals.filter(x => x.b === ACCT.me).map(x => x.bg)));
+  const promised = promisedNow();
   const free = locker.filter((g, i, a) => !promised.has(g.name) && a.findIndex(x => x.name === g.name) === i);
   const opts = list => list.map(g => `<option value="${swEsc(g.name)}">${swEsc(g.name)}</option>`).join('');
-  const myDeals = sw.deals.filter(x => x.kind !== 'use' && (x.a === ACCT.me || x.b === ACCT.me));
+  const myDeals = sw.deals.filter(x => (x.kind === 'swap' || x.kind === 'gift') && (x.a === ACCT.me || x.b === ACCT.me));
   const tradedToday = myDeals.some(x => x.kind === 'swap' || (x.kind === 'gift' && x.a === ACCT.me));   // being given something doesn't use up your trade
   let h = `<p class="hand">Spare gear lives in your footlocker. Carry something from it any time you're at camp, and it's in your hands right away. Post spares here, make offers, or give them away. Trades go through tonight, and they'll be in the Reel. One trade a day each.</p>`;
-  if (SW.err && SW.act !== 'use') h += `<p class="hand serr">${swEsc(SW.err)}</p>`;
+  if (SW.err && !['use', 'break', 'store', 'fbreak'].includes(SW.act)) h += `<p class="hand serr">${swEsc(SW.err)}</p>`;
   if (!ACCT.me) h += `<p class="hand">Sign in with your own link (<b>My survivor</b>) to trade.</p>`;
   else {
     const worn = ((me && me.gear) || []).filter(g => gearSlot(g)); if (worn.length) h += `<p class="hand"><b>Carrying:</b> ${worn.map(g => swEsc(g.name)).join(' · ')}</p>`;
-    h += `<p class="hand"><b>Your footlocker:</b> ${gearL.length ? gearL.map(g => swEsc(g.name) + (promised.has(g.name) ? ' (promised)' : '')).join(' · ') : 'empty for now. When you find an upgrade, the old piece lands here.'}</p>`;
-    if (free.some(g => g.kind !== 'part')) h += `<div class="sform"><b class="hand" style="margin:0">Carry instead:</b><select id="swUse">${opts(free.filter(g => g.kind !== 'part'))}</select><button type="button" class="sbtn go" data-sw="use">carry it now</button></div>`;
-    if (SW.act === 'use' && (SW.ok || SW.err)) h += `<p class="hand ${SW.err ? 'serr' : 'sdeal'}">${SW.err ? swEsc(SW.err) : '✓ ' + swEsc(SW.ok)}</p>`;      // right by the button, so it's on screen
+    h += findsHtml('sbtn');
+    h += `<p class="hand" style="margin-bottom:2px"><b>Your footlocker</b> (${gearL.length} of ${sw.locker || 3})${gearL.length ? '' : ': empty for now. When you find an upgrade, the old piece lands here.'}</p>`;
+    if (!findsFull()) for (const g of gearL) h += lockerRow(g, 'sbtn'); else for (const g of gearL.filter(g => !promised.has(g.name))) h += `<div class="fr"><div><b>${swEsc(g.name)}</b></div><button type="button" class="sbtn go" data-sw="use" data-give="${swEsc(g.name)}">carry it</button></div>`;
+    if (['use', 'break', 'store', 'fbreak'].includes(SW.act)) h += swMsg('hand');      // right by the buttons, so it's on screen
     if (pouch.length) h += `<p class="hand"><b>Your parts pouch:</b> ${swEsc(partsTxt(me.parts))}. Parts trade here too.</p>`;
     for (const x of myDeals) h += `<p class="hand sdeal">✓ ${x.kind === 'gift' ? (x.a === ACCT.me ? `Your ${swEsc(x.ag)} goes to ${swEsc(x.b)} tonight.` : `${swEsc(x.a)} is giving you their ${swEsc(x.ag)} tonight.`) : (x.a === ACCT.me ? `Your ${swEsc(x.ag)} for ${swEsc(x.b)}'s ${swEsc(x.bg)}, tonight.` : `Your ${swEsc(x.bg)} for ${swEsc(x.a)}'s ${swEsc(x.ag)}, tonight.`)}</p>`;
     if (free.length && !tradedToday) {
@@ -9093,12 +9179,15 @@ function swRender() {
   box.innerHTML = h;
   const n = sw.posts.length; $('cbSwapNote').textContent = n ? `· ${n} pinned up` : '';
 }
-$('swapBody').addEventListener('click', ev => {
+for (const id of ['swapBody', 'armBody', 'fullBody', 'benchGear']) $(id).addEventListener('click', ev => {
   const b = ev.target.closest('[data-sw]'); if (!b) return;
-  const a = b.dataset.sw;
+  const a = b.dataset.sw, give = b.dataset.give;
+  if (a === 'break' || a === 'fbreak') { const k = a + ':' + give; if (SW.sure !== k) { SW.sure = k; SW.ok = SW.err = ''; swRender(); return; } swDo(a, { give }); return; }
+  if (a === 'store') { swDo(a, { give }); return; }
+  if (a === 'claim') { swDo(a, { sid: b.dataset.sid, name: give }); return; }
   if (a === 'post') swDo('post', { give: $('swGive').value, want: $('swWant').value });
   else if (a === 'give') swDo('give', { give: $('swGiftItem').value, to: $('swGiftTo').value });
-  else if (a === 'use') swDo('use', { give: $('swUse').value });
+  else if (a === 'use') swDo('use', { give });
   else if (a === 'offer') swDo('offer', { id: b.dataset.id, give: document.querySelector(`[data-offer-for="${b.dataset.id}"]`).value });
   else if (a === 'accept') swDo('accept', { id: b.dataset.id, offer: b.dataset.offer });
   else if (a === 'cancel') swDo('cancel', { id: b.dataset.id });
@@ -9116,8 +9205,16 @@ async function benchLoad() {
   catch (err) { BENCH.err = "Can't reach the workbench list right now."; }
   benchRender();
 }
-function benchOpen() { BENCH.err = ''; benchRender(); govOpen('bench'); benchLoad(); }
+function benchOpen() { BENCH.err = ''; SW.ok = SW.err = SW.sure = ''; benchRender(); govOpen('bench'); benchLoad(); swLoad(); }
+function benchBreak() {                                // take something apart
+  const box = $('benchGear'); if (!box) return; const me = meD(); if (!me || !SW.data || !SW.data.armOn) { box.innerHTML = ''; return; }
+  const L = (me.locker || []).filter(g => canBreak(g.name)), no = (me.locker || []).filter(g => !canBreak(g.name));
+  box.innerHTML = `<div class="bw"><h4>Break something down <small>· ${breaksLeft()} left today</small></h4><p class="sub" style="margin:0 0 4px">Hudson takes a spare apart: scrap for the camp, and sometimes a part for you. There's no putting it back together.</p>`
+    + (L.length ? L.map(g => `<div class="fr"><div><b>${swEsc(g.name)}</b><small>${swEsc(breakTxt(g.name))}${(g.mods || []).length ? '. Its upgrades go with it' : ''}</small></div>${promisedNow().has(g.name) ? '<em class="no">promised</em>' : breakBtn(g.name, 'break', 'bbtn')}</div>`).join('') : '<p class="sub">Nothing in your footlocker he can take apart.</p>')
+    + (no.length ? `<p class="note">He won't touch: ${no.map(g => swEsc(g.name.toLowerCase())).join(', ')}.</p>` : '') + (['break', 'store'].includes(SW.act) ? swMsg('sub') : '') + '</div>';
+}
 function benchRender() {
+  benchBreak();
   const box = $('benchBody'); if (!box) return;
   const me = ACCT.me && DATA.survivors.find(d => d.name === ACCT.me && d.status !== 'dead');
   const smith = DATA.survivors.find(d => d.title === 'Weaponsmith');
@@ -9371,14 +9468,14 @@ function bjKey(k, ev) {                            // on a computer: H hit, S st
 }
 function govOpen(k) { GOV[k] = true; $(k + 'Ov').hidden = false; if (PLAY.on) PLAY.keys.clear(); ovSync(); setTimeout(() => $(k + 'Close').focus(), 0); }
 function govClose(k) { GOV[k] = false; $(k + 'Ov').hidden = true; ovSync(); }
-for (const k of ['map', 'gen', 'bench', 'grave', 'cards', 'shop', 'boat']) {
+for (const k of ['map', 'gen', 'bench', 'grave', 'cards', 'shop', 'boat', 'full']) {
   const shut = () => k === 'shop' ? shopShut() : govClose(k);
   $(k + 'Close').addEventListener('click', shut);
   $(k + 'Ov').addEventListener('pointerdown', ev => { if (ev.target === $(k + 'Ov')) shut(); });
   $(k + 'Ov').addEventListener('click', ev => { if (ev.target.closest('.place')) setTimeout(() => govClose(k), 0); });   // tapping a place flies the camera there
 }
 window.addEventListener('keydown', ev => {
-  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : GOV.grave ? 'grave' : GOV.cards ? 'cards' : GOV.shop ? 'shop' : GOV.boat ? 'boat' : null;
+  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : GOV.grave ? 'grave' : GOV.cards ? 'cards' : GOV.shop ? 'shop' : GOV.boat ? 'boat' : GOV.full ? 'full' : null;
   if (open === 'cards' && bjKey(k, ev)) return;
   if (open) { if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); open === 'shop' ? shopShut() : govClose(open); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); return; }
   if (NB.open && k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); nbClose(); }
@@ -10754,7 +10851,7 @@ function scavLive(camp) {
 }
 async function scavLivePoll() {
   if (document.hidden) return;
-  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day > DATA.day) dayGot(r.daily); if (r && r.day === DATA.day) { if (r.uses) gearSync(r.uses); scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
+  try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day > DATA.day) dayGot(r.daily); if (r && r.day === DATA.day) { if (r.ops || r.uses) gearSync(r.ops || r.uses.map(u => ({ k: 'use', ...u }))); scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
   try {
     const ws = Math.floor((DATA.day - 1) / 7) * 7 + 1, days = [...Array(DATA.day - ws + 1)].map((_, i) => DATA.day - i).filter(d => d >= 31);
     SCAV.week = [ws, ws + 6];

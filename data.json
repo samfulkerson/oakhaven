@@ -8988,42 +8988,48 @@
    "name": "Fire axe",
    "icon": "axe",
    "from": "Albin Parson",
-   "day": 45
+   "day": 45,
+   "hold": 53
   },
   {
    "kind": "pack",
    "name": "Daypack",
    "icon": "pack",
    "from": "Sam",
-   "day": 47
+   "day": 47,
+   "hold": 53
   },
   {
    "kind": "weapon",
    "name": "Crowbar",
    "icon": "club",
    "from": "Steve",
-   "day": 48
+   "day": 48,
+   "hold": 53
   },
   {
    "kind": "weapon",
    "name": "Crowbar",
    "icon": "club",
    "from": "Asa",
-   "day": 48
+   "day": 48,
+   "hold": 53
   },
   {
    "kind": "weapon",
    "name": "Fire axe",
    "icon": "axe",
    "from": "Sam",
-   "day": 49
+   "day": 49,
+   "hold": 53
   },
   {
    "kind": "weapon",
    "name": "Boat hook",
    "icon": "hook",
    "from": "Hudson",
-   "day": 49
+   "day": 49,
+   "hold": 53
   }
  ],
  "streak_best": {
@@ -9261,5 +9267,8 @@
     "line": "Ryan: Found 1 jars of peanut butter in a back room. Heading home."
    }
   ]
+ },
+ "armory": {
+  "from_day": 50
  }
 }
