@@ -53,6 +53,10 @@ const LOOT = {
   // fishing off the piers and at the pond: what's on the line once it's hooked (the boot, the weeds and the odd tackle box included)
   fish_bay:  [['none', 0, 0, 15], ['Food', 1, 1, 40], ['Food', 2, 2, 30], ['Food', 3, 3, 12], ['Ammo', 2, 4, 3]],
   fish_pond: [['none', 0, 0, 8], ['Food', 1, 1, 45], ['Food', 2, 2, 33], ['Food', 3, 3, 14]],
+  // Millbrook's own three waters, the same odds as this side of the bay
+  fish_mlake: [['none', 0, 0, 8], ['Food', 1, 1, 45], ['Food', 2, 2, 33], ['Food', 3, 3, 14]],
+  fish_mriver: [['none', 0, 0, 8], ['Food', 1, 1, 45], ['Food', 2, 2, 33], ['Food', 3, 3, 14]],
+  fish_mharbor: [['none', 0, 0, 15], ['Food', 1, 1, 40], ['Food', 2, 2, 30], ['Food', 3, 3, 12], ['Ammo', 2, 4, 3]],
 };
 // Millbrook's doors, and what each turns up. They only count once the tugboat runs and data.json "millbrook" is open; the ones marked 1 need clearing first (millbrook.cleared)
 const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pawn: ['cop'], market: ['mb_food'], cannery: ['mb_food', 1], hardware: ['mb_scrap'], lumber: ['mb_scrap'], boatshop: ['mb_scrap'], truckstop: ['shelf'], depot: ['bags'], motel: ['bags'], high: ['mb_med', 1], lodge: ['mb_food'], brewery: ['shelf'], lindas: ['bags'], cabin1: ['bags'], cabin2: ['mb_scrap'], roxy: ['shelf'] };
@@ -143,7 +147,10 @@ const FISH_SPECIES = {
                    [['striper', 5, 42, 3], ['black drum', 5, 90, 1]]],
   fish_pond: [null, [['bluegill', .2, 1.4, 3], ['yellow perch', .2, 2, 2]],
                     [['largemouth bass', 1, 9.5, 3], ['crappie', .3, 4, 2]],
-                    [['catfish', 2, 31, 3], ['common carp', 3, 45, 1]]] };
+                    [['catfish', 2, 31, 3], ['common carp', 3, 45, 1]]],
+  fish_mlake: [null, [["brook trout", 0.3, 5, 1]], [["smallmouth bass", 1, 9, 1]], [["lake trout", 4, 38, 3], ["northern pike", 4, 32, 2]]],
+  fish_mriver: [null, [["brook trout", 0.3, 5, 1]], [["brown trout", 1, 16, 3], ["smallmouth bass", 1, 9, 1]], [["salmon", 5, 34, 1]]],
+  fish_mharbor: [null, [["herring", 0.3, 1.6, 1]], [["haddock", 1.5, 15, 1]], [["cod", 5, 62, 3], ["halibut", 15, 280, 1]]] };
 const SHINY_P = 1 / 500, SHINY_FOOD = 6;          // one fish in five hundred comes up shiny: a different colour, huge, and worth more
 function fishPick(list) { let x = Math.random() * list.reduce((a, k) => a + k[3], 0); for (const k of list) if ((x -= k[3]) < 0) return k; return list[0]; }
 function fishWeight([, lo, hi]) {
@@ -241,7 +248,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 83;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 84;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -377,6 +384,7 @@ const worker = {
         if (/^i:/.test(spot) && !inside) return json({ error: 'bad spot' }, 400); if (inside && SHUT.includes(inq[1]) && !(game.open || []).includes(inq[1])) return json({ error: 'closed' }, 400); if (inside && inside[1] && !(run.kc || []).includes(inq[1]) && (await keysOf(env, game.day, run.w)).includes(inq[1])) (run.kc = run.kc || []).push(inq[1]); if (inside && inside[1] && !(run.kc || []).includes(inq[1])) return json({ error: 'locked' }, 400);
         const msite = /^m:/.test(spot) ? spot.slice(2) : inside && inq[1].startsWith('mill') ? inq[1].slice(4) : null;      // Millbrook, at the door or inside
         if (msite !== null) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w), rule = MILL[msite]; if (!rule || !M || !(M.open || tester) || (rule[1] && !(await millCleared(env, game)).includes(msite))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
+        if (kind.startsWith('fish_m')) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!M || !(M.open || tester) || !tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
         if (!fish && run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
@@ -823,7 +831,7 @@ const DROP_SPOTS = [['pharmacy', 409, 332, 'the pharmacy'], ['diner', 571, 397, 
 const DROP_REACH = 30, DROP_CAMP = [['Food', 4], ['Ammo', 6], ['Medicine', 1]], DROP_GEAR_P = .35;
 const GOLD_GEAR = ['Hunting rifle', 'Revolver', 'Kevlar vest', 'Military rucksack'];
 const FISH_TOP = Object.fromEntries(Object.values(FISH_SPECIES).flatMap(l => l.filter(Boolean).flat()).map(([n, , hi]) => [n, hi]));
-const POND = new Set(FISH_SPECIES.fish_pond.filter(Boolean).flat().map(x => x[0]));
+const POND = new Set([...FISH_SPECIES.fish_pond, ...FISH_SPECIES.fish_mlake, ...FISH_SPECIES.fish_mriver].filter(Boolean).flat().map(x => x[0]));
 const BADGE_NAME = { regular: 'Regular', lifer: 'Lifer', slayer: 'Slayer', reaper: 'Reaper', rampage: 'Legend', angler: 'Angler', trophy: 'Trophy Catch', shiny: 'Shiny', hunter: 'Hunter', stag: 'White Stag', scout: 'Scavenger', crate: 'First There', dutiful: 'Dutiful' };
 const an = n => /^(8|11(\.|$)|18(\.|$))/.test(String(n)) ? 'an' : 'a';
 async function dailyOp(S, op, q) {
