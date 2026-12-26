@@ -21,9 +21,10 @@ globalThis.BUILDING = {
   const mug = (X, Y, k) => { R(X, Y, 4, 5, k); R(X, Y, 4, 1, lit(k, 1.5)); R(X + 1, Y, 2, 1, '#3a2416'); R(X, Y + 1, 1, 4, lit(k, 1.25)); R(X + 3, Y + 1, 1, 4, shadeHex(k, .65)); R(X + 4, Y + 1, 1, 1, k); R(X + 5, Y + 2, 1, 1, k); R(X + 4, Y + 3, 1, 1, shadeHex(k, .7)); };
   const sheet = (X, Y, w, h) => { R(X, Y, w, h, '#d8d4c4'); R(X, Y, w, 1, '#eeeade'); for (let i = 2; i < h - 1; i += 2) R(X + 1, Y + i, w - 2 - (i % 3), 1, '#7a8288'); };
   const framed = (X, Y, w, h, f) => { R(X, Y, w, h, '#8a6a32'); R(X, Y, w, 1, '#d8b85a'); R(X, Y, 1, h, '#b8923e'); R(X + 1, Y + 1, w - 2, h - 2, '#e4ded0'); f && f(); R(X, Y + h, w, 1, 'rgba(0,0,0,.4)'); };
-  tile(8, 28, 140, 104, '#9a8a6a', '#8e7e60', 10); tile(154, 28, 138, 104, '#b8b0a0', '#aca494', 10); tile(298, 28, 142, 104, '#8a9296', '#80888c', 10); tile(8, 158, 432, 154, '#e0e8e4', '#c8d8d0', 12);
-  shell(); face(8, 6, 140, 22, ...W); face(154, 6, 138, 22, ...W); face(298, 6, 142, 22, ...W);
-  hwall(132, [[8, 58], [100, 112], [246, 112], [392, 48]], ...W); gapV(66, 34, 132, ...C); gapV(212, 34, 132, ...C); gapV(358, 34, 132, ...C); vwall(148, 6, 132); vwall(292, 6, 132);
+  floor('basket', 'sand', 8, 28, 140, 104); floor('lino', 'mint', 154, 28, 138, 104); floor('offset', 'steel', 298, 28, 142, 104); floor('square', 'white', 8, 158, 432, 154);
+  const SW = wall('tile', 'white', 'band', 'jade');
+  shell(); face(8, 6, 140, 22, wall('pinstripe', 'mint', 'wainscot', 'walnut')); face(154, 6, 138, 22, wall('dots', 'mint', 'beadboard', 'white')); face(298, 6, 142, 22, wall('subway', 'white', 'steel', 'steel'));
+  hwall(132, [[8, 58], [100, 112], [246, 112], [392, 48]], SW); gapV(66, 34, 132, 'square', 'white'); gapV(212, 34, 132, 'square', 'white'); gapV(358, 34, 132, 'square', 'white'); vwall(148, 6, 132); vwall(292, 6, 132);
   // office wall: the licence, a calendar with the days crossed off, a key hook
   framed(56, 9, 16, 13, () => { R(59, 12, 10, 1, '#3a3a44'); R(58, 14, 12, 1, '#8a9298'); R(58, 16, 12, 1, '#8a9298'); R(64, 18, 4, 2, '#b83c32'); });
   R(84, 8, 14, 15, '#ece8da'); R(84, 8, 14, 4, '#b83c32'); R(87, 7, 1, 2, '#c8ced2'); R(94, 7, 1, 2, '#c8ced2'); for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { R(86 + i * 3, 14 + r * 3, 2, 2, '#c4c0b0'); if (r * 4 + i < 7) R(86 + i * 3, 14 + r * 3, 1, 1, '#8a2a22'); }
@@ -62,5 +63,39 @@ globalThis.BUILDING = {
   R(262, 280, 13, 8, '#a83a2e'); R(262, 280, 13, 1, '#d86a58'); for (let a = 264; a < 274; a += 3) R(a, 282, 1, 5, '#5a1a14'); R(264, 277, 9, 1, '#8a9298'); R(264, 278, 1, 2, '#8a9298'); R(272, 278, 1, 2, '#8a9298');
   R(386, 296, 6, 3, '#b86a2a'); R(392, 297, 1, 2, '#e8e8e8'); for (let i = 0; i < 9; i++) R(374 + (H2(i, 3, 88) * 14 | 0), 294 + (H2(i, 4, 88) * 8 | 0), 2, 1, i % 3 ? '#f4f2e8' : '#e8b0a8');
   plant(186, 282, 1); paper(180, 180, 100, 100, 30, 9);
+
+  // ======== everything below is dressing: nothing above moved
+  const PILL = ['#f4f2e8', '#e8b0a8', '#8ab0c0', '#e8c83a'];
+  // ---- office: the safe that was emptied, files by the box, the chair pushed back
+  kMat(40, 96, 66, 26, '#3a5a4a'); chair(90, 90, '#5a3a2a');
+  kSafe(122, 34); kStack(12, 100, 4); kBin(116, 92, '#4a6a5a'); kStack(122, 100, 6); kSheets(18, 70, 20, 28, 6, 91); kSheets(108, 66, 30, 22, 5, 92); kSheets(72, 104, 30, 16, 4, 93);
+  kShelfW(16, 9, 34, 5); kCork(132, 9, 14, 15, 1);
+  // ---- break room: the kitchen end, the sofa somebody slept on
+  pr(236, 22, 30, 34, 9, () => { R(236, 40, 30, 16, '#7a9a8a'); R(236, 36, 30, 4, '#d8dcd8'); R(236, 36, 30, 1, '#f4f8f6'); R(236, 40, 30, 1, '#4a6a5a'); for (const a of [238, 252]) { R(a, 42, 12, 12, '#8aaa9a'); R(a, 42, 12, 1, '#b8d4c4'); R(a, 53, 12, 1, '#4a6a5a'); R(a + 11, 43, 1, 10, '#5a7a6a'); R(a + 8, 46, 2, 3, '#e0e4e6'); } R(239, 26, 14, 10, '#c8ced2'); R(239, 26, 14, 1, '#eef4f4'); R(240, 28, 8, 6, '#1c2a30'); R(241, 29, 3, 1, '#6a8a90'); R(249, 28, 2, 2, '#3a4046'); R(249, 32, 2, 2, '#a83a32'); R(256, 27, 8, 9, '#2a2c30'); R(256, 27, 8, 2, '#8a9298'); R(257, 30, 5, 5, '#6a8a90'); R(258, 32, 4, 3, '#3a1c0e'); R(263, 31, 2, 3, '#2a2c30'); });
+  kFridge(270, 24); kCouch(158, 102, 44, '#4a6a5a'); kBin(276, 96);
+  rug(200, 82, 62, 40, '#8a4a3a', '#c8a860');
+  kShelfW(156, 9, 20, 11); kHooks(268, 9, 22, ['#d8d4c4', null]);
+  kSheets(256, 112, 26, 12, 3, 94); kLitter(176, 66, 60, 16, 5, 95); kStack(158, 68, 8);
+  // ---- stockroom: the delivery that never got shelved
+  pr(340, 68, 46, 36, 14, () => { R(340, 98, 46, 6, '#8a6a3a'); R(340, 98, 46, 1, '#b8945a'); for (let a = 342; a < 384; a += 13) R(a, 101, 6, 3, '#3a2a18'); kBox(342, 85, 15, 13); kBox(358, 86, 13, 12, '#98744a'); kBox(372, 85, 13, 13, '#b89460'); kBox(347, 73, 14, 12, '#b89460'); kBox(363, 74, 16, 12); kBox(356, 68, 12, 8, '#98744a'); });
+  kStack(416, 92, 12); kDrum(302, 96, '#4a7a8a'); kStack(318, 108, 14);
+  pr(398, 84, 14, 34, 7, () => { for (const a of [399, 409]) { R(a, 84, 2, 30, '#a83a32'); R(a, 84, 1, 30, '#d86a58'); } for (const y of [88, 98, 108]) { R(399, y, 12, 1, '#c8ced2'); R(399, y + 1, 12, 1, '#5a6268'); } R(398, 112, 14, 2, '#8a9298'); for (const a of [397, 409]) { R(a, 114, 5, 4, '#17171a'); R(a + 2, 115, 1, 2, '#8a9298'); } });
+  kSheets(380, 60, 30, 20, 3, 96); kSpill(306, 78, 26, 16, 97, PILL); kLitter(384, 104, 16, 14, 2, 98);
+  // ---- on the shop's walls
+  kPoster(12, 140, 30, 16, 'FLU', '#2a7a5a'); kCork(46, 140, 18, 15, 2); kShelfW(104, 139, 40, 21); kClock(148, 142); kPoster(164, 140, 44, 16, 'PICK UP', '#2a5a7a');
+  kExt(250, 139); kShelfW(262, 139, 36, 23); kPoster(302, 140, 24, 16, 'RX', '#8a2a22'); kRail(330, 140, 26); for (let i = 0; i < 3; i++) { const a = 333 + i * 8; R(a, 143, 1, 12, '#c8ced2'); R(a + 3, 143, 1, 12, '#8a9298'); R(a - 1, 143, 6, 2, '#3a4046'); R(a + 1, 154, 2, 2, '#2a2a2e'); }
+  kFrame(396, 140, 40, 15, '#d8d4c8'); R(398, 142, 36, 11, '#e8e4d4'); TC('NO CASH', 416, 145, '#a8261c');
+  // ---- the shop floor: the blood pressure chair, the card spinner, where people queued
+  pr(110, 160, 26, 24, 9, () => { R(112, 162, 10, 18, '#4a6a8a'); R(112, 162, 10, 1, '#8ab0d0'); R(112, 163, 1, 16, '#6a8aaa'); R(112, 174, 18, 5, '#3a5a7a'); R(112, 174, 18, 1, '#6a8aaa'); R(124, 164, 11, 8, '#c8ced2'); R(124, 164, 11, 1, '#eef4f4'); R(126, 166, 7, 4, '#123a2a'); R(127, 167, 4, 1, '#5aff8a'); R(129, 172, 2, 4, '#8a9298'); R(114, 179, 2, 5, '#5a6268'); R(127, 179, 2, 5, '#5a6268'); R(124, 173, 6, 2, '#1c1c1f'); });
+  const spinner = (X, Y, seed) => pr(X, Y, 15, 30, 7, () => { R(X + 7, Y, 1, 27, '#8a9298'); for (let r = 0; r < 4; r++) { const y = Y + 2 + r * 6; for (let i = 0; i < 3; i++) if (H2(i, r, seed) > .22) { const k = CL[H2(i, r, seed + 1) * CL.length | 0], a = X + i * 5; R(a, y, 4, 5, k); R(a, y, 4, 1, lit(k, 1.4)); R(a + 1, y + 2, 2, 1, '#ece6d4'); } R(X, y + 5, 15, 1, '#c8ced2'); } R(X + 3, Y + 27, 9, 2, '#4a5258'); R(X + 2, Y + 29, 11, 1, '#2a3038'); });
+  spinner(144, 160, 361); spinner(12, 168, 365);
+  seats(256, 166, 5, '#2a6a5a'); kBin(306, 166, '#8a2a22'); kStack(398, 160, 17); kStack(16, 282, 19); kDrum(420, 168, '#3a7a5a');
+  const cart = (X, Y) => pr(X, Y, 20, 18, 7, () => { R(X + 2, Y + 3, 16, 9, '#5a6268'); for (let a = X + 3; a < X + 18; a += 3) R(a, Y + 3, 1, 9, '#c8ced2'); R(X + 2, Y + 3, 16, 1, '#eef4f4'); R(X + 2, Y + 7, 16, 1, '#aab4ba'); R(X + 2, Y + 11, 16, 1, '#8a9298'); R(X, Y + 1, 4, 2, '#a83a32'); R(X + 4, Y + 13, 13, 1, '#8a9298'); for (const a of [4, 14]) { R(X + a, Y + 14, 3, 3, '#17171a'); R(X + a + 1, Y + 15, 1, 1, '#8a9298'); } R(X + 7, Y, 5, 4, '#d8d4c4'); R(X + 8, Y + 1, 3, 1, '#3a7a4a'); });
+  cart(172, 262); cart(176, 280);
+  shelf(262, 262, 56, 23); shelf(330, 262, 40, 29);
+  pr(180, 232, 18, 26, 5, () => { kFrame(180, 232, 18, 17, '#8a9298'); R(182, 234, 14, 13, '#e8e4d4'); TC('NO', 189, 235, '#a8261c'); TC('RX', 189, 241, '#a8261c'); R(188, 249, 2, 7, '#8a9298'); R(183, 256, 12, 2, '#4a5258'); });
+  kSpill(348, 242, 46, 16, 99, PILL); kSpill(62, 222, 40, 14, 101, PILL); kSpill(40, 292, 30, 12, 103, PILL);
+  kLitter(32, 222, 56, 16, 6, 105); kLitter(112, 224, 54, 16, 6, 107); kLitter(86, 280, 20, 20, 3, 109); kLitter(378, 222, 16, 30, 3, 111); kLitter(250, 296, 60, 10, 3, 113);
+  kSheets(236, 190, 40, 40, 5, 115); kSheets(96, 292, 50, 12, 4, 117); kSheets(316, 296, 50, 8, 3, 119);
   places.push(['Office', 8, 28, 140, 104], ['Break room', 154, 28, 138, 104], ['Back stockroom', 298, 28, 142, 104], ['Way out', 200, 288, 48, 30]);
   return done(); } };
