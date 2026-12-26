@@ -6,6 +6,16 @@
 <meta property="og:title" content="Oakhaven">
 <meta property="og:description" content="A dead city. One survivor. Comment your name and you move in.">
 <title>Oakhaven</title>
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oakhaven"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0c0f11">
+<script>
+// The app manifest is for everyone but iPhones and iPads. Those start a saved page at the manifest's address, without the survivor's key, and in storage of
+// its own: they'd come up signed out. With no manifest they save the page exactly as it is, key and all.
+if (!(/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'icons/app.webmanifest'; document.head.append(l); }
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -998,6 +1008,9 @@ footer a{color:var(--muted)}
 #catchCard .cc-note{margin:6px 0 0;font:500 13px/1.2 'Chakra Petch',system-ui,sans-serif;color:#dcc8ff}
 /* until the camp's own numbers are in, show none (never the placeholders) */
 html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip { visibility: hidden; }
+.hsbtn{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:10px 12px;text-align:left;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;color:var(--fg);font:500 13px/1.35 var(--f-body,inherit);cursor:pointer}.hsbtn:hover{border-color:var(--accent)}.hsbtn img,.hshead img,#homeCard img{border-radius:22%;flex:none}.hsbtn b{display:block;font-weight:600;font-size:15px}
+.hshead{display:flex;align-items:center;gap:14px;margin-bottom:14px}.hshead h3,.hshead p{margin:0!important}.hsteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.hsteps li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel-2);border-radius:10px;font-size:15px;line-height:1.35}.hsteps i{flex:none;width:38px;height:38px;border-radius:9px;background:var(--accent);display:grid;place-items:center}.hsteps svg{width:22px;height:22px;fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#homeCard{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;display:flex;gap:14px;padding:14px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 12px 40px #000a}#homeCard b{display:block;font-size:16px}#homeCard span{color:var(--muted);font-size:14px}#homeCard .row{display:flex;gap:8px;margin-top:10px}
 </style>
 
 <header class="topbar gut">
@@ -1536,7 +1549,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
     <div data-nb="camp" hidden><h4>In the camp</h4><p class="hand">Walk up to any of these (look for the !), or tap one here to go straight to it.</p>
       <div class="camp"><button type="button" data-go="board">📌 The board by the gate: vote, stockpile, runs</button><button type="button" data-go="map">🗺️ The map table: missions and research</button><button type="button" data-go="gen">⚡ The generator: the power grid</button><button type="button" data-go="cards">🂡 The card table: blackjack for chips</button><button type="button" data-go="boat" hidden>⚓ The tugboat: getting to Millbrook</button><button type="button" data-go="shop">🧺 The lost and found: hats and outfits</button><button type="button" data-go="radio">📻 The radio on Sam's desk</button><button type="button" data-go="book">📖 The scrapbook on the shelf</button></div></div>
     <div data-nb="me" hidden><h4>Me</h4><p class="hand">Sign in to play as your own survivor, or join the camp on Instagram.</p>
-      <div class="me"><button type="button" id="nbAcct">🎒 My survivor</button><button type="button" id="nbLook">🪞 Change my look</button><button type="button" id="nbShop">🧺 Hats and outfits: the lost and found</button><a href="https://www.instagram.com/surviveoakhaven/" target="_blank" rel="noopener">✍️ Join the camp: comment your name and job on the latest Reel</a><a href="notes.html">📜 The full Found Notes page</a></div></div>
+      <div class="me"><button type="button" id="nbAcct">🎒 My survivor</button><button type="button" id="nbHome">📲 Put Oakhaven on my Home Screen</button><button type="button" id="nbLook">🪞 Change my look</button><button type="button" id="nbShop">🧺 Hats and outfits: the lost and found</button><a href="https://www.instagram.com/surviveoakhaven/" target="_blank" rel="noopener">✍️ Join the camp: comment your name and job on the latest Reel</a><a href="notes.html">📜 The full Found Notes page</a></div></div>
   </div>
 </aside>
 <dialog id="acctBox" aria-labelledby="acctTitle"><button class="x" type="button" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button><div id="acctBody"></div></dialog>
@@ -8004,18 +8017,49 @@ async function acctRefresh() {
   if (ACCT.fresh || ACCT.dead) acctOpen();
 }
 function acctOpen() { acctRender(); const d = $('acctBox'); if (!d.open) d.showModal(); }
+// ---- an icon on the Home Screen: it opens full screen and signed in. Android can ask; an iPhone has to be shown how; and Instagram's own browser
+// can't do it at all, so that one sends you out to a real browser first.
+const HSC = { ev: null, ua: navigator.userAgent, app: () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches,
+  get kind() { const u = this.ua, ios = /iPhone|iPad|iPod/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1), droid = /Android/.test(u); return /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok/.test(u) ? (ios ? 'inapp-ios' : 'inapp') : ios ? 'ios' : droid ? 'android' : 'desk'; } };
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); HSC.ev = ev; });
+addEventListener('appinstalled', () => { HSC.ev = null; homeNote({ done: 1 }); if ($('acctBox').open) $('acctBox').close(); scavToast('Oakhaven is on your Home Screen.', 3200); });
+const hscI = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, HSC_I = { share: hscI('<path d="M8 10H6v11h12V10h-2M12 15V3M8.5 6.5 12 3l3.5 3.5"/>'), plus: hscI('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>'), dots: hscI('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>'), vdots: hscI('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'), out: hscI('<path d="M13 4h7v7M20 4l-9 9M17 14v6H4V7h6"/>'), ok: hscI('<path d="m5 12.500 4.500 4.500L19 7.500"/>') };
+const HSC_STEPS = {
+  ios: [['share', 'Tap <b>Share</b>. Don\u2019t see it? Tap <b>\u22ef</b> first.'], ['plus', 'Scroll down and tap <b>Add to Home Screen</b>.'], ['ok', 'Tap <b>Add</b>. That\u2019s it.']],
+  android: [['vdots', 'Tap the <b>\u22ee menu</b> in your browser.'], ['plus', 'Tap <b>Add to Home screen</b>, or <b>Install app</b>.'], ['ok', 'Tap <b>Add</b> or <b>Install</b>. That\u2019s it.']],
+  'inapp-ios': [['dots', 'You\u2019re in Instagram\u2019s browser, which can\u2019t do this. Tap <b>\u22ef</b> at the top right.'], ['out', 'Tap <b>Open in external browser</b>. You\u2019ll still be signed in.'], ['plus', 'Then press this button again over there.']],
+  inapp: [['vdots', 'You\u2019re in Instagram\u2019s browser, which can\u2019t do this. Tap the <b>menu</b> at the top right.'], ['out', 'Tap <b>Open in Chrome</b> or <b>Open in external browser</b>. You\u2019ll still be signed in.'], ['plus', 'Then press this button again over there.']],
+  desk: [['out', 'Open your own link on your <b>phone</b>, in Safari or Chrome.'], ['plus', 'Then press this button again there.']] };
+function homeNote(q) { let s = {}; try { s = JSON.parse(localStorage.getItem('oak-home') || '{}') || {}; } catch (err) {} if (q) { Object.assign(s, q); try { localStorage.setItem('oak-home', JSON.stringify(s)); } catch (err) {} } return s; }
+async function homeOpen() {
+  homeNote({ done: 1 }); const c = $('homeCard'); if (c) c.remove();
+  if (HSC.ev) { const ev = HSC.ev; HSC.ev = null; ev.prompt(); try { await ev.userChoice; } catch (err) {} return; }
+  if (ACCT.key && HSC.kind === 'ios') history.replaceState(null, '', location.pathname + '?k=' + ACCT.key);      // what gets saved is the address as it stands: just their link
+  const k = HSC.kind, el = $('acctBody'); el.innerHTML = `<div class="hshead"><img src="icons/icon-192.png" alt="" width="64" height="64"><div><h3 id="acctTitle">On your Home Screen</h3><p>${/^inapp/.test(k) ? 'One stop first.' : k === 'desk' ? 'This one\u2019s for your phone.' : 'Three taps.'}</p></div></div>
+    <ol class="hsteps">${HSC_STEPS[k].map(([i, t]) => `<li><i>${HSC_I[i]}</i><span>${t}</span></li>`).join('')}</ol>
+    <p class="small">The icon opens Oakhaven signed in${ACCT.me ? ` as <b>${esc(ACCT.me)}</b>` : ''}, so treat it like your link: anyone who opens it plays as you.</p>
+    <div class="row"><button class="btn" type="button" id="hsDone">Got it</button>${/^inapp|desk/.test(k) && ACCT.me ? '<button class="btn ghost" type="button" id="hsCopy">Copy my link</button>' : ''}</div>`;
+  $('hsDone').onclick = () => $('acctBox').close(); if ($('hsCopy')) $('hsCopy').onclick = async () => { const b = $('hsCopy'); try { await navigator.clipboard.writeText(acctLink()); b.textContent = 'Copied!'; } catch (err) { prompt('Copy your link:', acctLink()); } };
+  const d = $('acctBox'); if (!d.open) d.showModal();
+}
+$('nbHome').onclick = () => ACCT.me ? homeOpen() : acctOpen(); if (HSC.app()) $('nbHome').hidden = true;
+// one reminder, the second day somebody plays on a phone, and never again
+{ const s = homeNote(), day = new Date().toDateString(), days = [...new Set([...(s.days || []), day])].slice(-3); homeNote({ days });
+  if (days.length > 1 && !s.done && !HSC.app() && HSC.kind !== 'desk') { let n = 0; const t = setInterval(() => { if (++n > 90) return clearInterval(t); if (n < 4 || !ACCT.me || EPI.on || PLAY.on || document.querySelector('dialog[open]') || document.querySelector('.gov:not([hidden])') || homeNote().done) return; clearInterval(t); homeNote({ done: 1 });
+    const c = document.createElement('div'); c.id = 'homeCard'; c.innerHTML = '<img src="icons/icon-192.png" alt="" width="52" height="52"><div><b>Keep Oakhaven on your Home Screen?</b><span>Opens full screen, already signed in.</span><div class="row"><button type="button" class="btn" id="hcY">Show me</button><button type="button" class="btn ghost" id="hcN">No thanks</button></div></div>'; document.body.append(c); $('hcY').onclick = homeOpen; $('hcN').onclick = () => c.remove(); }, 5000); } }
 function acctRender() {
   const el = $('acctBody'), me = ACCT.me;
   if (me) {
     el.innerHTML = `<h3 id="acctTitle">${ACCT.fresh ? `Welcome, ${esc(me)}` : `You're ${esc(me)}`}</h3>
       <p>${ACCT.fresh ? `This device is now signed in as <b>${esc(me)}</b>.` : `This device plays as <b>${esc(me)}</b>.`} Your scavenging runs count for the camp, and nobody else can make them as you.</p>
-      <p class="small">Opened this inside Instagram? Tap <b>Copy my link</b> and paste it into Safari or Chrome, or use Instagram's "Open in browser". Then add the page to your Home Screen so it stays signed in.</p>
+      ${HSC.app() ? '' : `<button class="hsbtn" type="button" id="aHome"><img src="icons/icon-192.png" alt="" width="46" height="46"><span><b>Put Oakhaven on your Home Screen</b>Opens full screen, already signed in as ${esc(me)}</span></button>`}
       <div class="row"><button class="btn" type="button" id="aPlay">Play as ${esc(me)}</button><button class="btn ghost" type="button" id="aCopy">Copy my link</button></div>
       <p class="small"><a href="#" id="aOut">Not you? Sign this device out</a></p>`;
     $('aCopy').onclick = async () => { const b = $('aCopy'), link = acctLink(); let ok = false;
       try { await navigator.clipboard.writeText(link); ok = true; } catch (err) {}
       if (!ok) { const t = document.createElement('textarea'); t.value = link; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, link.length); try { ok = document.execCommand('copy'); } catch (err) {} t.remove(); }
       b.textContent = ok ? 'Copied!' : 'Copy failed'; if (!ok) prompt('Copy your link:', link); setTimeout(() => { b.textContent = 'Copy my link'; }, 2200); };
+    if ($('aHome')) $('aHome').onclick = homeOpen;
     $('aPlay').onclick = () => { $('acctBox').close(); const e = people.find(p => p.d && p.d.name === me);
       if (e && playable(e)) startPlay(e); else { $('tq').value = me; $('tfind').requestSubmit(); } };
     $('aOut').onclick = ev => { ev.preventDefault(); if (!confirm(`Forget ${me} on this device? You'll need your link from Sam to sign back in.`)) return;
@@ -9066,7 +9110,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 108, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 109, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
