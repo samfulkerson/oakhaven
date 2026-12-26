@@ -8417,8 +8417,8 @@ setInterval(() => {
   const near = shareNear(me); if (!near.length) { shareEnd(); return; }
   // a computer runs them if there is one, and the one keeping up best. Whoever's running them now holds on unless someone's clearly smoother.
   // Everyone works it out from the same numbers (what each of us last sent), so everyone agrees.
-  const me0 = NET.sent || {}, rate = o => (o.pc ? 100 : 0) + (o.q == null ? 2 : o.q) * 10 + (o.ho ? 15 : 0);
-  const cand = [{ n: NET.as, pc: me0.pc, q: me0.q, ho: me0.ho }, ...near];
+  const me0 = NET.sent || {}, rate = o => (MB.oak && o.ho ? 1000 : 0) + (o.pc ? 100 : 0) + (o.q == null ? 2 : o.q) * 10 + (o.ho ? 15 : 0);
+  const cand = [{ n: NET.as, pc: me0.pc, q: me0.q, ho: MB.oak && performance.now() - (HS.arr || 0) < 1500 && SHARE.mode !== 'host' ? 0 : me0.ho }, ...(MB.oak ? near.filter(o => !o.dn && !o.h) : near)];
   const host = cand.sort((a, b) => rate(b) - rate(a) || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0))[0].n;
   if (host === NET.as) {
     if (SHARE.mode !== 'host' && SHARE.ghosts.size) shareAdopt();     // the last one running them left: we take over
@@ -8441,6 +8441,7 @@ setInterval(() => {
   }
 }, SHARE_HZ);
 function shareGot(m) {
+  if (m.t === 'z' && m.d && (m.d.fl || m.d.fq)) return hsGotFloor(m.from, m.d);
   if (m.t === 'zh' || m.t === 'zk') {             // a hit from someone else on one we run
     if (SHARE.mode === 'guest' && m.d && typeof m.d === 'object') { const g = SHARE.ghosts.get(+m.d.i); if (g && !g.dying) { g.flash = 6; if (m.t === 'zk') { g.lastHp = g.hp = 0; g.dying = 1; } } return; }      // somebody else's: show it now
     if (SHARE.mode !== 'host' || !m.d || typeof m.d !== 'object') return; const z = shareLot().find(q => q.id === +m.d.i && !q.ghost); if (!z || z.dying) return;
@@ -9124,7 +9125,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 113, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 114, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10373,7 +10374,7 @@ function mbRel(o) {                                   // where another player is
   const q = hsAt(o); return q[0] === MB.map ? { ...o, x: q[1], y: q[2] } : null;
 }
 const hsAt = o => { const col = Math.max(0, (o.x - 3000) / 1000 | 0), row = o.y / 400 | 0; return [INDOOR_SLOTS[col * 10 + row], o.x - 3000 - col * 1000, o.y - row * 400]; };      // [floor, x, y] out of what they sent
-const hsSlot = () => Math.max(0, INDOOR_SLOTS.indexOf(HS.map)), hsLive = () => ({ x: Math.round((3000 + 1000 * (hsSlot() / 10 | 0) + MB.me.x) * 10) / 10, y: Math.round((MB.me.y + 400 * (hsSlot() % 10)) * 10) / 10, h: PLAY.down ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 });
+const hsSlot = () => Math.max(0, INDOOR_SLOTS.indexOf(HS.map)), hsLive = () => ({ x: Math.round((3000 + 1000 * (hsSlot() / 10 | 0) + MB.me.x) * 10) / 10, y: Math.round((MB.me.y + 400 * (hsSlot() % 10)) * 10) / 10, h: PLAY.down ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: hsMine() ? 1 : 0 });
 function hsLoad(B) {
   return HS.load[B.id] || (HS.load[B.id] = (async () => {
     const q = '?v=' + PAGE_V, A = await (await fetch(`inside/${B.id}.json${q}`)).json(), names = B.floors, im = await Promise.all(names.flatMap(k => [k, k + '_a']).map(k => mbImg(`inside/${k}.webp${q}`)));
@@ -10381,6 +10382,26 @@ function hsLoad(B) {
       const [lc, lg] = mk(m.W / 4, m.H / 4); lg.fillStyle = 'rgb(48,54,98)'; lg.fillRect(0, 0, m.W / 4, m.H / 4); lg.globalCompositeOperation = 'lighter'; for (const [x, y, r, a, c] of m.lights) mbSpot(lg, x / 4, y / 4, r * .42, a, c); m.lit = lc; });
     return (HS.A[B.id] = A);
   })().catch(err => { HS.load[B.id] = null; throw err; }));
+}
+// ---- one building between everyone in it. Whoever's on a floor already runs its dead, and says so (ho) even when they're alone there, so somebody coming
+// in joins that floor as it stands instead of bringing their own copy, with everything you killed back on its feet. And when you leave a floor, you tell the
+// others in the building what's left on it. Coming in, you ask them.
+const hsMine = () => !document.hidden && (SHARE.mode === 'host' || (SHARE.mode === '' && performance.now() - (HS.arr || 0) > 1500 && !!shareMe()));
+const hsPals = () => [...NET.others.values()].filter(o => o.st === 'mill' && mbInside(o) && Date.now() - o.at < 45000 && HS.b.floors.includes(hsAt(o)[0]));
+const hsHeld = () => hsPals().some(o => o.ho && !o.dn && !o.h && Date.now() - o.at < 20000 && hsAt(o)[0] === MB.map);
+function hsTell(map, list, to) {                      // what's left on a floor
+  const l = (list || []).filter(z => !z.dying && !z.vanish && !z.gone).slice(0, 40).map(z => [z.rid ?? z.id, Math.round(z.x), Math.round(z.y), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(1, Math.round(z.hp * 10) / 10)]);
+  for (let i = 0; i < to.length; i += 3) grpSend('z', to.slice(i, i + 3), '', { fl: HS.b.id, m: map, l });
+}
+function hsLeft(took = []) { if (!MB.oak || !HS.b || !NET.ws) return; (HS.known = HS.known || {})[HS.map] = 1; const to = hsPals().filter(o => hsAt(o)[0] !== HS.map).map(o => o.n); if (to.length) hsTell(HS.map, MB.dead.filter(z => !took.includes(z)), to); }
+function hsAsk() { HS.askAt = performance.now(); const to = hsPals().map(o => o.n).slice(0, 3); if (to.length) grpSend('z', to, '', { fq: HS.b.id }); }
+function hsGotFloor(from, d) {
+  if (!MB.oak || !HS.b || !HS.floors) return;
+  if (d.fq) { if (d.fq === HS.b.id) for (const k of new Set([...Object.keys(HS.known || {}), HS.map])) if (HS.floors[k]) hsTell(k, k === HS.map ? MB.dead : HS.floors[k], [from]); return; }
+  if (d.fl !== HS.b.id || !HS.b.floors.includes(d.m) || !Array.isArray(d.l)) return; const here = d.m === MB.map;
+  if (here && (performance.now() - (HS.askAt || -1e9) > 1500 || SHARE.mode)) return;      // the one you're standing on is only ever swapped as you come through the front door
+  const l = []; for (const r of d.l.slice(0, 40)) { if (!Array.isArray(r) || r.length < 6 || !r.every(Number.isFinite)) continue; const [id, x, y, t, b, hp] = r, zt = SHARE_ZT[t] || '', z = mbZed(x, y, b); if (zt) z.ztype = zt; if (zt === 'runner') z.spd = .14 + rand() * .06; if (zt === 'bloater') z.spd = .035; z.hp = Math.max(1, Math.min(5, hp)); z.look = hsLook(id, b, zt); z.wait = 0; l.push(z); }
+  (HS.known = HS.known || {})[d.m] = 1; HS.floors[d.m] = l; if (here) MB.dead = l;
 }
 function hsNear(e) {                                  // the building whose doors you're standing at
   if (MB.on || ROOM.on || !PLAY.on) return null;
@@ -10391,19 +10412,20 @@ async function hsEnter() {
   if (!PLAY.on || hsNear(PLAY.e) !== B) return; const e = PLAY.e, S = B.start, first = HS.run !== SCAV.run || HS.b !== B; HS.b = B; if (first) hsReset();
   if (FISH.on || FISH.idle) fishEnd('', 0, true); packShut(); PLAY.keys.clear(); mbCanvas(); MB.c.setAttribute('aria-label', 'Inside ' + B.name);
   MB.millDead = MB.dead; MB.oak = B.id; MB.on = true; MB.A = HS.A[B.id]; MB.ride = MB.next = MB.srch = MB.hold = MB.lift = null; MB.bits = []; MB.shots = []; MB.map = HS.map = S[0]; MB.dead = HS.floors[S[0]]; Object.assign(MB.me, { x: S[1], y: S[2], v: S[3], mv: 0, sw: 0 }); MB.cam = [S[1], S[2]]; MB.fade = 1; HS.f = null;
-  e.hidden = true; [e.x, e.y] = B.out; PLAY.noise = null; PLAY.loud = null; PLAY.reach = PLAY.T.reach; PLAY.grace = performance.now() + 1500; screenEl.classList.add('inmill'); sfx('door', null, null, { vol: .6 }); shareEnd();
+  e.hidden = true; [e.x, e.y] = B.out; PLAY.noise = null; PLAY.loud = null; PLAY.reach = PLAY.T.reach; PLAY.grace = performance.now() + 1500; screenEl.classList.add('inmill'); sfx('door', null, null, { vol: .6 }); shareEnd(); HS.arr = performance.now(); if (hsHeld()) MB.dead = HS.floors[MB.map] = []; hsAsk();
   if (first) scavToast(B.hello, 4600);
 }
-function hsReset() { const B = HS.b; HS.run = SCAV.run; HS.open = false; HS.late = []; HS.din = 0; hsBar(true); HS.floors = {}; for (const k of B.floors) { HS.floors[k] = []; for (let i = 0; i < hsCap(k); i++) { const z = hsPlace(k, B.from[k], 96); if (z) HS.floors[k].push(z); } } }
+function hsReset() { const B = HS.b; HS.run = SCAV.run; HS.open = false; HS.late = []; HS.din = 0; HS.known = {}; hsBar(true); HS.floors = {}; for (const k of B.floors) { HS.floors[k] = []; for (let i = 0; i < hsCap(k); i++) { const z = hsPlace(k, B.from[k], 96); if (z) HS.floors[k].push(z); } } }
 const hsCap = k => HS.b.dead[k] + (isNight() ? 4 : 0);
 function hsBar(shut) { const L = HS.b.lock; if (!L) return; const m = HS.A[HS.b.id][L.map], [x, y, w, h] = L.bar; for (let b = y >> 2; b <= y + h >> 2; b++) for (let a = x >> 2; a < x + w >> 2; a++) if (shut) m.g[b * m.cw + a] = 1; else if (a > x >> 2 && a < (x + w >> 2) - 1) m.g[b * m.cw + a] = 0; }
 function hsPack() {                                   // leaving: put Millbrook's things back where they were
+  if (MB.map !== 'out') hsLeft();      // out of the front door has said so already
   MB.oak = ''; MB.A = MB.millA || null; MB.dead = MB.millDead || []; MB.map = 'town'; MB.bits = []; MB.shots = []; HS.late = []; HS.f = null; hsHum(0); shareEnd();
 }
 function hsArrive(n) {                                // through a doorway or up the stairs. Whatever was right behind you comes too
-  const was = HS.map, after = MB.dead.filter(z => z.on && !z.ghost && !z.dying && (z.pd || 99) < 46).slice(0, 2); shareEnd(); HS.f = null;
+  const was = HS.map, after = MB.dead.filter(z => z.on && !z.ghost && !z.dying && (z.pd || 99) < 46).slice(0, 2); shareEnd(); HS.f = null; hsLeft(after);
   if (n[0] === 'out') { MB.fade = 0; mbClose(); PLAY.grace = performance.now() + 1500; sfx('door', null, null, { vol: .5 }); for (const q of after) { spawnZombie(false, true); const z = zombies[zombies.length - 1]; z.own = true; z.look.out = q.look.out; z.x = HS.b.out[0] + (rand() - .5) * 10; z.y = HS.b.out[1] + 1; z.free = null; z.street = null; z.state = 'chase'; } if (after.length) HS.floors[was] = HS.floors[was].filter(z => !after.includes(z)); return false; }
-  HS.floors[was] = MB.dead.filter(z => !after.includes(z) && !z.ghost); HS.map = n[0]; MB.dead = HS.floors[n[0]]; HS.late = after.map((z, i) => ({ z, at: performance.now() + 1300 + i * 900, x: n[1], y: n[2] })); PLAY.grace = performance.now() + 900; return true;
+  HS.floors[was] = MB.dead.filter(z => !after.includes(z) && !z.ghost); HS.map = n[0]; MB.dead = HS.floors[n[0]]; HS.arr = performance.now(); HS.held = 1; HS.late = after.map((z, i) => ({ z, at: performance.now() + 1300 + i * 900, x: n[1], y: n[2] })); PLAY.grace = performance.now() + 900; return true;
 }
 // ---- the dead in here: hospital people, mostly. They find their way round the walls and through the doorways, and they can't open the keycard door
 const HS_K = 4 / 3;                                     // everything's drawn bigger in here: the street's distances and speeds, to the same scale
@@ -10483,7 +10505,7 @@ function hsRatDraw(g, q) {
   else { const s = q.f || 1, X = (a, c) => s > 0 ? a : -a - c + 1; P2(X(-3, 8), 0, 8, 1, 'rgba(0,0,0,.3)'); P2(X(-8, 3), -2 + (w > 0 ? -1 : 0), 3, 1, '#a07c72'); P2(X(-5, 2), -2, 2, 1, '#a07c72'); P2(X(-3, 6), -3, 6, 3, B[0]); P2(X(-2, 4), -4, 4, 1, B[1]); P2(X(3, 2), -3, 2, 2, B[0]); P2(X(2, 1), -4, 1, 1, '#a8847a'); P2(X(5, 1), -2, 1, 1, '#a07c72'); P2(X(4, 1), -3, 1, 1, '#0c0a0a'); P2(X(leg ? -3 : -2, 1), 0, 1, 1, B[2]); P2(X(leg ? 1 : 2, 1), 0, 1, 1, B[2]); }
   g.restore();
 }
-function hsStep() { hsRats(); for (const q of HS.late) if (performance.now() > q.at) { q.done = 1; Object.assign(q.z, { x: q.x, y: q.y, on: 1, goal: null, wait: 0, bite: 40 }); MB.dead.push(q.z); sfx('groan', q.x, q.y, { big: q.z.brute, reach: 200 }); } if (HS.late.some(q => q.done)) HS.late = HS.late.filter(q => !q.done); }
+function hsStep() { if (HS.held) { HS.held = 0; if (hsHeld()) MB.dead = HS.floors[MB.map] = []; } hsRats(); for (const q of HS.late) if (performance.now() > q.at) { q.done = 1; Object.assign(q.z, { x: q.x, y: q.y, on: 1, goal: null, wait: 0, bite: 40 }); MB.dead.push(q.z); sfx('groan', q.x, q.y, { big: q.z.brute, reach: 200 }); } if (HS.late.some(q => q.done)) HS.late = HS.late.filter(q => !q.done); }
 function hsInfest(p, first) {                         // the twins got here first
   const n = first ? 12 : 6, m = MB.me; for (let i = 0; i < n; i++) { const z = hsPlace(MB.map, [m.x, m.y], 70); if (z) { z.on = 1; if (i < (first ? 3 : 1)) { z.ztype = 'runner'; z.spd = .14 + rand() * .06; z.look = hsLook(z.id, false, 'runner'); } MB.dead.push(z); } } PLAY.loud = { x: m.x, y: m.y, until: performance.now() + 6000, reach: 200 };
   if (first) { SCAV.status = SCAV.status || {}; SCAV.status.infest = SCAV.status.infest || { found: [], heat: [] }; SCAV.status.infest.found.push({ p: HS.b.id, at: HS.b.door, by: PLAY.e.d.name, day: DATA.day }); }
