@@ -59,6 +59,14 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  millcannery: {'card': ['shelf'], 'dock': ['mb_food'], 'dock2': ['bags'], 'fork': ['in_scrap'], 'desk': ['bags'], 'lockers': ['bags'], 'line': ['mb_scrap'], 'knives': ['crate'], 'valve': ['mb_scrap'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
+  millhigh: {'card': ['med'], 'cots': ['bags'], 'bags': ['bags'], 'aid': ['med'], 'lockers': ['bags'], 'lockers2': ['bags'], 'teacher': ['bags'], 'kitchen': ['shelf'], 'lk1': ['mb_med', 1], 'lk2': ['in_guard', 1]},
+  millsheriff: {'card': ['cop'], 'cell2': ['bags'], 'cell3': ['bags'], 'evid': ['bags'], 'evid2': ['med'], 'frontd': ['bags'], 'vend': ['shelf'], 'desk': ['cop'], 'lockers': ['mb_ammo'], 'lk1': ['in_armory', 1], 'lk2': ['in_riot', 1]},
+  millclinic: {'card': ['med'], 'exam': ['mb_med'], 'lab': ['in_scrap'], 'cold': ['med'], 'cots': ['bags'], 'waste': ['mb_med'], 'desk': ['bags'], 'lockers': ['bags'], 'lk1': ['mb_med', 1], 'lk2': ['in_vault', 1]},
+  millhardware: {'card': ['shelf'], 'paint': ['shelf'], 'mix': ['mb_scrap'], 'lumber': ['crate'], 'saw': ['in_scrap'], 'nails': ['mb_scrap'], 'tools': ['crate'], 'plumb': ['in_scrap'], 'till': ['bags'], 'lk1': ['in_stock', 1], 'lk2': ['in_stock', 1]},
+  millfire: {'card': ['shelf'], 'gear': ['bags'], 'fridge': ['mb_food'], 'cupboard': ['shelf'], 'comp': ['in_scrap'], 'pump': ['mb_scrap'], 'tools': ['crate'], 'bunk': ['bags'], 'lockers': ['bags'], 'lk1': ['mb_med', 1], 'lk2': ['in_vault', 1]},
+  millpawn: {'card': ['bags'], 'boxes': ['shelf'], 'bench': ['mb_scrap'], 'rings': ['bags'], 'watches': ['bags'], 'window': ['bags'], 'pawned': ['crate'], 'tools': ['in_scrap'], 'lockers': ['bags'], 'lk1': ['mb_ammo', 1], 'lk2': ['in_vault', 1]},
+  millmarket: {'card': ['shelf'], 'case': ['mb_food'], 'stock': ['mb_food'], 'cans': ['shelf'], 'dry': ['shelf'], 'jars': ['shelf'], 'soda': ['shelf'], 'produce': ['crate'], 'till': ['bags'], 'lk1': ['in_pantry', 1], 'lk2': ['in_pantry', 1]},
   freight: {'tuna': ['shelf'], 'pallet': ['crate'], 'crates': ['crate'], 'lk1': ['in_pantry', 1], 'lk2': ['in_cooler', 1], 'desk': ['bags'], 'lockers': ['bags'], 'fridge': ['in_cooler'], 'scale': ['bags'], 'parcels': ['bags'], 'card': ['bags'], 'bench': ['in_scrap'], 'coal': ['in_scrap']},
   fair: {'prizes': ['crate'], 'top': ['bags'], 'candy': ['shelf'], 'cooler': ['in_cooler'], 'lk1': ['in_riot', 1], 'lk2': ['in_vault', 1], 'till': ['bags'], 'spool': ['bags'], 'card': ['bags'], 'lost': ['bags'], 'aid': ['med'], 'costumes': ['bags']},
   greenhouse: {'seeds': ['shelf'], 'trays': ['shelf'], 'bench': ['in_scrap'], 'tools': ['in_scrap'], 'lk1': ['in_stock', 1], 'lk2': ['in_vault', 1], 'bed1': ['shelf'], 'bed2': ['shelf'], 'card': ['bags'], 'pump': ['in_cooler'], 'crate': ['in_scrap']},
@@ -217,7 +225,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 80;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 81;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -348,7 +356,8 @@ const worker = {
         }
         const spot = String(body.spot || '').slice(0, 40), mill = /^m:/.test(spot) ? MILL[spot.slice(2)] : null, inq = /^i:([a-z]+):([a-z0-9]+)$/.exec(spot), inside = inq && Object.hasOwn(INSIDE, inq[1]) && Object.hasOwn(INSIDE[inq[1]], inq[2]) ? INSIDE[inq[1]][inq[2]] : null, kind = mill ? mill[0] : inside ? inside[0] : LOOT[body.kind] && !/^(mb|in)_/.test(body.kind) ? body.kind : 'crate';
         if (/^i:/.test(spot) && !inside) return json({ error: 'bad spot' }, 400); if (inside && SHUT.includes(inq[1]) && !(game.open || []).includes(inq[1])) return json({ error: 'closed' }, 400); if (inside && inside[1] && !(run.kc || []).includes(inq[1]) && (await keysOf(env, game.day, run.w)).includes(inq[1])) (run.kc = run.kc || []).push(inq[1]); if (inside && inside[1] && !(run.kc || []).includes(inq[1])) return json({ error: 'locked' }, 400);
-        if (/^m:/.test(spot)) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w); if (!mill || !M || !(M.open || tester) || (mill[1] && !(await millCleared(env, game)).includes(spot.slice(2)))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
+        const msite = /^m:/.test(spot) ? spot.slice(2) : inside && inq[1].startsWith('mill') ? inq[1].slice(4) : null;      // Millbrook, at the door or inside
+        if (msite !== null) { const M = game.mill, tester = !!M && (M.testers || []).includes(run.w), rule = MILL[msite]; if (!rule || !M || !(M.open || tester) || (rule[1] && !(await millCleared(env, game)).includes(msite))) return json({ error: 'closed' }, 400); if (!tester && game.boat && game.boat.status !== 'done' && !(await boatLoad(env)).done) return json({ error: 'closed' }, 400); }
         const fish = kind.startsWith('fish_');               // fishing: cast as often as you like, and the catch goes on a stringer
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
         if (!fish && run.s.length >= SEARCHES_PER_RUN) return json({ full: true, token: body.token });
@@ -1260,7 +1269,7 @@ async function millAct(body, env, key, game) {    // POST /mill {do, survivor, k
     return [{ ...r, token: await sign(key, run), finds: run.f, parts: run.pt || [] }];
   }
   const w = body.who === 'walt' ? 'walt' : 'dottie', J = MILL_JOBS[w][millJobs(game.day)[w]];
-  if (J.look && !run.s.includes('m:' + J.look)) return [{ error: 'You haven\u2019t been in there on this trip yet.' }, 400]; if (J.fish && !(run.fw || []).length) return [{ error: 'You haven\u2019t got a fish on you.' }, 400]; if (J.bring && has(J.bring[0]) < J.bring[1]) return [{ error: `You\u2019re not carrying ${J.bring[1]} ${J.bring[0].toLowerCase()}.` }, 400];
+  if (J.look && !run.s.some(x => x === 'm:' + J.look || x.startsWith(`i:mill${J.look}:`))) return [{ error: 'You haven\u2019t been in there on this trip yet.' }, 400]; if (J.fish && !(run.fw || []).length) return [{ error: 'You haven\u2019t got a fish on you.' }, 400]; if (J.bring && has(J.bring[0]) < J.bring[1]) return [{ error: `You\u2019re not carrying ${J.bring[1]} ${J.bring[0].toLowerCase()}.` }, 400];
   if (J.fish && has('Food') < 1) return [{ error: 'You haven\u2019t got a fish on you.' }, 400];
   const r = await millAsk(env, 'job', { ...base, i: w }); if (!r.ok) return [r, 400];
   if (J.bring) take(...J.bring); if (J.fish) { take('Food', 1); run.fw = run.fw.slice(1); }
