@@ -248,7 +248,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 84;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 85;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -805,7 +805,7 @@ function localTime(now, tz) {                     // the camp's own clock: { dat
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'America/Chicago', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now).map(x => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
 }
-const nightNow = tz => { const m = localTime(Date.now(), tz).min; return m >= 1200 || m < 330; };   // the same night the map has: 8 PM to 5:30 AM
+const nightNow = tz => { const m = localTime(Date.now(), tz).min; return m >= 1165 || m < 344; };   // whenever the clock on the map says Night (the page's darkness() over .5): 7:25 PM to 5:43 AM
 // seven days of rewards, then around again (the streak itself keeps counting). Miss a game day and it starts over.
 const RARE_PARTS = ['Springs', 'Oil filter', 'Small fuel canister'];
 const LOGIN = [{ item: 'Food', amt: 1 }, { item: 'Water', amt: 2 }, { item: 'Scrap', amt: 2 }, { item: 'Ammo', amt: 4 }, { part: 'any' }, { item: 'Medicine', amt: 1 }, { part: 'rare' }];
@@ -816,9 +816,13 @@ const CH_FIGHT = [['melee', 10, 'Put down 10 with a hand weapon'], ['kills', 25,
 const CH_SEARCH = [['searches', 5, 'Search 5 buildings'], ['runs', 2, 'Make it home from 2 runs'], ['food', 4, 'Carry home 4 food']];
 const CH_WILD = [['fish', 3, 'Land 3 fish'], ['nfish', 1, 'Catch a fish at night'], ['pond', 2, 'Land 2 fish at the pond'], ['bay', 2, 'Land 2 fish off the piers'], ['fish', 2, 'Land 2 fish']];
 function challengesFor(day) {
-  const pick = (l, s) => l[Math.floor(hashN(s + ':' + day) * l.length)], out = [];
+  // hashN hardly moves when only the last letter does, so days next to each other used to get the same three. Stirred properly from Day 51, and never yesterday's again
+  const mix = s => { let h = Math.floor(hashN(s) * 4294967296); h = Math.imul(h ^ h >>> 16, 0x45d9f3b); h = Math.imul(h ^ h >>> 13, 0x45d9f3b); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  const roll1 = (n, s, d) => Math.floor((d < 51 ? hashN(s + ':' + d) : mix(s + ':' + d)) * n);
+  const idx = (n, s, d) => { if (d < 51) return roll1(n, s, d); let last = roll1(n, s, 50); for (let q = 51; q <= d; q++) { const i = roll1(n, s, q); last = i === last ? (i + 1) % n : i; } return last; };
+  const pick = (l, s) => l[idx(l.length, s, day)], out = [];
   const [fk, fn, ft] = pick(CH_FIGHT, 'fight'); out.push({ id: 'fight', k: fk, n: fn, t: ft });
-  if (hashN('where:' + day) < .6) { const p = pick(Object.keys(CH_PLACES), 'place'); out.push({ id: 'search', k: 'at:' + p, n: 1, t: `Search ${CH_PLACES[p]}` }); }
+  if ((day < 51 ? hashN('where:' + day) : mix('where:' + day)) < .6) { const p = pick(Object.keys(CH_PLACES), 'place'); out.push({ id: 'search', k: 'at:' + p, n: 1, t: `Search ${CH_PLACES[p]}` }); }
   else { const [k, n, t] = pick(CH_SEARCH, 'search'); out.push({ id: 'search', k, n, t }); }
   const [wk, wn, wt] = pick(fk === 'nkills' ? CH_WILD.filter(c => c[0] !== 'nfish') : CH_WILD, 'wild'); out.push({ id: 'wild', k: wk, n: wn, t: wt });
   return out.map(c => ({ ...c, pay: CH_PAY[c.id] }));
