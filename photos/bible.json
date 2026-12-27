@@ -484,6 +484,15 @@
    "signature": "a canvas shoulder bag",
    "face": "from behind or in shadow",
    "auto": true
+  },
+  "EJ": {
+   "role": "Computer Scientist",
+   "skin": "fair skin",
+   "hair": "black hair",
+   "outfit": "slate-blue jacket, navy pants, work gloves",
+   "signature": "a canvas shoulder bag",
+   "face": "from behind or in shadow",
+   "auto": true
   }
  },
  "places": {
