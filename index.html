@@ -758,7 +758,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .fishkeys{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;font-family:var(--f-mono);font-size:11.5px;color:#e6ebed;background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:7px 12px;white-space:nowrap;pointer-events:none}
 .playui .fishkeys kbd{font-family:var(--f-mono);font-size:10.5px;font-weight:700;color:#10151a;background:#e6ebed;border-radius:3px;padding:1px 6px;margin-right:5px;box-shadow:0 2px 0 #8a9499}
 .playui .fishkeys b{color:#f0d070;font-weight:700}
-.playui.fishing .hint{display:none}
+.playui.fishing .hint{display:none}.screen:has(.playui.fishing) .nbtab{display:none}
 @media (pointer:coarse){.playui .fishkeys{display:none}}
 .screen .hud,.screen .ctrls,.screen .studiobar{z-index:2}
 .scavlive{white-space:nowrap}
@@ -5369,7 +5369,7 @@ const MB_WET = { creek: [[590, 474], [640, 488], [700, 500], [800, 492], [900, 4
 const MB_DECK = [[1400, 1258, 124, 14], [1488, 1122, 18, 150], [1506, 1196, 154, 13], [1600, 994, 16, 214], [1616, 1060, 44, 8], [1616, 1124, 44, 8], [1566, 1092, 34, 8], [1720, 938, 15, 176], [1735, 1000, 40, 8], [1735, 1062, 40, 8], [1214, 424, 38, 9], [951, 476, 18, 32], [1246, 548, 86, 28]], MB_FALLS = [1300, 392];
 function mbHear(live, w) {
   const L = {}, on = live && MB.on, out = on && MB.map === 'town' && MB.A && !MB.ride, [x, y] = sndEar(), side = d => clamp(d / 110, -.7, .7), fall = (d, r, p = 1.4) => d < r ? Math.pow(1 - d / r, p) : 0; MB.heard = MB.on;
-  if (on && MB.ride) { L.shore = [.75, 0]; L.lap = [.55, 0]; }
+  if (on && MB.ride) { L.shore = [TUG ? .25 : .75, 0]; L.lap = [0, 0]; }
   else if (out) {
     const near = k => wetNear(MB_WET[k], x, y), rough = w === 'storm' ? 1.4 : w === 'wind' ? 1.2 : 1, fd = Math.hypot(x - MB_FALLS[0], (y - MB_FALLS[1]) * 1.1), roar = fall(Math.max(0, fd - 34), 330, 1.8), hush = 1 - .75 * roar, c = near('creek'), r = near('river'), b = near('bay'), k = near('lake'), deck = MB_DECK.slice(0, 10).reduce((a, d) => { const dx = clamp(x, d[0], d[0] + d[2]) - x, q = Math.hypot(dx, clamp(y, d[1], d[1] + d[3]) - y); return q < a[0] ? [q, dx] : a; }, [1e9, 0]);
     L.falls = [Math.min(1, roar * 1.05), side(MB_FALLS[0] - x) * Math.min(1, fd / 60)]; const cr = fall(c[0], 80), rv = fall(r[0], 95) * .65; L.creek = [Math.max(cr, rv) * hush, side(cr > rv ? c[1] : r[1])];
@@ -9206,7 +9206,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 123, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 124, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10799,10 +10799,41 @@ function hsHear(x, y) {
 function mbBoard(home) {
   if (MB.ride || !PLAY.on || PLAY.down || PLAY.bleed) return; if (!home && !mbReady()) return;
   if (FISH.on || FISH.idle) fishEnd('', 0, true); const e = PLAY.e; packShut(); PLAY.keys.clear(); if (GOV.boat) govClose('boat'); mbCanvas(); MB.on = true; MB.ride = { t: performance.now(), home: !!home, dots: 0 }; MB.fade = 1; PLAY.noise = null; PLAY.loud = null; e.hidden = true; e.x = 930; e.y = 848; MB.srch = null; screenEl.classList.add('inmill', 'onboat');
-  sfx('boat', null, null, { vol: .4 }); MB.hold = MB.lift = null; if (!home) mbState(); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
+  tugSound(!!home); MB.hold = MB.lift = null; if (!home) mbState(); if (!home) mbLoad().catch(() => { MB.ride = null; mbClose(); scavToast('The boat turned back: no signal out on the water. Try again in a minute.', 4600); });
 }
+// ---- the crossing, as you'd hear it from the deck: a pull on the horn, the old diesel chugging the whole way over, water off the bow, and the engine easing
+// down as she comes in. All made here, and pitched so a phone's speaker can carry it (the real thing is mostly too low for one)
+let TUG = null;
+function tugLoop(ac) {                                // two seconds of diesel, fourteen strokes, joined end to end
+  const R = ac.sampleRate, N = R * 2, b = ac.createBuffer(1, N, R), D = b.getChannelData(0), n = 14, hit = [1, .72, .86, .66, .95, .7, .8]; let lp = 0, sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 1073741824 - 1;
+  for (let k = 0; k < n; k++) { const s0 = Math.round(k * N / n), a = hit[k % 7], f = k % 2 ? 1 : 1.06;
+    for (let i = 0, L = R * .2 | 0; i < L; i++) { const t = i / R, e = Math.min(1, t / .006) * Math.exp(-t * 19), c = Math.exp(-t * 60); lp += (rnd() - lp) * .22;
+      D[(s0 + i) % N] += a * (e * (.34 * Math.sin(6.2832 * 78 * f * t) + .4 * Math.sin(6.2832 * 156 * f * t + .4) + .3 * Math.sin(6.2832 * 234 * f * t + 1) + .16 * Math.sin(6.2832 * 390 * f * t)) + c * lp * 1.5); } }
+  for (let i = 0; i < N; i++) { const t = i / R; D[i] += .05 * Math.sin(6.2832 * 104 * t) + .035 * Math.sin(6.2832 * 208.5 * t + 2); }
+  let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(D[i])); for (let i = 0; i < N; i++) D[i] *= .9 / m; return b;
+}
+function tugHorn(ac, out, at, len, vol) {              // a freighter's horn: one enormous low chord, air behind it, rolling back off the hills
+  const g = ac.createGain(), f = ac.createBiquadFilter(), sh = ac.createWaveShaper(), pre = ac.createGain(), C = new Float32Array(1024); for (let i = 0; i < 1024; i++) C[i] = Math.tanh((i / 511.5 - 1) * 2.6); sh.curve = C; pre.gain.value = .55;
+  f.type = 'lowpass'; f.Q.value = .6; f.frequency.setValueAtTime(260, at); f.frequency.linearRampToValueAtTime(1150, at + .4); f.frequency.setValueAtTime(1150, at + len); f.frequency.linearRampToValueAtTime(300, at + len + .5);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol * .5, at + .09); g.gain.linearRampToValueAtTime(vol, at + .32); g.gain.setValueAtTime(vol, at + len); g.gain.exponentialRampToValueAtTime(.0001, at + len + .6);
+  for (const [fr, v] of [[87.3, .42], [87.9, .36], [110, .34], [110.7, .28], [130.8, .3], [131.6, .22], [174.6, .16]]) { const o = ac.createOscillator(), q = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr * .9, at); o.frequency.exponentialRampToValueAtTime(fr, at + .28); o.frequency.setValueAtTime(fr, at + len); o.frequency.exponentialRampToValueAtTime(fr * .92, at + len + .55); q.gain.value = v; o.connect(q); q.connect(pre); o.start(at); o.stop(at + len + .7); }
+  const R = ac.sampleRate, N = R * 2.6 | 0, ir = ac.createBuffer(1, N, R), D = ir.getChannelData(0); let lp = 0; for (let i = 0; i < N; i++) { lp += ((Math.random() * 2 - 1) - lp) * .16; D[i] = i < R * .09 ? 0 : lp * Math.pow(1 - i / N, 2.4); }
+  const rv = ac.createConvolver(), w = ac.createGain(); rv.buffer = ir; w.gain.value = .75; pre.connect(sh); sh.connect(f); f.connect(g); g.connect(out); g.connect(rv); rv.connect(w); w.connect(out);
+}
+function tugPlay(ac, dst, noise, buf, t, ride, S = SMP) {       // the whole crossing, ride seconds of it; keeps chugging if the far side is slow to load
+  const out = ac.createGain(); out.gain.value = 1.35; out.connect(dst);
+  const e = ac.createBufferSource(), eg = ac.createGain(); e.buffer = buf; e.loop = true; e.playbackRate.setValueAtTime(.5, t); e.playbackRate.linearRampToValueAtTime(.72, t + .5); e.playbackRate.linearRampToValueAtTime(1.04, t + 1.9); e.playbackRate.setValueAtTime(1.04, t + ride - 1.7); e.playbackRate.linearRampToValueAtTime(.66, t + ride - .1);
+  eg.gain.setValueAtTime(.0001, t); eg.gain.exponentialRampToValueAtTime(.36, t + .25); eg.gain.linearRampToValueAtTime(.45, t + 1.8); eg.gain.setValueAtTime(.45, t + ride - 1.6); eg.gain.linearRampToValueAtTime(.26, t + ride); e.connect(eg); eg.connect(out); e.start(t);
+  const w = ac.createBufferSource(), wf = ac.createBiquadFilter(), wg = ac.createGain(), lo = ac.createOscillator(), lg = ac.createGain(); w.buffer = noise; w.loop = true; wf.type = 'bandpass'; wf.frequency.value = 850; wf.Q.value = .5; lo.frequency.value = .32; lg.gain.value = .03; lo.connect(lg); lg.connect(wg.gain);
+  wg.gain.setValueAtTime(.0001, t); wg.gain.linearRampToValueAtTime(.03, t + .8); wg.gain.linearRampToValueAtTime(.08, t + 2.2); wg.gain.setValueAtTime(.08, t + ride - 1.4); wg.gain.linearRampToValueAtTime(.03, t + ride); w.connect(wf); wf.connect(wg); wg.connect(out); w.start(t); lo.start(t);
+  // the waves: the bay recording, from where a good one rolls in
+  const sea = []; for (const [n, at, v] of [['shore', 15.3, 1.15], ['shore', .1, .8]]) if (S[n]) { const b = ac.createBufferSource(), g = ac.createGain(); b.buffer = S[n]; b.loop = true; b.loopStart = .06; b.loopEnd = S[n].duration - .06; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .5); b.connect(g); g.connect(out); b.start(t, at); sea.push(b); }
+  tugHorn(ac, out, t + .45, 1.9, .24); return { out, stop: at => { out.gain.setValueAtTime(1.35, at); out.gain.linearRampToValueAtTime(.0001, at + .9); for (const q of [e, w, lo, ...sea]) q.stop(at + 1); } };
+}
+function tugSound() { tugHush(); try { const ac = SND.ac; if (!SND.on || !ac || !SND.out || !SND.noise) return; if (!SND.tug) SND.tug = tugLoop(ac); TUG = tugPlay(ac, SND.out, SND.noise, SND.tug, ac.currentTime + .02, 5.2); } catch (err) { TUG = null; } }
+function tugHush() { const q = TUG; TUG = null; if (q) try { q.stop(SND.ac.currentTime); } catch (err) {} }
 function mbArrive() {
-  const home = MB.ride.home; MB.ride = null; screenEl.classList.remove('onboat'); MB.fade = 1;
+  const home = MB.ride.home; MB.ride = null; tugHush(); screenEl.classList.remove('onboat'); MB.fade = 1;
   if (home) { mbClose(); scavToast('Back at Seaview pier. Get what you found home to the yard.', 4200); return; }
   MB.map = 'town'; Object.assign(MB.me, { x: MB_DOCK[0], y: MB_DOCK[1], v: 'n', mv: 0, sw: 0 }); MB.cam = [...MB_DOCK]; MB.hold = MB.lift = null; mbDead(); PLAY.grace = performance.now() + 2500; scavToast('Millbrook. They\u2019re on every street. The museum has its lights on: follow the road from the dock.', 5600);
 }
@@ -10812,7 +10843,7 @@ function mbCanvas() {
   MB.c.hidden = MB.cardEl.hidden = false;
 }
 function mbClose() {                                  // back on the Oakhaven side (or play stopped)
-  if (!MB.on) return; HUNT.a = null; huntAimEnd(); const oak = MB.oak; if (oak) hsPack(); if (MB.talk) mbShut(); if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { const o = oak && !HS.b.mill; e.hidden = false; e.x = o ? HS.b.out[0] : 930; e.y = o ? HS.b.out[1] : 848; if (follow) centerOn(e.x, e.y - 6); }
+  if (!MB.on) return; tugHush(); HUNT.a = null; huntAimEnd(); const oak = MB.oak; if (oak) hsPack(); if (MB.talk) mbShut(); if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.on = false; MB.ride = null; MB.next = null; MB.srch = null; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inmill', 'onboat'); const e = PLAY.e; if (e) { const o = oak && !HS.b.mill; e.hidden = false; e.x = o ? HS.b.out[0] : 930; e.y = o ? HS.b.out[1] : 848; if (follow) centerOn(e.x, e.y - 6); }
 }
 // ---- the dead: about 340 of them, thickest downtown. They keep off the museum steps, where Millbrook's guards stand
 const mbZLook = (id, big) => MB.oak ? hsLook(id, big) : lookFor('mb' + (id % 40) + (big ? 'b' : ''), '', true);      // by number, so everyone sees the same one
