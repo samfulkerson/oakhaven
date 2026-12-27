@@ -9237,7 +9237,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 134, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 135, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9360,7 +9360,7 @@ function twrHit(z) {                                  // you hit one of theirs: 
   if (z.lastHp == null || !(z.hp < z.lastHp)) return; const h = z.lastHp - z.hp, p = TWR.pend.get(z.rid) || { h: 0 }; p.h += h; p.at = performance.now(); TWR.pend.set(z.rid, p); twrSay({ k: 'h', i: z.rid, h: Math.round(h * 10) / 10 }); z.lastHp = z.hp;
 }
 function twrGhost(z) {                                // glide to where it is in their game
-  twrHit(z); if (z.fade < 1) z.fade = Math.min(1, z.fade + .06); const [tx, ty] = z.rb && z.rb.length ? trailAt(z.rb, clkAt(TWR.clk), 260) : [z.rx, z.ry], dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy); if (d > 40) { z.x = tx; z.y = ty; return; }
+  twrHit(z); if (z.fade != null && z.fade < 1) z.fade = Math.min(1, z.fade + .06); const [tx, ty] = z.rb && z.rb.length ? trailAt(z.rb, clkAt(TWR.clk), 260) : [z.rx, z.ry], dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy); if (d > 40) { z.x = tx; z.y = ty; return; }
   if (d > .1) { const k = .4; z.x += dx * k; z.y += dy * k; z.moving = true; z.step += d * k; if (Math.abs(dx) > .5) z.flip = dx < 0; } else z.flip = z.rf;
 }
 function twrGot(m) {
