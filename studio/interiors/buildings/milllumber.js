@@ -37,7 +37,7 @@ globalThis.BUILDING = {
   kStack(362, 98, 5); kDrum(304, 100, '#6a5a3a');
   // yard office
   kTable(380, 200, 48, () => { R(384, 193, 14, 9, '#e8e4d4'); for (let b = 195; b < 201; b += 2) R(386, b, 9, 1, '#8a8478'); R(404, 190, 10, 12, '#3a4046'); R(406, 192, 6, 3, '#8ac08a'); R(418, 196, 5, 6, '#a83a32'); }, '#5a3420'); chair(398, 214); site('desk', 'Yard desk', 402, 230, 'odds and ends');
-  kLocker(398, 258, 3, '#5a6a3a'); site('lockers', 'Crew lockers', 416, 300, 'odds and ends'); kMap(352, 138, 28, 19, 'land'); kBoard(386, 139, 48, 16, 'ORDERS', '#24303a'); plant(344, 280, 1);
+  kLocker(398, 258, 3, '#5a6a3a'); site('lockers', 'Crew lockers', 416, 300, 'odds and ends'); kBoard(386, 139, 48, 16, 'ORDERS', '#24303a'); plant(344, 280, 1);
   kBoard(106, 139, 38, 16, 'NO SMOKE', '#7a2420'); kPoster(150, 137, 34, 19, 'HANDS', '#c8a22a', '#1a1a1e'); kExt(226, 139); kBoard(280, 139, 54, 16, 'DAYS SAFE 0', '#2a4a2a');
   kStack(296, 192, 23); kDrum(150, 280, '#a83a32'); kMop(120, 164); kLitter(150, 164, 80, 30, 6, 411); kSheets(352, 244, 34, 40, 5, 8); paper(160, 60, 40, 40, 4, 3);
   places.push(['Filing room', 8, 28, 142, 104], ['Break shack', 156, 28, 134, 104], ['Parts cage', 296, 28, 144, 104], ['Saw floor', 8, 158, 326, 110], ['Yard office', 342, 158, 98, 154], ['Way out', 188, 288, 56, 30]);
