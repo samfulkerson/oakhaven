@@ -6116,6 +6116,11 @@ function drawFire(c, x, y, w, h, seed) {
 }
 
 // the actors drawn this frame: a light fixed to a wall (the laundromat's candles, lantern and floodlights) hides behind anyone standing in front of it
+// what stands up at the gas station, cut from the map and drawn in its turn: you walk behind the canopy, under it between the posts, and in front of it
+const STANDING = [
+  { kind: 'up', y: 476, bits: [[506, 450, 54, 14], [509, 464, 1, 12], [556, 464, 1, 12]] },                        // the canopy and its two posts
+  { kind: 'up', y: 476, bits: [[520, 469, 4, 7]] }, { kind: 'up', y: 476, bits: [[540, 469, 4, 7]] },               // the pumps
+  { kind: 'up', y: 515, bits: [[504, 486, 19, 9], [513, 495, 1, 21]] }];                                            // the price sign
 let FRONT = [];
 const behind = (px, py) => FRONT.some(a => a.y >= py && a.y - 15 <= py && Math.abs(a.x - px) <= 4);
 const PB = (c, x, y, col, w = 1, h = 1) => { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (!behind(x + i, y + j)) P(c, x + i, y + j, col); };
@@ -6135,7 +6140,7 @@ function drawEmissive(c, dark, inView, part) {
       P(c, 504, 486, '#1a1a1a', 17, 7); text(c, '3.99', 506, 488, '#ffb84a');
       P(c, 569, 479, '#e8b860', 9, 4); P(c, 590, 479, '#e8b860', 9, 4); P(c, 570, 480, '#ffe2a0', 7, 1); P(c, 591, 480, '#ffe2a0', 7, 1);   // the store windows, lit
       P(c, 576, 471, '#e83a2a', 16, 7); P(c, 576, 471, '#ff6a50', 16, 1); textC(c, 'GAS', 584, 472, '#fff4e8');                          // the GAS sign over the door
-      for (const [px, k] of [[520, 0], [540, 1]]) {                                                                                       // the pump screens, flickering like old fluorescents
+      for (const [px, k] of [[520, 0], [540, 1]]) { if (FRONT.some(a => a.y > 476 && a.y < 487 && Math.abs(a.x - px - 1) <= 4)) continue;                                                                                       // the pump screens, flickering like old fluorescents
         const fl = (frame + k * 37) % 61, on = !(fl < 3 || (fl > 20 && fl < 23 && k) || (frame + k * 11) % 149 < 6);
         if (on) { P(c, px + 1, 471, '#9fffd0', 2, 2); P(c, px + 1, 471, '#e8fff4'); } else P(c, px + 1, 471, '#2a6a50', 2, 2);
       }
@@ -6383,6 +6388,7 @@ function draw() {
   if (inView(BOARD.x, BOARD.y - 8, 20)) actors.push({ kind: 'board', y: BOARD.y });
   if (inView(424, FENCE.y1 - 6, 20)) actors.push({ kind: 'gate', y: FENCE.y1 + .2 });
   if (twrOk() && inView(1536, 973, 110)) for (const b of TWR_BITS) actors.push(b);
+  if (inView(532, 482, 50)) actors.push(...STANDING);
   actors.sort((a, b) => a.y - b.y);
   FRONT = actors;
   if (xmasOn()) drawXmas(inView);       // part of the building: anyone standing in front of it covers it
@@ -6398,6 +6404,7 @@ function draw() {
     if (a.kind === 'cards') { drawCards(); continue; }
     if (a.kind === 'still') { drawStill(); continue; }
     if (a.kind === 'board') { drawBoard(); continue; }
+    if (a.kind === 'up') { for (const [x, y, w, h] of a.bits) f.drawImage(BG, x, y, w, h, x, y, w, h); continue; }
     if (a.kind === 'twr') { twrDraw(a); continue; }
     if (a.kind === 'z' && a.ztype === 'crawler') { drawCrawler(a); continue; }
     if (a.kind === 'z') {
@@ -6972,6 +6979,7 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
       const ht = a.brute ? Math.round(6.5 * BRUTE_SC) : 7, dx = dirx * len * ht, dy = diry * len * ht, n = Math.max(2, Math.ceil(Math.hypot(dx, dy)));
       for (let i = 0; i <= n; i++) lx.fillRect(Math.round(a.x - (a.brute ? 4 : 2) + dx * i / n), Math.round(a.y - 1 + dy * i / n), a.brute ? 8 : 4, 2);
     }
+    if (inView(533, 457, 40) && [...people, ...zombies].some(a => !a.hidden && a.x > 503 && a.x < 563 && a.y > 446 && a.y < 484)) { lx.fillStyle = rgb(sky); lx.fillRect(506, 450, 54, 14); }      // on the ground under the gas station's canopy, not on top of it
     // ...but a shadow never swallows a figure: everyone standing in one is lifted back to daylight, cut to their own outline,
     // so a survivor in a building's shadow (or in the long evening shadow of the one ahead) doesn't sink into the road
     const SC = FX.sil || (FX.sil = Object.assign(document.createElement('canvas'), { width: GW * 2, height: GH * 2 })), sx = SC.getContext('2d', { willReadFrequently: true }), lit = rgb(sky);
@@ -9237,7 +9245,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 135, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 136, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
