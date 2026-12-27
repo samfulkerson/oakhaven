@@ -508,6 +508,16 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .nbook .nbtop{display:flex;align-items:center;gap:10px;padding:14px 46px 6px 30px}
 .nbook .nbtop b{font:400 24px "Permanent Marker",var(--f-head);color:#1f1a14;flex:1}
 .nbook .nbtop button{font:700 18px "Caveat",var(--f-body);color:#a3271d;background:none;border:0;cursor:pointer}
+.nbook .nbhow{display:flex;align-items:center;gap:12px;margin:2px 46px 8px 30px;padding:9px 14px;border:0;border-radius:8px;background:#a3271d;color:#fff6e2;font:700 17px/1.15 var(--f-body);text-align:left;cursor:pointer;box-shadow:0 2px 0 #6d1710}
+.nbook .nbhow small{display:block;font:500 13px/1.25 var(--f-body);opacity:.88;margin-top:2px}.nbook .nbhow i{font-style:normal;font-size:20px}.nbook .nbhow:active{transform:translateY(1px)}
+.howv{position:fixed;inset:0;z-index:90;background:#0b0906;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px))}
+.howv[hidden]{display:none}.howv .hvtop{display:flex;align-items:center;gap:8px;width:min(100%,560px)}.howv .hvtop b{flex:1;font:400 20px "Permanent Marker",var(--f-head);color:#efe6d2}
+.howv button{font:700 15px/1.1 var(--f-body);cursor:pointer;border:0;border-radius:8px;padding:10px 13px;background:#2a2219;color:#efe6d2}.howv .hvx{background:#efe6d2;color:#a3271d}
+.howv .hvbox{position:relative;flex:0 1 auto;min-height:0;height:min(calc(100dvh - 156px),1280px);aspect-ratio:9/16;max-width:100%;background:#efe6d2;border-radius:8px;overflow:hidden}
+.howv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0906;opacity:0}.howv video.on{opacity:1}
+.howv .hvplay{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:18px;padding:15px 22px;background:#a3271d;color:#fff6e2;box-shadow:0 0 0 3px #000a}.howv .hvplay[hidden]{display:none}
+.howv .hvch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,560px)}.howv .hvch button{padding:9px 6px;font-size:13px}.howv .hvch button[aria-current="true"]{background:#ffd23a;color:#1a1206}
+@media (max-height:520px){.howv .hvbox{height:calc(100dvh - 104px)}.howv .hvch{grid-template-columns:repeat(6,1fr)}}
 .nbook .nbtabs{display:flex;gap:4px;padding:4px 46px 0 30px;border-bottom:2px solid rgba(60,50,40,.25)}
 .nbook .nbtabs button{font:700 18px "Caveat",var(--f-body);color:#4a3f30;background:var(--tc,#e2d5b2);border:0;border-radius:6px 6px 0 0;padding:6px 12px 3px;cursor:pointer;opacity:.75}
 .nbook .nbtabs button[aria-selected="true"]{opacity:1;color:#1f1a14;transform:translateY(2px)}
@@ -1545,8 +1555,10 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
 </main>
 
 <div class="nbscrim" id="nbScrim" hidden></div>
+<div class="howv" id="howV" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="hvtop"><b>How to play</b><button type="button" class="hvx" id="hvX">✕ close</button></div><div class="hvbox" id="hvBox"><video playsinline preload="none"></video><video playsinline preload="none"></video><button type="button" class="hvplay" id="hvPlay" hidden>▶ Play</button></div><div class="hvch" id="hvCh"></div></div>
 <aside class="nbook" id="nbook" aria-label="Field notebook" aria-hidden="true">
   <div class="nbtop"><b>Field notebook</b><button type="button" id="nbClose">✕ close</button></div>
+  <button type="button" class="nbhow" id="nbHow"><i aria-hidden="true">▶</i><span>How to play<small>New here? Watch this first. About a minute.</small></span></button>
   <div class="nbtabs" role="tablist">
     <button type="button" role="tab" data-nb="people" aria-selected="true" style="--tc:#f7e27c">Survivors</button>
     <button type="button" role="tab" data-nb="notes" style="--tc:#cfe3f1">Found notes</button>
@@ -9225,7 +9237,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 131, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 132, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10141,6 +10153,7 @@ window.addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : GOV.grave ? 'grave' : GOV.cards ? 'cards' : GOV.shop ? 'shop' : GOV.boat ? 'boat' : GOV.full ? 'full' : null;
   if (open === 'cards' && bjKey(k, ev)) return;
   if (open) { if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); open === 'shop' ? shopShut() : govClose(open); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); return; }
+  if (HOWV.on && k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); howClose(); return; }
   if (NB.open && k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); nbClose(); }
 }, true);
 // ---- the boat to Millbrook: the red tugboat needs parts and scrap. They turn up on runs; load them at the pier (REPAIR), and everybody's count goes up together
@@ -11434,6 +11447,31 @@ function nbOpen(k) {
   NB.open = true; $('nbook').classList.add('open'); $('nbook').setAttribute('aria-hidden', 'false'); $('nbScrim').hidden = false; if (PLAY.on) PLAY.keys.clear(); if (k) nbSheet(k); ovSync(); }
 function nbClose() { NB.open = false; $('nbook').classList.remove('open'); $('nbook').setAttribute('aria-hidden', 'true'); $('nbScrim').hidden = true; ovSync(); }
 $('nbTab').addEventListener('click', ev => { ev.stopPropagation(); nbOpen(); });
+// ---- how to play: a short film in six parts, from the button at the top of the notebook. Two players take turns, so the next part is ready before this one ends
+const HOWV = { on: false, i: 0, a: 0, names: ['Welcome', 'Getting around', 'Your first run', 'Staying alive', 'Around camp', 'The horde'], vid: [...document.querySelectorAll('#hvBox video')] };
+const howSrc = i => `tutorial/${i + 1}.mp4?v=1`;
+function howLoad(v, i) { if (v.dataset.i !== String(i)) { v.dataset.i = i; v.preload = 'auto'; v.src = howSrc(i); v.load(); } }
+function howGo(i) {
+  const old = HOWV.vid[HOWV.a], nxt = HOWV.vid[1 - HOWV.a], v = nxt.dataset.i === String(i) ? nxt : old; HOWV.i = i; howLoad(v, i);
+  if (v !== old) { old.pause(); old.classList.remove('on'); HOWV.a = 1 - HOWV.a; } v.classList.add('on'); try { v.currentTime = 0; } catch (err) {}
+  $('hvPlay').hidden = true; const p = v.play(); if (p) p.catch(() => { if (HOWV.on && HOWV.vid[HOWV.a] === v && v.paused) { $('hvPlay').textContent = '▶ Play'; $('hvPlay').hidden = false; } });
+  [...$('hvCh').children].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+}
+function howOpen() {
+  const host = document.fullscreenElement || document.webkitFullscreenElement || document.body; if ($('howV').parentNode !== host) host.appendChild($('howV'));
+  if (!$('hvCh').children.length) HOWV.names.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${i + 1}. ${n}`; b.onclick = () => howGo(i); $('hvCh').appendChild(b); });
+  HOWV.on = true; $('howV').hidden = false; if (PLAY.on) PLAY.keys.clear(); if (SND.ac && SND.ac.state === 'running') { HOWV.hush = true; SND.ac.suspend(); } howGo(0); $('hvX').focus();
+}
+function howClose() { if (!HOWV.on) return; HOWV.on = false; HOWV.vid.forEach(v => v.pause()); $('howV').hidden = true; if (HOWV.hush && SND.on && SND.ac) SND.ac.resume(); HOWV.hush = false; $('nbHow').focus(); }
+HOWV.vid.forEach(v => {
+  v.addEventListener('timeupdate', () => { if (HOWV.on && v === HOWV.vid[HOWV.a] && HOWV.i < 5 && v.currentTime > 1.5) howLoad(HOWV.vid[1 - HOWV.a], HOWV.i + 1); });
+  v.addEventListener('ended', () => { if (!HOWV.on || v !== HOWV.vid[HOWV.a]) return; if (HOWV.i < 5) howGo(HOWV.i + 1); else { $('hvPlay').textContent = '↺ Watch again'; $('hvPlay').hidden = false; } });
+  v.addEventListener('error', () => { if (HOWV.on && v === HOWV.vid[HOWV.a]) { v.dataset.i = ''; $('hvPlay').textContent = 'No signal. Tap to try again'; $('hvPlay').hidden = false; } });
+  v.addEventListener('click', () => { if (v.ended) return; if (v.paused) { v.play(); $('hvPlay').hidden = true; } else { v.pause(); $('hvPlay').textContent = '▶ Play'; $('hvPlay').hidden = false; } });
+});
+$('hvPlay').addEventListener('click', () => { const v = HOWV.vid[HOWV.a]; if (v.ended) return howGo(0); if (v.dataset.i === '') return howGo(HOWV.i); $('hvPlay').hidden = true; v.play(); });
+$('nbHow').addEventListener('click', howOpen); $('hvX').addEventListener('click', howClose);
+window.addEventListener('keydown', ev => { if (!HOWV.on) return; if (ev.key === 'Escape') { ev.preventDefault(); howClose(); } else if (ev.key !== 'Tab' && ev.key !== 'Enter' && ev.key !== ' ') ev.preventDefault(); ev.stopImmediatePropagation(); }, true);
 $('nbClose').addEventListener('click', nbClose); $('nbScrim').addEventListener('click', nbClose);
 document.querySelectorAll('#nbook .nbtabs button').forEach(b => b.addEventListener('click', () => nbSheet(b.dataset.nb)));
 $('nbAcct').addEventListener('click', () => { nbClose(); acctOpen(); });
