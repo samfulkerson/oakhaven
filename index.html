@@ -1315,7 +1315,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <table><tr><th>Weapon</th><th>Damage</th><th>Places</th><th>Where</th></tr><tr><td>Crowbar</td><td>10</td><td>10</td><td><small>Hardware store, U-Store-It units, Freight yard, Air Freight terminal, Harbor Master, Pier 9 warehouse, Hangar 2, Maple Court, Gas station, Oakhaven Mall</small></td></tr><tr><td>Boat hook</td><td>10</td><td>10</td><td><small>Harbor Master, Pier 9 warehouse, Cold Storage, Freight yard, Ranger station, Fresh Market, Rosie’s Diner, Hangar 2, Fairground, Airport terminal</small></td></tr><tr><td>Padlock chain</td><td>10</td><td>10</td><td><small>U-Store-It units, Police station, Gun & Pawn, Army checkpoint, Starlight Arcade, Fun House, Freight yard, Air Freight terminal, Army surplus store, Cold Storage</small></td></tr><tr><td>Sickle</td><td>10</td><td>10</td><td><small>Hollow Creek Farm, Hollow Creek greenhouse, 4-H show barn, Hunter\u2019s cabin, Ranger station, Fairground, Maple Court, Fresh Market, Fun House, Rosie’s Diner</small></td></tr><tr><td>Machete</td><td>12</td><td>7</td><td><small>Hunter\u2019s cabin, Army surplus store, Gun & Pawn, Hollow Creek Farm, Army checkpoint, Pier 9 warehouse, Police station</small></td></tr><tr><td>Nail bat</td><td>15</td><td>4</td><td><small>Starlight Arcade, Maple Court, Oakhaven Mall, Pharmacy</small></td></tr><tr><td>Fire axe</td><td>20</td><td>3</td><td><small>Fire Station 3, Mercy Hospital, Airport terminal</small></td></tr><tr><td>Stop sign</td><td>20</td><td>3</td><td><small>Army checkpoint, Gas station, Pharmacy</small></td></tr><tr><td>Sledgehammer</td><td>35</td><td>1</td><td><small>Hardware store</small></td></tr></table>
                     <h4>Staying alive out there</h4>
                     <ul><li>You have <b>10 health</b> (Guards 15, Engineers and Builders 12). A bite lands 70% of the time and takes 1; a big one, or any bite on horde night, takes 2.</li>
-                    <li><b>At night</b> the dead notice you from further away, move faster, and bite more often (+15%). On <b>horde night</b> they come from every direction, and now and then something big.</li>
+                    <li><b>At night</b> the dead notice you from further away, move faster, and bite more often (+15%). <small>Night runs 7:30 PM to 5:30 AM Central.</small> On <b>horde night</b> they come from every direction, and now and then something big.</li>
                     <li>Go down and you wake up in the yard, and <b>you drop everything you were carrying</b>, rare finds too. Back in camp you heal on your own.</li>
                     <li><b>Run with a group</b> (walk up to another player and tap RUN WITH) and a teammate has 10 seconds to stand over you and get you up, with everything still on you.</li></ul>
                     <h4>Your job's edge when you play</h4>
@@ -1328,7 +1328,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <table><tr><th>Upgrade</th><th>Parts</th><th>What it does</th></tr>
                     <tr><td>Makeshift suppressor</td><td>oil filter + duct tape</td><td>guns: shots only carry 30% as far</td></tr>
                     <tr><td>Extra rounds</td><td>2 springs</td><td>guns: +2 rounds a day</td></tr>
-                    <tr><td>Weapon light</td><td>wire + batteries</td><td>any weapon: at night they notice you no sooner than by day</td></tr>
+                    <tr><td>Weapon light</td><td>wire + batteries</td><td>any weapon: at night (from 7:30 PM Central) they notice you no sooner than by day</td></tr>
                     <tr><td>Wrapped grip</td><td>duct tape + wire</td><td>hand weapons: swing 20% faster</td></tr>
                     <tr><td>Sharpened edge</td><td>fuel canister + duct tape</td><td>hand weapons: miss less (+8% to hit)</td></tr></table>
                     <h4>Fishing</h4>
@@ -1692,7 +1692,7 @@ const PARTS_LIST = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil 
 const MODS = {
   suppressor: { name: 'Makeshift suppressor', parts: { 'Oil filter': 1, 'Duct tape': 1 }, on: 'gun', does: "Your shots don't pull the dead in from blocks away." },
   rounds:     { name: 'Extra rounds', parts: { 'Springs': 2 }, on: 'gun', does: '+2 rounds a day for this gun.' },
-  light:      { name: 'Weapon light', parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any', does: "After dark, the dead don't notice you any sooner than in daylight." },
+  light:      { name: 'Weapon light', parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any', does: "After dark (from 7:30 PM Central), the dead don't notice you any sooner than in daylight." },
   grip:       { name: 'Wrapped grip', parts: { 'Duct tape': 1, 'Insulated wire': 1 }, on: 'hand', does: 'Faster swings with this weapon.' },
   edge:       { name: 'Sharpened edge', parts: { 'Small fuel canister': 1, 'Duct tape': 1 }, on: 'hand', does: 'Misses less.' },
   bow:        { name: 'Hunting bow', parts: { 'Springs': 1, 'Insulated wire': 1, 'Duct tape': 1 }, on: 'build', does: 'A quiet way to hunt, and to drop the dead without bringing every one of them in. 8 arrows a day.' },
@@ -8016,7 +8016,8 @@ const PERKS = {
   Farmer:           { label: 'Steady: bitten less often', biteP: .5 },
   Chef:             { label: 'Steady: bitten less often', biteP: .5 },
 };
-const isNight = () => { const h = hourNow(); return h >= 20 || h < 5.5; };
+const isNight = () => darkness(hourNow()) > .5;      // whenever the clock on the map says Night (7:25 PM to 5:43 AM); the server's nightNow keeps the same hours
+const NIGHT_TXT = 'Night runs 7:30 PM to 5:30 AM Central';
 const hordeNight = () => !!(DATA.horde && DATA.horde.day === DATA.day) && (hourNow() >= 18 || hourNow() < 5.5);
 function playTune() {                               // the role's perk, then the night and the horde on top
   const role = PLAY.e && PLAY.e.d.role, k = PERKS[role] || PERKS[ROLE_AS[role]] || {}, night = isNight(), horde = hordeNight();
@@ -9020,7 +9021,7 @@ function daySheet() {
   const boxes = LOGIN_TXT.map((t, i) => { const got = me && (i < at || (i === at && me.claimed)), now = me && i === at && !me.claimed;
     return `<${now ? 'button type="button" id="dayClaim"' : 'div'} class="dbox${got ? ' got' : ''}${now ? ' now' : ''}${i === 6 ? ' big' : ''}"><small>Day ${me ? me.next - at + i : i + 1}</small><img src="${LOOT_ART[LOGIN_ART[i]]}" alt=""><span>${now ? 'CLAIM' : t}</span></${now ? 'button' : 'div'}>`; }).join('');
   const chs = DAILY.ch.map(c => { const v = me ? me.prog[c.id] || 0 : 0, ok = me && me.done.includes(c.id);
-    return `<li class="${ok ? 'ok' : ''}"><i class="ck"></i><div><b>${esc(c.t)}</b><div class="bar"><em style="width:${Math.round((ok ? 1 : v / c.n) * 100)}%"></em></div></div><span>${ok ? 'Done' : `${v}/${c.n}`}<small>+${c.pay.amt} ${esc(c.pay.item.toLowerCase())}</small></span></li>`; }).join('');
+    return `<li class="${ok ? 'ok' : ''}"><i class="ck"></i><div><b>${esc(c.t)}</b>${c.k === 'nfish' || c.k === 'nkills' ? `<small>${NIGHT_TXT}</small>` : ''}<div class="bar"><em style="width:${Math.round((ok ? 1 : v / c.n) * 100)}%"></em></div></div><span>${ok ? 'Done' : `${v}/${c.n}`}<small>+${c.pay.amt} ${esc(c.pay.item.toLowerCase())}</small></span></li>`; }).join('');
   const drop = D.state === 'down' ? `<p class="dropn hot"><b>A crate is down near ${esc(D.near)}.</b> Look for the red smoke. First one there gets it. <button type="button" class="dlink" id="dayFly">Show me</button></p>`
     : D.state === 'open' ? `<p class="dropn"><b>${esc(D.by)}</b> got to today's crate first, near ${esc(D.near)}. Another one comes down tomorrow.</p>`
     : `<p class="dropn">Nothing yet. One crate comes down each day, some time between 10 AM and 9 PM camp time. Watch for red smoke.</p>`;
@@ -9206,7 +9207,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 125, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 126, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
