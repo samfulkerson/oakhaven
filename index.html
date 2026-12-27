@@ -701,7 +701,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playui .emwheel{position:absolute;left:50%;top:50%;width:252px;height:252px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(10,13,15,.72);border:2px solid rgba(224,196,140,.45);pointer-events:auto;touch-action:none;z-index:7}.playui .emwheel[hidden]{display:none}
 .playui .emwheel button{position:absolute;transform:translate(-50%,-50%);width:66px;height:62px;padding:3px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;border:2px solid rgba(224,196,140,.5);background:#f3ead2;color:#2a2118;font:700 11px/1 var(--f-head);cursor:pointer;touch-action:none}.playui .emwheel button:hover,.playui .emwheel button:active{background:#ffe9a8;border-color:#e0b44a}
 .playui .emwheel canvas{width:33px;height:24px;image-rendering:pixelated}.playui .emwheel i{display:none;position:absolute;right:5px;top:3px;font:700 10px var(--f-mono);font-style:normal;color:#8a7654}.playui .emwheel .mid{left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:rgba(10,13,15,.9);color:#e6d8b8;font-size:16px;padding:0}
-@media (pointer:fine){.playui .embtn{bottom:98px}.playui .emwheel i{display:block}}.playui.fishing .embtn,.screen.onboat .embtn,.screen.mbtalk .embtn,.screen.inroom .embtn,.playui:has(#bpBox:not([hidden])) .embtn{display:none}
+@media (pointer:fine){.playui .embtn{bottom:98px}.playui .emwheel i{display:block}}.playui.fishing .embtn,.screen.onboat .embtn,.screen.mbtalk .embtn,.playui:has(#bpBox:not([hidden])) .embtn{display:none}
 .playui .bpbtn img{width:30px;height:30px;image-rendering:pixelated}
 .playui .bpbtn.full{border-color:#ff7a4a;color:#ff9a6a}.playui .bpbtn[aria-expanded="true"]{background:#3a2c1c}
 .playui .bpbtn.bump{animation:bpb .35s ease-out}@keyframes bpb{40%{transform:scale(1.16)}}
@@ -7027,7 +7027,7 @@ function glcShow(on) {
 // the light indoors. Every lamp throws its own pool, walls stop it and doorways let it through; fire, candles and lanterns move, the string
 // lights twinkle, and the sun (or the moon) comes in between the boards on the front windows and swings across the floor with the hour
 function homeLight(M, o = {}) {      // o is for the buildings you walk into (hsLit): their own openings, darkness and carried light
-  const W = M.W >> 1, H = M.H >> 1, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, WL = M.walls, [lc, lg] = mk(W, H), [sc, sg] = mk(W, H), FL = [];
+  const W = M.W >> 1, H = M.H >> 1, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, WL = M.walls, [lc, lg] = mk(W, H), [sc, sg] = mk(W, H), FL = [], [cc, cg] = mk(8, 8);
   const wall = (x, y) => { for (const q of WL) if (x >= q[0] && x < q[0] + q[2] && y >= q[1] && y < q[1] + q[3]) return true; return false; };
   const grad = (g, x, y, r, a, k) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${k},${a})`); q.addColorStop(.3, `rgba(${k},${a * .62})`); q.addColorStop(.62, `rgba(${k},${a * .2})`); q.addColorStop(1, `rgba(${k},0)`); return q; };
   const pool = (X, Y, r, a, k) => { const n = Math.ceil(r), [c, g] = mk(n, n), h = n / 2; g.globalCompositeOperation = 'lighter';
@@ -7062,7 +7062,7 @@ function homeLight(M, o = {}) {      // o is for the buildings you walk into (hs
     cast(x, y) { let b = null, v = .05; for (const q of lamps) { const dx = x - q[0], dy = y - q[1], d = Math.hypot(dx, dy); if (d > q[2] * .8 || d < 3) continue; const s = q[3] * (1 - d / q[2]); if (s <= v) continue; let ok = true; for (let i = 1; i < 8 && ok; i++) if (wall(q[0] + dx * i / 8, q[1] + dy * i / 8)) ok = false; if (ok) { v = s; b = [dx / d, dy / d, Math.min(1, s * 1.6)]; } } return b; },
     shadow(g, x, y, n) { x = Math.round(x); y = Math.round(y); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 5, y, 11, 2); const c = L.cast(x, y); if (!c) return; for (let i = 1; i <= n; i++) { const w = 10 - (i * 5 / n | 0); g.fillStyle = `rgba(4,5,14,${(.17 * c[2] * (1 - i / (n + 2))).toFixed(3)})`; g.fillRect(Math.round(x + c[0] * i * 1.7 - w / 2), Math.round(y + c[1] * i * 1.2), w, 2); } },
     // g is in room pixels. dark: 0 in the day, 1 at night. sun: how much gets through the clouds. who: [x, y] of whoever's carrying a light
-    draw(g, t, hour, dark, sun, who, dk) {
+    draw(g, t, hour, dark, sun, who, dk, folk) {      // folk: [feet x, feet y, how big, draw(g)] for everyone in the room, so a flame doesn't shine through whoever's standing in front of it
       const mix = (a, b) => Math.round(a + (b - a) * dark), day = (1 - dark) * sun, away = Math.abs(hour - 12.5), low = Math.max(0, Math.min(1, (away - 2.5) / 3)), sk = Math.max(-30, Math.min(30, (hour - 12.5) * 6)), sunK = `255,${Math.round(240 - 62 * low)},${Math.round(206 - 96 * low)}`;
       const fv = FL.map(f => flick(f, t)), tw = i => calm ? .85 : .62 + .38 * Math.sin(t * 1.5 + i * 2.3);
       lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1; const la = dk === undefined ? .7 + .3 * dark : dk;      // indoors elsewhere: as dark as the floor says
@@ -7077,7 +7077,7 @@ function homeLight(M, o = {}) {      // o is for the buildings you walk into (hs
       g.globalAlpha = 1; if (day > .02) beams(g, sunK, .13 * day, sk, 70, 1); if (dark > .02) beams(g, '110,142,255', .07 * dark * sun, -16, 58, 1);
       const m = day > .3 ? .5 * day : .22 * dark * sun, S = day > .3 ? sk : -16; if (m > .02) for (let i = 0; i < 20; i++) { const p = calm ? i / 20 : (t * (.016 + i % 5 * .004) + i * .37) % 1, G = GAPS[i % GAPS.length], u = 58 * p; if (!G) break; g.fillStyle = `rgba(${day > .3 ? sunK : '160,185,255'},${(m * Math.sin(p * 3.14) * (.55 + .45 * Math.sin(t * 1.3 + i * 5))).toFixed(3)})`; g.fillRect(Math.round(G[0] + (i * 7 % 6) + S * u / 74 + Math.sin(t * .6 + i) * 2), Math.round((G[2] || 262) - 4 - u), 1, 1); }
       air(g, t, dark, who);
-      g.globalCompositeOperation = 'source-over'; M.glow.forEach(([x, y, w, h, k], i) => { const bulb = w === 1 && h === 2; g.globalAlpha = bulb ? tw(i) : w * h === 4 && k === '#8aff9a' && !calm && t % 1.6 > .9 ? .15 : .55 + .4 * dark; g.fillStyle = k; g.fillRect(x, y, w, h); if (bulb) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (.12 + .2 * dark) * tw(i); g.drawImage(halo[k], x - 6, y - 5, 13, 13); g.globalCompositeOperation = 'source-over'; } });
+      g.globalCompositeOperation = 'source-over'; M.glow.forEach(([x, y, w, h, k], i) => { const bulb = w === 1 && h === 2; g.globalAlpha = bulb ? tw(i) : w * h === 4 && k === '#8aff9a' && !calm && t % 1.6 > .9 ? .15 : .55 + .4 * dark; const by = folk ? folk.filter(q => q[1] > y + h && q[1] - 14 * q[2] < y + h && Math.abs(q[0] - x - w / 2) < 7 * q[2] + w / 2) : []; if (by.length) { const e = 8; cg.setTransform(1, 0, 0, 1, 0, 0); cc.width = w * e; cc.height = h * e; cg.imageSmoothingEnabled = false; cg.fillStyle = k; cg.fillRect(0, 0, w * e, h * e); cg.setTransform(e, 0, 0, e, -x * e, -y * e); cg.globalCompositeOperation = 'destination-out'; for (const q of by) { cg.save(); q[3](cg); cg.restore(); } g.drawImage(cc, x, y, w, h); return; } g.fillStyle = k; g.fillRect(x, y, w, h); if (bulb) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (.12 + .2 * dark) * tw(i); g.drawImage(halo[k], x - 6, y - 5, 13, 13); g.globalCompositeOperation = 'source-over'; } });
       g.globalAlpha = 1; g.imageSmoothingEnabled = false;
     } };
   return L;
@@ -7300,14 +7300,16 @@ function rlChat(f) {                                   // go and stand by somebo
   for (const a of Math.random() < .5 ? [13, -13] : [-13, 13]) { const x = q.x + a, y = q.y + 1; if (roomHit(x, y) || !rlSee(q.x, q.y, x, y) || ROOM.folk.some(z => z !== f && Math.hypot((z.at || z).x - x, (z.at || z).y - y) < 9)) continue; if (rlGo(f, { k: 'talk', x, y, v: a > 0 ? 'w' : 'e', s: 11 })) { f.pal = q; return true; } } return false;
 }
 function rlStep(t) {                                   // t: seconds. Real time, so it's the same pace on a slow phone
+  if (ROOM.folk.some(f => f.e.mode === 'remote')) ROOM.folk = ROOM.folk.filter(f => f.e.mode !== 'remote');      // their player's just signed on
   const dt = Math.min(.1, ROOM.ft ? t - ROOM.ft : 0), m = ROOM.me; ROOM.ft = t; if (!ROOM.nav || !dt) return;
   if ((ROOM.chk += dt) > 3) { ROOM.chk = 0; for (const f of ROOM.folk) if (!f.out && !rlIn(f.e)) { f.out = true; f.pal = null; if (!rlGo(f, { k: 'out', x: 184, y: 257, v: 's', s: 0 })) f.gone = true; }      // off out: they leave by the door
     if (ROOM.folk.length < 18) { const e = people.find(q => rlIn(q) && !ROOM.folk.some(f => f.e === q)); if (e) ROOM.folk.push({ e, x: 184, y: 254, v: 'n', step: 0, mv: 0, sp: 21 + Math.random() * 9, wait: .1 }); } }
   for (const f of ROOM.folk) {
-    const met = ROOM.play && !f.out && f.act !== 'sleep' && Math.hypot(f.x - m.x, f.y - m.y) < 15;      // you've come up to them: they stop and look at you
+    if (EM.has(f.e.d.name)) { f.mv = 0; continue; }      // busy waving back
+    const met = ROOM.play && !f.out && f.act !== 'sleep' && !(f.at && f.at.k === 'come' && f.path) && Math.hypot(f.x - m.x, f.y - m.y) < 15;      // you've come up to them: they stop and look at you
     if (f.path) { if (met && f.path.length && (f.met = (f.met || 0) + dt) < 5) { f.mv = 0; f.v = RL_DIR(m.x - f.x, m.y - f.y); continue; } if (!met) f.met = 0; let go = f.sp * dt; f.mv = 1;
       while (go > 0 && f.path.length) { const [x, y] = f.path[0], dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy); if (d > .4) f.v = RL_DIR(dx, dy); if (d <= go) { f.x = x; f.y = y; f.path.shift(); go -= d; f.step += d; } else { f.x += dx / d * go; f.y += dy / d * go; f.step += go; go = 0; } }
-      if (!f.path.length) { f.path = null; if (f.at.k === 'out') { f.gone = true; continue; } if (f.at.k === 'talk' && !(f.pal && f.pal.act && !f.pal.out)) { f.pal = null; rlDone(f); continue; } rlStart(f); if (f.pal) f.pal.wait = Math.max(f.pal.wait, f.wait + .5); } continue; }
+      if (!f.path.length) { f.path = null; if (f.at.k === 'out') { f.gone = true; continue; } if (f.at.k === 'talk' && !(f.pal && f.pal.act && !f.pal.out)) { f.pal = null; rlDone(f); continue; } rlStart(f); if (f.at.five && (EM.get(f.at.five) || {}).k === 'five') { EM.set(f.e.d.name, { k: 'five', t0: performance.now(), at: [f.x, f.y], n: f.e.d.name }); emFive(f.e.d.name, [f.x, f.y]); } if (f.pal) f.pal.wait = Math.max(f.pal.wait, f.wait + .5); } continue; }
     f.mv = 0; f.see = met ? RL_DIR(m.x - f.x, m.y - f.y) : null; if ((f.wait -= dt) > 0) continue;
     if (f.act) { f.pal = null; rlDone(f); continue; } if (Math.random() < .2 && rlChat(f)) continue; const s = rlPick(f); s ? rlGo(f, s) : f.wait = 3;
   }
@@ -7349,12 +7351,12 @@ function rlBed(g, f, t) {                              // tucked up in a cot: a 
 }
 function roomOpen(play, at) {                          // play: you walk around as your survivor. Otherwise you're looking in: drag, and tap things
   if (EPI.on) return; if (!ROOM.c) { const c = ROOM.c = document.createElement('canvas'); c.id = 'roomCv'; c.setAttribute('aria-label', 'Inside the laundromat'); view.parentNode.insertBefore(c, view.nextSibling); ROOM.g = c.getContext('2d'); const k = ROOM.cardEl = document.createElement('div'); k.id = 'roomCard'; k.setAttribute('aria-live', 'polite'); const b = ROOM.back = document.createElement('button'); b.type = 'button'; b.id = 'roomBack'; b.textContent = '✕ Leave'; b.addEventListener('click', () => roomClose()); c.after(k, b); roomTouch(c); }
-  roomBuild(); rlOpen(); ROOM.on = true; ROOM.play = !!play; ROOM.zAdj = 0; ROOM.next = null; ROOM.fade = 1; Object.assign(ROOM.me, at ? { x: at[0], y: at[1], v: at[2] } : { x: 184, y: 240, v: 'n' }, { mv: 0 }); ROOM.cam = play ? [ROOM.me.x, ROOM.me.y] : [184, 112];
+  if (PLAY.on && PLAY.e && EM.has(PLAY.e.d.name)) emEnd(PLAY.e.d.name, true); roomBuild(); rlOpen(); ROOM.on = true; ROOM.play = !!play; ROOM.zAdj = 0; ROOM.next = null; ROOM.fade = 1; Object.assign(ROOM.me, at ? { x: at[0], y: at[1], v: at[2] } : { x: 184, y: 240, v: 'n' }, { mv: 0 }); ROOM.cam = play ? [ROOM.me.x, ROOM.me.y] : [184, 112];
   if (play) { const e = PLAY.e; e.hidden = true; e.x = HOME.door[0]; e.y = INSIDE_HOME.y + 13; if (PLAY.keys) PLAY.wasIn = true; }
   ROOM.c.hidden = ROOM.cardEl.hidden = false; ROOM.back.hidden = !!play; screenEl.classList.add('inroom'); roomDraw();
 }
 function roomClose() {
-  if (!ROOM.on) return; ROOM.on = false; ROOM.next = null; ROOM.c.hidden = ROOM.cardEl.hidden = ROOM.back.hidden = true; screenEl.classList.remove('inroom');
+  if (!ROOM.on) return; if (PLAY.on && PLAY.e && EM.has(PLAY.e.d.name)) emEnd(PLAY.e.d.name, true); for (const q of ROOM.folk) EM.delete(q.e.d.name); emShut(); ROOM.on = false; ROOM.next = null; ROOM.c.hidden = ROOM.cardEl.hidden = ROOM.back.hidden = true; screenEl.classList.remove('inroom');
   if (ROOM.play && PLAY.on) { const e = PLAY.e; e.hidden = false; e.x = HOME.door[0]; e.y = HOME.door[1] + 6; e.flip = false; if (follow) centerOn(e.x, e.y - 6); } ROOM.play = false;
 }
 function roomStep(e) {                                 // one sixtieth of a second, from playStep
@@ -7364,24 +7366,30 @@ function roomStep(e) {                                 // one sixtieth of a seco
   const p = roomProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show); }
 }
 function roomZoom() { const w = ROOM.c.clientWidth || 640, h = ROOM.c.clientHeight || 400; return Math.max(1, Math.min(8, Math.round(Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0)) + ROOM.zAdj)); }
-function roomWho(g, L, x, y, v, mv, step, q = 1, sit = 0) { const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x * q) / q; y = Math.round(y * q) / q; ROOM.L.shadow(g, x, y, 7); g.save(); g.translate(x, y); g.scale(f ? -ROOM_SC : ROOM_SC, ROOM_SC); sit ? g.drawImage(s, 0, 0, GW, GH - 3, -5, 3 - GH, GW, GH - 3) : g.drawImage(s, -5, 1 - GH); g.restore(); }
+function roomWho(g, L, x, y, v, mv, step, q = 1, sit = 0, flat = 0) { const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)); x = Math.round(x * q) / q; y = Math.round(y * q) / q; if (!flat) ROOM.L.shadow(g, x, y, 7); g.save(); g.translate(x, y); g.scale(f ? -ROOM_SC : ROOM_SC, ROOM_SC); sit ? g.drawImage(s, 0, 0, GW, GH - 3, -5, 3 - GH, GW, GH - 3) : g.drawImage(s, -5, 1 - GH); g.restore(); }
 const ROOM_SC = 1.5;      // people stand half again as big in here: the room's drawn close up, and at map size they were lost among the washing machines
 function roomDraw() {
   const M = ROOM.M, c = ROOM.c, g = ROOM.g, m = ROOM.me, z = roomZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * (devicePixelRatio || 1))), S = zd % 4 === 0 && zd > 4 ? zd / 2 : zd; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
   if (ROOM.next) { ROOM.fade = Math.min(1, ROOM.fade + .09); if (ROOM.fade >= 1) { sfx('door', null, null, { vol: .45, shut: true }); roomClose(); return; } } else ROOM.fade = Math.max(0, ROOM.fade - .07);
   if (ROOM.play) { ROOM.cam[0] += (m.x - ROOM.cam[0]) * .12; ROOM.cam[1] += (m.y - 6 - ROOM.cam[1]) * .12; } const pad = 18, cl = (v, V, S) => V >= S + pad * 2 ? (S - V) / 2 : clamp(v - V / 2, -pad, S + pad - V), rx = cl(ROOM.cam[0], w, M.W), ry = cl(ROOM.cam[1], h, M.H), q = ROOM.play ? S : 1, cx = Math.round(rx * q) / q, cy = Math.round(ry * q) / q; ROOM.at = ROOM.play ? [cx + Math.round((m.x - rx) * q) / q, cy + Math.round((m.y - ry) * q) / q, q] : null; if (!ROOM.play) { ROOM.cam[0] = clamp(ROOM.cam[0], 0, M.W); ROOM.cam[1] = clamp(ROOM.cam[1], 0, M.H); } ROOM.o = [cx, cy, z];
-  g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); ROOM.sq = S; rlStep(t); roomPaint(g, t);
+  g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); ROOM.sq = S; rlStep(t); emStep(); roomPaint(g, t); for (const q of roomOthers()) { mbName(g, q.o.n, q.o.mx, q.o.my - 30); emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * ROOM_SC); } if (ROOM.play && ROOM.at) emBubble(g, emOf(PLAY.e.d.name), ROOM.at[0], ROOM.at[1] - 18 * ROOM_SC);
   const bob = Math.round(Math.sin(t * 4.3) * .8); for (const p of ROOM_PROPS) { if (p.k === 'pantry') continue; const [x, y0] = p.at, y = y0 + bob; g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = '#ffd23a'; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); g.fillStyle = '#fff3b0'; g.fillRect(x, y, 1, 1); }
   if (ROOM.fade > .01) { g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = `rgba(8,9,12,${ROOM.fade})`; g.fillRect(0, 0, w, h); }
   if (ROOM.play) roomNear();
 }
 function roomPaint(g, t) {                            // the room, everyone in it, and the light. g is in room pixels
   const M = ROOM.M, m = ROOM.me; g.drawImage(M.c, 0, 0);
-  const live = ROOM.on && !EPI.on, gtr = live && ROOM.folk.some(f => f.act === 'guitar'), L = [...(gtr ? M.cars.filter(q => q.x !== 270 || q.y !== 206) : M.cars).map(q => [q.by, 0, q]), ...ROOM.folk.map(f => [f.y, 1, f])]; if (ROOM.play) L.push([m.y, 2]); L.sort((a, b) => a[0] - b[0]);
-  for (const [, k, q] of L) if (!k) g.drawImage(q.c, q.x, q.y, q.c.width * (q.s || 1), q.c.height * (q.s || 1)); else if (k === 1 && live) { if (q.act !== 'sleep') { const [x, y, v, mv, st, sit] = rlPose(q, t); roomWho(g, q.e.look, x, y, v, mv, st, ROOM.sq || 1, sit); } } else if (k === 1) roomWho(g, q.e.look, q.x, q.y, q.v, q.mv, q.step); else roomWho(g, PLAY.e.look, ...(ROOM.at || [m.x, m.y]).slice(0, 2), m.v, m.mv, m.step, ROOM.at ? ROOM.at[2] : 1);
-  if (live) for (const f of ROOM.folk) f.act === 'sleep' ? rlBed(g, f, t) : rlProp(g, f, t);
+  const live = ROOM.on && !EPI.on, gtr = live && ROOM.folk.some(f => f.act === 'guitar'), L = [...(gtr ? M.cars.filter(q => q.x !== 270 || q.y !== 206) : M.cars).map(q => [q.by, 0, q]), ...ROOM.folk.map(f => [f.y, 1, f])]; if (ROOM.play) L.push([m.y, 2]); const oth = live ? roomOthers() : []; for (const q of oth) L.push([q.o.my, 3, q]); L.sort((a, b) => a[0] - b[0]);
+  const sq = ROOM.sq || 1, me = ROOM.at || [m.x, m.y, 1], mine = ROOM.play && !m.mv ? emOf(PLAY.e.d.name) : null, folk = [];
+  const put = (x, y, who) => { ROOM.L.shadow(g, Math.round(x), Math.round(y), 7); who(g); folk.push([x, y, ROOM_SC, who]); };
+  for (const [, k, q] of L) if (!k) g.drawImage(q.c, q.x, q.y, q.c.width * (q.s || 1), q.c.height * (q.s || 1));
+    else if (k === 1 && live) { if (q.act === 'sleep') continue; const em = emOf(q.e.d.name); if (em) { put(q.x, q.y, c => emPose(c, q.e.look, q.x, q.y, em, ROOM_SC)); continue; } const [x, y, v, mv, st, sit] = rlPose(q, t); put(x, y, c => roomWho(c, q.e.look, x, y, v, mv, st, sq, sit, 1)); }
+    else if (k === 1) put(q.x, q.y, c => roomWho(c, q.e.look, q.x, q.y, q.v, q.mv, q.step, 1, 0, 1));
+    else if (k === 3) { const o = q.o, em = !o.mmv && emOf(o.n); put(o.mx, o.my, em ? c => emPose(c, q.e.look, o.mx, o.my, em, ROOM_SC) : c => roomWho(c, q.e.look, o.mx, o.my, o.mv2 || 's', o.mmv, o.ms || 0, sq, 0, 1)); }
+    else if (mine) put(me[0], me[1], c => emPose(c, PLAY.e.look, me[0], me[1], mine, ROOM_SC)); else put(me[0], me[1], c => roomWho(c, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, me[2], 0, 1));
+  if (live) for (const f of ROOM.folk) if (f.act === 'sleep') rlBed(g, f, t); else if (!emOf(f.e.d.name)) rlProp(g, f, t);
   for (const [x, y] of M.smoke) for (let i = 0; i < 6; i++) { const q = (t * .35 + i / 6) % 1; g.fillStyle = `rgba(210,212,214,${.3 * (1 - q)})`; const s = 1 + q * 3 | 0; g.fillRect(Math.round(x + Math.sin(t + i) * 2), Math.round(y - q * 16), s, s); }
-  const hr = hourNow(); ROOM.L.draw(g, t, hr, darkness(hr) / .78, { clear: 1, wind: 1 }[wxNow()] || .35, ROOM.play ? [m.x, m.y] : null);
+  const hr = hourNow(); ROOM.L.draw(g, t, hr, darkness(hr) / .78, { clear: 1, wind: 1 }[wxNow()] || .35, ROOM.play ? [m.x, m.y] : null, undefined, folk);
 }
 function roomCard(t, s) { const k = t + '|' + s; if (k === ROOM.card) return; ROOM.card = k; const el = ROOM.cardEl; el.textContent = ''; el.classList.toggle('has', !!t); if (t) { const b = document.createElement('b'); b.textContent = t; el.append(b, s); } }
 const roomLine = e => { const L = ROOM_TALK[e.d.name] || ROOM_TALK[e.d.role] || ROOM_TALK.any; return L[(performance.now() / 6000 | 0) % L.length]; };
@@ -8204,8 +8212,9 @@ function livePut(a) {
   if (a.st === 'mill' && a.ts && a.x) { const c = o.clk || (o.clk = clkNew()); if (clkAdd(c, a.ts, performance.now(), 20, 500) || o.buf && o.buf.length && Math.hypot(o.buf[o.buf.length - 1].x - a.x, o.buf[o.buf.length - 1].y - a.y) > 60) o.buf = []; trailAdd(o.buf || (o.buf = []), a.ts, a.x, a.y); }
   const e = people.find(p => p.d && p.d.name === a.n);
   if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
-  if (a.st === 'look' || a.st === 'mill' || !a.x) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
+  const lnd = a.st === 'mill' && inLnd(a); if (!lnd && (a.st === 'look' || a.st === 'mill' || !a.x)) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
   if (e.mode !== 'remote') { e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
+  if (lnd) { e.rBuf = []; e.rx = e.x = HOME.door[0]; e.ry = e.y = INSIDE_HOME.y + 13; e.hidden = true; e.lying = false; return; }      // in the laundromat: off the map until they come out
   e.rx = a.x; e.ry = a.y; e.hidden = !!a.h; e.lying = !!a.dn;
   if (a.ts) { const c = e.clk || (e.clk = clkNew()); if (clkAdd(c, a.ts, performance.now(), 20, 500)) e.rBuf = []; trailAdd(e.rBuf || (e.rBuf = []), a.ts, a.x, a.y); }
 }
@@ -8266,16 +8275,17 @@ const EM_ART = {
   sit: ['.....o.....', '....oo..o..', '..o.oyo.o..', '..ooyyooo..', '...oywyo...', '...oywyo...', '.dddddddd..', '..dddddddd.'],
   dance: ['...pppppp..', '...pppppp..', '...p....p..', '...p....p..', '...p....p..', '.ppp..ppp..', '.ppp..ppp..', '..p....p...'] };
 const emOf = n => n ? EM.get(n) || null : null;
-const emWhere = n => { if (PLAY.on && PLAY.e && PLAY.e.d.name === n) return MB.on ? [MB.me.x, MB.me.y] : [PLAY.e.x, PLAY.e.y]; const o = NET.others.get(n); if (o && o.st === 'mill') return o.mx == null ? null : [o.mx, o.my]; const e = byName[n] || people.find(p => p.d && p.d.name === n); return e ? [e.x, e.y] : null; };
+const emWhere = n => { if (ROOM.on) { const q = ROOM.play && PLAY.e && PLAY.e.d.name === n ? ROOM.me : ROOM.folk.find(q => q.e.d.name === n); if (q) return [q.x, q.y]; const o = NET.others.get(n); return o && o.st === 'mill' && inLnd(o) && o.mx != null && o.mm === 'lnd' ? [o.mx, o.my] : null; } if (PLAY.on && PLAY.e && PLAY.e.d.name === n) return MB.on ? [MB.me.x, MB.me.y] : [PLAY.e.x, PLAY.e.y]; const o = NET.others.get(n); if (o && o.st === 'mill') return o.mx == null || inLnd(o) ? null : [o.mx, o.my]; const e = byName[n] || people.find(p => p.d && p.d.name === n); return e ? [e.x, e.y] : null; };
 function emGot(n, k, old) {                          // somebody did something: put it on their survivor, wherever they are
   if (EPI.on) return; if (!k) { EM.delete(n); return; } if (!(k in EM_MS)) return;
   const t = performance.now(), w = emWhere(n); EM.set(n, { k, t0: old ? t - 6000 : t, at: null, n }); if (old || !w) return;
+  if (ROOM.on) { sfx('pop', null, null, { vol: .22, f: { laugh: 700, shh: 300, here: 620 }[k] || 523 }); if (k === 'five') emFive(n, w); rlJoin(k, n, w); return; }
   const mb = MB.on || (NET.others.get(n) || {}).st === 'mill'; if (!mb || MB.on) sfx('pop', mb ? null : w[0], mb ? null : w[1], { vol: .22, f: { laugh: 700, shh: 300, here: 620 }[k] || 523 });
   if (k === 'five') emFive(n, w); if (!mb) emYard(n, k, w);
 }
 function emFive(n, w) {                               // two people close together, both up for it: that's a high five
   for (const [q, m] of EM) { if (q === n || m.k !== 'five' || m.clap) continue; const v = emWhere(q); if (!v || Math.hypot(v[0] - w[0], v[1] - w[1]) > 18) continue;
-    const t = performance.now(), me = EM.get(n); for (const [z, a, b] of [[me, w, v], [m, v, w]]) { z.clap = t; z.side = b[0] >= a[0] ? 1 : -1; } me.mid = [(w[0] + v[0]) / 2, (w[1] + v[1]) / 2]; sfx('clap', MB.on ? null : w[0], MB.on ? null : w[1], { vol: .7 }); return true; }
+    const t = performance.now(), me = EM.get(n); for (const [z, a, b] of [[me, w, v], [m, v, w]]) { z.clap = t; z.side = b[0] >= a[0] ? 1 : -1; } me.mid = [(w[0] + v[0]) / 2, (w[1] + v[1]) / 2]; sfx('clap', MB.on || ROOM.on ? null : w[0], MB.on || ROOM.on ? null : w[1], { vol: .7 }); return true; }
   return false;
 }
 // the yard joins in: a few of the people near you wave back, dance along, come over when you call
@@ -8286,6 +8296,16 @@ function emYard(n, k, w) {
     if (e.mode !== 'wander' || e.hidden || !EM.has(n) || EM.has(e.d.name)) return; const p = emWhere(n); if (!p) return; const m = EM.get(n);
     if (k === 'here' || k === 'five') { if (m.clap) return; e.wait = 0; e.tx = p[0] + (e.x < p[0] ? -11 : 11) + (i ? 4 : 0); e.ty = p[1] + (i ? 5 : .5); e.emCome = k === 'five' ? n : ''; e.emTill = performance.now() + 5000; return; }
     e.wait = Math.max(e.wait || 0, 200); e.moving = false; EM.set(e.d.name, { k, t0: performance.now(), at: [e.x, e.y], n: e.d.name, quiet: true, till: k === 'dance' ? performance.now() + 5200 + i * 700 : 0 });
+  }, 350 + i * 260 + Math.random() * 300));
+}
+// the laundromat joins in too: the same as the yard, except they were busy with something and go back to it
+function rlJoin(k, me, at) {      // me: whoever started it, you or another player
+  if (k === 'sit' || k === 'shh') return; const m = { x: at[0], y: at[1] }; if (k === 'five' && [...(ROOM.play ? [[PLAY.e.d.name, ROOM.me.x, ROOM.me.y]] : []), ...roomOthers().map(q => [q.o.n, q.o.mx, q.o.my])].some(q => q[0] !== me && Math.hypot(q[1] - m.x, q[2] - m.y) < 45)) return;      // there's a real person right there: leave it to them
+  const near = ROOM.folk.filter(q => !q.out && !q.gone && !/^(sleep|tend|cards|guitar|come)$/.test(q.act || '') && !EM.has(q.e.d.name) && Math.hypot(q.x - m.x, q.y - m.y) < (k === 'here' || k === 'five' ? 110 : 80) && rlSee(q.x, q.y, m.x, m.y)).sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y));
+  near.slice(0, k === 'five' ? 1 : k === 'here' ? 2 : 4).forEach((q, i) => setTimeout(() => {
+    if (!ROOM.on || !ROOM.folk.includes(q) || q.out || EM.has(q.e.d.name)) return; const mine = EM.get(me); if (!mine || mine.k !== k || mine.clap) return; const p = emWhere(me); if (!p) return; m.x = p[0]; m.y = p[1];
+    if (k === 'here' || k === 'five') { for (const a of (q.x < m.x) !== (i > 0) ? [-13, 13] : [13, -13]) if (!roomHit(m.x + a, m.y + 1) && !ROOM.folk.some(z => z !== q && Math.hypot((z.at || z).x - m.x - a, (z.at || z).y - m.y - 1) < 8)) { q.pal = null; q.hold = null; if (rlGo(q, { k: 'come', x: m.x + a, y: m.y + 1, v: a > 0 ? 'w' : 'e', s: 4, five: k === 'five' ? me : '' })) return; } return; }
+    if (q.act === 'sleep') return; q.mv = 0; EM.set(q.e.d.name, { k, t0: performance.now(), at: [q.x, q.y], n: q.e.d.name, quiet: true, till: k === 'dance' ? performance.now() + 5200 + i * 700 : 0 });
   }, 350 + i * 260 + Math.random() * 300));
 }
 function emStep() {                                   // who's finished, who's moved, who's arrived for their high five
@@ -8301,7 +8321,7 @@ function emStep() {                                   // who's finished, who's m
 function emEnd(n, tell) { EM.delete(n); if (tell && NET.ws && NET.ws.readyState === 1) try { NET.ws.send('{"t":"e","k":""}'); } catch (err) {} }
 let emAt = 0;
 function emDo(k) {                                    // you, from the wheel
-  emShut(); if (!PLAY.on || !PLAY.e || PLAY.down || PLAY.bleed || FISH.on || FISH.idle || SCAV.srch || MB.srch || MB.ride || MB.lift) return; if (ROOM.on) { scavToast('Nobody out there can see you in here. Step outside first.', 2400); return; }
+  emShut(); if (!PLAY.on || !PLAY.e || PLAY.down || PLAY.bleed || FISH.on || FISH.idle || SCAV.srch || MB.srch || MB.ride || MB.lift) return;
   const t = performance.now(); if (t - emAt < 900) return; emAt = t; const n = PLAY.e.d.name; emGot(n, k); if (NET.as === n && NET.ws && NET.ws.readyState === 1) try { NET.ws.send(JSON.stringify({ t: 'e', k })); } catch (err) {}
 }
 function emPose(g, L, x, y, m, sc) {                  // the same little person, doing it: only their own sprite, hopping, turning, bobbing. Nothing drawn on top
@@ -8314,7 +8334,7 @@ function emPose(g, L, x, y, m, sc) {                  // the same little person,
   else if (k === 'here') up = t % 1 < .45 ? Math.round(Math.sin(t % 1 / .45 * Math.PI) * 3) : 0;
   else if (k === 'five') { if (m.side) v = m.side > 0 ? 'e' : 'w'; const c = m.clap ? (now - m.clap) / 260 : 1; if (c < 1) { up = Math.round(Math.sin(c * Math.PI) * 3); dx = (m.side || 1) * Math.round(Math.sin(c * Math.PI) * 2); } }      // they turn to each other and jump in
   if (calmly) up = dx = 0; if (calmly && k === 'wave') v = 's';
-  const fl = { w: 'e', sw: 'se', nw: 'ne' }[v], q = g === f ? 1 : MB.S || 1, im = sprite(B, 'stand:' + (fl || v)); g.save(); g.translate(Math.round(x * q) / q, Math.round(y * q) / q); g.scale(sc, sc); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-3, 0, 7, 1);
+  const fl = { w: 'e', sw: 'se', nw: 'ne' }[v], q = g === f ? 1 : ROOM.on ? ROOM.sq || 1 : MB.S || 1, im = sprite(B, 'stand:' + (fl || v)); g.save(); g.translate(Math.round(x * q) / q, Math.round(y * q) / q); g.scale(sc, sc); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-3, 0, 7, 1);
   if (k === 'sit') { g.drawImage(im, 0, 0, GW, 10, -5, -9, GW, 10); g.fillStyle = '#0e0c0a'; g.fillRect(-4, 0, 9, 2); g.fillStyle = L.pants || '#2f3540'; g.fillRect(-3, 0, 7, 1); g.fillStyle = '#231c16'; g.fillRect(-3, 0, 2, 1); g.fillRect(2, 0, 2, 1); g.restore(); return; }
   g.translate(dx, -up); if (fl) g.scale(-1, 1); g.drawImage(im, -5, 1 - GH); g.restore();
 }
@@ -8342,14 +8362,14 @@ function liveNear() { const w = NET.sent; if (!w || w.st === 'look' || !NET.othe
 var NET_UP = true;      // (var: the first few steps run before any of this has loaded)
 function livePulse() {
   const ws = NET.ws; if (!NET.on || EPI.on || !ws || ws.readyState !== 1 || !NET.as || !PLAY.on || !PLAY.e || PLAY.e.d.name !== NET.as || PLAY.down) return;
-  const now = performance.now(), gone = now - (NET.pt || 0); if (gone < 30) return; const x = MB.on ? MB.me.x : PLAY.e.x, y = MB.on ? MB.me.y : PLAY.e.y, dx = x - (NET.px ?? x), dy = y - (NET.py ?? y), d = Math.hypot(dx, dy), go = d > .35, a = go ? Math.atan2(dy, dx) : null;
+  const now = performance.now(), gone = now - (NET.pt || 0); if (gone < 30) return; const at = ROOM.on ? ROOM.me : MB.on ? MB.me : PLAY.e, x = at.x, y = at.y, dx = x - (NET.px ?? x), dy = y - (NET.py ?? y), d = Math.hypot(dx, dy), go = d > .35, a = go ? Math.atan2(dy, dx) : null;
   const turn = go !== NET.go || go && NET.ga != null && Math.abs(Math.atan2(Math.sin(a - NET.ga), Math.cos(a - NET.ga))) > .35; if (!go && !turn) return; if (!turn && gone < (liveNear() ? NET.fast ? 30 : 50 : 200)) return; if (ws.bufferedAmount > 1500) return;
   NET.fast = turn && go; NET.go = go; NET.ga = a; NET.px = x; NET.py = y; NET.pt = now; livePos(true); if (!go) livePos(true, 1);      // stopped: said twice, so nobody's screen carries them on
 }
 function livePos(now1, plus = 0) {
   const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.as) return;
   const mine = PLAY.on && PLAY.e && PLAY.e.d.name === NET.as && !PLAY.down;
-  const m = mine && MB.on ? mbLive() : mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed || TWR.out ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
+  const m = mine && ROOM.on && ROOM.play ? roomLive() : mine && MB.on ? mbLive() : mine ? { x: Math.round(PLAY.e.x * 10) / 10, y: Math.round(PLAY.e.y * 10) / 10, h: PLAY.e.hidden ? 1 : 0, st: inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town', g: GRP.id, dn: PLAY.bleed || TWR.out ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: SHARE.mode === 'host' ? 1 : 0 } : { x: 0, y: 0, h: 0, st: 'look', g: '', dn: 0 };
   m.ts = Math.round(simNow()) + plus;
   const was = NET.sent, now = Date.now();
   const moved = !was || was.st !== m.st || was.h !== m.h || was.g !== m.g || was.dn !== m.dn || was.pc !== m.pc || was.q !== m.q || was.ho !== m.ho || Math.hypot(m.x - was.x, m.y - was.y) > .4 || (was.still === false && m.x === was.x && m.y === was.y);
@@ -8376,7 +8396,7 @@ function liveBox() {
       const rw = ev.target.closest('[data-runw]'); if (rw) { grpInvite(rw.dataset.runw); return; }
       if (nm) { const e = people.find(p => p.d && p.d.name === nm.dataset.live); if (e && !e.hidden && (e.mode === 'remote' || PLAY.e === e)) { setZoom(Math.max(zi, 4), e.x, e.y); centerOn(e.x, e.y); } return; }
       b.classList.toggle('open'); }); }
-  const me = NET.as && NET.ws ? [{ n: NET.as, x: MB.oak ? hsLive().x : 0, y: MB.oak ? hsLive().y : 0, st: PLAY.on && PLAY.e && PLAY.e.d.name === NET.as ? (MB.on ? 'mill' : inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town') : 'look', you: 1 }] : [];
+  const me = NET.as && NET.ws ? [{ n: NET.as, x: ROOM.on ? roomLive().x : MB.oak ? hsLive().x : 0, y: ROOM.on ? roomLive().y : MB.oak ? hsLive().y : 0, st: PLAY.on && PLAY.e && PLAY.e.d.name === NET.as ? (MB.on || ROOM.on ? 'mill' : inFence(PLAY.e.x, PLAY.e.y) ? 'camp' : 'town') : 'look', you: 1 }] : [];
   const list = [...me, ...NET.others.values()].sort((a, b) => LIVE_ORDER[a.st] - LIVE_ORDER[b.st] || a.n.localeCompare(b.n));
   const n = list.length, v = NET.visitors;
   b.hidden = !NET.on || (!NET.ws && !NET.gone);
@@ -8385,7 +8405,7 @@ function liveBox() {
   if (b._html !== html) { b._html = html; b.innerHTML = html; }   // positions arrive many times a second: only touch the page when the list changed
 }
 const LIVE_PC = matchMedia('(pointer:fine)').matches && !matchMedia('(pointer:coarse)').matches ? 1 : 0;   // a computer, not a phone
-const LIVE_ORDER = { mill: 0, town: 0, camp: 1, look: 2 }, LIVE_WHERE = { mill: 'in Millbrook', town: 'out in town', camp: 'in camp', look: 'looking around' }, mbInside = o => o.st === 'mill' && o.x >= 3000, liveWhere = o => mbInside(o) ? (Object.values(INDOOR).find(b => b.floors.includes(hsAt(o)[0])) || { where: 'indoors' }).where : LIVE_WHERE[o.st];
+const LIVE_ORDER = { mill: 0, town: 0, camp: 1, look: 2 }, LIVE_WHERE = { mill: 'in Millbrook', town: 'out in town', camp: 'in camp', look: 'looking around' }, mbInside = o => o.st === 'mill' && o.x >= 3000, liveWhere = o => o.st === 'mill' && inLnd(o) ? 'in the laundromat' : mbInside(o) ? (Object.values(INDOOR).find(b => b.floors.includes(hsAt(o)[0])) || { where: 'indoors' }).where : LIVE_WHERE[o.st];
 setInterval(() => { if ($('liveBox') && $('liveBox').classList.contains('open')) liveBox(); }, 2000);
 setTimeout(liveConnect, 1500);
 
@@ -9201,7 +9221,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 128, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 129, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10214,7 +10234,7 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0', 'mm0', 'mp0', 'mf0', 'mw0', 'mq0', 'mz0', 'mh0', 'mn0', 'ln0', 'bt0', 'ts0', 'bd0', 'mt0', 'sl0', 'br0', 'lh0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0', 'mm0', 'mp0', 'mf0', 'mw0', 'mq0', 'mz0', 'mh0', 'mn0', 'ln0', 'bt0', 'ts0', 'bd0', 'mt0', 'sl0', 'br0', 'lh0', 'lnd'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
 const INDOOR = {
   milllumber: {
     name: "Lumber mill", where: "in the lumber mill", mill: "lumber", door: [1572, 668], out: [1572, 674], spot: [1572, 673], floors: ["ln0"], start: ["ln0", 216, 292, 'n'],
@@ -11074,7 +11094,10 @@ function mbMarquee(g, t) { if (CALM.matches) t = 0; const X = 859, Y = 934, w = 
 window.addEventListener('keydown', ev => { if (!MB.talk) return; const k = ev.key.toLowerCase(), o = MB.talkEl.querySelector('.ops'); if (k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); mbShut(); } else if (/^[1-9]$/.test(k)) { ev.stopImmediatePropagation(); const b = o.children[k - 1]; if (b) b.click(); } else if (k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat && (MB.talk.q.length || MB.talk.bye)) o.querySelector('.go').click(); } else if (PLAY_KEYS.has(k) && k !== ' ') ev.stopImmediatePropagation(); }, true);
 // ---- other players over there: the live room carries which floor they're on in the x they send
 const mbLive = () => MB.oak ? hsLive() : ({ x: MB.ride || MB.lift ? 0 : Math.round((MB.me.x + MB_LAT[MB.map]) * 10) / 10, y: Math.round(MB.me.y * 10) / 10, h: MB.srch || MB.ride || PLAY.down ? 1 : 0, st: 'mill', g: GRP.id, dn: PLAY.bleed ? 1 : 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 });
-function mbOthers() { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000 || mbInside(o) !== !!MB.oak) continue; if (o.buf && o.buf.length && o.clk && o.tf !== frame) { o.tf = frame; const [tx, ty] = trailAt(o.buf, clkAt(o.clk), 150); o.sx = tx; o.sy = ty; } const S = o.sx != null && Math.hypot(o.sx - o.x, o.sy - o.y) < 60 ? { ...o, x: o.sx, y: o.sy } : o, hs = mbInside(o), at = hs && hsAt(S), map = hs ? at[0] : o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = hs ? at[1] : S.x - MB_LAT[map], oy = hs ? at[2] : S.y; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - oy) > 60) { o.mx = x; o.my = oy; o.mm = map; } if (o.sf !== frame) { o.sf = frame; const dx = x - o.mx, dy = oy - o.my, d = Math.hypot(dx, dy), v = d * .5; if (o.still > 0) o.still--; o.mmv = o.still > 0 ? 1 : 0; if (d > .12) { o.still = 4; o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } } if (map !== MB.map || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
+// ---- the laundromat: other players in here are seen the same way as in any building ('lnd' in INDOOR_SLOTS)
+const inLnd = o => mbInside(o) && hsAt(o)[0] === 'lnd', roomOthers = () => mbOthers(true);
+const roomLive = () => { const i = INDOOR_SLOTS.indexOf('lnd'); return { x: Math.round((3000 + 1000 * (i / 10 | 0) + ROOM.me.x) * 10) / 10, y: Math.round((400 * (i % 10) + ROOM.me.y) * 10) / 10, h: 0, st: 'mill', g: GRP.id, dn: 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 }; };
+function mbOthers(room) { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000 || mbInside(o) !== !!(room || MB.oak)) continue; if (o.buf && o.buf.length && o.clk && o.tf !== frame) { o.tf = frame; const [tx, ty] = trailAt(o.buf, clkAt(o.clk), 150); o.sx = tx; o.sy = ty; } const S = o.sx != null && Math.hypot(o.sx - o.x, o.sy - o.y) < 60 ? { ...o, x: o.sx, y: o.sy } : o, hs = mbInside(o), at = hs && hsAt(S), map = hs ? at[0] : o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = hs ? at[1] : S.x - MB_LAT[map], oy = hs ? at[2] : S.y; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - oy) > 60) { o.mx = x; o.my = oy; o.mm = map; } if (o.sf !== frame) { o.sf = frame; const dx = x - o.mx, dy = oy - o.my, d = Math.hypot(dx, dy), v = d * .5; if (o.still > 0) o.still--; o.mmv = o.still > 0 ? 1 : 0; if (d > .12) { o.still = 4; o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } } if (map !== (room ? 'lnd' : MB.map) || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
 // ---- drawing it
 const mbZoom = () => { if (MB.lift && MB.A) return mbLiftPos().look > .08 ? 1 : Math.max(2, Math.round((MB.c.clientWidth || 640) / 420)); const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj + ((FISH.on || FISH.idle) && MB.on && !MB.ride ? 2 : 0))); };
 function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
@@ -11145,7 +11168,7 @@ function mbDraw() {
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
   if (!inn && see(1300, 400, 90)) mbMist(g, t, dark);
   for (const [x, y] of A.smoke) if (see(x, y, 40)) for (let i = 0; i < 7; i++) { const q = (t * .35 + i / 7) % 1; g.fillStyle = `rgba(200,204,210,${.34 * (1 - q)})`; const s = 2 + q * 5 | 0; g.fillRect(Math.round(x + q * 14 + Math.sin(t + i) * 2), Math.round(y - q * 30), s, s); }
-  const dk = MB.oak ? hsDark(dark) : inn ? .42 + .58 * dark : dark; if (MB.oak) { hsLight().draw(g, t, hr, dark, { clear: 1, wind: 1 }[wxNow()] || .35, [m.x, m.y, HS.lamp * 8, .85 * dk], dk); g.imageSmoothingEnabled = false; } else if (dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = 'rgb(48,54,98)'; tg.fillRect(0, 0, W4, H4); tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, MB.oak ? HS.lamp : inn ? 9 : 17, MB.oak ? .85 : inn ? .4 : .75, '255,220,160'); for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
+  const dk = MB.oak ? hsDark(dark) : inn ? .42 + .58 * dark : dark; if (MB.oak) { hsLight().draw(g, t, hr, dark, { clear: 1, wind: 1 }[wxNow()] || .35, [m.x, m.y, HS.lamp * 8, .85 * dk], dk, [...(PLAY.down || PLAY.bleed ? [] : [[me[0], me[1], sc, c => mbWho(c, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc)]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, sc, c => mbWho(c, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc)]), ...MB.dead.filter(q => !q.dying && see(q.x, q.y)).map(q => { const k = (q.brute ? BRUTE_SC : 1) * sc; return [q.x, q.y, k, c => mbWho(c, q.look, q.x, q.y, q.v, q.mv, q.step * 1.6 / HS_K, k)]; })]); g.imageSmoothingEnabled = false; } else if (dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = 'rgb(48,54,98)'; tg.fillRect(0, 0, W4, H4); tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, MB.oak ? HS.lamp : inn ? 9 : 17, MB.oak ? .85 : inn ? .4 : .75, '255,220,160'); for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
     if (!inn) { const a = t * .5, lx = 1824 / 4 - ox, ly = 1103 / 4 - oy; for (const s of [0, Math.PI]) { tg.save(); tg.translate(lx, ly); tg.rotate(a + s); const q = tg.createLinearGradient(0, 0, 95, 0); q.addColorStop(0, 'rgba(255,240,190,.6)'); q.addColorStop(1, 'rgba(255,240,190,0)'); tg.fillStyle = q; tg.beginPath(); tg.moveTo(0, -1); tg.lineTo(95, -13); tg.lineTo(95, 13); tg.lineTo(0, 1); tg.fill(); tg.restore(); } }
     g.imageSmoothingEnabled = true; g.globalAlpha = dk; g.globalCompositeOperation = 'multiply'; g.drawImage(tc, ox * 4, oy * 4, W4 * 4, H4 * 4); g.globalCompositeOperation = 'source-over'; for (const [x, y, a, b, k] of A.glow) if (see(x, y)) { g.fillStyle = k; g.fillRect(x, y, a, b); } g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
   if (!inn) { if (see(900, 942, 50)) mbMarquee(g, t); mbOver(g, t, see); } if (MB.oak) hsOver(g, t, see);
