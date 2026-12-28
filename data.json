@@ -4,12 +4,12 @@
  "followers": 133,
  "timezone": "America/Chicago",
  "vote": {
-  "q": "Day 52. Jaylozy is out until Day 54 with burned hands, and the horde reaches the fence on Day 56. Where do we send the runs?",
+  "q": "Day 52. Gary is out until Day 54 with a sprained ankle, and the horde reaches the fence on Day 56. Where do we send the runs?",
   "opts": [
    [
     "PHARMACY",
     0,
-    "Easy, known ground. Medicine is at 50 and Jaylozy is still hurt.",
+    "Easy, known ground. Medicine is at 50 and Gary is still hurt.",
     "pharmacy",
     "💊"
    ],
@@ -146,11 +146,7 @@
     "hatc": "#7a3b33",
     "glasses": 1,
     "jobfit": 1
-   },
-   "status": "injured",
-   "injury": "burned hands",
-   "injured_until": 54,
-   "injured_on": 51
+   }
   },
   {
    "name": "Tanny",
@@ -374,7 +370,11 @@
    ],
    "parts": {
     "Small fuel canister": 1
-   }
+   },
+   "status": "injured",
+   "injury": "a sprained ankle",
+   "injured_until": 54,
+   "injured_on": 51
   },
   {
    "name": "Adam",
@@ -7787,13 +7787,13 @@
       {
        "name": "Jaylozy",
        "ig": "jaemos16",
-       "outcome": "injured",
-       "detail": "burned hands, out until Day 54"
+       "outcome": "ok"
       },
       {
        "name": "Gary Finklestein",
        "ig": "jhurm",
-       "outcome": "ok"
+       "outcome": "injured",
+       "detail": "a sprained ankle, out until Day 54"
       }
      ],
      "mission_status": null

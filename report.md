@@ -3,7 +3,7 @@
 **Vote:** COLD STORAGE 7. Winner: COLD STORAGE.
 **Second group:** 4 of 7 voters asked for GREENHOUSE as well, so a separate group went there too.
 **Run: Cold Storage** (medium), squad: Jeremy, Jaylozy, Gary Finklestein
-- Jaylozy (@jaemos16) was hurt: burned hands, out until Day 54
+- Gary Finklestein (@jhurm) was hurt: a sprained ankle, out until Day 54
 **Second group run: Hollow Creek greenhouse** (easy), squad: Ben, David Martinez
 - Everyone came back in one piece.
 **Small runs today:** Albert & Don → Air Freight terminal (08:40): +2 scrap · EJ & Vic → Fresh Market (10:15): +1 food (a close call) · John Oakhaven & Shawn → Fun House (13:30): +2 scrap
@@ -55,4 +55,4 @@
 **Horde:** reaches the fence in 4 days (Day 56).
 **New survivors (0):** none
 **Followers:** 133  |  **Tomorrow is Day 52**
-**Tomorrow's vote:** Day 52. Jaylozy is out until Day 54 with burned hands, and the horde reaches the fence on Day 56. Where do we send the runs? 💊 PHARMACY (Easy, known ground. Medicine is at 50 and Jaylozy is still hurt.) / 🐄 SHOW BARN (Medium, known ground. A gamble on what's still standing in there.) / 🎡 FAIR (Medium, known ground. Food and water only last two days.)
+**Tomorrow's vote:** Day 52. Gary is out until Day 54 with a sprained ankle, and the horde reaches the fence on Day 56. Where do we send the runs? 💊 PHARMACY (Easy, known ground. Medicine is at 50 and Gary is still hurt.) / 🐄 SHOW BARN (Medium, known ground. A gamble on what's still standing in there.) / 🎡 FAIR (Medium, known ground. Food and water only last two days.)
