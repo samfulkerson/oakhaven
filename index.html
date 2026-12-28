@@ -6785,6 +6785,31 @@ const fract = v => v - Math.floor(v);
 // snow lies on the ground as one painted layer, made the first time it snows: a thin cover you can still read the town through, a bit
 // more against the walls and on the roofs, none on the water. Most roads are under it. The camp keeps the busiest ones by the yard
 // dug out, and there's a trodden path along every way the survivors walk (the same routes the crews take on the map).
+function snowNoise(W, H) {
+  const G = 24, gw = (W / G | 0) + 2, NZ = Float32Array.from({ length: gw * ((H / G | 0) + 2) }, (_, i) => hash2(i % gw, i / gw | 0, 88));
+  const noise = (x, y) => { const gx = x / G, gy = y / G, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, n = NZ.length, o = iy * gw + ix, a = NZ[o % n], b = NZ[(o + 1) % n], c = NZ[(o + gw) % n], d = NZ[(o + gw + 1) % n];      // wraps round: the finer layer runs past the table in the south half
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy; };
+  return noise;
+}
+function snowPaint(M, CLR, W, H, noise) {
+  const [c, x] = mk(W, H), id = x.createImageData(W, H), D = id.data;
+  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
+    const i = y * W + X, m = M[i]; if (m === 4 || m === 3 || (CLR[i] && m !== 2)) continue;
+    const hs = hash2(X, y, 89), v = noise(X, y) * .7 + noise(X * 2.3 + 500, y * 2.3) * .3;
+    let al = 0, r = 246, g = 250, b = 255;
+    if (m === 2) { al = y > 0 && M[i - W] !== 2 ? 190 : hs > .8 ? 40 : v > .5 ? 120 : 88; }                                     // roofs: deep, a bright lip
+    else if (m === 5) { al = hs > .5 ? 96 : 66; r = 200; g = 207; b = 217; }                         // old tire ruts, filling in
+    else if (m === 1) { al = v + (hs - .5) * .4 > .42 ? 158 : 112; r = 222; g = 230; b = 238; }     // the road: covered over, nobody drives it
+    else {
+      let drift = 0; for (let k = 1; k <= 4; k++) if (y - k >= 0 && M[i - k * W] === 3) { drift = 5 - k; break; }   // banked up against the walls
+      const a = v + (hs - .5) * .34 + drift * .12;
+      al = a > .66 ? 128 : a > .46 ? 78 : hs > .88 ? 44 : 0;
+      if (drift) { r = 214; g = 224; b = 238; }                                                      // the drift in the wall's shadow is bluer
+    }
+    D[i * 4] = r; D[i * 4 + 1] = g; D[i * 4 + 2] = b; D[i * 4 + 3] = al;
+  }
+  x.putImageData(id, 0, 0); return c;
+}
 let SNOWC = null;
 function snowCanvas() {
   if (SNOWC) return SNOWC;
@@ -6806,32 +6831,14 @@ function snowCanvas() {
   for (const [X0, Y0, w, h] of [[112, 691, 92, 2], [112, 766, 92, 2], [112, 691, 1, 77], [203, 691, 1, 46], [203, 753, 1, 15], [136, 684, 43, 7]]) for (let y = Y0; y < Y0 + h; y++) M.fill(4, y * W + X0, y * W + X0 + w);   // its fence and sign stay clear, so you can see what's in your way
   // the water tower: snow on the clearing between its legs, not on the tower
   { const q = BG.getContext('2d').getImageData(152, 886, 46, 82).data; for (let y = 0; y < 82; y++) for (let X = 0; X < 46; X++) { const i = (y * 46 + X) * 4; if (q[i] + q[i + 1] + q[i + 2] < 330 && !(y > 13 && y < 20 && X > 5 && X < 42)) M[(886 + y) * W + 152 + X] = 0; } }
-  const G = 24, gw = (W / G | 0) + 2, NZ = Float32Array.from({ length: gw * ((H / G | 0) + 2) }, (_, i) => hash2(i % gw, i / gw | 0, 88));
-  const noise = (x, y) => { const gx = x / G, gy = y / G, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, n = NZ.length, o = iy * gw + ix, a = NZ[o % n], b = NZ[(o + 1) % n], c = NZ[(o + gw) % n], d = NZ[(o + gw + 1) % n];      // wraps round: the finer layer runs past the table in the south half
-    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy; };
+  const noise = snowNoise(W, H);
   const CLR = new Uint8Array(W * H);               // 1 a trodden path, 2 a road dug out from edge to edge
   const tread = (ax, ay, bx, by, hw, k) => { for (let y = Math.max(0, Math.min(ay, by) - hw | 0); y <= Math.min(H - 1, Math.max(ay, by) + hw); y++) for (let X = Math.max(0, Math.min(ax, bx) - hw | 0); X <= Math.min(W - 1, Math.max(ax, bx) + hw); X++) {
     const L2 = (bx - ax) ** 2 + (by - ay) ** 2, t = L2 ? clamp(((X - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2, 0, 1) : 0, d = Math.hypot(X - ax - (bx - ax) * t, y - ay - (by - ay) * t);
     if (d < hw - 1.6 + hash2(X, y, 90) * 1.6 + Math.sin((X + y) / 11) * .5) CLR[y * W + X] = Math.max(CLR[y * W + X], k); } };
   for (const r of ROAM) { const d = POIS[r.dest], p = d && d.path; if (!p) continue; const near = d.meters <= 1200; for (let i = 1; i < p.length; i++) { const onRoad = STREETS.some(s => s.axis === 'v' ? p[i][0] === s.c && p[i - 1][0] === s.c : p[i][1] === s.c && p[i - 1][1] === s.c); tread(...p[i - 1], ...p[i], near && onRoad ? 9 : 4.5, near && onRoad ? 2 : 1); } }
   for (let y = FENCE.y0 + 4; y < FENCE.y1 - 3; y++) for (let X = FENCE.x0 + 4; X < FENCE.x1 - 3; X++) if (noise(X * 1.7, y * 1.7) + (hash2(X, y, 91) - .5) * .3 > .3) CLR[y * W + X] = Math.max(CLR[y * W + X], 1);      // fifty people live in the yard: it's mostly trodden bare
-  const [c, x] = mk(W, H), id = x.createImageData(W, H), D = id.data;
-  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
-    const i = y * W + X, m = M[i]; if (m === 4 || m === 3 || (CLR[i] && m !== 2)) continue;
-    const hs = hash2(X, y, 89), v = noise(X, y) * .7 + noise(X * 2.3 + 500, y * 2.3) * .3;
-    let al = 0, r = 246, g = 250, b = 255;
-    if (m === 2) { al = y > 0 && M[i - W] !== 2 ? 190 : hs > .8 ? 40 : v > .5 ? 120 : 88; }                                     // roofs: deep, a bright lip
-    else if (m === 5) { al = hs > .5 ? 96 : 66; r = 200; g = 207; b = 217; }                         // old tire ruts, filling in
-    else if (m === 1) { al = v + (hs - .5) * .4 > .42 ? 158 : 112; r = 222; g = 230; b = 238; }     // the road: covered over, nobody drives it
-    else {
-      let drift = 0; for (let k = 1; k <= 4; k++) if (y - k >= 0 && M[i - k * W] === 3) { drift = 5 - k; break; }   // banked up against the walls
-      const a = v + (hs - .5) * .34 + drift * .12;
-      al = a > .66 ? 128 : a > .46 ? 78 : hs > .88 ? 44 : 0;
-      if (drift) { r = 214; g = 224; b = 238; }                                                      // the drift in the wall's shadow is bluer
-    }
-    D[i * 4] = r; D[i * 4 + 1] = g; D[i * 4 + 2] = b; D[i * 4 + 3] = al;
-  }
-  x.putImageData(id, 0, 0); return SNOWC = c;
+  return SNOWC = snowPaint(M, CLR, W, H, noise);
 }
 // footprints in the snow: survivors leave neat prints, the dead drag their feet
 const PRINTS = []; let printI = 0;
@@ -6851,6 +6858,19 @@ const PUDDLES = STREETS.flatMap((st, k) => Array.from({ length: Math.max(2, (st.
   const a = st.a0 + 20 + hash2(k, i, 61) * (st.a1 - st.a0 - 40) | 0, o = (hash2(k, i, 62) - .5) * 14 | 0, w = 5 + hash2(k, i, 63) * 7 | 0;
   return st.axis === 'v' ? [st.c + o, a, w] : [a, st.c + o, w];
 }));
+function puddle(f, px, py, pw, storm, frame) {
+      const h = pw > 8 ? 3 : 2, x0 = px - (pw >> 1);
+      P(f, x0 + 1, py - 1, 'rgba(46,62,80,.6)', pw - 2, 1); P(f, x0, py, 'rgba(46,62,80,.62)', pw, h); P(f, x0 + 1, py + h, 'rgba(46,62,80,.6)', pw - 2, 1);
+      P(f, x0 + 1, py, 'rgba(150,176,204,.32)', Math.max(2, pw >> 1), 1);              // the sky in it
+      for (let j = 0; j < (storm ? 2 : 1); j++) {                                       // drops opening rings across the surface
+        const ph = (frame / 26 + hash2(px, py + j, 64)) % 1, cx = x0 + 1 + (hash2(px, Math.floor(frame / 26 + hash2(px, py + j, 64)) + j, 65) * (pw - 2) | 0), r = 1 + ph * 2.6 | 0, col = `rgba(190,212,232,${(.8 * (1 - ph)).toFixed(2)})`;
+        P(f, cx - r, py + 1, col); P(f, cx + r, py + 1, col); if (r > 1) { P(f, cx, py + 1 - (r >> 1), col); P(f, cx, py + 1 + (r >> 1), col); }
+      }
+}
+function printDraw(f, q, age) {
+      const al = (q.z ? .5 : .42) * (1 - age / 3600), col = q.z ? `rgba(118,128,146,${al.toFixed(2)})` : `rgba(128,142,166,${al.toFixed(2)})`;
+      P(f, q.x, q.y, col); if (q.z) P(f, q.x - q.dx, q.y - q.dy, col); else if (!q.dog) P(f, q.x + q.dx, q.y + q.dy, `rgba(128,142,166,${(al * .6).toFixed(2)})`);
+}
 // in the world, under the people: puddles, snow on the ground, leaves on the wind
 function drawWeatherGround(inView, VX, VY, VW, VH) {
   const w = wxNow();
@@ -6859,13 +6879,7 @@ function drawWeatherGround(inView, VX, VY, VW, VH) {
     for (const [bx, by, bw, bh] of CASTERS) if (inView(bx + bw / 2, by + bh / 2, Math.max(bw, bh))) { P(f, bx, by, 'rgba(170,190,215,.22)', bw, 1); P(f, bx, by + Math.max(2, bh * .6 | 0) - 1, 'rgba(10,14,20,.25)', bw, 1); }   // wet roofs: a sheen on the ridge, the gutter dark
     for (const [px, py, pw] of PUDDLES) {
       if (!inView(px, py, 12)) continue;
-      const h = pw > 8 ? 3 : 2, x0 = px - (pw >> 1);
-      P(f, x0 + 1, py - 1, 'rgba(46,62,80,.6)', pw - 2, 1); P(f, x0, py, 'rgba(46,62,80,.62)', pw, h); P(f, x0 + 1, py + h, 'rgba(46,62,80,.6)', pw - 2, 1);
-      P(f, x0 + 1, py, 'rgba(150,176,204,.32)', Math.max(2, pw >> 1), 1);              // the sky in it
-      for (let j = 0; j < (storm ? 2 : 1); j++) {                                       // drops opening rings across the surface
-        const ph = (frame / 26 + hash2(px, py + j, 64)) % 1, cx = x0 + 1 + (hash2(px, Math.floor(frame / 26 + hash2(px, py + j, 64)) + j, 65) * (pw - 2) | 0), r = 1 + ph * 2.6 | 0, col = `rgba(190,212,232,${(.8 * (1 - ph)).toFixed(2)})`;
-        P(f, cx - r, py + 1, col); P(f, cx + r, py + 1, col); if (r > 1) { P(f, cx, py + 1 - (r >> 1), col); P(f, cx, py + 1 + (r >> 1), col); }
-      }
+      puddle(f, px, py, pw, storm, frame);
     }
     const n = Math.round(VW * VH / (storm ? 1800 : 2800));                              // rain hitting the ground: small splashes everywhere
     for (let i = 0; i < n; i++) {
@@ -6882,15 +6896,14 @@ function drawWeatherGround(inView, VX, VY, VW, VH) {
     for (const q of PRINTS) {
       if (!q || !inView(q.x, q.y, 4)) continue;
       const age = frame - q.t; if (age > 3600 || age < 0) continue;
-      const al = (q.z ? .5 : .42) * (1 - age / 3600), col = q.z ? `rgba(118,128,146,${al.toFixed(2)})` : `rgba(128,142,166,${al.toFixed(2)})`;
-      P(f, q.x, q.y, col); if (q.z) P(f, q.x - q.dx, q.y - q.dy, col); else if (!q.dog) P(f, q.x + q.dx, q.y + q.dy, `rgba(128,142,166,${(al * .6).toFixed(2)})`);
+      printDraw(f, q, age);
     }
   } else if (PRINTS.length) { PRINTS.length = 0; printI = 0; }
   if (windX() && frame % 3 === 0 && parts.length < 400) parts.push({ x: VX - 2, y: VY + rand() * VH, vx: 1.3 + rand() * 1.2, vy: (rand() - .35) * .5, life: 240, col: ['#8a6a2a', '#a8742a', '#6b4a2a', '#c9a24a', '#8a8e80'][rand() * 5 | 0] });
 }
 // over everything, in screen pixels: rain, snow, fog, the flash of lightning
-function drawWeatherSky(scale, h) {
-  const w = wxNow(), c = vctx, Wc = view.width, Hc = view.height, t = performance.now() / 1000, px = Math.max(1, Math.round(Math.min(scale, 4) * .5));
+function drawWeatherSky(scale, h, c = vctx, Wc = view.width, Hc = view.height, camx = camX, camy = camY) {      // Millbrook hands in its own picture and camera: same storm on both sides of the bay
+  const w = wxNow(), t = performance.now() / 1000, px = Math.max(1, Math.round(Math.min(scale, 4) * .5)), den = c === vctx ? 1 : Math.max(1, (c.canvas.clientWidth * Math.min(2, devicePixelRatio || 1) / Wc) ** 2);      // Millbrook's picture is drawn smaller and stretched: as many drops as Oakhaven gets
   if (w === 'storm') { if (--flashWait <= 0) { FLASH = 1; flashWait = 240 + rand() * 700 | 0; sfx('thunder', null, null, { at: .3 + Math.random() * 1.2 }); } else if (FLASH > .25 && FLASH < .4 && rand() < .25) FLASH = .8; }
   FLASH = w === 'storm' ? FLASH * .84 : 0; if (FLASH < .02) FLASH = 0;
   if (w === 'rain' || w === 'storm') {
@@ -6900,7 +6913,7 @@ function drawWeatherSky(scale, h) {
     c.fillStyle = `rgba(24,34,52,${storm ? .22 : .13})`; c.fillRect(0, 0, Wc, Hc);
     c.lineCap = 'round';
     for (const [n, alpha, len, speed, width] of storm ? [[210, .24, 85, 1.2, 1.1], [150, .42, 120, 1.7, 1.8]] : [[160, .2, 72, 1.0, 1.0], [100, .36, 100, 1.45, 1.6]]) {
-      const L = len * k, count = Math.round(n * Wc * Hc / (1080 * 1920)), span = Hc + L;
+      const L = len * k, count = Math.round(n * den * Wc * Hc / (1080 * 1920)), span = Hc + L;
       c.strokeStyle = `rgba(206,220,238,${alpha})`; c.lineWidth = Math.max(1, width * k); c.beginPath();
       for (let i = 0; i < count; i++) {
         const u = hash2(i, n, 91), v = hash2(i, n, 92), sp = speed * (.85 + .3 * hash2(i, n, 93));
@@ -6910,7 +6923,7 @@ function drawWeatherSky(scale, h) {
       c.stroke();
     }
     c.strokeStyle = 'rgba(214,226,240,.5)'; c.lineWidth = Math.max(1, k);
-    const rings = Math.round((storm ? 26 : 16) * Wc * Hc / (1080 * 1920));
+    const rings = Math.round((storm ? 26 : 16) * den * Wc * Hc / (1080 * 1920));
     for (let i = 0; i < rings; i++) {
       const ph = t * 1.6 + hash2(i, 5, 94), slot = Math.floor(ph), age = ph - slot;
       const x = hash2(i, slot, 95) * Wc, y = hash2(i, slot, 96) * Hc, r = (2 + age * 9) * k;
@@ -6921,15 +6934,15 @@ function drawWeatherSky(scale, h) {
   if (w === 'snow') {
     c.fillStyle = 'rgba(214,224,236,.16)'; c.fillRect(0, 0, Wc, Hc);
     c.fillStyle = 'rgba(244,248,252,.85)';
-    const n = Math.min(600, Wc * Hc / 2600 | 0);
-    for (let i = 0; i < n; i++) { const y = fract(i * .754877 + t * (.07 + (i % 5) * .018)), xx = fract(i * .618034 + Math.sin(t * .6 + i) * .012 + y * .05); c.fillRect(xx * Wc | 0, y * Hc | 0, px + (i % 3 === 0 ? px : 0), px + (i % 3 === 0 ? px : 0)); }
+    const n = Math.min(600, Math.sqrt(den) * Wc * Hc / 2600 | 0);
+    for (let i = 0; i < n; i++) { const y = fract(hash2(i, 1, 97) + t * (.07 + (i % 5) * .018)), xx = fract(hash2(i, 2, 97) + Math.sin(t * .6 + i) * .012 + y * .05); c.fillRect(xx * Wc | 0, y * Hc | 0, px + (i % 3 === 0 ? px : 0), px + (i % 3 === 0 ? px : 0)); }
   }
   const fog = w === 'fog' ? (h < 10 ? 1 : h < 13 ? 1 - (h - 10) / 3 * .7 : h > 19 ? .7 : .3) : w === 'rain' || w === 'storm' ? .22 : 0;
   if (fog > 0) {
     c.fillStyle = `rgba(188,198,202,${(w === 'fog' ? .17 : .12) * fog})`; c.fillRect(0, 0, Wc, Hc);
     for (let i = 0; i < 12; i++) {
-      const wx = (hash2(i, 1, 31) * 1900 + t * (5 + i % 4 * 2)) % 1900 - 150, wy = hash2(i, 2, 31) * H + Math.sin(t * .08 + i) * 30, r = (150 + hash2(i, 3, 31) * 130) * scale;
-      const sx = (wx - camX) * scale, sy = (wy - camY) * scale; if (sx < -r || sy < -r || sx > Wc + r || sy > Hc + r) continue;
+      const wx = c === vctx ? (hash2(i, 1, 31) * 1900 + t * (5 + i % 4 * 2)) % 1900 - 150 : camx - 250 + ((hash2(i, 1, 31) * 1700 + t * (5 + i % 4 * 2) - camx) % 1700 + 1700) % 1700, wy = c !== vctx ? camy - 250 + ((hash2(i, 2, 31) * 1100 - camy) % 1100 + 1100) % 1100 : hash2(i, 2, 31) * H + Math.sin(t * .08 + i) * 30, r = (150 + hash2(i, 3, 31) * 130) * scale;
+      const sx = (wx - camx) * scale, sy = (wy - camy) * scale; if (sx < -r || sy < -r || sx > Wc + r || sy > Hc + r) continue;
       const g = c.createRadialGradient(sx, sy, 0, sx, sy, r); g.addColorStop(0, `rgba(200,208,212,${(w === 'fog' ? .3 : .22) * fog})`); g.addColorStop(1, 'rgba(200,208,212,0)');
       c.fillStyle = g; c.fillRect(sx - r, sy - r, r * 2, r * 2);
     }
@@ -9367,7 +9380,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 145, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 146, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -11408,31 +11421,107 @@ function mbSun(g, w, h, cx, cy, hr, see, folk) {
   for (const [bx, by, bw, bh] of vis) q.clearRect(bx, by, bw, bh);
   g.globalAlpha = .46 * str; g.drawImage(c, ox, oy); g.globalAlpha = 1;
 }
+// ---- Millbrook's weather: the same sky as Oakhaven's, on its own ground. Puddles sit on its roads; its snow is laid from a map of the town (town_s.webp), fetched the first time it snows
+const MB_PUD = [[58,1295,11],[90,1180,7],[93,1290,11],[125,1181,5],[129,1293,8],[164,1180,8],[188,1307,5],[217,1182,5],[257,1311,9],[265,1178,7],[314,1178,10],[330,1369,11],[336,614,8],[357,1180,9],[363,565,7],[372,596,8],[380,695,11],[392,1180,9],[398,876,6],[408,580,8],[419,607,12],[438,1182,10],[451,882,12],[476,1308,7],[486,1178,12],[486,1282,9],[499,879,6],[529,1280,7],[539,880,12],[542,1179,11],[564,1307,5],[587,1281,10],[598,880,9],[605,1306,11],[611,1179,7],[638,878,9],[639,1027,11],[639,1056,11],[639,1154,12],[639,1212,8],[639,1428,5],[640,773,9],[640,806,6],[640,925,10],[640,993,11],[640,1082,12],[640,1309,10],[640,1396,11],[641,1284,9],[641,1353,9],[674,561,10],[681,880,12],[681,1039,8],[699,759,10],[702,1419,9],[711,561,9],[716,1041,12],[740,1428,7],[741,782,12],[749,1397,10],[751,756,9],[753,881,5],[762,1039,6],[773,560,6],[787,1397,6],[789,1422,11],[797,768,6],[798,882,9],[817,559,8],[820,209,9],[820,401,10],[820,429,6],[820,798,5],[820,852,12],[820,1036,9],[825,1404,9],[834,882,10],[848,1146,11],[854,1172,12],[872,561,6],[873,876,7],[882,1367,12],[884,1342,12],[885,1042,7],[887,1268,6],[902,1184,7],[902,1304,5],[916,1153,11],[923,1255,5],[930,1042,12],[934,1332,7],[937,1298,7],[937,1357,10],[938,558,12],[941,881,7],[971,1038,7],[977,1156,12],[980,1308,6],[984,1189,6],[991,1255,9],[995,883,10],[995,1280,12],[1003,1362,8],[1017,560,5],[1017,1155,11],[1021,1039,11],[1021,1186,6],[1036,1330,6],[1039,1362,5],[1046,1293,7],[1050,882,11],[1054,1266,12],[1055,1157,8],[1059,559,5],[1069,1183,9],[1074,1039,10],[1079,1362,12],[1083,1315,6],[1098,1259,6],[1099,875,10],[1100,664,9],[1100,732,12],[1100,826,7],[1100,1406,10],[1122,782,8],[1125,559,7],[1131,1305,9],[1138,1277,5],[1141,1039,12],[1149,1158,10],[1152,878,9],[1163,765,8],[1178,1276,8],[1188,1038,9],[1193,562,9],[1197,1145,8],[1200,769,11],[1212,1312,9],[1218,876,5],[1223,1040,7],[1225,1287,7],[1253,884,12],[1256,1139,9],[1276,1041,9],[1281,1101,12],[1287,1286,7],[1289,1313,8],[1299,1145,5],[1311,880,5],[1319,1254,12],[1324,1037,9],[1327,1283,7],[1341,1310,5],[1352,1144,12],[1369,559,9],[1377,882,12],[1392,1123,8],[1418,558,7],[1454,559,8],[1461,877,6],[1540,562,8],[1554,882,9],[1589,561,5],[1603,879,11],[1633,561,7],[1672,880,12],[1681,561,11],[1700,507,12],[1700,664,5],[1703,428,6]];
+let MB_SNOW = null, MB_CAPS = null; const MB_PRINT = { a: [], i: 0, st: new Map() };
+function mbSnow() {
+  if (MB_SNOW) return MB_SNOW.c; MB_SNOW = { c: null };
+  mbImg('millbrook/town_s.webp?v=' + ((DATA.millbrook || {}).v || 1)).then(im => {
+    const X = im.width, Y = im.height, [, x] = mk(X, Y); x.drawImage(im, 0, 0); const q = x.getImageData(0, 0, X, Y).data, M = new Uint8Array(X * Y), CLR = new Uint8Array(X * Y), noise = snowNoise(X, Y); for (let i = 0; i < M.length; i++) M[i] = Math.round(q[i * 4] / 60);
+    for (let y = 572; y < 866; y++) for (let a = 836; a < 1085; a++) if (noise(a * 1.7, y * 1.7) + (hash2(a, y, 91) - .5) * .3 > .5) CLR[y * X + a] = 1;      // the green is lived on: trodden half bare
+    const c = snowPaint(M, CLR, X, Y, noise), y = c.getContext('2d'); y.globalCompositeOperation = 'source-atop'; y.fillStyle = 'rgba(255,240,206,.4)'; y.fillRect(0, 0, X, Y); y.globalCompositeOperation = 'source-over'; MB_SNOW.c = c;
+  }).catch(() => { MB_SNOW = null; });
+  mbImg('millbrook/town_as.webp?v=' + ((DATA.millbrook || {}).v || 1)).then(im => { MB_CAPS = im; }).catch(() => {});      // the cars, lampposts and trees with it lying on them
+  return null;
+}
+function mbWeather(g, w, h, cx, cy, see, feet) {
+  const k = wxNow(), m = MB.A.town, VX = Math.floor(cx), VY = Math.floor(cy), n = ++MB.wxf || (MB.wxf = 1), wetAt = (x, y) => m.w[(y >> 2) * m.cw + (x >> 2)];
+  if (k === 'rain' || k === 'storm') {
+    const storm = k === 'storm';
+    for (const [bx, by, bw, bh] of MB_BLDG) if (bx + bw > cx && bx < cx + w && by + bh > cy && by < cy + h) { P(g, bx, by, 'rgba(170,190,215,.22)', bw, 1); P(g, bx, by + Math.max(2, bh * .6 | 0) - 1, 'rgba(10,14,20,.25)', bw, 1); }
+    for (const [px, py, pw] of MB_PUD) if (see(px, py, 12)) puddle(g, px, py, pw, storm, n);
+    const c = Math.round(w * h / (storm ? 1800 : 2800));
+    for (let i = 0; i < c; i++) {
+      const sl = Math.floor(n / 3) + i, x = VX + hash2(i, sl, 66) * w | 0, y = VY + hash2(i, sl, 67) * h | 0; if (wetAt(x, y)) continue;
+      P(g, x, y, 'rgba(196,214,232,.55)'); if (hash2(i, sl, 68) > .6) { P(g, x - 1, y - 1, 'rgba(196,214,232,.35)'); P(g, x + 1, y - 1, 'rgba(196,214,232,.35)'); }
+    }
+    if (n % 7 === 0 && MB.bits.length < 160) for (const [id, x, y, mv] of feet) if (mv && see(x, y)) MB.bits.push({ x: x + (rand() - .5) * 3, y, vx: (rand() - .5) * .5, vy: -.35, t: 9, k: '#a8bed4' });
+  }
+  if (k === 'snow') {
+    const S = mbSnow(), x0 = Math.max(0, VX), y0 = Math.max(0, VY), x1 = Math.min(m.W, Math.ceil(cx + w)), y1 = Math.min(m.H, Math.ceil(cy + h)); if (S && x1 > x0 && y1 > y0) g.drawImage(S, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    for (const [id, x, y, mv, dead] of feet) {
+      const q = MB_PRINT.st.get(id); if (!q) { MB_PRINT.st.set(id, [x, y, 0]); continue; } const dx = x - q[0], dy = y - q[1], d = Math.hypot(dx, dy); if (d < 3.6) continue;
+      if (d < 12 && !wetAt(x | 0, y | 0)) { const s = q[2] & 1 ? 1 : -1; MB_PRINT.a[MB_PRINT.i++ % 700] = { x: Math.round(x - dy / d * s), y: Math.round(y + dx / d * s), dx: Math.round(dx / d), dy: Math.round(dy / d), t: n, z: dead }; } q[0] = x; q[1] = y; q[2]++;
+    }
+    for (const q of MB_PRINT.a) if (n - q.t < 3600 && see(q.x, q.y, 4)) printDraw(g, q, n - q.t);
+  } else if (MB_PRINT.a.length) { MB_PRINT.a.length = 0; MB_PRINT.i = 0; MB_PRINT.st.clear(); }
+}
+// at night everyone out carries a flashlight, as in Oakhaven: a cone that points where they're walking (or at the bobber) and sways a little
+const MB_ANG = { e: 0, se: .785, s: 1.571, sw: 2.356, w: 3.1416, nw: -2.356, n: -1.571, ne: -.785 };
+const MB_BEAM = [];
+function mbBeams(g, A, cx, cy, w, h, dk) {                 // light brings the colour up, not just back: lamps and flashlights shine as hard as they do in Oakhaven
+  g.globalCompositeOperation = 'color-dodge'; const X = Math.max(0, Math.floor(cx / 4)), Y = Math.max(0, Math.floor(cy / 4)), W4 = Math.min(A.lit.width - X, Math.ceil(w / 4) + 1), H4 = Math.min(A.lit.height - Y, Math.ceil(h / 4) + 1);
+  if (W4 > 0 && H4 > 0) { g.globalAlpha = .18 * dk; g.drawImage(A.lit, X, Y, W4, H4, X * 4, Y * 4, W4 * 4, H4 * 4); } g.globalAlpha = Math.min(1, dk);
+  for (const [x, y, an] of MB_BEAM) for (let i = 1; i <= 4; i++) mbSpot(g, x + Math.cos(an) * i * 12, y + Math.sin(an) * i * 12, (6 + i * 4) * 1.45, .42 - i * .05, '225,220,190');
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; MB_BEAM.length = 0;
+}
+function mbTorch(tg, e, x, y, v, ox, oy, dark, at) {
+  const t = at ? Math.atan2(at[1] - y, at[0] - x) : MB_ANG[v] ?? 1.571, d = t - (e.fh ?? t); e.fh = (e.fh ?? t) + Math.atan2(Math.sin(d), Math.cos(d)) * .15; const an = e.fh + Math.sin(frame * .05 + x * .3) * .12; MB_BEAM.push([x, y - 5, an]);
+  for (let i = 1; i <= 4; i++) mbSpot(tg, (x + Math.cos(an) * i * 13) / 4 - ox, (y - 5 + Math.sin(an) * i * 13) / 4 - oy, (6 + i * 4) * .5, (.95 - i * .13) * Math.min(1, dark), '235,235,215');
+}
+// rain at night: every light runs down the wet street in broken streaks
+function mbWetGlow(c, t, dark, see, A) {
+  c.globalCompositeOperation = 'lighter';
+  for (const [x, y, r, a, col] of A.lights) { if (!see(x, y, 40)) continue; let by = 0; while (by < 60 && A.g[(y + by >> 2) * A.cw + (x >> 2)]) by += 2; if (by >= 60) continue; const r0 = r * .55, L = Math.min(34, 8 + r0 * 1.1); for (let i = 3; i < L; i += 2) { const n = Math.sin(t * 3.1 + i * 1.7 + x) * .5 + Math.sin(t * 1.7 + i * .9) * .5, wd = Math.max(1, (r0 * .3 + n * 2.4) * (1 - i / L * .6) | 0), al = Math.min(.6, a * .6 * (.35 + dark)) * (1 - i / L) * (.65 + n * .35), X = x + n * 1.2 - wd / 2 | 0, Y = y + by + i | 0; if (al < .03 || A.g[(Y >> 2) * A.cw + (X >> 2)]) continue; P(c, X, Y, `rgba(${col},${al.toFixed(2)})`, wd, 1); } }
+  c.globalCompositeOperation = 'source-over';
+}
+// paper and bags blowing down the empty streets
+function mbPaper(g, t, w, h, cx, cy) {
+  if (CALM.matches) return; const X = w + 90, Y = h + 60, gust = .5 + .5 * Math.sin(t * .23) + (windX() ? .8 : 0);
+  for (let i = 0; i < 5; i++) { const wx = hash2(i, 1, 831) * X + t * (9 + hash2(i, 2, 831) * 12) + Math.sin(t * .23 + i) * 14, wy = hash2(i, 3, 831) * Y + Math.sin(t * .4 + i * 2) * 5, x = Math.round(cx - 40 + (((wx - cx) % X) + X) % X), y = Math.round(cy - 30 + (((wy - cy) % Y) + Y) % Y), hop = Math.round(Math.max(0, Math.sin(t * 1.3 + i * 1.9)) * 4 * gust), fl = t * 7.5 + i & 1; if (!mbFree(x, y) || MB.A.town.w[(y >> 2) * MB.A.town.cw + (x >> 2)]) continue; const k = 1 - Math.min(1, darkness(hourNow()) / .78) * .75;
+    g.globalAlpha = k; P(g, x, y + 1, 'rgba(0,0,0,.22)', 3, 1); if (i % 3 === 2) { P(g, x, y - hop - 2, '#a9adb0', 3, 3); P(g, x + 1, y - hop - 3, '#c4c8ca'); } else P(g, x, y - hop - fl, i % 3 ? '#b8b29c' : '#988f7c', fl ? 2 : 3, fl ? 2 : 1); g.globalAlpha = 1; }
+}
+// leaves on the wind, tumbling over the town
+function mbLeaves(g, t, w, h, cx, cy) {
+  if (!windX() || CALM.matches) return; const X = w + 60, Y = h + 40;
+  for (let i = 0; i < 46; i++) { const sp = 78 + hash2(i, 1, 811) * 72, wx = hash2(i, 2, 811) * X + t * sp, wy = hash2(i, 3, 811) * Y + t * (hash2(i, 4, 811) - .35) * 26 + Math.sin(t * 3 + i) * 3; g.fillStyle = ['#8a6a2a', '#a8742a', '#6b4a2a', '#c9a24a', '#8a8e80'][i % 5]; g.fillRect(Math.round(cx - 30 + (((wx - cx) % X) + X) % X), Math.round(cy - 20 + (((wy - cy) % Y) + Y) % Y), 1 + (i % 4 === 0), 1); }
+}
+// what Oakhaven's lighting does to a picture, in small: clouds drifting over by day, blue haze lying about at night, corners a little darker
+let MB_CLD = null, MB_VIG = null;
+function mbCloud() {
+  if (MB_CLD) return MB_CLD; const N = 128, lat = (n, s) => (x, y) => { const X = x / N * n, Y = y / N * n, i = Math.floor(X), j = Math.floor(Y), a = X - i, b = Y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), H2 = (p, q) => hash2((p + n) % n, (q + n) % n, s); return (H2(i, j) * (1 - u) + H2(i + 1, j) * u) * (1 - v) + (H2(i, j + 1) * (1 - u) + H2(i + 1, j + 1) * u) * v; };
+  const big = lat(5, 821), sm = lat(13, 822), fg = lat(8, 823), ss = (a, b, v) => { const q = clamp((v - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, make = f => { const [c, x] = mk(N, N), id = x.createImageData(N, N); for (let y = 0; y < N; y++) for (let X = 0; X < N; X++) { const i = (y * N + X) * 4, [r, g, b, a] = f(X, y); id.data.set([r, g, b, a * 255], i); } x.putImageData(id, 0, 0); return c; };
+  return MB_CLD = { day: make((x, y) => [0, 0, 0, .26 * ss(.5, .74, big(x, y) * .65 + sm(x, y) * .35)]), haze: make((x, y) => [18, 26, 43, .24 * ss(.4, .9, fg(x, y))]) };
+}
+function mbTile(g, c, x, y, w, h, k, ox, oy) { const N = c.width * k; ox = ((ox % N) + N) % N; oy = ((oy % N) + N) % N; for (let Y = y - oy; Y < y + h; Y += N) for (let X = x - ox; X < x + w; X += N) g.drawImage(c, X, Y, N, N); }
+function mbVig(w, h) {
+  if (MB_VIG && MB_VIG.w === w && MB_VIG.h === h) return MB_VIG.c; const [c, x] = mk(64, 64), id = x.createImageData(64, 64); for (let i = 0; i < 4096; i++) { const a = (i % 64 + .5) / 64 - .5, b = ((i >> 6) + .5) / 64 - .5; id.data[i * 4 + 3] = (a * a + b * b) * .6 * 255; } x.putImageData(id, 0, 0); MB_VIG = { c, w, h }; return c;
+}
 function mbDraw() {
   if (PLAY.tick % 20 === 0 && !MB.ride) $('horde').textContent = MB.dead.filter(z => !z.dying).length;
   const c = MB.c, g = MB.g, m = MB.me, z = mbZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * Math.min(2, devicePixelRatio || 1))), inn = MB.map !== 'town', S = MB.ride || !inn ? Math.max(1, Math.min(zd, z)) : zd; MB.S = S; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
-  g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; const hr = hourNow(), dark = darkness(hr) / .78, sky = skyLight(hr), skyC = `rgb(${sky.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',')})`; clockChip(darkness(hr));
-  if (MB.ride) { mbRideDraw(g, w, h, t); { g.globalCompositeOperation = 'multiply'; g.fillStyle = skyC; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } MB.fade = t * 1000 - MB.ride.t < 700 ? Math.max(0, 1 - (t * 1000 - MB.ride.t) / 700) : t * 1000 - MB.ride.t > 4700 ? Math.min(1, (t * 1000 - MB.ride.t - 4700) / 450) : 0; mbCard(MB.ride.home ? 'Seaview pier' : 'Millbrook', MB.ride.home ? 'Back across the bay to Oakhaven.' : 'Across the bay, past the lighthouse.'); mbFade(g, S, w, h); return; }
+  g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; const hr = hourNow(), dark = darkness(hr) / .78, sky = skyLight(hr).map((v, i) => inn && !MB.ride ? v : v * (1 - Math.min(1, dark) * [.4, .32, 0][i]) + FLASH * 1.1), skyC = `rgb(${sky.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',')})`; clockChip(darkness(hr));
+  if (MB.ride) { mbRideDraw(g, w, h, t); { g.globalCompositeOperation = 'multiply'; g.fillStyle = skyC; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(mbVig(w, h), 0, 0, c.width, c.height); drawWeatherSky(S, hr, g, c.width, c.height, 0, 0); g.restore(); g.imageSmoothingEnabled = false; MB.fade = t * 1000 - MB.ride.t < 700 ? Math.max(0, 1 - (t * 1000 - MB.ride.t) / 700) : t * 1000 - MB.ride.t > 4700 ? Math.min(1, (t * 1000 - MB.ride.t - 4700) / 450) : 0; mbCard(MB.ride.home ? 'Seaview pier' : 'Millbrook', MB.ride.home ? 'Back across the bay to Oakhaven.' : 'Across the bay, past the lighthouse.'); mbFade(g, S, w, h); return; }
   if (!MB.A) return; const A = MB.A[MB.map]; if (MB.next) { MB.fade = Math.min(1, MB.fade + .1); if (MB.fade >= 1) { const n = MB.next; MB.next = null; MB.map = n[0]; Object.assign(m, { x: n[1], y: n[2], v: n[3] }); MB.cam = [m.x, m.y]; if (n[0] === 'town') PLAY.grace = performance.now() + 1200; if (MB.oak && !hsArrive(n)) return; mbDraw(); return; } } else MB.fade = Math.max(0, MB.fade - .06);
   const lp = MB.lift ? mbLiftPos() : null; if (lp) { const k = lp.look; MB.cam[0] = lp.x + (1130 - lp.x) * k; MB.cam[1] = lp.y + 10 + (740 - lp.y) * k; Object.assign(m, { x: MB.lift && lp.x, y: lp.y + 40 }); }
   const fb = (FISH.on || FISH.idle) && FISH.s && !inn ? FISH.s.bob : null; if (!lp) { MB.cam[0] += ((fb ? (m.x + fb[0]) / 2 : m.x) - MB.cam[0]) * .14; MB.cam[1] += ((fb ? (m.y + fb[1]) / 2 : m.y - 6) - MB.cam[1]) * .14; } const pad = inn ? 18 : 0, at = (v, V, N) => V >= N + pad * 2 ? (N - V) / 2 : clamp(v - V / 2, -pad, N + pad - V), rx = at(MB.cam[0], w, A.W), ry = at(MB.cam[1], h, A.H), cx = Math.round(rx * S) / S, cy = Math.round(ry * S) / S, me = [cx + Math.round((m.x - rx) * S) / S, cy + Math.round((m.y - ry) * S) / S], see = (x, y, p = 14) => x > cx - p && x < cx + w + p && y > cy - 4 && y < cy + h + 24;
   g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); { const X = Math.max(0, Math.floor(cx)), Y = Math.max(0, Math.floor(cy)), ww = Math.min(A.W, Math.ceil(cx + w)) - X, hh = Math.min(A.H, Math.ceil(cy + h)) - Y; g.drawImage(A.base, X, Y, ww, hh, X, Y, ww, hh); }
   if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, Math.floor(cx), Math.floor(cy), w + 1, h + 1, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
-  const oth = mbOthers(); if (!inn) mbSun(g, w, h, cx, cy, hr, see, [...(lp || MB.srch || PLAY.down > 70 ? [] : [[me[0], me[1], 1]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, 1]), ...A.folk.map(f => [f.x, f.y, 1]), ...MB.dead.filter(q => !q.dying).map(q => [q.x, q.y, q.brute ? 1.35 : 1])]);
+  const oth = mbOthers(); if (!inn) mbWeather(g, w, h, cx, cy, see, [...(lp || PLAY.down > 70 ? [] : [['me', m.x, m.y, m.mv, 0]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.n, q.o.mx, q.o.my, q.o.mmv, 0]), ...MB.dead.filter(q => !q.dying).map(q => [q, q.x, q.y, q.mv, 1])]); if (!inn) mbSun(g, w, h, cx, cy, hr, see, [...(lp || MB.srch || PLAY.down > 70 ? [] : [[me[0], me[1], 1]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, 1]), ...A.folk.map(f => [f.x, f.y, 1]), ...MB.dead.filter(q => !q.dying).map(q => [q.x, q.y, q.brute ? 1.35 : 1])]);
   if (!inn && !MB.oak && !lp && SCAV.run) huntMarks(g, see, m);
   const L = []; if (!inn && HUNT.a && HUNT.a.mb) L.push([HUNT.a.y, 6, c => huntBeast(c, see, m)]); if (!inn && !MB.oak && !lp && SCAV.run) L.push([1e9, 6, c => huntAsk(c, see, m)]); if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] - A.pos[o[0]][4] + A.pos[o[0]][2] > cx - 60 && o[1] - A.pos[o[0]][4] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) L.push([lp.y + 34, 7]); else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
-  const HL = MB.oak ? hsLight() : null;
-  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, MB.oak ? q.step * 1.6 / HS_K : q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && SEAT.has(q.o.n)) orgFig(g, q.e.look, q.o.mx, q.o.my, sc, SEAT.get(q.o.n), q.o.n); else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); anglerDraw(g, q.e.look, at, F); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame)) mbMe(g, { sw: q.o.asw || 0, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (HUNT.fig && !inn && hunting(m, m.mv)) hunterDraw(g, PLAY.e.look, m, HUNT.fig); else if (angUp(FISH) && !inn) { anglerDraw(g, PLAY.e.look, m, FISH); drawFish(null, g, m); } else if (SEAT.has(PLAY.e.d.name)) orgFig(g, PLAY.e.look, me[0], me[1], sc, SEAT.get(PLAY.e.d.name), PLAY.e.d.name); else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
+  const HL = MB.oak ? hsLight() : null, wk = inn ? '' : wxNow(), wsn = wk === 'snow' && !!MB_CAPS, wwt = wk === 'rain' || wk === 'storm';
+  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1; g.drawImage(wsn ? MB_CAPS : A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4], q[2] - p[5] * s, p[2] * s, p[3] * s); if (wwt && q[0] > 59 && p[2] < 21 && p[3] < 14) { const X = q[1] - p[4], Y = q[2] - p[5]; P(g, X + 3, Y + 1, 'rgba(200,220,240,.4)', Math.max(2, p[2] >> 1), 1); if ((frame + q[1] * 7) % 46 < 5) P(g, X + 2 + (hash2(q[1], frame / 46 | 0, 895) * (p[2] - 4) | 0), Y - 1, 'rgba(214,228,240,.7)'); } } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, MB.oak ? q.step * 1.6 / HS_K : q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && SEAT.has(q.o.n)) orgFig(g, q.e.look, q.o.mx, q.o.my, sc, SEAT.get(q.o.n), q.o.n); else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); anglerDraw(g, q.e.look, at, F); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame)) mbMe(g, { sw: q.o.asw || 0, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (HUNT.fig && !inn && hunting(m, m.mv)) hunterDraw(g, PLAY.e.look, m, HUNT.fig); else if (angUp(FISH) && !inn) { anglerDraw(g, PLAY.e.look, m, FISH); drawFish(null, g, m); } else if (SEAT.has(PLAY.e.d.name)) orgFig(g, PLAY.e.look, me[0], me[1], sc, SEAT.get(PLAY.e.d.name), PLAY.e.d.name); else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
   if (!inn && !lp && m.x > 1324 && m.x < 1406 && m.y > 1228 && m.y < 1267 && !PLAY.down) { g.globalAlpha = .38; mbWho(g, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc); g.globalAlpha = 1; }      // behind the welcome sign: a faint you, so you don't lose yourself
   emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
   if (!inn && see(1300, 400, 90)) mbMist(g, t, dark);
   for (const [x, y] of A.smoke) if (see(x, y, 40)) for (let i = 0; i < 7; i++) { const q = (t * .35 + i / 7) % 1; g.fillStyle = `rgba(200,204,210,${.34 * (1 - q)})`; const s = 2 + q * 5 | 0; g.fillRect(Math.round(x + q * 14 + Math.sin(t + i) * 2), Math.round(y - q * 30), s, s); }
-  const dk = MB.oak ? hsDark(dark) : inn ? .42 + .58 * dark : dark; if (MB.oak) { hsLight().draw(g, t, hr, dark, { clear: 1, wind: 1 }[wxNow()] || .35, [m.x, m.y, HS.lamp * 8, .85 * dk], dk, [...(PLAY.down || PLAY.bleed ? [] : [[me[0], me[1], sc, c => mbWho(c, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc)]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, sc, c => mbWho(c, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc)]), ...MB.dead.filter(q => !q.dying && see(q.x, q.y)).map(q => { const k = (q.brute ? BRUTE_SC : 1) * sc; return [q.x, q.y, k, c => mbWho(c, q.look, q.x, q.y, q.v, q.mv, q.step * 1.6 / HS_K, k)]; })]); g.imageSmoothingEnabled = false; } else if (!inn || dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = inn ? 'rgb(48,54,98)' : skyC; tg.fillRect(0, 0, W4, H4); if (inn) tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; tg.globalAlpha = inn ? 1 : dk; if (!inn && dk > .01) tg.drawImage(A.lit, -ox, -oy); mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, inn ? 9 : 17, inn ? .4 : .75, '255,220,160'); for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
+  const dk = MB.oak ? hsDark(dark) : inn ? .42 + .58 * dark : dark; if (MB.oak) { hsLight().draw(g, t, hr, dark, { clear: 1, wind: 1 }[wxNow()] || .35, [m.x, m.y, HS.lamp * 8, .85 * dk], dk, [...(PLAY.down || PLAY.bleed ? [] : [[me[0], me[1], sc, c => mbWho(c, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc)]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, sc, c => mbWho(c, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc)]), ...MB.dead.filter(q => !q.dying && see(q.x, q.y)).map(q => { const k = (q.brute ? BRUTE_SC : 1) * sc; return [q.x, q.y, k, c => mbWho(c, q.look, q.x, q.y, q.v, q.mv, q.step * 1.6 / HS_K, k)]; })]); g.imageSmoothingEnabled = false; } else if (!inn || dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = inn ? 'rgb(48,54,98)' : skyC; tg.fillRect(0, 0, W4, H4); if (!inn && dark < 1) { tg.globalAlpha = 1 - dark; mbTile(tg, mbCloud().day, 0, 0, W4, H4, 1, ox - t * 1.1, oy - t * .3); tg.globalAlpha = 1; } if (inn) tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; tg.globalAlpha = inn ? 1 : dk; if (!inn && dk > .01) tg.drawImage(A.lit, -ox, -oy); mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, inn ? 9 : 20, inn ? .4 : .75, '255,220,160'); if (!inn && dark > .02 && !(PLAY.down > 70)) { mbTorch(tg, m, m.x, m.y, m.v, ox, oy, dark, fb); for (const q of oth) if (!q.o.dn) mbTorch(tg, q.o, q.o.mx, q.o.my, q.o.mv2 || 's', ox, oy, dark); } for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
     if (!inn) { const a = t * .5, lx = 1824 / 4 - ox, ly = 1103 / 4 - oy; for (const s of [0, Math.PI]) { tg.save(); tg.translate(lx, ly); tg.rotate(a + s); const q = tg.createLinearGradient(0, 0, 95, 0); q.addColorStop(0, 'rgba(255,240,190,.6)'); q.addColorStop(1, 'rgba(255,240,190,0)'); tg.fillStyle = q; tg.beginPath(); tg.moveTo(0, -1); tg.lineTo(95, -13); tg.lineTo(95, 13); tg.lineTo(0, 1); tg.fill(); tg.restore(); } } tg.globalAlpha = 1;
-    g.imageSmoothingEnabled = true; g.globalAlpha = inn ? dk : 1; g.globalCompositeOperation = 'multiply'; g.drawImage(tc, ox * 4, oy * 4, W4 * 4, H4 * 4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = dk; for (const [x, y, a, b, k] of A.glow) if (see(x, y)) { g.fillStyle = k; g.fillRect(x, y, a, b); } g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
-  if (!inn) { if (see(900, 942, 50)) mbMarquee(g, t); mbOver(g, t, see); } if (MB.oak) hsOver(g, t, see);
+    g.imageSmoothingEnabled = true; g.globalAlpha = inn ? dk : 1; g.globalCompositeOperation = 'multiply'; g.drawImage(tc, ox * 4, oy * 4, W4 * 4, H4 * 4); g.globalCompositeOperation = 'source-over'; if (!inn && dk > .05) mbBeams(g, A, cx, cy, w, h, dk); g.globalAlpha = dk; for (const [x, y, a, b, k] of A.glow) if (see(x, y)) { g.fillStyle = k; g.fillRect(x, y, a, b); } g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
+  if (!inn) { if (see(900, 942, 50)) mbMarquee(g, t); mbOver(g, t, see); if (wwt && dk > .12) mbWetGlow(g, t, dk, see, A); mbPaper(g, t, w, h, cx, cy); mbLeaves(g, t, w, h, cx, cy); g.imageSmoothingEnabled = true; if (dark > .05) { g.globalAlpha = Math.min(1, dark); mbTile(g, mbCloud().haze, cx, cy, w, h, 4, cx - t * 1.8, cy - t * .6); g.globalAlpha = 1; } g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(mbVig(w, h), 0, 0, c.width, c.height); drawWeatherSky(S, hr, g, c.width, c.height, cx, cy); g.restore(); g.imageSmoothingEnabled = false; } if (MB.oak) hsOver(g, t, see);
   for (const q of oth) mbName(g, q.o.n, q.o.mx, q.o.my - 23 * (inn ? 1.35 : 1));
   const bob = Math.round(Math.sin(t * 4.3) * .8), mark = (x, y, k) => { g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = k; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); };
   if (!inn) { for (const s of A.sites) if (see(s[2], s[3]) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) mark(s[2], s[3] - 19 + bob, mbOpenSite(s) ? '#ffd23a' : '#e0564a'); mark(MB_DOCK[0], MB_DOCK[1] - 24 + bob, '#ffd23a'); for (const f of A.folk) if (f.n === 'Odell' || f.n === 'Walt' && mbJobOf('walt') && !mbJobDone('walt') && MB.v.me) mark(f.x, f.y - 26 + bob, '#ffd23a'); } else if (MB.oak) hsMarks(mark, bob, see); else if (MB.map === 'hall') { const d = A.folk.find(f => f.n === 'Dottie'); if (!MB.talk) mark(d.x, d.y - 34 + bob, '#ffd23a'); }
