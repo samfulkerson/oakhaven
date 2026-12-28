@@ -63,6 +63,7 @@ const MILL = { clinic: ['mb_med', 1], fire: ['med'], sheriff: ['mb_ammo', 1], pa
 // buildings you walk through (INDOOR on the page): every cabinet, locker and shelf in them, and what each turns up. The spot is "i:<building>:<thing>".
 // The ones marked 1 are behind the locked door: this trip has to have the keycard off the 'card' spot first
 const INSIDE = {
+  millroxy: {'card': ['bags'], 'coat': ['bags'], 'under': ['bags'], 'usher': ['crate'], 'till': ['bags'], 'coats': ['bags'], 'candy': ['shelf'], 'popcorn': ['shelf'], 'soda': ['shelf'], 'lk1': ['in_pantry', 1], 'lk2': ['in_cooler', 1]},
   church: { pew: ['bags'], poor: ['bags'], food: ['shelf'] },
   milllumber: {'card': ['crate'], 'stack': ['mb_scrap'], 'offcuts': ['crate'], 'bench': ['in_scrap'], 'files': ['in_scrap'], 'table': ['shelf'], 'icebox': ['shelf'], 'desk': ['bags'], 'lockers': ['bags'], 'lk1': ['in_stock', 1], 'lk2': ['in_stock', 1]},
   millboatshop: {'card': ['crate'], 'motors': ['mb_scrap'], 'chandlery': ['in_scrap'], 'paint': ['in_scrap'], 'bench': ['crate'], 'counter': ['bags'], 'desk': ['bags'], 'files': ['crate'], 'lk1': ['in_stock', 1], 'lk2': ['in_stock', 1]},
@@ -249,7 +250,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 86;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 87;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
