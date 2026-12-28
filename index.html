@@ -7533,7 +7533,7 @@ function roomTouch(c) {                                // looking in: drag to mo
   c.addEventListener('pointerup', ev => { const D = ROOM.drag; ROOM.drag = null; if (!D || D.far > 5) return; const [x, y] = at(ev), p = ROOM_PROPS.find(q => rdist(x, y, q.r) < 2 || rdist(x, y, [q.at[0] - 5, q.at[1] - 3, 11, 14]) < 1);
     if (p && (!ROOM.play || roomProp() === p)) return p.open(); if (ROOM.play) return; if (x > 166 && x < 202 && y > 256) return roomClose();
     const f = ROOM.folk.find(q => q.act === 'sleep' ? rdist(x, y, [...q.at.bed, 12, 20]) < 1 : Math.abs(q.x - x) < 9 && y > q.y - 21 && y < q.y + 3); if (f) return roomCard(f.e.d.name + (RL_SAY[f.act] ? ', ' + RL_SAY[f.act] : ''), f.act === 'sleep' ? 'Out cold. Let them have it.' : roomLine(f.e)); let b = '', q = 5; for (const [n, X, Y, w, h] of ROOM.M.places) { const k = rdist(x, y, [X, Y, w, h]) + (w * h > 2200 ? 4 : 0); if (k < q) { q = k; b = n; } } b ? roomCard(...roomSay(b)) : roomCard('', ''); });
-  c.addEventListener('pointercancel', () => { ROOM.drag = null; }); c.addEventListener('wheel', ev => { ev.preventDefault(); const n = Date.now(); if (n - (ROOM.wt || 0) < 140) return; ROOM.wt = n; ROOM.zAdj = clamp(ROOM.zAdj + (ev.deltaY < 0 ? 1 : -1), -2, 4); }, { passive: false });
+  c.addEventListener('pointercancel', () => { ROOM.drag = null; }); c.addEventListener('wheel', ev => { ev.preventDefault(); const n = wheelStep(ev); if (n) ROOM.zAdj = clamp(ROOM.zAdj + n, -2, 4); }, { passive: false });
   for (const [id, f] of [['zIn', () => { ROOM.zAdj = Math.min(4, ROOM.zAdj + 1); }], ['zOut', () => { ROOM.zAdj = Math.max(-2, ROOM.zAdj - 1); }], ['zHome', () => { if (!ROOM.play) roomClose(); }], ['zMap', () => { if (!ROOM.play) roomClose(); }]]) $(id).addEventListener('click', ev => { if (ROOM.on) { f(); if (ROOM.on || id[1] !== 'M' ) ev.stopImmediatePropagation(); } }, true);
 }
 window.addEventListener('keydown', ev => { if (ROOM.on && !ROOM.play && ev.key === 'Escape' && !ovOpen()) roomClose(); });
@@ -7565,7 +7565,19 @@ function endDrag(ev) {
 }
 view.addEventListener('pointerup', endDrag);
 view.addEventListener('pointercancel', endDrag);
-view.addEventListener('wheel', ev => { ev.preventDefault(); const [x, y] = toWorld(ev.clientX, ev.clientY); follow = false; setZoom(zi + (ev.deltaY < 0 ? 1 : -1), x, y); }, { passive: false });
+// scrolling to zoom. A mouse wheel moves one step a click. A trackpad sends dozens of tiny scrolls in one swipe (and keeps coasting after you let go),
+// so those add up: a step for every good push of the fingers, and never two steps in a hurry. Returns 1 (closer), -1 (further) or 0 (not yet).
+const SCRZ = { sum: 0, at: 0, step: 0 };
+function wheelStep(ev) {
+  const now = performance.now(), d = ev.deltaY * (ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 400 : 1), wd = Math.abs(ev.wheelDeltaY || 0); if (!d) return 0;
+  const notch = !ev.ctrlKey && (ev.deltaMode === 1 || wd >= 120 && wd % 120 === 0 && Math.abs(wd - Math.abs(d) * 3) > 1), dir = d < 0 ? 1 : -1;
+  if (notch) { SCRZ.sum = 0; if (now - SCRZ.step < 90) return 0; SCRZ.step = now; return dir; }
+  if (now - SCRZ.at > 250 || SCRZ.sum * d < 0) SCRZ.sum = 0; SCRZ.at = now;
+  if (now - SCRZ.step < 380) return 0;                // just moved: let the rest of that push go by
+  SCRZ.sum += d * (ev.ctrlKey ? 9 : 1); if (Math.abs(SCRZ.sum) < 150) return 0;      // (a pinch comes through as small scrolls with ctrl held)
+  SCRZ.sum = 0; SCRZ.step = now; return dir;
+}
+view.addEventListener('wheel', ev => { ev.preventDefault(); const n = wheelStep(ev); if (!n) return; const [x, y] = toWorld(ev.clientX, ev.clientY); follow = false; setZoom(zi + n, x, y); }, { passive: false });
 
 // ------------------------------------------------------------------ UI
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -9350,7 +9362,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 143, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 144, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -11088,7 +11100,7 @@ function mbArrive() {
 }
 function mbCanvas() {
   if (!MB.c) { const c = MB.c = document.createElement('canvas'); c.id = 'mbCv'; c.setAttribute('aria-label', 'Millbrook'); view.parentNode.insertBefore(c, view.nextSibling); MB.g = c.getContext('2d'); const k = MB.cardEl = document.createElement('div'); k.id = 'mbCard'; k.setAttribute('aria-live', 'polite'); c.after(k); const t = MB.talkEl = document.createElement('div'); t.id = 'mbTalk'; t.hidden = true; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Talking'); t.innerHTML = '<canvas width="23" height="23"></canvas><div><b>Dottie</b><p aria-live="polite"></p></div><div class="ops"></div>'; $('playUI').after(t); for (const n of ['pointerdown', 'wheel', 'touchstart']) t.addEventListener(n, ev => ev.stopPropagation(), { passive: true }); [MB.tc, MB.tg] = mk(1, 1);
-    c.addEventListener('wheel', ev => { ev.preventDefault(); const n = Date.now(); if (n - (MB.wt || 0) < 140) return; MB.wt = n; MB.zAdj = clamp(MB.zAdj + (ev.deltaY < 0 ? 1 : -1), -2, 3); }, { passive: false }); }
+    c.addEventListener('wheel', ev => { ev.preventDefault(); const n = wheelStep(ev); if (n) MB.zAdj = clamp(MB.zAdj + n, -2, 3); }, { passive: false }); }
   MB.c.hidden = MB.cardEl.hidden = false;
 }
 function mbClose() {                                  // back on the Oakhaven side (or play stopped)
