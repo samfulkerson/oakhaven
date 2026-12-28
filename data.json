@@ -86,7 +86,8 @@
     "Batteries": 3,
     "Oil filter": 3,
     "Small fuel canister": 2,
-    "Duct tape": 2
+    "Duct tape": 2,
+    "Empty bottle": 1
    },
    "badges": {
     "slayer": 46,
@@ -1275,7 +1276,8 @@
    "parts": {
     "Batteries": 4,
     "Duct tape": 3,
-    "Oil filter": 4
+    "Oil filter": 4,
+    "Empty bottle": 1
    },
    "badges": {
     "slayer": 46,
@@ -9696,8 +9698,7 @@
   "Duct tape": 12,
   "Springs": 2,
   "Small fuel canister": 4,
-  "Oil filter": 4,
-  "Empty bottle": 2
+  "Oil filter": 4
  },
  "armory": {
   "from_day": 50

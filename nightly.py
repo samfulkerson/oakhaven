@@ -1217,7 +1217,7 @@ def looks_sync(data):
 # ---- the Weaponsmith (Day 44, Hudson's idea): parts from runs go in each survivor's parts pouch; orders placed at the yard
 # workbench are built overnight by Hudson and go on the weapon for good (g["mods"]). Same list as the scavenging server's MODS.
 PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Empty bottle"]
-PARTS_MAX = 12
+PARTS_MAX = 12                     # empty bottles don't count: they're for the shared Molotov crate, so a full pouch never costs the camp one
 MODS = {
     "suppressor": ("Makeshift suppressor", {"Oil filter": 1, "Duct tape": 1}, "gun"),
     "rounds": ("Extra rounds", {"Springs": 2}, "gun"),
@@ -1231,7 +1231,7 @@ MOLO_MAX, MOLO_FUEL, MOLO_KEEP, MOLO_DEFENSE = 15, 2, 20, 2      # the crate hol
 SMITH = "Hudson"
 def part_in(data, who, name, notes):
     p = who.setdefault("parts", {})
-    if sum(p.values()) >= PARTS_MAX:
+    if name != "Empty bottle" and sum(n for k, n in p.items() if k != "Empty bottle") >= PARTS_MAX:
         b = data.setdefault("parts_bin", {}); b[name] = b.get(name, 0) + 1
         notes.append(f"{who['name']}'s parts pouch is full ({PARTS_MAX}): the {name.lower()} went in the bin by the workbench.")
         return "bin"

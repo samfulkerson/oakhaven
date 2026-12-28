@@ -1316,7 +1316,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <h4>Your job's edge when you play</h4>
                     <ul class="cols"><li>Scout: 30% faster</li><li>Decoy: 20% faster, noticed sooner</li><li>Guard: 15 health</li><li>Sharpshooter: longer reach, quicker swings</li><li>Gunsmith, Mechanic: never miss</li><li>Scavenger: faster searches</li><li>Engineer, Builder: 12 health, heal fast at camp</li><li>Medic, EMT: heal out there</li><li>Radio Operator: noticed later</li><li>Farmer, Chef: bitten less</li></ul>
                     <h4>Parts and Hudson's workbench</h4>
-                    <ul><li>About <b>1 search in 12</b> turns up a <b>part</b> (up to 2 a run, 16 a day for the whole camp). A part takes a slot in your arms; get it home and it goes in your <b>parts pouch</b> (holds 12, separate from your footlocker).</li>
+                    <ul><li>About <b>1 search in 12</b> turns up a <b>part</b> (up to 2 a run, 16 a day for the whole camp). A part takes a slot in your arms; get it home and it goes in your <b>parts pouch</b> (holds 12, separate from your footlocker; empty bottles don't count).</li>
                     <li>Some places are better for some parts: wire at the hardware store and hangar, fuel and oil filters at the gas station, springs at the gun shop and surplus store, batteries at the pharmacy, market and police station, wire and batteries at the airport terminal. Duct tape is everywhere.</li>
                     <li>Walk up to the <b>workbench</b> in the yard and tap <b>USE</b>. Hudson builds your order overnight; 2 orders a day each. Upgrades stay on the weapon, even if you trade it.</li>
                     <li><b>Molotovs</b> (from Day 50): bring home an <b>empty bottle</b> from the diner, market, mall, Maple Court, gas station, harbor or fairground and fill it at the workbench with 2 L of the camp's fuel. The crate holds 15, 3 a day each. On horde night the camp throws them all: +2 defense each.</li></ul>
@@ -9252,7 +9252,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 138, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 139, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
