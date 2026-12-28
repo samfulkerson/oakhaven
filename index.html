@@ -4866,7 +4866,7 @@ function drawDog(a) {
   const img = a.moving ? ((a.step / 2.2 | 0) % 2 ? DOG_IMG.walk1 : DOG_IMG.walk0) : DOG_IMG.sit;
   f.save(); f.translate(Math.round(a.x), Math.round(a.y)); if (a.flip) f.scale(-1, 1);
   f.fillStyle = 'rgba(0,0,0,.22)'; f.fillRect(-Math.floor(img.width / 2) + 1, 0, img.width - 3, 1);
-  f.drawImage(img, -Math.floor(img.width / 2), -img.height + 2); f.restore();
+  f.drawImage(img, -Math.floor(img.width / 2), -img.height + 2); litFig(img, -Math.floor(img.width / 2), -img.height + 2, img.width, img.height); f.restore();
 }
 
 // ------------------------------------------------------------------ NPCs (data.json "npcs"): people in the story who aren't players. Elias waits outside the gate
@@ -5076,6 +5076,10 @@ function shakeTick() {
   } else if (view.dataset.sh) { SHAKE = 0; view.style.transform = ''; if (c) c.style.transform = ''; delete view.dataset.sh; }
 }
 // how the dead go down: over backwards, face first, knees first, or a stagger and spin; it plays over the first frames of `dying`
+// every figure drawn this frame, exactly as it was drawn (its picture, where, which way up): the daylight pass lights each one as a whole,
+// so the edge of a building's shadow never cuts across somebody, on their feet, crawling or lying where they fell
+const LITS = [];
+const litFig = (img, dx, dy, w, h) => { if (LITS.length < 900) LITS.push({ img, m: f.getTransform(), a: f.globalAlpha, dx, dy, w, h }); };
 function drawFall(img, z, sc, alpha) {
   const w = Math.round(GW * sc), hh = Math.round(GH * sc), d = z.dying, st = z.fallS != null ? z.fallS : (z.fallS = ((z.rid != null ? z.rid : z.id) * 7 + 3) % 4);
   const dir = z.fallDir || ((z.rid != null ? z.rid : z.id) & 1 ? 1 : -1), sm = t => t * t * (3 - 2 * t);
@@ -5084,7 +5088,7 @@ function drawFall(img, z, sc, alpha) {
   else if (st === 3) { const t = Math.min(1, d / 14); ang = dir * Math.PI / 2 * (sm(t) + Math.sin(t * Math.PI) * .18); }            // staggers past it and settles back
   else { ang = dir * Math.PI / 2 * sm(Math.min(1, d / 9)); if (st === 1) flip = dir > 0; else flip = dir < 0; }
   f.save(); f.globalAlpha = alpha; f.translate(Math.round(z.x), Math.round(z.y)); f.rotate(ang); if (flip) f.scale(-1, 1);
-  f.drawImage(img, -Math.floor(w / 2), -Math.round(hh * sq) + 1, w, Math.round(hh * sq)); f.restore();
+  f.drawImage(img, -Math.floor(w / 2), -Math.round(hh * sq) + 1, w, Math.round(hh * sq)); litFig(img, -Math.floor(w / 2), -Math.round(hh * sq) + 1, w, Math.round(hh * sq)); f.restore();
 }
 // ---- sound: every effect is made right here from waves and noise (no files to load). Off until a tap; the Sound button mutes it.
 var SND = { on: (() => { try { return localStorage.getItem('oak-snd') !== '0'; } catch (e) { return true; } })(), ac: null, out: null, noise: null, last: {}, amb: null, groanAt: 0, chirpAt: 0, combo: 0, comboT: 0 };
@@ -5756,7 +5760,7 @@ function drawCrawler(z) {
   const img = crawlerImg(z.look, v, fr), ax = v === 'e' ? 9 : 5;
   f.save(); f.globalAlpha = z.dying ? (z.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - z.dying) / 667)) : (z.fade == null ? 1 : z.fade);
   f.translate(Math.round(z.x), Math.round(z.y)); if (v === 'e' && z.flip) f.scale(-1, 1);
-  f.drawImage(img, -ax, -img.height + 1); f.restore();
+  f.drawImage(img, -ax, -img.height + 1); litFig(img, -ax, -img.height + 1, img.width, img.height); f.restore();
   z.ceye = v === 'n' ? [] : v === 's' ? [[-1, -2], [1, -2]] : [[7 * (z.flip ? -1 : 1), (fr < 2 ? 4 : 5) - 8]];   // where its eyes are, for the glow after dark
 }
 // the strip just outside the fence where the spike trench runs (the gate and its path are clear)
@@ -6078,8 +6082,8 @@ function drawGate() {
 function drawSprite(img, x, y, flip, scale = 1, alpha = 1, lying = false) {
   const w = Math.round(GW * scale), hh = Math.round(GH * scale);
   f.save(); f.globalAlpha = alpha; f.translate(Math.round(x), Math.round(y));
-  if (lying) { f.rotate(Math.PI / 2); f.drawImage(img, -hh + 2, -w / 2, w, hh); }
-  else { if (flip) f.scale(-1, 1); f.drawImage(img, -Math.floor(w / 2), -hh + 1, w, hh); }
+  if (lying) { f.rotate(Math.PI / 2); f.drawImage(img, -hh + 2, -w / 2, w, hh); litFig(img, -hh + 2, -w / 2, w, hh); }
+  else { if (flip) f.scale(-1, 1); f.drawImage(img, -Math.floor(w / 2), -hh + 1, w, hh); litFig(img, -Math.floor(w / 2), -hh + 1, w, hh); }
   f.restore();
 }
 // which squares of a dead thing's picture are its eyes, from this side (none from behind): the glow after dark goes exactly over them, whatever size it's drawn
@@ -6390,7 +6394,7 @@ function draw() {
   if (twrOk() && inView(1536, 973, 110)) for (const b of TWR_BITS) actors.push(b);
   if (inView(532, 482, 50)) actors.push(...STANDING);
   actors.sort((a, b) => a.y - b.y);
-  FRONT = actors;
+  FRONT = actors; LITS.length = 0;
   if (xmasOn()) drawXmas(inView);       // part of the building: anyone standing in front of it covers it
   const swingers = [];
   forestSee(); let fi = 0; { let a = 0, b = FOBJ.length; while (a < b) { const m = a + b >> 1; if (FOBJ[m].y < VY - 2) a = m + 1; else b = m; } fi = a; } const fEnd = VY + VH + 48; const fNext = y => { for (; fi < FOBJ.length && FOBJ[fi].y <= y && FOBJ[fi].y < fEnd; fi++) { const o = FOBJ[fi]; if (o.x > VX - 22 && o.x < VX + VW + 22 && o.y > VY - 2 && o.y < VY + VH + 48) drawForestObj(o); } };
@@ -6982,18 +6986,17 @@ function renderFX(VX, VY, VW, VH, inView, dark, h, scale) {
     if (inView(533, 457, 40) && [...people, ...zombies].some(a => !a.hidden && a.x > 503 && a.x < 563 && a.y > 446 && a.y < 484)) { lx.fillStyle = rgb(sky); lx.fillRect(506, 450, 54, 14); }      // on the ground under the gas station's canopy, not on top of it
     // ...but a shadow never swallows a figure: everyone standing in one is lifted back to daylight, cut to their own outline,
     // so a survivor in a building's shadow (or in the long evening shadow of the one ahead) doesn't sink into the road
-    const SC = FX.sil || (FX.sil = Object.assign(document.createElement('canvas'), { width: GW * 2, height: GH * 2 })), sx = SC.getContext('2d', { willReadFrequently: true }), lit = rgb(sky);
-    for (const a of [...people, ...zombies]) {
-      if (a.hidden || a.dying || !inView(a.x, a.y, 20)) continue;
-      const sc = a.brute ? BRUTE_SC : 1, w = Math.round(GW * sc), hh = Math.round(GH * sc);
-      const img = sprite(a.look, poseOf(a)); let sil = SIL.get(img);              // each outline is cut once per daylight colour, then reused
+    const lit = rgb(sky); lx.save();
+    for (const q of LITS) {
+      const img = q.img; let sil = SIL.get(img);              // each outline is cut once per daylight colour, then reused
       if (!sil || sil.lit !== lit) {
         if (!sil) { sil = { lit: '', c: Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }) }; sil.x = sil.c.getContext('2d', { willReadFrequently: true }); SIL.set(img, sil); }
-        const q = sil.x; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, img.width, img.height); q.drawImage(img, 0, 0);
-        q.globalCompositeOperation = 'source-in'; q.fillStyle = lit; q.fillRect(0, 0, img.width, img.height); sil.lit = lit;
+        const x = sil.x; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, img.width, img.height); x.drawImage(img, 0, 0);
+        x.globalCompositeOperation = 'source-in'; x.fillStyle = lit; x.fillRect(0, 0, img.width, img.height); sil.lit = lit;
       }
-      lx.save(); lx.translate(Math.round(a.x), Math.round(a.y)); if (a.flip) lx.scale(-1, 1); lx.drawImage(sil.c, 0, 0, img.width, img.height, -Math.floor(w / 2), -hh + 1, w, hh); lx.restore();
+      lx.setTransform(q.m); lx.globalAlpha = q.a; lx.drawImage(sil.c, 0, 0, img.width, img.height, q.dx, q.dy, q.w, q.h);
     }
+    lx.restore();
   }
   if (PERF) PERF.st.s += performance.now() - PERF.t0, PERF.t0 = performance.now();
   const lights = collectLights(inView);
@@ -9245,7 +9248,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 136, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 137, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
