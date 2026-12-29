@@ -203,7 +203,7 @@ const PART_AT = {                                   // where each part is likeli
   'Insulated wire': ['hardware', 'hangar', 'freight', 'storage', 'radio', 'maple', 'airfreight', 'fair', 'funhouse', 'arcade', 'terminal'],
   'Small fuel canister': ['gas', 'hunter', 'farm', 'ranger', 'hangar', 'harbor', 'showbarn'],
   'Oil filter': ['gas', 'freight', 'hangar', 'storage', 'airfreight', 'checkpoint'],
-  'Springs': ['hardware', 'gunshop', 'surplus', 'storage', 'police', 'mall'],
+  'Springs': ['hardware', 'gunshop', 'surplus', 'storage', 'police', 'mall', 'bank'],
   'Batteries': ['pharmacy', 'market', 'police', 'mall', 'firestation', 'hospital', 'checkpoint', 'surplus', 'terminal'],
 };
 function partPick(dest) {
@@ -250,7 +250,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 88;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 89;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -532,7 +532,7 @@ function roll(table) {
 const INFEST_FROM = 38, INFEST_GAP = 2, INFEST_SPREAD = 4, INFEST_MAX = 3;
 const INFEST_SITES = { pharmacy: [409, 392], diner: [554, 380], gas: [584, 484], market: [554, 600], hardware: [264, 600], gunshop: [685, 392],
   firestation: [282, 848], storage: [722, 830], maple: [592, 964], mall: [624, 1126], freight: [830, 1096], surplus: [1246, 360],
-  checkpoint: [1244, 290], funhouse: [1350, 634], arcade: [1341, 850], showbarn: [1494, 870], harbor: [822, 488], cold: [816, 646] };
+  checkpoint: [1244, 290], funhouse: [1350, 634], arcade: [1341, 850], showbarn: [1494, 870], harbor: [822, 488], cold: [816, 646], bank: [556, 736] };
 const hashN = str => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 async function infest(env, game) {
   const st = (await env.SCAV.get('infest', 'json')) || { sites: [], lastClear: 0, day: 0 };
