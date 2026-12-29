@@ -228,7 +228,7 @@ canvas#world.dragging{cursor:grabbing}
 .cboard .scavboard p{color:var(--pencil)}
 .cboard .scavboard li i{font-family:"Caveat";color:var(--red)}
 .cboard .scavboard li span,.cboard .scavboard ol.fishrec li span{font-family:"Caveat";font-size:19px;color:#2f7a2a}
-.cboard .scavboard .sbtabs button{font:700 17px "Caveat",var(--f-body);letter-spacing:0;border:0;color:var(--pencil);padding:0 6px}
+.cboard .scavboard .sbtabs{float:none;display:flex;gap:8px;margin:8px 0 10px -6px}.cboard .scavboard .sbtabs button{min-height:32px;font:700 17px "Caveat",var(--f-body);letter-spacing:0;border:0;color:var(--pencil);padding:0 6px}
 .cboard .scavboard .sbtabs button[aria-pressed="true"]{color:var(--ink);border:2px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
 /* out there: a polaroid of who's out and a stamped status */
 .cboard .field{grid-template-columns:70px minmax(0,1fr);gap:16px}
@@ -304,8 +304,8 @@ canvas#world.dragging{cursor:grabbing}
 .rtape{margin:14px auto 0;width:max-content;max-width:90%;padding:4px 14px;font:700 18px "Caveat",var(--f-body);color:#2a2218;background:rgba(236,224,180,.9);transform:rotate(-1.5deg);box-shadow:0 1px 2px rgba(0,0,0,.3)}
 @media (max-width:560px){.rset{margin-top:60px;padding:14px 12px 12px}.rbody{grid-template-columns:1fr}.rgrille{height:34px}.rset .radio{height:min(46vh,300px);font-size:13px}.rbrand{font-size:13px;letter-spacing:.22em}.rbrand small{display:none}}
 @media (max-height:520px){.gov{justify-content:flex-start;overflow-y:auto}.rset{margin-top:6px;padding:10px 14px}.rset::before,.rset::after{display:none}.rbody{grid-template-columns:1fr}.rgrille{display:none}.rtop{margin-bottom:8px}.rset .radio{height:calc(100vh - 150px);min-height:110px}.rctl{display:none}.rtape{display:none}}
-.hud .rnew{pointer-events:auto;cursor:pointer;color:#c8f5b8;border-color:#3d6a35;animation:rnew 1.4s ease-in-out infinite}
-.hud .rnew[hidden],.hud .htag[hidden]{display:none}.hud .htag{pointer-events:auto;cursor:pointer;color:#f2c9a0;border-color:#6d4a2c}.hud .htag.hot{color:#ffb3a3;border-color:#a8402f}
+.rdot{display:inline-block;width:9px;height:9px;margin-left:7px;border-radius:50%;background:#e0301c;vertical-align:middle}.rdot[hidden]{display:none}
+.hud .htag[hidden]{display:none}.hud .htag{pointer-events:auto;cursor:pointer;color:#f2c9a0;border-color:#6d4a2c}.hud .htag.hot{color:#ffb3a3;border-color:#a8402f}
 #mbGoal{position:absolute;left:10px;top:90px;z-index:3;display:flex;gap:9px;align-items:center;max-width:min(300px,calc(100% - 20px));padding:7px 4px 7px 10px;background:rgba(10,13,15,.86);border:1px solid #6d5a2c;border-radius:4px;pointer-events:none;font:500 13px/1.3 var(--f-body);color:#f0ece2}#mbGoal[hidden]{display:none}#mbGoal i{flex:none;width:22px;height:18px;background:#ffcf4a;clip-path:polygon(0 36%,52% 36%,52% 0,100% 50%,52% 100%,52% 64%,0 64%)}#mbGoal small{display:block;font-size:11px;color:#b9b2a2}#mbGoal b{display:block;font-family:var(--f-head);font-size:14px;color:#e8c069}#mbGoal em{display:block;font-style:normal}#mbGoal button{flex:none;align-self:flex-start;pointer-events:auto;width:32px;height:32px;margin:-4px 0 0;background:none;border:0;color:#b9b2a2;font-size:19px;cursor:pointer}@media(max-width:600px){#mbGoal{top:138px;max-width:62%}#mbGoal em{display:none}}
 @keyframes rnew{50%{box-shadow:0 0 0 3px rgba(120,220,100,.25)}}
 .legend .go{font:inherit;font-size:12.5px;color:var(--fg);background:var(--panel-3);border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;cursor:pointer}
@@ -588,7 +588,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 #roomCv{position:absolute;inset:0;width:100%;height:100%;z-index:1;image-rendering:pixelated;touch-action:none;background:#0a0b0e}#roomCv[hidden],#roomBack[hidden],#roomCard[hidden]{display:none}
 #roomCard{position:absolute;left:10px;top:90px;z-index:3;max-width:min(300px,calc(100% - 20px));pointer-events:none;font:500 14px/1.35 var(--f-body);color:#f0ece2}@media(max-width:600px){.screen.playing #roomCard{top:138px;max-width:58%}}#roomCard.has{background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:8px 12px}#roomCard b{display:block;font-family:var(--f-head);font-size:14px;letter-spacing:.03em;color:#e8c069}
 #roomBack{position:absolute;left:10px;top:46px;white-space:nowrap;z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;min-height:36px;padding:8px 14px;cursor:pointer}
-.screen.inroom .playbtn,.screen.inroom .dpills,.screen.inroom .atk,.screen.inroom .shoot,.screen.inroom .swapw,.screen.inroom .sneak{display:none}
+@media(max-width:600px){.fsw,.screen.inlook #zHome,.screen:not(.inlook):not(.full) #mlBtn{display:none}.screen.inlook:not(.full) .htag{display:none}.screen.inlook:not(.full) #mbCard{top:46px;max-width:74%;font-size:13px;padding:6px 10px}}.screen.inlook .dpills,.screen.inroom .playbtn,.screen.inroom .dpills,.screen.inroom .atk,.screen.inroom .shoot,.screen.inroom .swapw,.screen.inroom .sneak{display:none}
 .playbtn{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r);padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .playui{position:absolute;inset:0;pointer-events:none;z-index:6}
 .playui,.playui *,body.playing,body.playing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* holding REEL / HIT never selects the word or pops up Copy */
@@ -785,7 +785,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .scavboard li small{color:var(--muted);font-size:12px}
 .scavboard p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
 .scavboard p.rare{color:#ffb26b}
-#cbSheet .wild{list-style:none;margin:4px 0 12px;padding:0}#cbSheet .wild li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;margin:0;padding:6px 0;border-bottom:1px dashed rgba(60,45,30,.28)}#cbSheet .wild li::before{content:none}#cbSheet .wild img{width:64px;height:32px;object-fit:contain;image-rendering:pixelated}#cbSheet .wild b{display:block;text-transform:capitalize}#cbSheet .wild strong{text-align:right;white-space:nowrap}#cbSheet .wild small{display:block;font-weight:400;font-size:12px;opacity:.75}
+#cbSheet .wild{list-style:none;margin:4px 0 12px;padding:0}#cbSheet .wild li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;margin:0;padding:6px 0;border-bottom:1px dashed rgba(60,45,30,.28)}#cbSheet .wild li::before{content:none}#cbSheet .wild img{width:64px;height:32px;object-fit:contain;image-rendering:pixelated}#cbSheet .wild b{display:block;text-transform:capitalize}@media(min-width:700px){#cbSheet .wild li{grid-template-columns:160px 1fr auto;gap:20px;padding:8px 0}#cbSheet .wild img{width:160px;height:auto}}#cbSheet .wild strong{text-align:right;white-space:nowrap}#cbSheet .wild small{display:block;font-weight:400;font-size:12px;opacity:.75}
 .scavboard ol.fishrec li{display:flex;justify-content:space-between;gap:10px}
 .scavboard ol.fishrec li b{text-transform:capitalize;font-weight:600}
 .scavboard ol.fishrec li span{color:#8fd0ff;white-space:nowrap}
@@ -1108,7 +1108,6 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
             </div>
             <div class="hud">
               <span class="chip" id="clock">Day 1 · 18:00</span>
-              <button type="button" class="chip rnew" id="rNew" hidden>📻 New call on CH 7</button>
               <button type="button" class="chip htag" id="hordeTag" hidden></button>
               <b id="horde" hidden></b>
             </div>
@@ -1118,7 +1117,8 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                 <button type="button" id="zIn" aria-label="Zoom in">+</button>
                 <button type="button" id="zHome">Home</button>
                 <button type="button" id="zMap">Map</button>
-                <button type="button" id="zFull" aria-pressed="false" title="Full screen (Esc to exit)">Full screen</button>
+                <button type="button" id="mlBtn" hidden>Millbrook</button>
+                <button type="button" id="zFull" aria-pressed="false" title="Full screen (Esc to exit)">Full<span class="fsw"> screen</span></button>
               </div>
               <div role="group" aria-label="Time of day and effects">
                 <button type="button" id="tAuto" aria-pressed="true">Live</button>
@@ -1159,7 +1159,8 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                     <li><b>Everybody moves better.</b> New ways to walk, run, sneak, swing, shoot, search, carry loot and help a friend up. The dead wind up before they bite now, so step back.</li>
                     <li><b>See your friends aim.</b> After a shot the gun stays up for a few seconds, and everyone near you can see where it’s pointing.</li>
                     <li><b>Horde countdown</b> at the top of the map for the last three days. Tap it to see what to do.</li>
-                    <li><b>Hunting &amp; fishing</b> has its own sheet on this board, with the week’s biggest and the camp records.</li></ul>
+                    <li><b>Hunting &amp; fishing</b> has its own sheet on this board, with the week’s biggest and the camp records.</li>
+                    <li><b>Look around Millbrook</b> without playing: press <b>Millbrook</b> under the map. Drag, zoom, and tap a place to see what it is.</li></ul>
                     <h4>Day 52 · The yard got tidied up</h4>
                     <ul><li><b>A brick path to the door,</b> gravel around the fire barrel, and lights strung overhead. The cooking moved inside.</li>
                     <li><b>Hudson's workbench</b> is over by the east fence now, with the Molotov crate next to it.</li>
@@ -1471,7 +1472,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
           </div>
         </div>
         <div class="legend">
-          <span class="campgo"><i class="lbl">In the camp:</i> <button type="button" class="go" data-go="board">📌 Board<span class="lg"> by the gate</span></button><button type="button" class="go" data-go="room">🧺 Laundromat<span class="lg"> go inside</span></button><button type="button" class="go" data-go="radio">📻 Radio<span class="lg"> inside</span></button><button type="button" class="go" data-go="book">📖 Scrapbook<span class="lg"> inside</span></button><button type="button" class="go" data-go="map">🗺️ Map<span class="lg"> table</span></button><button type="button" class="go" data-go="gen">⚡ Generator</button><button type="button" class="go" data-go="nb">📓 Notebook</button><button type="button" class="go" data-go="grave">🕯️ Elder's grave</button><button type="button" class="go" data-go="cards">🂡 Card table</button><button type="button" class="go" data-go="boat" hidden>⚓ Tugboat</button></span>
+          <span class="campgo"><i class="lbl">In the camp:</i> <button type="button" class="go" data-go="board">📌 Board<span class="lg"> by the gate</span></button><button type="button" class="go" data-go="room">🧺 Laundromat<span class="lg"> go inside</span></button><button type="button" class="go" data-go="radio">📻 Radio<span class="lg"> inside</span><i class="rdot" id="rNew" title="New call on CH 7" hidden></i></button><button type="button" class="go" data-go="book">📖 Scrapbook<span class="lg"> inside</span></button><button type="button" class="go" data-go="map">🗺️ Map<span class="lg"> table</span></button><button type="button" class="go" data-go="gen">⚡ Generator</button><button type="button" class="go" data-go="nb">📓 Notebook</button><button type="button" class="go" data-go="grave">🕯️ Elder's grave</button><button type="button" class="go" data-go="cards">🂡 Card table</button><button type="button" class="go" data-go="boat" hidden>⚓ Tugboat</button><button type="button" class="go" data-go="mill" hidden>🌉 Millbrook<span class="lg"> look around</span></button></span>
           <span><kbd>Drag</kbd> pan the city</span>
           <span><kbd>Map</kbd> see the whole world</span>
           <span><kbd>Laundromat</kbd> tap it, or walk in the front door</span>
@@ -4888,7 +4889,7 @@ $('zOut').addEventListener('click', () => { follow = false; setZoom(zi - 1); });
 $('zHome').addEventListener('click', () => { follow = false; setZoom(Math.max(zi, 4), HOME_CENTER[0], HOME_CENTER[1]); });
 $('zMap').addEventListener('click', () => { follow = false; setZoom(0, W / 2, H / 2); });
 const toWorld = (cx, cy) => { const r = view.getBoundingClientRect(); return [camX + (cx - r.left) / r.width * vw(), camY + (cy - r.top) / r.height * vh()]; };
-function flyTo(key) { const p = POIS[key]; follow = false; setZoom(Math.max(zi, 3), p.box[0] + p.box[2] / 2, p.box[1] + p.box[3] / 2); }
+function flyTo(key) { mlClose(); const p = POIS[key]; follow = false; setZoom(Math.max(zi, 3), p.box[0] + p.box[2] / 2, p.box[1] + p.box[3] / 2); }
 
 // ------------------------------------------------------------------ survivors: they live in the laundromat yard by day and sleep inside at night
 const byName = {};
@@ -7577,6 +7578,7 @@ function rlBed(g, f, t) {                              // tucked up in a cot: a 
   for (let i = 0; i < 2; i++) { const q = (u * .3 + i / 2) % 1, a = Math.round(10 + q * 5), b = Math.round(1 - q * 12); g.globalAlpha = 1 - q; R(a, b, 3, 1, '#dfe8ff'); R(a + 1, b + 1, 1, 1, '#dfe8ff'); R(a, b + 2, 3, 1, '#dfe8ff'); } g.globalAlpha = 1;
 }
 function roomOpen(play, at) {                          // play: you walk around as your survivor. Otherwise you're looking in: drag, and tap things
+  mlClose();
   if (EPI.on) return; if (!ROOM.c) { const c = ROOM.c = document.createElement('canvas'); c.id = 'roomCv'; c.setAttribute('aria-label', 'Inside the laundromat'); view.parentNode.insertBefore(c, view.nextSibling); ROOM.g = c.getContext('2d'); const k = ROOM.cardEl = document.createElement('div'); k.id = 'roomCard'; k.setAttribute('aria-live', 'polite'); const b = ROOM.back = document.createElement('button'); b.type = 'button'; b.id = 'roomBack'; b.textContent = '✕ Leave'; b.addEventListener('click', () => roomClose()); c.after(k, b); roomTouch(c); }
   if (PLAY.on && PLAY.e && EM.has(PLAY.e.d.name)) emEnd(PLAY.e.d.name, true); roomBuild(); rlOpen(); ROOM.on = true; ROOM.play = !!play; ROOM.zAdj = 0; ROOM.next = null; ROOM.fade = 1; Object.assign(ROOM.me, at ? { x: at[0], y: at[1], v: at[2] } : { x: 184, y: 240, v: 'n' }, { mv: 0 }); ROOM.cam = play ? [ROOM.me.x, ROOM.me.y] : [184, 112];
   if (play) { const e = PLAY.e; e.hidden = true; e.x = HOME.door[0]; e.y = INSIDE_HOME.y + 13; if (PLAY.keys) PLAY.wasIn = true; }
@@ -7858,6 +7860,7 @@ function showFallen(name) {
   pickedName = name; $('card').hidden = true; renderRoster($('q').value); return true;
 }
 function select(name, jump = true) {
+  mlClose();
   const e = byName[name]; if (!e) { showFallen(name); return; }
   selected = e; PLAY.pick = e; const d = e.d;
   if (jump && (!e.hidden || e.inside)) { follow = true; setZoom(Math.max(zi, 4), e.inside ? HOME_CENTER[0] : e.x, e.inside ? HOME_CENTER[1] : e.y); }
@@ -7885,7 +7888,7 @@ $('roster').addEventListener('keydown', ev => { const c = ev.target.closest('.ca
 const screenEl = view.closest('.screen');
 function setFull(on) {
   const cx = camX + vw() / 2, cy = camY + vh() / 2;
-  screenEl.classList.toggle('full', on); $('zFull').setAttribute('aria-pressed', String(on)); $('zFull').textContent = on ? 'Exit' : 'Full screen';
+  screenEl.classList.toggle('full', on); $('zFull').setAttribute('aria-pressed', String(on)); $('zFull').innerHTML = on ? 'Exit' : 'Full<span class="fsw"> screen</span>';
   document.body.style.overflow = on ? 'hidden' : '';
   if (on) { try { const p = screenEl.requestFullscreen && screenEl.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
   else if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
@@ -7973,6 +7976,7 @@ function giftShow(d) {
     localStorage.setItem(k, '1'); setTimeout(() => banner({ k: 'gold', top: g.top, big: 'There\u2019s a present for you', sub: `It\u2019s on the camp board, under Today.${g.tokens === 2 ? ' The card table pays double tokens today, too.' : ''}`, img: giftIcon(), snd: 'rare', gold: 1 }), 1500); } catch (e) {}
 }
 function startPlay(e) {
+  mlClose(); setTimeout(mlBtn, 0);
   if (e && e.d) { makeGood(e.d); if (ACCT.me === e.d.name) giftShow(e.d); }
   document.body.classList.add('playing');
   if (!playable(e) || PLAY.on) return;
@@ -9463,7 +9467,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 155, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 157, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9756,6 +9760,7 @@ function cbSheet(key) {
   if (key === 'swaps' && typeof swLoad === 'function') { SW.ok = SW.err = SW.sure = ''; swLoad(); }
   if (key === 'kills' && typeof killLoad === 'function') killLoad();
   if (key === 'stock' && typeof scavLeftLoad === 'function') scavLeftLoad();
+  if (key === 'stock' || key === 'wild') scavFresh();
 }
 function openBoard(key) { setTimeout(giftRun, 50); cbMove(); $('cbHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Tap outside the board to put it down' : 'Esc or E to put it down'; cbSheet(key || CB.sheet || 'vote'); $('cboard').hidden = false; CB.open = true; ovSync(); if (PLAY.on) PLAY.keys.clear(); setTimeout(() => $('cbClose').focus(), 0); }
 function closeBoard() { $('cboard').hidden = true; CB.open = false; ovSync(); }
@@ -9812,7 +9817,7 @@ function closeRadio() { $('radioOv').hidden = true; RD.open = false; ovSync(); c
 $('radioClose').addEventListener('click', closeRadio);
 $('radioOv').addEventListener('pointerdown', ev => { if (ev.target === $('radioOv')) closeRadio(); });
 setInterval(hordeTag, 2000); $('hordeTag').addEventListener('click', ev => { ev.stopPropagation(); hordeSay(); }); setTimeout(hordeTag, 0);
-$('rNew').addEventListener('click', ev => { ev.stopPropagation(); openRadio(); });
+
 
 // the scrapbook: a real album you flip through, one mission after another, oldest first
 const BK = { open: false, pages: [], i: 0, busy: false, rolls: null, snaps: {} };
@@ -11211,7 +11216,7 @@ function mbArrive() {
 }
 function mbCanvas() {
   if (!MB.c) { const c = MB.c = document.createElement('canvas'); c.id = 'mbCv'; c.setAttribute('aria-label', 'Millbrook'); view.parentNode.insertBefore(c, view.nextSibling); MB.g = c.getContext('2d'); const k = MB.cardEl = document.createElement('div'); k.id = 'mbCard'; k.setAttribute('aria-live', 'polite'); c.after(k); const t = MB.talkEl = document.createElement('div'); t.id = 'mbTalk'; t.hidden = true; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Talking'); t.innerHTML = '<canvas width="23" height="23"></canvas><div><b>Dottie</b><p aria-live="polite"></p></div><div class="ops"></div>'; $('playUI').after(t); for (const n of ['pointerdown', 'wheel', 'touchstart']) t.addEventListener(n, ev => ev.stopPropagation(), { passive: true }); [MB.tc, MB.tg] = mk(1, 1);
-    c.addEventListener('wheel', ev => { ev.preventDefault(); const n = wheelStep(ev); if (n) MB.zAdj = clamp(MB.zAdj + n, -2, 3); }, { passive: false }); }
+    c.addEventListener('wheel', ev => { ev.preventDefault(); const n = wheelStep(ev); if (ML.on) { if (n) { const p = mlAt(ev), a = mlZoom(); mlSet(ML.zi + n); const k = 1 - a / mlZoom(); MB.cam = [MB.cam[0] + (p[0] - MB.cam[0]) * k, MB.cam[1] + (p[1] - MB.cam[1]) * k]; mlClamp(); } return; } if (n) MB.zAdj = clamp(MB.zAdj + n, -2, 3); }, { passive: false }); }
   MB.c.hidden = MB.cardEl.hidden = false;
 }
 function mbClose() {                                  // back on the Oakhaven side (or play stopped)
@@ -11705,7 +11710,7 @@ const inLnd = o => mbInside(o) && hsAt(o)[0] === 'lnd', roomOthers = () => mbOth
 const roomLive = () => { const i = INDOOR_SLOTS.indexOf('lnd'); return { x: Math.round((3000 + 1000 * (i / 10 | 0) + ROOM.me.x) * 10) / 10, y: Math.round((400 * (i % 10) + ROOM.me.y) * 10) / 10, h: 0, st: 'mill', g: GRP.id, dn: 0, pc: document.hidden ? 0 : LIVE_PC, q: document.hidden ? 0 : STEP.q, ho: 0 }; };
 function mbOthers(room) { const out = [], now = Date.now(); for (const o of NET.others.values()) { if (o.st !== 'mill' || !o.x || now - o.at > 45000 || mbInside(o) !== !!(room || MB.oak)) continue; if (o.buf && o.buf.length && o.clk && o.tf !== frame) { o.tf = frame; const [tx, ty] = trailAt(o.buf, clkAt(o.clk), 150); o.sx = tx; o.sy = ty; } const S = o.sx != null && Math.hypot(o.sx - o.x, o.sy - o.y) < 60 ? { ...o, x: o.sx, y: o.sy } : o, hs = mbInside(o), at = hs && hsAt(S), map = hs ? at[0] : o.x >= 2500 ? 'up' : o.x >= 2000 ? 'hall' : 'town', x = hs ? at[1] : S.x - MB_LAT[map], oy = hs ? at[2] : S.y; if (o.mm !== map || o.mx == null || Math.hypot(o.mx - x, o.my - oy) > 60) { o.mx = x; o.my = oy; o.mm = map; } if (o.sf !== frame) { o.sf = frame; const dx = x - o.mx, dy = oy - o.my, d = Math.hypot(dx, dy), v = d * .5; if (o.still > 0) o.still--; o.mmv = o.still > 0 ? 1 : 0; if (d > .12) { o.still = 4; o.mx += dx / d * v; o.my += dy / d * v; o.mv2 = mbFace(dx, dy); o.ms = (o.ms || 0) + v; o.mmv = 1; } } if (map !== (room ? 'lnd' : MB.map) || o.h) continue; const e = people.find(p => p.d && p.d.name === o.n); if (e) out.push({ o, e }); } return out; }
 // ---- drawing it
-const mbZoom = () => { if (MB.sled) return clamp(Math.round(Math.min((MB.c.clientWidth || 640) / 170, (MB.c.clientHeight || 400) / 220)), 1, 6); if (MB.film && MB.map === 'town' && !MB.ride) return clamp(Math.floor((MB.c.clientWidth || 640) / 146), 2, 6); if (MB.lift && MB.A && !MB.sled) return mbLiftPos().look > .08 ? 1 : Math.max(2, Math.round((MB.c.clientWidth || 640) / 420)); const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj + ((FISH.on || FISH.idle) && MB.on && !MB.ride ? 2 : 0))); };
+const mbZoom = () => { if (ML.on) return mlZoom(); if (MB.sled) return clamp(Math.round(Math.min((MB.c.clientWidth || 640) / 170, (MB.c.clientHeight || 400) / 220)), 1, 6); if (MB.film && MB.map === 'town' && !MB.ride) return clamp(Math.floor((MB.c.clientWidth || 640) / 146), 2, 6); if (MB.lift && MB.A && !MB.sled) return mbLiftPos().look > .08 ? 1 : Math.max(2, Math.round((MB.c.clientWidth || 640) / 420)); const w = MB.c.clientWidth || 640, h = MB.c.clientHeight || 400, inn = MB.map !== 'town' && !MB.ride; return Math.max(1, Math.min(8, Math.round(inn ? Math.min(w / 250, h / 170) + (w < 600 ? .6 : 0) : Math.min(w / 300, h / 200) + (w < 600 ? 1.4 : 0)) + MB.zAdj + ((FISH.on || FISH.idle) && MB.on && !MB.ride ? 2 : 0))); };
 function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
   const ps = mv ? (L.zombie ? 'k' + strideN(step, 9) : PLAY.sneak && L === PLAY.e.look ? 's' + strideN(step, 8 * sc) : 'r' + strideN(step, 13 * Math.sqrt(sc))) : PLAY.sneak && PLAY.on && PLAY.e && L === PLAY.e.look && !o.lie ? 'cr' : 'stand';
   const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, ps + ':' + (f || v)), q = MB.S || 1; x = Math.round(x * q) / q; y = Math.round(y * q) / q;
@@ -11855,17 +11860,17 @@ function mbDraw() {
   g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; const hr = hourNow(), dark = darkness(hr) / .78, sky = skyLight(hr).map((v, i) => inn && !MB.ride ? v : v * (1 - Math.min(1, dark) * [.4, .32, 0][i]) + FLASH * 1.1), skyC = `rgb(${sky.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',')})`; clockChip(darkness(hr));
   if (MB.ride) { mbRideDraw(g, w, h, t); { g.globalCompositeOperation = 'multiply'; g.fillStyle = skyC; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(mbVig(w, h), 0, 0, c.width, c.height); drawWeatherSky(S, hr, g, c.width, c.height, 0, 0); g.restore(); g.imageSmoothingEnabled = false; MB.fade = t * 1000 - MB.ride.t < 700 ? Math.max(0, 1 - (t * 1000 - MB.ride.t) / 700) : t * 1000 - MB.ride.t > 4700 ? Math.min(1, (t * 1000 - MB.ride.t - 4700) / 450) : 0; mbCard(MB.ride.home ? 'Seaview pier' : 'Millbrook', MB.ride.home ? 'Back across the bay to Oakhaven.' : 'Across the bay, past the lighthouse.'); mbFade(g, S, w, h); return; }
   if (!MB.A) return; if (MB.sled) { mbSledDraw(g, w, h, t); g.setTransform(S, 0, 0, S, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${sky.map(v => Math.round(clamp(v * .75 + .25, 0, 1) * 255)).join(',')})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(mbVig(w, h), 0, 0, c.width, c.height); drawWeatherSky(S, hr, g, c.width, c.height, 0, MB.sled.y); g.restore(); g.imageSmoothingEnabled = false; mbSledHud(g, w); MB.fade = Math.max(0, MB.fade - .05); mbFade(g, S, w, h); return; } const A = MB.A[MB.map]; if (MB.next) { MB.fade = Math.min(1, MB.fade + .1); if (MB.fade >= 1) { const n = MB.next; MB.next = null; MB.map = n[0]; Object.assign(m, { x: n[1], y: n[2], v: n[3] }); MB.cam = [m.x, m.y]; if (n[0] === 'town') PLAY.grace = performance.now() + 1200; if (MB.oak && !hsArrive(n)) return; mbDraw(); return; } } else MB.fade = Math.max(0, MB.fade - .06);
-  const lp = MB.lift ? mbLiftPos() : null; if (lp) { const k = lp.look; MB.cam[0] = lp.x + (1130 - lp.x) * k; MB.cam[1] = lp.y + 10 + (740 - lp.y) * k; Object.assign(m, { x: MB.lift && lp.x, y: lp.y + 40 }); }
+  const lp = ML.on ? ML_LP : MB.lift ? mbLiftPos() : null; if (lp && !ML.on) { const k = lp.look; MB.cam[0] = lp.x + (1130 - lp.x) * k; MB.cam[1] = lp.y + 10 + (740 - lp.y) * k; Object.assign(m, { x: MB.lift && lp.x, y: lp.y + 40 }); }
   const fb = (FISH.on || FISH.idle) && FISH.s && !inn ? FISH.s.bob : null; if (MB.film && !lp) { MB.cam[0] += (980 - MB.cam[0]) * .08; MB.cam[1] += (Math.min(1205 - 14 + h / 2, Math.max(1236, m.y - h * .3)) - MB.cam[1]) * .08; } else if (!lp) { MB.cam[0] += ((fb ? (m.x + fb[0]) / 2 : m.x) - MB.cam[0]) * .14; MB.cam[1] += ((fb ? (m.y + fb[1]) / 2 : m.y - 6) - MB.cam[1]) * .14; } const pad = inn ? 18 : 0, at = (v, V, N) => V >= N + pad * 2 ? (N - V) / 2 : clamp(v - V / 2, -pad, N + pad - V), rx = at(MB.cam[0], w, A.W), ry = at(MB.cam[1], h, A.H), cx = Math.round(rx * S) / S, cy = Math.round(ry * S) / S, me = [cx + Math.round((m.x - rx) * S) / S, cy + Math.round((m.y - ry) * S) / S], see = (x, y, p = 14) => x > cx - p && x < cx + w + p && y > cy - 4 && y < cy + h + 24;
   g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); { const X = Math.max(0, Math.floor(cx)), Y = Math.max(0, Math.floor(cy)), ww = Math.min(A.W, Math.ceil(cx + w)) - X, hh = Math.min(A.H, Math.ceil(cy + h)) - Y; g.drawImage(A.base, X, Y, ww, hh, X, Y, ww, hh); }
   if (!inn && MB_SEA.ok && STEP.q > 0) MB_SEA.draw(g, Math.floor(cx), Math.floor(cy), w + 1, h + 1, t, dark); if (!inn && TUG_ART && see(MB_DOCK[0], 1306, 40)) { const y = 1274 + Math.round(Math.sin(t * 1.4) * .7); g.drawImage(TUG_ART, MB_DOCK[0] - (TUG_ART.width >> 1), y); }
   const oth = mbOthers(); if (!inn) mbWeather(g, w, h, cx, cy, see, [...(lp || PLAY.down > 70 ? [] : [['me', m.x, m.y, m.mv, 0]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.n, q.o.mx, q.o.my, q.o.mmv, 0]), ...MB.dead.filter(q => !q.dying).map(q => [q, q.x, q.y, q.mv, 1])]); if (!inn) mbSun(g, w, h, cx, cy, hr, see, [...(lp || MB.srch || PLAY.down > 70 ? [] : [[me[0], me[1], 1]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, 1]), ...A.folk.map(f => [f.x, f.y, 1]), ...MB.dead.filter(q => !q.dying).map(q => [q.x, q.y, q.brute ? 1.35 : 1])]);
   if (!inn && !MB.oak && !lp) bfGround(g, see); if (!inn && !MB.oak && !lp && SCAV.run) huntMarks(g, see, m);
-  const L = []; if (!inn && HUNT.a && HUNT.a.mb) L.push([HUNT.a.y, 6, c => huntBeast(c, see, m)]); if (!inn && !MB.oak && !lp && SCAV.run) L.push([1e9, 6, c => huntAsk(c, see, m)]); if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] - A.pos[o[0]][4] + A.pos[o[0]][2] > cx - 60 && o[1] - A.pos[o[0]][4] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) L.push([lp.y + 34, 7]); else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && !MB.oak) for (const q of [...BF_TREES, [BF_BOOK[0], 307]]) if (see(q[0], q[1])) { L.push([q[1] + .1, 6, c => bfMarks(c, (x, y) => y === (q[1] === 307 ? 306 : q[1]) && x === q[0])]); } if (MB.map === 'hall' && bfFound().length) L.push([BF_CASE[1], 6, bfCase]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
+  const L = []; if (!inn && HUNT.a && HUNT.a.mb) L.push([HUNT.a.y, 6, c => huntBeast(c, see, m)]); if (!inn && !MB.oak && !lp && SCAV.run) L.push([1e9, 6, c => huntAsk(c, see, m)]); if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] - A.pos[o[0]][4] + A.pos[o[0]][2] > cx - 60 && o[1] - A.pos[o[0]][4] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) { if (!ML.on) L.push([lp.y + 34, 7]); } else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && !MB.oak) for (const q of [...BF_TREES, [BF_BOOK[0], 307]]) if (see(q[0], q[1])) { L.push([q[1] + .1, 6, c => bfMarks(c, (x, y) => y === (q[1] === 307 ? 306 : q[1]) && x === q[0])]); } if (MB.map === 'hall' && bfFound().length) L.push([BF_CASE[1], 6, bfCase]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
   const HL = MB.oak ? hsLight() : null, wk = inn ? '' : wxNow(), wsn = wk === 'snow' && !!MB_CAPS, wwt = wk === 'rain' || wk === 'storm';
   for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1, sk = MB.shake && q[1] === MB.shake.x && q[2] === MB.shake.y ? (performance.now() - MB.shake.t < 1500 ? Math.round(Math.sin(t * 38) * 1.4) : (MB.shake = null, 0)) : 0; g.drawImage(wsn ? MB_CAPS : A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4] + sk, q[2] - p[5] * s, p[2] * s, p[3] * s); if (wwt && q[0] > 59 && p[2] < 21 && p[3] < 14) { const X = q[1] - p[4], Y = q[2] - p[5]; P(g, X + 3, Y + 1, 'rgba(200,220,240,.4)', Math.max(2, p[2] >> 1), 1); if ((frame + q[1] * 7) % 46 < 5) P(g, X + 2 + (hash2(q[1], frame / 46 | 0, 895) * (p[2] - 4) | 0), Y - 1, 'rgba(214,228,240,.7)'); } } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, MB.oak ? q.step * 1.6 / HS_K : q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { z: q, lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { z: q, flash: q.flash }); } else if (k === 3 && !q.o.dn && SEAT.has(q.o.n)) orgFig(g, q.e.look, q.o.mx, q.o.my, sc, SEAT.get(q.o.n), q.o.n); else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); anglerDraw(g, q.e.look, at, F); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame || q.o.am > 31 || q.o.gf)) mbMe(g, { who: q.o, d: q.e.d, sw: q.o.asw || 0, swN: q.o.aswN, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : { cr: q.o.cr, ac: q.o.ac, key: q.o, an: q.o.ac ? actFace(q.o, [...oth.filter(p => p.o.dn).map(p => [p.o.mx, p.o.my]), ...(PLAY.bleed ? [[m.x, m.y]] : [])]) : 0, rise: rising(q.o) }); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (HUNT.fig && !inn && hunting(m, m.mv)) hunterDraw(g, PLAY.e.look, m, HUNT.fig); else if (angUp(FISH) && !inn) { anglerDraw(g, PLAY.e.look, m, FISH); drawFish(null, g, m); } else if (SEAT.has(PLAY.e.d.name)) orgFig(g, PLAY.e.look, me[0], me[1], sc, SEAT.get(PLAY.e.d.name), PLAY.e.d.name); else if (MB.film) mbWho(g, PLAY.e.look, me[0], me[1], 'n', 0, 0, sc); else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
   if (!inn && !lp && m.x > 1324 && m.x < 1406 && m.y > 1228 && m.y < 1267 && !PLAY.down) { g.globalAlpha = .38; mbWho(g, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc); g.globalAlpha = 1; }      // behind the welcome sign: a faint you, so you don't lose yourself
-  emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); if (!MB.film) emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
+  emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); if (!MB.film && !ML.on) emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
   if (!inn && see(1300, 400, 90)) mbMist(g, t, dark);
@@ -11878,7 +11883,7 @@ function mbDraw() {
   const bob = Math.round(Math.sin(t * 4.3) * .8), mark = (x, y, k) => { g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = k; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); };
   if (!inn) { for (const s of A.sites) if (see(s[2], s[3]) && !(SCAV.run && SCAV.run.searched.has('m:' + s[0]))) mark(s[2], s[3] - 19 + bob, mbOpenSite(s) ? '#ffd23a' : '#e0564a'); mark(MB_DOCK[0], MB_DOCK[1] - 24 + bob, '#ffd23a'); for (const f of A.folk) if (f.n === 'Odell' || f.n === 'Walt' && mbJobOf('walt') && !mbJobDone('walt') && MB.v.me) mark(f.x, f.y - 26 + bob, '#ffd23a'); } else if (MB.oak) hsMarks(mark, bob, see); else if (MB.map === 'hall') { const d = A.folk.find(f => f.n === 'Dottie'); if (!MB.talk) mark(d.x, d.y - 34 + bob, '#ffd23a'); }
   for (let i = SCAV.floats.length - 1; i >= 0; i--) { const fl = SCAV.floats[i]; fl.life--; fl.y -= .08; if (fl.life <= 0) { SCAV.floats.splice(i, 1); continue; } g.globalAlpha = Math.min(1, fl.life / 30); const q = textW(fl.s); P(g, Math.round(fl.x - q / 2) - 1, Math.round(fl.y) - 1, 'rgba(0,0,0,.6)', q + 2, 7); text(g, fl.s, Math.round(fl.x - q / 2), Math.round(fl.y), fl.col); g.globalAlpha = 1; }
-  mbType(); mbNear(); mbFade(g, S, w, h);
+  if (!ML.on) { mbType(); mbNear(); } mbFade(g, S, w, h);
 }
 // the dam: four gates of water come down hard enough to throw spray, and the mist hangs about and drifts off with the wind
 const CALM = matchMedia('(prefers-reduced-motion:reduce)');
@@ -11986,6 +11991,34 @@ function mbNear() {                                   // what you're standing by
   if (MB.talk || MB.srch || (MB.c.clientWidth < 600 && $('pToast').style.opacity === '1')) return mbCard('', ''); const m = MB.me, s = mbSite(); if (MB.oak && hsCard(s)) return; if (s) return mbCard(s[1], mbOpenSite(s) ? `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}.` : `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}${mbHoldLine(s)}`); if (MB.map === 'town' && Math.hypot(m.x - 1176, m.y - 665) < 13) return mbCard('Church', 'The bell rope hangs just inside the door. Ring it and every one of them for blocks comes to look.'); if (MB.map === 'town' && Math.hypot(m.x - MB_LIFT[0], m.y - MB_LIFT[1]) < 13) return mbCard('Chairlift', MB.v && MB.v.sled && MB.v.sled.day[0] ? `Ride it up for a look at the town, or sled back down. Today\u2019s best: ${MB.v.sled.day[0][0]}, ${sledT(MB.v.sled.day[0][1])}.` : 'The motor still turns over. Ride it up for a look at the town, or sled back down.'); if (MB.film) return mbCard('', ''); if (MB.map === 'hall' && bfFound().length && Math.hypot(m.x - BF_CASE[0], m.y - BF_CASE[1] - 5) < 14) return mbCard('Plaster cast', bfCard());
   const A = MB.A[MB.map], inn = MB.map !== 'town'; let b = null, q = inn ? 14 : 24; for (const p of A.places) { if (!A.say[p[0]]) continue; const d = rdist(m.x, m.y, p.slice(1)) + (inn && p[3] * p[4] > 2200 ? 7 : 0); if (d < q) { q = d; b = p[0]; } } b ? mbCard(b, b === 'Drive-in' ? mvSay() : A.say[b]) : mbCard('', '');
 }
+// ---- looking round Millbrook without playing, the same way you look round Oakhaven: drag it, zoom, see the whole town, tap a place to read what it is
+const ML = { on: false, zi: 3, drag: null, busy: false, n: 0 }, ML_Z = [0, .5, 1, 2, 3, 4, 5, 6], ML_LP = { x: -900, y: -900, look: 0 };      // 0: as much of the town as fits
+const mlOk = () => !!(DATA.millbrook && DATA.millbrook.open && mbDone()), mlBox = () => [MB.c.clientWidth || 640, MB.c.clientHeight || 400];
+const mlFit = () => { const [w, h] = mlBox(), A = MB.A.town; return Math.max(w / A.W, h / A.H, .2); }, mlZoom = () => Math.max(mlFit(), ML_Z[ML.zi]);
+function mlClamp() { const [w, h] = mlBox(), z = mlZoom(), A = MB.A.town, f = (v, V, N) => V >= N ? N / 2 : clamp(v, V / 2, N - V / 2); MB.cam = [f(MB.cam[0], w / z, A.W), f(MB.cam[1], h / z, A.H)]; }
+function mlSet(i, x, y) { ML.zi = clamp(i, 0, ML_Z.length - 1); if (i > 0) while (ML.zi < ML_Z.length - 1 && ML_Z[ML.zi] <= mlFit()) { if (i < ML.was) { ML.zi = 0; break; } ML.zi++; } ML.was = ML.zi; if (x != null) MB.cam = [x, y]; mlClamp(); MB.c.style.imageRendering = mlZoom() < 1 ? 'auto' : ''; $('zOut').disabled = ML.zi === 0; $('zIn').disabled = ML.zi === ML_Z.length - 1; }
+const mlAt = ev => { const r = MB.c.getBoundingClientRect(), z = mlZoom(); return [MB.cam[0] + (ev.clientX - r.left - r.width / 2) / z, MB.cam[1] + (ev.clientY - r.top - r.height / 2) / z]; };
+async function mlOpen() {
+  if (ML.on || ML.busy || PLAY.on || EPI.on || !mlOk()) return; ML.busy = true; mlBtn(); if (ROOM.on) roomClose();
+  try { await mbLoad(); } catch (err) { MB.loading = null; ML.busy = false; mlBtn(); $('mlBtn').textContent = 'No signal'; setTimeout(mlBtn, 2500); return; }
+  ML.busy = false; if (PLAY.on || EPI.on || ROOM.on) return mlBtn(); mbCanvas(); mlHook(); ML.on = true; MB.map = 'town'; MB.oak = null; MB.next = MB.ride = MB.sled = MB.lift = MB.film = null; MB.fade = 1; mbDead(); mbState(); screenEl.classList.add('inlook');
+  mlSet(MB.c.clientWidth < 600 ? 3 : 4, 960, 850); mbCard('Millbrook', 'Drag to look around. Tap a place to see what it is.'); mlBtn(); }
+function mlClose() { if (!ML.on) return; ML.on = false; ML.drag = null; MB.c.style.imageRendering = ''; MB.c.hidden = MB.cardEl.hidden = true; mbCard('', ''); screenEl.classList.remove('inlook'); setZoom(zi); mlBtn(); }
+function mlBtn() { const b = $('mlBtn'), show = !PLAY.on && !EPI.on && mlOk(); if (b.hidden === show) b.hidden = !show; const s = ML.busy ? 'Loading\u2026' : ML.on ? 'Oakhaven' : 'Millbrook'; if (b.textContent !== s) b.textContent = s; document.querySelectorAll('[data-go="mill"]').forEach(q => { if (q.hidden === show) q.hidden = !show; }); }
+function mlTap(x, y) {                                  // the nearest thing with a name: somebody playing, one of the townspeople, a door, a place
+  const A = MB.A.town, o = mbOthers().find(q => Math.abs(q.o.mx - x) < 9 && y > q.o.my - 24 && y < q.o.my + 5); if (o) return mbCard(o.o.n, 'Over there right now.'); const f = A.folk.find(q => q.n && !/^r\d/.test(q.n) && Math.abs(q.x - x) < 9 && y > q.y - 22 && y < q.y + 4); if (f) return mbCard(f.n, f.n === 'Walt' ? 'He keeps the gate.' : f.n === 'Odell' ? 'He trades.' : 'Lives here.');
+  let b = null, d = 14 / Math.min(1, mlZoom()); for (const p of A.places) { const q = rdist(x, y, p.slice(1)) + Math.min(6, p[3] * p[4] / 9000); if (q < d) { d = q; b = p; } } if (!b) return mbCard('', ''); const s = A.sites.find(q => rdist(q[2], q[3], b.slice(1)) < 16 && q[1].toLowerCase().includes(b[0].toLowerCase().split(' ')[0].replace(/\W.*/, ''))), good = s ? `Best for: ${s[4][0].toLowerCase() + s[4].slice(1)}.${mbOpenSite(s) ? '' : ' Locked until it\u2019s cleared.'}` : '';
+  mbCard(b[0], [b[0] === 'Drive-in' ? mvSay() : A.say[b[0]] || '', good].filter(Boolean).join(' ') || 'Nobody\u2019s written anything down about it.'); }
+function mlStep() {                                     // the dead still wander while you watch
+  if (frame % 2) return; for (const z of MB.dead) { z.mv = 0; if (z.dying || z.ghost) continue; if (z.to) { const a = z.to[0] - z.x, b = z.to[1] - z.y; if (Math.hypot(a, b) < 2 || (z.wait -= 1 / 30) < -45) { z.to = null; z.wait = rand() * 2.7; } else if (mbWalk(z, a, b, z.spd * 2) < .02) z.to = null; } else if ((z.wait -= 1 / 30) < 0) { const a = rand() * 6.28, r = 40 + rand() * 110, x = z.x + Math.cos(a) * r, y = z.y + Math.sin(a) * r; if (mbDeadFree(x, y)) z.to = [x, y]; z.wait = z.to ? 0 : .3; } } }
+function mlHook() {
+  if (ML.hook) return; ML.hook = true; const c = MB.c, up = ev => { const D = ML.drag; ML.drag = null; if (ML.on && D && D.far <= 5 && ev.type === 'pointerup') mlTap(...mlAt(ev)); };
+  c.addEventListener('pointerdown', ev => { if (!ML.on) return; ML.drag = { x: ev.clientX, y: ev.clientY, c: [...MB.cam], far: 0 }; try { c.setPointerCapture(ev.pointerId); } catch (e) {} });
+  c.addEventListener('pointermove', ev => { const D = ML.drag; if (!ML.on || !D) return; const a = ev.clientX - D.x, b = ev.clientY - D.y, z = mlZoom(); D.far = Math.max(D.far, Math.hypot(a, b)); if (D.far > 5) { MB.cam = [D.c[0] - a / z, D.c[1] - b / z]; mlClamp(); } });
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); window.addEventListener('resize', () => { if (ML.on) mlSet(ML.zi); }); }
+for (const [id, f] of [['zIn', () => mlSet(ML.zi + 1)], ['zOut', () => mlSet(ML.zi - 1)], ['zHome', () => mlClose()], ['zMap', () => mlSet(0, 1000, 700)]]) $(id).addEventListener('click', ev => { if (!ML.on) return; f(); if (id !== 'zHome') ev.stopImmediatePropagation(); }, true);
+$('mlBtn').addEventListener('click', () => ML.on ? mlClose() : mlOpen()); window.addEventListener('keydown', ev => { if (ML.on && ev.key === 'Escape' && !ovOpen()) mlClose(); });
+setInterval(mlBtn, 1500);
 // ?millbrook in the address, for testers: start playing, standing on the pier by the boat
 if (/[?&]millbrook\b/.test(location.search)) { let n = 0; const iv = setInterval(() => { if (++n > 60) return clearInterval(iv); if (!ACCT.me || PLAY.on || EPI.on) return; if (!mbTester()) return clearInterval(iv); const e = byName[ACCT.me]; if (!playable(e)) return; clearInterval(iv); document.querySelectorAll('dialog[open]').forEach(d => d.close()); startPlay(e); if (ROOM.on) { ROOM.play = false; roomClose(); } e.hidden = false; e.inside = false; e.x = 930; e.y = 848; PLAY.wasIn = undefined; centerOn(e.x, e.y); setTimeout(() => scavToast('You\u2019re on Seaview pier. Press BOARD to cross to Millbrook.', 6000), 2500); }, 500); }
 // ---- candles at a grave: every survivor can leave one, and everybody sees them all (the server keeps who lit what)
@@ -12173,6 +12206,7 @@ $('nbook').addEventListener('click', ev => {
   if (ev.target.closest('[data-name]') && innerWidth < 760) setTimeout(nbClose, 0);   // on a phone the notebook gets out of the way of the survivor you picked
 });
 function campGo(k) {                                  // fly there and pick it up
+  if (k === 'mill') return mlOpen(); mlClose();
   follow = false;
   if (k === 'board') { setZoom(Math.max(zi, 4), BOARD.x, BOARD.y - 10); openBoard(); }
   else if (k === 'gen') { setZoom(Math.max(zi, 4), 398, 492); govOpen('gen'); }
@@ -12999,13 +13033,16 @@ function scavLive(camp) {
     el.title = "Brought in today by followers playing as their survivors. It's added to the stockpile at the nightly.";
   }
 }
+// a page that opened in the background skips its first look at the board: it looks as soon as somebody's looking at it
+let SCAV_AT = -1e9; const scavFresh = () => { if (!document.hidden && performance.now() - SCAV_AT > (SCAV.board ? 60000 : 4000)) scavLivePoll(); };
+document.addEventListener('visibilitychange', scavFresh);
 async function scavLivePoll() {
-  if (document.hidden) return;
+  if (document.hidden) return; SCAV_AT = performance.now();
   try { const r = await scavCall('/status' + (ACCT.me ? '?s=' + encodeURIComponent(ACCT.me) : '')); if (r && r.day > DATA.day) dayGot(r.daily); if (r && r.day === DATA.day) { if (r.ops || r.uses) gearSync(r.ops || r.uses.map(u => ({ k: 'use', ...u }))); scavLive(r.camp); SCAV.status = { ...(SCAV.status || {}), ...r }; dayGot(r.daily); } } catch (err) {}
   try {
     const ws = Math.floor((DATA.day - 1) / 7) * 7 + 1, days = [...Array(DATA.day - ws + 1)].map((_, i) => DATA.day - i).filter(d => d >= 31);
     SCAV.week = [ws, ws + 6];
-    const all = await Promise.all(days.map(d => scavCall('/totals?day=' + d).catch(() => null)));
+    const all = await Promise.all(days.map(d => scavCall('/totals?day=' + d).catch(() => null))); if (!all.some(Boolean)) return;      // no signal: keep what was up there
     SCAV.board = { today: (all[0] && all[0].day === DATA.day && all[0].runs) || [], week: all.flatMap(t => (t && t.runs) || []) };
     await killLoad();
     scavBoard();
@@ -13060,22 +13097,23 @@ setInterval(() => killFlush(), 20000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) killFlush(true); });
 // what's been caught and brought down: the week's biggest of each, the camp's record beside it, and the shiny ones. On a sheet of its own
 function wildBoard(B) {
-  const el = $('wildBoard'); if (!el) return; const best = {}, game = {}, ever = {}, shinies = [], wk = SCAV.week || [Math.floor((DATA.day - 1) / 7) * 7 + 1, Math.floor((DATA.day - 1) / 7) * 7 + 7];
-  for (const w of DATA.fish_records || []) for (const [k, q] of Object.entries(w.best || {})) if (!ever[k] || q.lb > ever[k].lb) ever[k] = { lb: q.lb, who: q.who };
+  const el = $('wildBoard'); if (!el) return; const load = !SCAV.board, best = {}, game = {}, ever = {}, shinies = [], wk = SCAV.week || [Math.floor((DATA.day - 1) / 7) * 7 + 1, Math.floor((DATA.day - 1) / 7) * 7 + 7];
+  for (const w of DATA.fish_records || []) for (const [k, q] of Object.entries(w.best || {})) if (!ever[k] || q.lb > ever[k].lb) ever[k] = { lb: q.lb, who: q.who, day: q.day };
   for (const r of B.week) for (const [sp, lb, sh] of r.fish || []) { if (sh) { shinies.push(`${esc(r.who)}: ${esc(fishTitle(sp, 1).toLowerCase())}, ${lb} lb`); continue; } if (!best[sp] || lb > best[sp].lb) best[sp] = { lb, who: r.who }; }      // shiny ones don't count toward the records: they get a line of their own
   for (const x of DATA.shiny_catches || []) { const t = `${esc(x.who)}: ${esc(fishTitle(x.species, 1).toLowerCase())}, ${x.lb} lb`; if (!shinies.some(y => y.startsWith(t))) shinies.push(`${t} (Day ${x.day})`); }
   for (const r of B.week) for (const [sp, lb, sh] of r.game || []) { const k = sh && sp === 'deer' ? 'white stag' : sp; if (!game[k] || lb > game[k].lb) game[k] = { lb, who: r.who }; }
-  const list = (T, art) => `<ul class="wild">${Object.keys(T).sort((a, b) => T[b].lb - T[a].lb).map(k => { const q = T[k], o = ever[k], rec = art === FISH_ART && (!o || q.lb >= o.lb); return `<li>${art[k] ? `<img src="${art[k]}" alt="">` : '<i></i>'}<span><b>${esc(k)}</b>${esc(q.who)}</span><strong>${q.lb} lb<small>${rec ? 'camp record' : o && art === FISH_ART ? `record ${o.lb}, ${esc(o.who.split(' ')[0])}` : ''}</small></strong></li>`; }).join('')}</ul>`;
-  el.innerHTML = `<h4>Biggest fish this week</h4>${Object.keys(best).length ? list(best, FISH_ART) : '<p class="hand">Nothing weighed in yet. Land a fish off a pier, a dock or the pond, and carry it home.</p>'}<h4>Biggest game this week</h4>${Object.keys(game).length ? list(game, GAME_ART) : '<p class="hand">Nothing brought down yet. Find tracks in the woods, creep up, take the shot, and carry it home.</p>'}<h4>Shiny catches</h4><p class="hand">${shinies.length ? shinies.join('<br>') : 'One fish in five hundred comes up shiny: a different color, huge, and 6 extra food. Nobody has landed one yet.'}</p><p>Weeks run Day ${wk[0]} to ${wk[1]}. The biggest of each kind of fish gets named in the Reel.</p>`;
+  const recs = { ...ever }; for (const [k, q] of Object.entries(best)) if (!recs[k] || q.lb > recs[k].lb) recs[k] = { ...q, now: 1 };
+  const list = (T, art, all) => `<ul class="wild">${Object.keys(T).sort((a, b) => T[b].lb - T[a].lb).map(k => { const q = T[k], o = ever[k], rec = art === FISH_ART && (!o || q.lb >= o.lb); return `<li>${art[k] ? `<img src="${art[k]}" alt="">` : '<i></i>'}<span><b>${esc(k)}</b>${esc(q.who)}</span><strong>${q.lb} lb<small>${all ? q.now ? 'this week' : q.day ? `Day ${q.day}` : '' : rec ? 'camp record' : o && art === FISH_ART ? `record ${o.lb}, ${esc(o.who.split(' ')[0])}` : ''}</small></strong></li>`; }).join('')}</ul>`;
+  el.innerHTML = `<h4>Biggest fish this week</h4>${Object.keys(best).length ? list(best, FISH_ART) : load ? '<p class="hand">Reading the board\u2026</p>' : '<p class="hand">Nothing weighed in yet. Land a fish off a pier, a dock or the pond, and carry it home.</p>'}<h4>Biggest game this week</h4>${Object.keys(game).length ? list(game, GAME_ART) : load ? '<p class="hand">Reading the board\u2026</p>' : '<p class="hand">Nothing brought down yet. Find tracks in the woods, creep up, take the shot, and carry it home.</p>'}${Object.keys(recs).length ? '<h4>Camp records</h4><p class="hand">The biggest of each fish anybody has ever landed.</p>' + list(recs, FISH_ART, 1) : ''}<h4>Shiny catches</h4><p class="hand">${shinies.length ? shinies.join('<br>') : 'One fish in five hundred comes up shiny: a different color, huge, and 6 extra food. Nobody has landed one yet.'}</p><p>Weeks run Day ${wk[0]} to ${wk[1]}. The biggest of each kind of fish gets named in the Reel.</p>`;
 }
 // today's top scavengers (counted runs only), under the stockpile
 function scavBoard() {
-  const B = SCAV.board || { today: [], week: [] }, tab = SCAV.boardTab || 'today', runs = B[tab], by = {};
+  const B = SCAV.board || { today: [], week: [] }, tab = SCAV.boardTab || (B.today.length || !SCAV.board ? 'today' : 'week'), runs = B[tab], by = {};
   for (const r of runs) { if (!r.who) continue; const b = by[r.who] || (by[r.who] = { runs: 0, n: 0 }); b.runs++; if (r.note) b.notes = 1; for (const v of Object.values(r.got || {})) b.n += +v || 0; }
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs).slice(0, 5), el = $('scavBoard');
   el.hidden = false;
   const finds = runs.filter(r => (r.gear || []).length).map(r => `${esc(r.who)}: ${esc(r.gear[0].name.toLowerCase())}`);
-  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">${SCAV.week ? `Days ${SCAV.week[0]}–${SCAV.week[1]}` : 'This week'}</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : '<p>Nobody has been out yet today.</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
+  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">${SCAV.week ? `Days ${SCAV.week[0]}–${SCAV.week[1]}` : 'This week'}</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : SCAV.board ? `<p>${tab === 'today' ? 'Nobody has been out yet today. Tap the days beside it for this week.' : 'Nobody has been out yet this week.'}</p>` : '<p>Reading the board\u2026</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
   wildBoard(B);
   el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
@@ -13106,7 +13144,7 @@ function loop(t) {
   }
   const p0 = performance.now(); if (!steps) return;
   for (let i = 0; i < steps; i++) { STEP.at = p0 - (steps - 1 - i) * STEP_MS; if (HITSTOP > 0 && !EPI.on) HITSTOP--; else { SND.oak = MB.on; update(); SND.oak = false; } shakeTick(); }
-  STEP.at = 0; const p1 = performance.now(); if (ROOM.on && !EPI.on) roomDraw(); else if (MB.on && !EPI.on) mbDraw(); else { if (ROOM.on) roomClose(); EPI.on ? epDraw() : draw(); } const p2 = performance.now(); if (EPI.on) epPost();
+  STEP.at = 0; const p1 = performance.now(); if (ROOM.on && !EPI.on) roomDraw(); else if ((MB.on || ML.on) && !EPI.on) { if (ML.on) mlStep(); if (!ML.on || ML.drag || MB.fade > .05 || mlZoom() >= .6 || ++ML.n % 5 === 0) mbDraw(); } else { if (ROOM.on) roomClose(); EPI.on ? epDraw() : draw(); } const p2 = performance.now(); if (EPI.on) epPost();
   if (PERF) perfTick(dt, p1 - p0, p2 - p1);
   if (FX_CAP < Infinity && FX.on && !FX.user && !EPI.on && dt > 0 && dt < 1000 && t > 6000) {   // not while the page is still loading, and never once you've picked FX yourself      // a phone that still can't keep up: switch the lighting effects off
     SLOW.n++; SLOW.sum += dt;
