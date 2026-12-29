@@ -7169,6 +7169,15 @@ function stainLight(M, list, calm) {
       g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
   };
 }
+// a film projector's beam in the dark: a cone from the booth window to the screen that flutters like the frames going by, with dust turning in it
+function projBeam(g, [x0, y0, w0, x1, y1, w1], t) {
+  const f = t ? .86 + .08 * Math.sin(t * 23) + .06 * Math.sin(t * 7.3) : .92, q = g.createLinearGradient(0, y0, 0, y1);
+  q.addColorStop(0, `rgba(205,225,255,${(.17 * f).toFixed(3)})`); q.addColorStop(1, `rgba(205,225,255,${(.045 * f).toFixed(3)})`);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
+  for (const k of [1, .55]) { g.fillStyle = q; g.beginPath(); g.moveTo(x0 - w0 / 2 * k, y0); g.lineTo(x0 + w0 / 2 * k, y0); g.lineTo(x1 + w1 / 2 * k, y1); g.lineTo(x1 - w1 / 2 * k, y1); g.fill(); }
+  for (let i = 0; i < 70; i++) { const u = (hash2(i, 1, 911) + t * (.006 + hash2(i, 2, 911) * .014)) % 1, w = w0 + (w1 - w0) * u, X = x0 + (x1 - x0) * u + (hash2(i, 3, 911) - .5) * w * .92 + Math.sin(t * .7 + i) * 1.5, Y = y0 + (y1 - y0) * u + Math.cos(t * .5 + i * 2) * 1.5;
+    g.fillStyle = `rgba(235,242,255,${(.3 + .4 * Math.abs(Math.sin(t * 1.4 + i))).toFixed(2)})`; g.fillRect(X, Y, i % 4 ? .5 : .9, i % 4 ? .5 : .9); }
+}
 function homeLight(M, o = {}) {      // o is for the buildings you walk into (hsLit): their own openings, darkness and carried light
   const W = M.W >> 1, H = M.H >> 1, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, WL = M.walls, [lc, lg] = mk(W, H), [sc, sg] = mk(W, H), FL = [], [cc, cg] = mk(8, 8);
   const wall = (x, y) => { for (const q of WL) if (x >= q[0] && x < q[0] + q[2] && y >= q[1] && y < q[1] + q[3]) return true; return false; };
@@ -7222,6 +7231,7 @@ function homeLight(M, o = {}) {      // o is for the buildings you walk into (hs
       const m = day > .3 ? .5 * day : .22 * dark * sun, S = day > .3 ? sk : -16; if (m > .02) for (let i = 0; i < 20; i++) { const p = calm ? i / 20 : (t * (.016 + i % 5 * .004) + i * .37) % 1, G = GAPS[i % GAPS.length], u = 58 * p; if (!G) break; g.fillStyle = `rgba(${day > .3 ? sunK : '160,185,255'},${(m * Math.sin(p * 3.14) * (.55 + .45 * Math.sin(t * 1.3 + i * 5))).toFixed(3)})`; g.fillRect(Math.round(G[0] + (i * 7 % 6) + S * u / 74 + Math.sin(t * .6 + i) * 2), Math.round((G[2] || 262) - 4 - u), 1, 1); }
       if (SG) SG.shine(g, t, hour, (1 - dark) * (.45 + .55 * sun), dark, sun);
       air(g, t, dark);
+      if (o.proj) projBeam(g, o.proj, calm ? 0 : t);
       g.globalCompositeOperation = 'source-over'; M.glow.forEach(([x, y, w, h, k], i) => { const bulb = w === 1 && h === 2; g.globalAlpha = bulb ? tw(i) : w * h === 4 && k === '#8aff9a' && !calm && t % 1.6 > .9 ? .15 : .55 + .4 * dark; const by = folk ? folk.filter(q => q[1] > y + h && q[1] - 14 * q[2] < y + h && Math.abs(q[0] - x - w / 2) < 7 * q[2] + w / 2) : []; if (by.length) { const e = 8; cg.setTransform(1, 0, 0, 1, 0, 0); cc.width = w * e; cc.height = h * e; cg.imageSmoothingEnabled = false; cg.fillStyle = k; cg.fillRect(0, 0, w * e, h * e); cg.setTransform(e, 0, 0, e, -x * e, -y * e); cg.globalCompositeOperation = 'destination-out'; for (const q of by) { cg.save(); q[3](cg); cg.restore(); } g.drawImage(cc, x, y, w, h); return; } g.fillStyle = k; g.fillRect(x, y, w, h); if (bulb) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (.12 + .2 * dark) * tw(i); g.drawImage(halo[k], x - 6, y - 5, 13, 13); g.globalCompositeOperation = 'source-over'; } });
       g.globalAlpha = 1; g.imageSmoothingEnabled = false;
     } };
@@ -9380,7 +9390,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 146, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 147, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10408,8 +10418,16 @@ const mbFace = (dx, dy) => ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][(Math.ro
 // made by studio/interiors, fetched the first time you're near the doors). It runs on Millbrook's engine: MB.oak says which building you're in, MB.map which
 // floor. Same survivor, same pack, same run: what you find still has to come home to the yard. To add a building: draw it, add it here, and give the
 // server its table (INSIDE in server/scavenge-worker.js). Floor names go in INDOOR_SLOTS too: that's how other players know which floor you're on.
-const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0', 'mm0', 'mp0', 'mf0', 'mw0', 'mq0', 'mz0', 'mh0', 'mn0', 'ln0', 'bt0', 'ts0', 'bd0', 'mt0', 'sl0', 'br0', 'lh0', 'lnd', 'ch0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
+const INDOOR_SLOTS = ['h0', 'h1', 'h2', 'p0', 'p1', 't0', 't1', 'm0', 'm1', 'sp0', 'sd0', 'sg0', 'sm0', 'sh0', 'sk0', 'su0', 'fs0', 'fs1', 'bk0', 'bk1', 'mr0', 'mr1', 'mr2', 'fc0', 'fc1', 'fc2', 'pr0', 'hb0', 'hb1', 'cs0', 'rs0', 'hc0', 'fh0', 'ar0', 'sb0', 'af0', 'ck0', 'hg0', 'rd0', 'mc0', 'hf0', 'us0', 'fy0', 'fg0', 'gh0', 'mm0', 'mp0', 'mf0', 'mw0', 'mq0', 'mz0', 'mh0', 'mn0', 'ln0', 'bt0', 'ts0', 'bd0', 'mt0', 'sl0', 'br0', 'lh0', 'lnd', 'ch0', 'ry0'];               // add new floors at the end, never reorder (at most 130: ten to a column of x, and the server lets x reach 16000)
 const INDOOR = {
+  millroxy: {
+    name: "Roxy theater", where: "in the Roxy", mill: "roxy", door: [900, 982], out: [900, 988], spot: [900, 987], floors: ["ry0"], start: ["ry0", 112, 292, 'n'],
+    doors: [["ry0", 96, 304, 32, 12, 'out', 112, 292, 's']], beams: { ry0: [[23, 51, 312], [153, 181, 312], [233, 261, 312], [333, 361, 312], [393, 421, 312], [94, 111, 308], [113, 130, 308]] },
+    proj: { ry0: [224, 177, 14, 224, 40, 188] },      // the projector: from the booth window (x, y, width) to the screen (x, y, width)
+    dead: { ry0: 11 }, from: { ry0: [112, 292] }, wear: ["", "", ""], dark: { ry0: [0.55, 0.3, 16] },
+    lock: { map: "ry0", bar: [208, 241, 34, 25], at: [202, 266, 46, 18], led: [0, 0, 0, 0], item: "Booth key", opens: "The lock turns.", name: "Projection booth", shut: "Locked. Something behind the little window is still lit.", no: "Locked. The key would be kept out of sight, behind the screen.",
+      have: "You’ve got the booth key.", hook: "In the trunk’s lid, a key on a loop of film.", got: "The booth key. Now for the little lit window." },
+    mark: {}, hello: "The Roxy. Search what’s marked, and keep it short: every search makes noise.", fun: {"card": "bags", "coat": "bags", "under": "bags", "usher": "crate", "till": "bags", "coats": "bags", "candy": "shelf", "popcorn": "shelf", "soda": "shelf", "lk1": "shelf", "lk2": "shelf"}, any: 'bags' },
   church: {
     name: 'Church', where: 'in the church', door: [420, 284], out: [420, 291], spot: [420, 289], floors: ['ch0'], start: ['ch0', 224, 376, 'n'],
     doors: [['ch0', 208, 384, 32, 12, 'out', 224, 372, 's']], beams: { ch0: [[206, 223, 388], [225, 242, 388]] },
@@ -11047,7 +11065,7 @@ function hsCard(s) {
 // ---- how it looks and sounds
 // the laundromat's light, in here: lamps that stop at walls, flames that flicker, shadows, and sun or moon through the openings (b.beams)
 const HS_KINDS = { '215,232,240': ['tube', .03], '120,200,220': ['screen', .08], '130,255,170': ['screen', .08] };
-function hsLight() { const A = MB.A[MB.map]; return A.L || (A.L = homeLight(A, { gaps: (HS.b.beams || {})[MB.map] || [], stain: (HS.b.stain || {})[MB.map], kinds: HS_KINDS, mates: () => mbOthers().map(q => [q.o.mx, q.o.my, 52, .5]) })); }
+function hsLight() { const A = MB.A[MB.map]; return A.L || (A.L = homeLight(A, { gaps: (HS.b.beams || {})[MB.map] || [], stain: (HS.b.stain || {})[MB.map], proj: (HS.b.proj || {})[MB.map], kinds: HS_KINDS, mates: () => mbOthers().map(q => [q.o.mx, q.o.my, 52, .5]) })); }
 const hsDark = d => { const [a, b, r] = HS.b.dark[MB.map] || [.4, .3, 15]; HS.lamp = r; return a + b * d; };
 function hsMarks(mark, bob, see) { const F = HS.b.mark || {}; for (const s of MB.A[MB.map].sites) if (!hsGot(s) && see(s[2], s[3], 20)) mark(s[2], s[3] - (F[s[0]] || 36) + bob, s[5] && !HS.open ? '#e0564a' : '#ffd23a'); }
 function hsOver(g, t, see) {
