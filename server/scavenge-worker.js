@@ -130,6 +130,8 @@ const SHUT = ['prison', 'ship', 'fort'];      // inside these, nothing can be se
 const PICK_INSIDE = 5;                // a cabinet is a lot smaller than a building: picked clean sooner
 const placeOf = spot => spot.replace(/^p:/, '').replace(/^i:([a-z]+):.*/, '$1');      // the building a spot is in, for challenges, notes, parts and infestations
 // rare finds: a real piece of gear that goes on the finder's card at the nightly (a couple a day across the whole camp)
+// a pack found today only goes on their back at the nightly, but it counts from the moment it's home: nobody finds the same rucksack twice in a day
+const packToday = (t, who) => Math.max(0, ...(t.log || []).filter(l => l.who === who).flatMap(l => l.gear || []).filter(g => g.kind === 'pack').map(g => g.carry || PACK_CARRY[g.name] || 0));
 const RARE_P = 0.025, RARE_PER_DAY = 2;
 // backpacks: their own, more common kind of find (a few a day across the camp). A bigger pack carries more finds per trip;
 // you only ever find one bigger than the one you've got, so nobody walks home with a pack they can't use
@@ -250,7 +252,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 91;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 92;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -410,7 +412,7 @@ const worker = {
         const got = !run.g.length && (t.gear || 0) < RARE_PER_DAY ? gearAt(fish ? '' : placeOf(spot)) : null;
         if (got) { gear = { ...got, at: placeOf(spot) }; run.g.push(gear); }
         else if (!run.g.length && !fish && (t.packs || 0) < PACK_PER_DAY && Math.random() < PACK_P * (PACK_AT[spot] || PACK_AT[spot.replace(/^(i:[a-z]+):.*/, '$1')] || 1)) {
-          const have = geared(game, await usesToday(env, game)).packs[run.w] || 3, bigger = PACKS.filter(([g]) => g.carry > have);
+          const have = Math.max(geared(game, await usesToday(env, game)).packs[run.w] || 3, packToday(t, run.w)), bigger = PACKS.filter(([g]) => g.carry > have);
           if (bigger.length) { gear = { ...roll(bigger.map(([g, w]) => [g, 0, 0, w]))[0], at: placeOf(spot) }; run.g.push(gear); }
         }
         const dest = placeOf(spot), nid = game.notes[dest];
