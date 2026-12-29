@@ -88,11 +88,13 @@
     }
    ],
    "parts": {
-    "Batteries": 3,
-    "Oil filter": 4,
+    "Batteries": 4,
+    "Oil filter": 5,
     "Small fuel canister": 2,
     "Duct tape": 3,
-    "Empty bottle": 1
+    "Empty bottle": 1,
+    "Insulated wire": 5,
+    "Springs": 1
    },
    "badges": {
     "slayer": 46,
@@ -1028,9 +1030,12 @@
     "xg": "gloves"
    },
    "parts": {
-    "Batteries": 4,
-    "Duct tape": 2,
-    "Springs": 6
+    "Batteries": 5,
+    "Duct tape": 6,
+    "Springs": 9,
+    "Oil filter": 2,
+    "Small fuel canister": 1,
+    "Insulated wire": 1
    },
    "badges": {
     "slayer": 46,
@@ -1284,10 +1289,13 @@
     "xg": "gloves"
    },
    "parts": {
-    "Batteries": 4,
-    "Duct tape": 3,
-    "Oil filter": 5,
-    "Empty bottle": 1
+    "Batteries": 6,
+    "Duct tape": 11,
+    "Oil filter": 7,
+    "Empty bottle": 1,
+    "Insulated wire": 2,
+    "Small fuel canister": 1,
+    "Springs": 1
    },
    "badges": {
     "slayer": 46,
@@ -9906,14 +9914,7 @@
    "Albin Parson": 1
   }
  },
- "parts_bin": {
-  "Insulated wire": 8,
-  "Batteries": 4,
-  "Duct tape": 12,
-  "Springs": 5,
-  "Small fuel canister": 2,
-  "Oil filter": 5
- },
+ "parts_bin": {},
  "armory": {
   "from_day": 50
  },
