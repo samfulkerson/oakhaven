@@ -1565,7 +1565,7 @@ def keep_stockpile(data, outings, rng, new_day):
         if not r or not amt:
             return 0
         before = r[1]
-        r[1] = max(0, min(r[2], r[1] + amt))
+        r[1] = max(0, r[1] + amt if name in CAMP_CAP else min(r[2], r[1] + amt))     # CAMP_CAP items are trimmed at the end, after everyone's eaten
         if r[1] != before:
             ledger.setdefault(name, []).append((r[1] - before, why))
         return r[1] - before
@@ -1753,8 +1753,6 @@ def keep_stockpile(data, outings, rng, new_day):
         notes.append("The Cache: runs brought in more than the stockpile takes in a day, so " + ", ".join(f"{a} {i.lower()}" for i, a in CACHE_IN.items()) + " went into the Cache outside the fence.")
     if topped:
         notes.append("The Cache topped up the stockpile: " + ", ".join(f"+{a} {i.lower()}" for i, a in topped.items()) + ".")
-    if cache:
-        notes.append("In the Cache now: " + ", ".join(f"{a} {i.lower()}" for i, a in cache.items()) + ". (Build projects can be paid from it.)")
     if runs:
         haul = Counter()
         for r in runs: haul[r.get("who")] += sum(int(v) for v in (r.get("got") or {}).values())
@@ -1889,6 +1887,18 @@ def keep_stockpile(data, outings, rng, new_day):
             s.update(status="injured", injury="caught when the fence gave way", injured_until=new_day + 3)
             notes.append(f"The fence gave way in the night. {s['name']} was caught and is out until Day {s['injured_until']}.")
         add("Barricades", 30, "emergency barricade")
+    # the stockpile's limit: applied only now, so what came in can be eaten tonight first. Whatever still doesn't fit goes to the Cache, not in the bin
+    extra = {}
+    for item in CAMP_CAP:
+        r = stock_row(data, item)
+        if r and r[1] > r[2]:
+            extra[item] = r[1] - r[2]; r[1] = r[2]
+            cache[item] = cache.get(item, 0) + extra[item]
+            ledger.setdefault(item, []).append((-extra[item], "no room, into the Cache"))
+    if extra:
+        notes.append("The stockpile is full, so the extra went into the Cache: " + ", ".join(f"{a} {i.lower()}" for i, a in extra.items()) + ".")
+    if cache:
+        notes.append("In the Cache now: " + ", ".join(f"{a} {i.lower()}" for i, a in cache.items()) + ". (Build projects can be paid from it.)")
     data["stock_change"] = {k: sum(a for a, _ in v) for k, v in ledger.items()}
     return ledger, notes
 

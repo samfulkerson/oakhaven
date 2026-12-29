@@ -656,9 +656,11 @@
     "xg": "gloves"
    },
    "parts": {
-    "Duct tape": 6,
+    "Duct tape": 9,
     "Batteries": 5,
-    "Springs": 1
+    "Springs": 1,
+    "Small fuel canister": 2,
+    "Insulated wire": 2
    },
    "badges": {
     "slayer": 47,
@@ -9905,11 +9907,11 @@
   }
  },
  "parts_bin": {
-  "Insulated wire": 10,
+  "Insulated wire": 8,
   "Batteries": 4,
-  "Duct tape": 15,
+  "Duct tape": 12,
   "Springs": 5,
-  "Small fuel canister": 4,
+  "Small fuel canister": 2,
   "Oil filter": 5
  },
  "armory": {

@@ -9000,10 +9000,11 @@ async function scavHome() {                        // back in the yard: drop off
     if (r.counted) {
       const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
       const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} found ${/^[aeiou]/i.test(r.gear[0].name) ? 'an' : 'a'} ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} go${r.parts.length > 1 ? '' : 'es'} in your parts pouch tonight` : '', r.note ? 'the note goes up on Found Notes tomorrow' : '', r.aboard && Object.keys(r.aboard).length ? `${boatList(r.aboard)} went down to the tugboat` : ''].filter(Boolean).join(', and ');
+      const binned = (r.parts || []).some(p => p !== 'Empty bottle') && pouchCount(r.parts) > POUCH_MAX;
       scavToast((got.length && cached.length ? `Dropped off: ${scavList(got)} for the stockpile, and ${scavList(cached)} into the Cache.`
         : got.length ? `Dropped off for the stockpile: ${scavList(got)}.`
         : cached.length ? `The stockpile's had its fill today, so ${scavList(cached)} went into the Cache. It all counts for you.`
-        : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : ''), 5600);
+        : 'Home safe.') + (xtra ? ' ' + xtra[0].toUpperCase() + xtra.slice(1) + '.' : '') + (binned ? ' ' + POUCH_WARN : ''), binned ? 9000 : 5600);
       for (const g of r.gear || []) if (g.kind === 'pack' && PLAY.e) { try { localStorage.setItem('oak-pack', JSON.stringify({ day: DATA.day, name: PLAY.e.d.name, carry: g.carry || 4 })); } catch (e) {} }
       SCAV.status = { ...(SCAV.status || {}), runsLeft: r.runsLeft, camp: r.camp, cache: r.cache, runsPerDay: (SCAV.status || {}).runsPerDay || 3 };
       if ((r.gear || []).length && ACCT.me) setTimeout(findsAsk, 1500);
@@ -9462,12 +9463,12 @@ async function dropOpen() {
   if (r && r.drop) { DAILY.drop = r.drop; dayPills(); daySheet(); }
   if (!r || !r.ok) { scavToast((r && r.error) || 'Couldn\u2019t reach the camp. Try again.', 3600); return; }
   lootReveal({ cards: [...r.items.map(([item, amt]) => ({ art: item, big: '+' + amt, name: item, rar: item === 'Medicine' ? 2 : amt >= 4 ? 1 : 0, tag: 'FOR CAMP' })), ...r.parts.map(p => ({ art: p, big: '', name: p, rar: 2, tag: 'YOURS' })), ...(r.gear ? [{ art: r.gear.name, big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, D);
-  lootToast(`You got there first. The supplies go to the Cache, and ${r.gear ? `the ${r.gear.name.toLowerCase()} and the parts are` : 'the parts are'} yours at the nightly.`, 5200);
+  lootToast(`You got there first. The supplies go to the Cache, and ${r.gear ? `the ${r.gear.name.toLowerCase()} and the parts are` : 'the parts are'} yours at the nightly.${pouchCount(r.parts) > POUCH_MAX ? ' ' + POUCH_WARN : ''}`, pouchCount(r.parts) > POUCH_MAX ? 9000 : 5200);
   dayBadges(r.newBadges);
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 160, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 161, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9483,7 +9484,8 @@ function scavShow(p, res) {
   if (res.part) {                                  // a part for Hudson's workbench: it takes a slot in your arms
     (run.parts = run.parts || []).push(res.part); run.fresh.push(['p', res.part]);
     if (res.part === 'Empty bottle' && !PLAY.btlTold) { PLAY.btlTold = PLAY.partTold = true; lootToast('An empty bottle. Get it home, then fill it at the workbench for the camp\u2019s Molotov crate.', 4600); }
-    if (!PLAY.partTold) { PLAY.partTold = true; lootToast(`A part for Hudson's workbench: ${res.part.toLowerCase()}. It takes a slot in your arms. Get it home and it goes in your parts pouch.`, 4600); }
+    if (res.part !== 'Empty bottle' && pouchCount(run.parts) > POUCH_MAX) lootToast(POUCH_WARN, 5600);
+    else if (!PLAY.partTold) { PLAY.partTold = true; lootToast(`A part for Hudson's workbench: ${res.part.toLowerCase()}. It takes a slot in your arms. Get it home and it goes in your parts pouch.`, 4600); }
   }
   if (res.bpart) {                                 // something the tugboat needs: a slot in your arms, till it's on the boat
     (run.parts = run.parts || []).push(res.bpart); run.fresh.push(['p', res.bpart]); (run.boat = run.boat || []).push(res.bpart);
@@ -9937,6 +9939,10 @@ scavLeftLoad(); setInterval(scavLeftLoad, 120000);
 const SW = { data: null, err: '', ok: '', busy: false };
 const swEsc = v => esc(String(v == null ? '' : v));
 const meD = () => ACCT.me && DATA.survivors.find(d => d.name === ACCT.me);
+// the parts pouch holds 12 (empty bottles don't count; same as PARTS_MAX in nightly.py). Past that, the nightly bins new ones, so say so up front
+const POUCH_MAX = 12;
+const pouchCount = (more = []) => Object.entries((meD() || {}).parts || {}).reduce((a, [p, n]) => a + (p === 'Empty bottle' ? 0 : n), 0) + more.filter(p => p !== 'Empty bottle').length;
+const POUCH_WARN = 'Your parts pouch is full, so extra parts get binned at the nightly. Use some at Hudson\u2019s workbench or trade them.';
 // ---- carrying something out of a footlocker counts right away: the server keeps today's changes, every page puts them on, and the
 // nightly writes them into the data. Everything that reads what a survivor carries (weapon, armor, pack, gun, card, sprite) follows.
 const gearSlot = g => g.kind === 'pack' || g.kind === 'armor' || g.kind === 'bow' ? g.kind : g.kind === 'weapon' ? (g.icon === 'rifle' || g.icon === 'pistol' ? 'gun' : 'hand') : null;
@@ -10130,6 +10136,7 @@ function benchRender() {
   const all = BENCH.orders.filter(o => o.who === me.name), mine = all.filter(o => o.mod !== 'molotov'), have = { ...(me.parts || {}) };
   for (const o of all) for (const [p, n] of Object.entries(MODS[o.mod].parts)) have[p] = (have[p] || 0) - n;   // parts already set aside
   h += `<p class="sub"><b>Your parts pouch:</b> ${Object.keys(me.parts || {}).length ? esc(partsTxt(me.parts)) : 'empty. Parts turn up on runs (about one search in twelve). Bring them home.'}</p>`;
+  if (pouchCount() >= POUCH_MAX) h += `<p class="sub berr">${POUCH_WARN}</p>`;
   if (BENCH.err) h += `<p class="sub berr">${esc(BENCH.err)}</p>`;
   if (all.length) h += `<p class="sub"><b>On order for tonight:</b> ${all.map(o => `${esc(MODS[o.mod].name)}${o.weapon ? ` for your ${esc(o.weapon.toLowerCase())}` : ''} <button type="button" class="bbtn" data-cancel="${esc(o.id)}">cancel</button>`).join(' · ')}</p>`;
   h += moloBench(have);
