@@ -226,6 +226,7 @@ canvas#world.dragging{cursor:grabbing}
 .cboard .scavboard h3{font:700 26px/1 "Caveat",var(--f-body);letter-spacing:0;text-transform:none;color:#1a1a1a;margin:6px 0 6px}
 .cboard .scavboard li,.cboard .scavboard p{font-size:19px;line-height:24px;color:var(--ink)}
 .cboard .scavboard p{color:var(--pencil)}
+.scavboard li.me{background:rgba(240,192,64,.24);border-radius:4px;box-shadow:0 0 0 3px rgba(240,192,64,.24)}
 .cboard .scavboard li i{font-family:"Caveat";color:var(--red)}
 .cboard .scavboard li span,.cboard .scavboard ol.fishrec li span{font-family:"Caveat";font-size:19px;color:#2f7a2a}
 .cboard .scavboard .sbtabs{float:none;display:flex;gap:8px;margin:8px 0 10px -6px}.cboard .scavboard .sbtabs button{min-height:32px;font:700 17px "Caveat",var(--f-body);letter-spacing:0;border:0;color:var(--pencil);padding:0 6px}
@@ -8447,6 +8448,7 @@ function liveGot(m) {
   else if (m.t === 'candle') { candleGot(m); return; }
   else if (m.t === 'cards') { if (m.b) bjGot(m.b); return; }
   else if (m.t === 'feed') { if (Array.isArray(m.l)) feedGot(m.l, false); return; }
+  else if (m.t === 'haul') { haulGot(m); return; }
   else if (GRP_T.includes(m.t)) grpGot(m);
   liveBox(); if (m.t !== 'p') grpUI();
 }
@@ -8999,7 +9001,7 @@ async function scavHome() {                        // back in the yard: drop off
     if (r.daily) setTimeout(() => dayResult(r.daily), 900);
     if (r.counted) {
       const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
-      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} found ${/^[aeiou]/i.test(r.gear[0].name) ? 'an' : 'a'} ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} go${r.parts.length > 1 ? '' : 'es'} in your parts pouch tonight` : '', r.note ? 'the note goes up on Found Notes tomorrow' : '', r.aboard && Object.keys(r.aboard).length ? `${boatList(r.aboard)} went down to the tugboat` : ''].filter(Boolean).join(', and ');
+      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} found ${/^[aeiou]/i.test(r.gear[0].name) ? 'an' : 'a'} ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} go${r.parts.length > 1 ? '' : 'es'} in your parts pouch, ready for the workbench` : '', r.note ? 'the note goes up on Found Notes tomorrow' : '', r.aboard && Object.keys(r.aboard).length ? `${boatList(r.aboard)} went down to the tugboat` : ''].filter(Boolean).join(', and ');
       const binned = (r.parts || []).some(p => p !== 'Empty bottle') && pouchCount(r.parts) > POUCH_MAX;
       scavToast((got.length && cached.length ? `Dropped off: ${scavList(got)} for the stockpile, and ${scavList(cached)} into the Cache.`
         : got.length ? `Dropped off for the stockpile: ${scavList(got)}.`
@@ -9468,7 +9470,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 161, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 162, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9764,7 +9766,7 @@ function cbSheet(key) {
   if (key === 'stock' && typeof scavLeftLoad === 'function') scavLeftLoad();
   if (key === 'stock' || key === 'wild') scavFresh();
 }
-function openBoard(key) { setTimeout(giftRun, 50); cbMove(); $('cbHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Tap outside the board to put it down' : 'Esc or E to put it down'; cbSheet(key || CB.sheet || 'vote'); $('cboard').hidden = false; CB.open = true; ovSync(); if (PLAY.on) PLAY.keys.clear(); setTimeout(() => $('cbClose').focus(), 0); }
+function openBoard(key) { if (performance.now() - SCAV_AT > 8000) scavLivePoll(); setTimeout(giftRun, 50); cbMove(); $('cbHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Tap outside the board to put it down' : 'Esc or E to put it down'; cbSheet(key || CB.sheet || 'vote'); $('cboard').hidden = false; CB.open = true; ovSync(); if (PLAY.on) PLAY.keys.clear(); setTimeout(() => $('cbClose').focus(), 0); }
 function closeBoard() { $('cboard').hidden = true; CB.open = false; ovSync(); }
 cbMove();                                          // the panels live on the board from the start, not under the map
 document.querySelectorAll('#cboard .tickets button').forEach(b => b.addEventListener('click', () => cbSheet(b.dataset.sheet)));
@@ -10114,7 +10116,7 @@ $('swapBody').addEventListener('keydown', ev => ev.stopPropagation());   // typi
 // ---- Hudson's workbench: what's in your parts pouch, what each upgrade needs and does, and today's orders (built overnight)
 const BENCH = { orders: [], err: '', busy: false };
 async function benchLoad() {
-  try { const r = await scavCall('/crafts'); if (r && r.day === DATA.day) BENCH.orders = r.orders || []; BENCH.err = ''; }
+  try { const r = await scavCall('/crafts'); if (r && r.day === DATA.day) { BENCH.orders = r.orders || []; BENCH.today = r.today || {}; } BENCH.err = ''; }
   catch (err) { BENCH.err = "Can't reach the workbench list right now."; }
   benchRender();
 }
@@ -10133,9 +10135,10 @@ function benchRender() {
   const smith = DATA.survivors.find(d => d.title === 'Weaponsmith');
   let h = '';
   if (!me) { box.innerHTML = '<p class="sub">Sign in with your own survivor link first (Notebook → Me → My survivor). Then bring Hudson your parts.</p>' + benchRecipes(); return; }
-  const all = BENCH.orders.filter(o => o.who === me.name), mine = all.filter(o => o.mod !== 'molotov'), have = { ...(me.parts || {}) };
+  const all = BENCH.orders.filter(o => o.who === me.name), mine = all.filter(o => o.mod !== 'molotov'), have = { ...(me.parts || {}) }, fresh = (BENCH.today || {})[me.name] || {};
+  for (const [p, n] of Object.entries(fresh)) have[p] = (have[p] || 0) + n;      // brought home today: Hudson can use them now
   for (const o of all) for (const [p, n] of Object.entries(MODS[o.mod].parts)) have[p] = (have[p] || 0) - n;   // parts already set aside
-  h += `<p class="sub"><b>Your parts pouch:</b> ${Object.keys(me.parts || {}).length ? esc(partsTxt(me.parts)) : 'empty. Parts turn up on runs (about one search in twelve). Bring them home.'}</p>`;
+  h += `<p class="sub"><b>Your parts pouch:</b> ${Object.keys(me.parts || {}).length ? esc(partsTxt(me.parts)) : 'empty. Parts turn up on runs (about one search in twelve). Bring them home.'}${Object.keys(fresh).length ? `${Object.keys(me.parts || {}).length ? '.' : ''} <b>Home today:</b> ${esc(partsTxt(fresh))}, ready to use.` : ''}</p>`;
   if (pouchCount() >= POUCH_MAX) h += `<p class="sub berr">${POUCH_WARN}</p>`;
   if (BENCH.err) h += `<p class="sub berr">${esc(BENCH.err)}</p>`;
   if (all.length) h += `<p class="sub"><b>On order for tonight:</b> ${all.map(o => `${esc(MODS[o.mod].name)}${o.weapon ? ` for your ${esc(o.weapon.toLowerCase())}` : ''} <button type="button" class="bbtn" data-cancel="${esc(o.id)}">cancel</button>`).join(' · ')}</p>`;
@@ -13056,6 +13059,13 @@ async function scavLivePoll() {
     scavBoard();
   } catch (err) {}
 }
+// somebody just dropped off a haul: it goes straight on the board (if we missed one before it, read the whole day again)
+function haulGot(m) {
+  if (!m.r || m.day !== DATA.day) return; if (m.camp) { SCAV.status = { ...(SCAV.status || {}), camp: m.camp }; scavLive(m.camp); }
+  const B = SCAV.board; if (!B || B.today.length === m.n || B.today.some(q => q.at === m.r.at && q.who === m.r.who)) return;
+  if (B.today.length !== m.n - 1) { SCAV_AT = -1e9; clearTimeout(haulGot.t); haulGot.t = setTimeout(scavLivePoll, 400 + Math.random() * 1600); return; }
+  B.today.push(m.r); B.week.push(m.r); scavBoard();
+}
 // ---- zombie kills: each player's own game counts the ones they put down (playing their own survivor, with their own link)
 // and sends the count to the server every so often. The server keeps today's and all-time totals; the board shows the leaders.
 const KILLS = { n: 0, today: null, busy: false, board: null };
@@ -13118,10 +13128,10 @@ function wildBoard(B) {
 function scavBoard() {
   const B = SCAV.board || { today: [], week: [] }, tab = SCAV.boardTab || (B.today.length || !SCAV.board ? 'today' : 'week'), runs = B[tab], by = {};
   for (const r of runs) { if (!r.who) continue; const b = by[r.who] || (by[r.who] = { runs: 0, n: 0 }); b.runs++; if (r.note) b.notes = 1; for (const v of Object.values(r.got || {})) b.n += +v || 0; }
-  const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs).slice(0, 5), el = $('scavBoard');
+  const all = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].runs - a[1].runs), el = $('scavBoard'), TOP = 10, mine = ACCT.me ? all.findIndex(q => q[0] === ACCT.me) : -1, top = all.slice(0, TOP).map((q, i) => [...q, i]); if (mine >= TOP) top.push([...all[mine], mine]);      // the top ten, and always you
   el.hidden = false;
   const finds = runs.filter(r => (r.gear || []).length).map(r => `${esc(r.who)}: ${esc(r.gear[0].name.toLowerCase())}`);
-  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">${SCAV.week ? `Days ${SCAV.week[0]}–${SCAV.week[1]}` : 'This week'}</button></span></h3>${top.length ? `<ol>${top.map(([who, b], i) => `<li><i>${i + 1}</i><b>${esc(who)} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : SCAV.board ? `<p>${tab === 'today' ? 'Nobody has been out yet today. Tap the days beside it for this week.' : 'Nobody has been out yet this week.'}</p>` : '<p>Reading the board\u2026</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
+  el.innerHTML = `<h3>Top scavengers <span class="sbtabs"><button type="button" data-t="today" aria-pressed="${tab === 'today'}">Today</button><button type="button" data-t="week" aria-pressed="${tab === 'week'}">${SCAV.week ? `Days ${SCAV.week[0]}–${SCAV.week[1]}` : 'This week'}</button></span></h3>${top.length ? `<ol>${top.map(([who, b, i]) => `<li${i === mine ? ' class="me"' : ''}><i>${i + 1}</i><b>${esc(who)}${i === mine ? ' (you)' : ''} <small>· ${b.runs} run${b.runs === 1 ? '' : 's'}</small></b><span>${b.n || !b.notes ? '+' + b.n : 'a note'}</span></li>`).join('')}</ol>` : SCAV.board ? `<p>${tab === 'today' ? 'Nobody has been out yet today. Tap the days beside it for this week.' : 'Nobody has been out yet this week.'}</p>` : '<p>Reading the board\u2026</p>'}${finds.length ? `<p class="rare">Rare finds: ${finds.join(' · ')}</p>` : ''}<p>Play as your survivor on the map to get on the board. Today resets each morning.</p><p>What the camp can take in each day opens in parts: some in the morning, more at noon, 5pm and 10pm Central, so late players get a share too. Your first run each day always counts.</p>`;
   wildBoard(B);
   el.querySelectorAll('.sbtabs button').forEach(b => b.onclick = () => { SCAV.boardTab = b.dataset.t; scavBoard(); });
 }
