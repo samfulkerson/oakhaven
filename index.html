@@ -9248,7 +9248,7 @@ function feedGot(list, fresh) {
   const now = Date.now(), add = list.filter(f => !DAILY.ids.has(f.id)); if (!add.length) return;
   add.forEach(f => DAILY.ids.add(f.id));
   DAILY.feed = [...add, ...DAILY.feed].sort((a, b) => b.at - a.at).slice(0, 20);
-  const gold = add.filter(f => f.b && f.at > seen && now - f.at < 864e5).sort((a, b) => a.at - b.at).slice(-2);     // missed one while you were away? you still see it, once
+  const gold = add.filter(f => f.b && f.at > seen && now - f.at < 864e5).sort((a, b) => a.at - b.at).filter((f, i, l) => !l.slice(i + 1).some(q => q.who === f.who && q.b === f.b)).slice(-2);     // missed one while you were away? you still see it, once
   gold.forEach(f => banner({ k: 'gold', top: f.b, big: f.who, sub: f.s, snd: 'walkout', gold: 1 }));
   if (!fresh) add.filter(f => !f.b && f.who !== ACCT.me).slice(0, 4).reverse().forEach(feedLine);
   if (!fresh && add.some(f => f.id[0] === 'd')) dayPoll();      // the crate: go and find out where
@@ -9467,7 +9467,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 159, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 160, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
