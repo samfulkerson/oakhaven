@@ -5632,8 +5632,14 @@ const WALK = .55;
 const fitToGo = d => !!d && !d.npc && d.status !== 'dead' && d.status !== 'injured' && d.status !== 'away' && !onMission(d) && (d.joined || 1) <= DATA.day;
 const CREW_N = { easy: 2, medium: 2, hard: 3, deadly: 4 };
 let nextCrew = null;
+// somebody's playing them right now (out in town, indoors, over in Millbrook): the pretend supply runs leave them alone, or they'd vanish from their friends' screens
+const liveOut = e => { if (e.mode === 'remote' || e.mode === 'player') return true; const o = e.d && NET.others.get(e.d.name); return !!o && o.st !== 'look'; };
+function runQuit(e) {                                  // they've just started playing while their survivor was out on one: the rest carry on without them
+  const a = runOf(e); if (!a) return; a.members = a.members.filter(m => m !== e); a.r.crew = crewOf(a.r).filter(n => n !== e.d.name);
+  if (!a.members.length) { a.r.status = 'back'; if (a.dr) tallyFind(a.dr); active.splice(active.indexOf(a), 1); runWait = Math.max(runWait, 200); } renderRuns();
+}
 function planCrew(r) {
-  const pool = people.filter(e => e.d && fitToGo(e.d) && e.mode !== 'run' && e.mode !== 'watch' && e.mode !== 'player').sort((a, b) => (a.d.runsDone - b.d.runsDone) || (rand() - .5));
+  const pool = people.filter(e => e.d && fitToGo(e.d) && e.mode !== 'run' && e.mode !== 'watch' && !liveOut(e)).sort((a, b) => (a.d.runsDone - b.d.runsDone) || (rand() - .5));
   return pool.slice(0, Math.min(CREW_N[r.difficulty] || 2, pool.length));
 }
 function startRun() {
@@ -5642,7 +5648,7 @@ function startRun() {
   for (let k = 0; k < ROAM.length && !r; k++) { const c = ROAM[(runIdx + k) % ROAM.length]; if (!active.some(a => a.r === c)) { r = c; runIdx = (runIdx + k) % ROAM.length; } }
   if (!r) return;
   const d = POIS[r.dest];
-  const members = nextCrew && nextCrew.length && nextCrew.every(m => fitToGo(m.d) && m.mode !== 'run' && m.mode !== 'watch' && m.mode !== 'player') ? nextCrew : planCrew(r);
+  const members = nextCrew && nextCrew.length && nextCrew.every(m => fitToGo(m.d) && m.mode !== 'run' && m.mode !== 'watch' && !liveOut(m)) ? nextCrew : planCrew(r);
   nextCrew = null;
   if (!members.length) { runWait = 900; return; }        // nobody is fit to go: wait and check again
   if (active.length && people.filter(e => e.d && fitToGo(e.d) && e.mode !== 'run').length - members.length < 1) { runWait = 600; return; }   // keep someone at the fence
@@ -5675,7 +5681,7 @@ function stepDayRuns() {
     // a planned run can go somewhere that isn't a mission (Tanny's look at the Fort): it gets its own run card for the day
     const r = DATA.runs.find(q => q.dest === x.dest) || (POIS[x.dest] && POIS[x.dest].path && (x.r || (x.r = { dest: x.dest, difficulty: 'hard', squad: [], place: x.place || POIS[x.dest].name, status: 'queued' }))), crew = x.crew.map(n => byName[n]).filter(Boolean);
     if (!r || !crew.length) { tallyFind(x); continue; }
-    if (active.some(a => a.r === r) || crew.some(e => e.mode === 'run' || e.mode === 'away' || e.mode === 'watch' || e.mode === 'player')) continue;    // wait until they're free (never pull someone out of their own run while they're playing)
+    if (active.some(a => a.r === r) || crew.some(e => e.mode === 'run' || e.mode === 'away' || e.mode === 'watch' || liveOut(e))) continue;    // wait until they're free (never pull someone out of their own run while they're playing)
     x.state = 'out'; launch(r, crew, x);
   }
   if (!dayRunsSeen) { dayRunsSeen = true; const t = foundTxt(); if (t) radio(`${DATA.survivors[0].name}: Small runs so far today: ${t}.`); }
@@ -8380,9 +8386,10 @@ function livePut(a) {
   const o = NET.others.get(a.n) || { n: a.n }; Object.assign(o, { x: a.x, y: a.y, h: a.h, st: a.st, g: a.g || '', dn: a.dn ? 1 : 0, pc: a.pc ? 1 : 0, q: a.q, ho: a.ho ? 1 : 0, at: Date.now() }); NET.others.set(a.n, o);
   if (a.st === 'mill' && a.ts && a.x) { const c = o.clk || (o.clk = clkNew()); if (clkAdd(c, a.ts, performance.now(), 20, 500) || o.buf && o.buf.length && Math.hypot(o.buf[o.buf.length - 1].x - a.x, o.buf[o.buf.length - 1].y - a.y) > 60) o.buf = []; trailAdd(o.buf || (o.buf = []), a.ts, a.x, a.y); }
   const e = people.find(p => p.d && p.d.name === a.n);
-  if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'run' || e.mode === 'npc') return;
+  if (!e || (PLAY.on && PLAY.e === e) || e.mode === 'npc') return;
   const lnd = a.st === 'mill' && inLnd(a); if (!lnd && (a.st === 'look' || a.st === 'mill' || !a.x)) { if (e.mode === 'remote') liveRelease(e); return; }   // on the site but not playing: in the list, not on the map
-  if (e.mode !== 'remote') { e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
+  if (e.mode === 'run') { if (!runOf(e)) return; runQuit(e); e.mode = 'wander'; }      // playing for real beats a pretend run
+  if (e.mode !== 'remote') { e.goIn = null; e.emerge = 0; e.fade = 1; e.rBuf = null; e.liveSaved = { mode: e.mode, inside: e.inside, hidden: e.hidden }; e.mode = 'remote'; e.inside = false; e.x = a.x; e.y = a.y; }
   if (lnd) { e.rBuf = []; e.rx = e.x = HOME.door[0]; e.ry = e.y = INSIDE_HOME.y + 13; e.hidden = true; e.lying = false; return; }      // in the laundromat: off the map until they come out
   e.rx = a.x; e.ry = a.y; e.hidden = !!a.h; e.lying = !!a.dn;
   if (a.ts) { const c = e.clk || (e.clk = clkNew()); if (clkAdd(c, a.ts, performance.now(), 20, 500)) e.rBuf = []; trailAdd(e.rBuf || (e.rBuf = []), a.ts, a.x, a.y); }
@@ -9390,7 +9397,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 147, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 148, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
