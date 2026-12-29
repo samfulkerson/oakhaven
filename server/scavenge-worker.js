@@ -252,14 +252,14 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 94;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 96;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
 // ---- the camp's books: today's hauls, trades, Hudson's orders, looks and infestations. Cloudflare's KV can show an old copy for
 // up to a minute, so two people handing something in close together could wipe each other out. These live in one Room (named 'book')
 // that always has the latest, and anything that changes them goes through it one at a time. KV keeps a spare copy.
-const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$|boat$)/, BOOK_POST = /^\/(finish|boat|craft|look|candle|wear|swap\/[a-z]+|handout)$/;
+const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$|boat$|catch$|bunks$)/, BOOK_POST = /^\/(finish|boat|craft|look|candle|wear|swap\/[a-z]+|handout|bunk)$/;
 const bookRoom = env => env.ROOM.get(env.ROOM.idFromName('book'));
 function booked(env) {
   const ask = async o => { const r = await bookRoom(env).fetch('https://room/book', { method: 'POST', headers: { 'X-Book': 'kv' }, body: JSON.stringify(o) }); if (r.status !== 200) throw new Error('book'); return r.json(); };
@@ -303,9 +303,9 @@ const worker = {
         return json({ day, totals: t.camp, cache: t.cache || {}, cap: capOf(game), runs: t.log, infest: { cleared: hit, found: foundToday, known: pub.found.map(x => x.p), hidden: st.sites.filter(x => !x.found).length } });
       }
       if (req.method === 'GET' && path === '/status') {
-        const who = url.searchParams.get('s') || '', t = await tally(env, game.day);
-        const inf = infestPublic(await infest(env, game)), cap = capOf(game), gops = await usesToday(env, game), uses = gops.filter(x => x.kind === 'use').map(x => ({ a: x.a, ag: x.ag })), ops = opsPublic(gops, game.day);
-        const daily = await dayTry(env, 'public', { day: game.day, tz: game.tz, who: game.names.has(who) ? who : '' }), fresh = partsToday(game, t.log, gops, (daily && daily.rw) || []); if (daily) delete daily.rw;
+        const who = url.searchParams.get('s') || '', [t, inf0, gops, daily] = await Promise.all([tally(env, game.day), infest(env, game), usesToday(env, game), dayTry(env, 'public', { day: game.day, tz: game.tz, who: game.names.has(who) ? who : '' })]);      // all at once: each is a trip to another room
+        const inf = infestPublic(inf0), cap = capOf(game), uses = gops.filter(x => x.kind === 'use').map(x => ({ a: x.a, ag: x.ag })), ops = opsPublic(gops, game.day);
+        const fresh = partsToday(game, t.log, gops, (daily && daily.rw) || []); if (daily) delete daily.rw;
         return json({ uses, ops, parts: fresh, infest: inf, day: game.day, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - (t.per[who] || 0)), runsPerDay: RUNS_PER_SURVIVOR, camp: t.camp, cache: t.cache || {}, cap, open: cap, full: false,
           picked: pickedPublic(t), pickClean: PICK_CLEAN, v: 2, daily });
       }
@@ -322,6 +322,7 @@ const worker = {
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method === 'GET' && path === '/boat') return json(boatPublic(game, await boatLoad(env)));   // how far along the tugboat is (the page and the nightly read this)
       if (req.method === 'GET' && path === '/mill') return json(await millAsk(env, 'get', { mode: millMode(game), day: +url.searchParams.get('day') || game.day }));   // how clearing Millbrook's going (the nightly reads this too)
+      if (req.method === 'GET' && path === '/book') return json(await catchGet(env, game));      // everything each survivor has ever landed or brought down, and how they keep their bunk
       if (req.method === 'GET' && path === '/candles') return json({ candles: JSON.parse(await env.SCAV.get('candles') || '{}') });   // who lit one, at whose grave
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       const body = await req.json().catch(() => ({})), key = await signingKey(env);
@@ -352,6 +353,7 @@ const worker = {
         if (r.got.tok) { let paid = null; for (let i = 0; i < 3 && !paid; i++) { try { paid = await cardsAsk(env, 'gift', { day: game.day, who, n: r.got.tok, x2: x2Days(game) }); } catch (err) {} } if (!paid) return json({ error: 'Couldn\u2019t reach the camp. Tap it once more.' }, 503); r.tok = paid.tok; }
         return json({ ...r, ...await handNow(env, who) });
       }
+      if (path === '/bunk') return json(...await bunkSet(body, env, key, game));
       if (path === '/handout') return json({ ok: true, ...await handAll(env, game, game.names.has(String(body.who)) ? String(body.who) : '') });      // the worker asks itself, after a crate or a present
       if (path === '/craft') return json(...await craftAct(body, env, key, await todays(env, game)));
       if (path === '/start') {
@@ -657,7 +659,7 @@ function withParts(game, fresh) {                             // the same camp, 
   return { ...game, parts, lockers, fresh };
 }
 async function todays(env, game) {
-  const [t, rw, deals] = [await tally(env, game.day), await rewardsToday(env, game), ((await env.SCAV.get('swaps', 'json')) || {}).deals || []];
+  const [t, rw, sw] = await Promise.all([tally(env, game.day), rewardsToday(env, game), env.SCAV.get('swaps', 'json')]), deals = (sw || {}).deals || [];
   return { ...withParts(game, partsToday(game, t.log, deals, rw)), found: foundToday(t.log, rw) };
 }
 const foundToday = (log, rw) => [...log.flatMap(r => (r.gear || []).map(g => ({ who: r.who, ...slim(g) }))), ...rw.filter(x => x.gear).map(x => ({ who: x.who, ...slim(x.gear) }))];
@@ -1259,6 +1261,27 @@ async function links(path, body, env, key, game) {
   if (path === '/admin/unlock') { await env.SCAV.delete('lv:' + name); return [{ ok: true }]; }   // back to open: anyone can play them
   return [{ error: 'not found' }, 404];
 }
+// ---- the catch book: every kind of fish and animal each survivor has brought home: how many, the biggest, and the first day. The day logs only last three
+// weeks, so finished days are added to one record that stays ('catch'); today's come straight from today's log
+const CATCH_OK = new Set([...Object.values(FISH_SPECIES).flatMap(l => l.filter(Boolean).flat()).map(q => q[0]), ...GAME_SP.map(q => q[0]), ...Object.values(GAME_MILL).flatMap(l => (Array.isArray(l) ? l : l.sp || [])).map(q => Array.isArray(q) ? q[0] : q).filter(q => typeof q === 'string'), 'white stag', 'white moose']);
+function catchAdd(by, log, day) {
+  const put = (who, k, sp, lb) => { const b = by[who] || (by[who] = {}), o = b[k] || (b[k] = {}), q = o[sp]; if (!q) o[sp] = [1, lb, day]; else { q[0]++; q[1] = Math.max(q[1], lb); } };
+  for (const r of log) { if (!r.who) continue; const b = by[r.who] || (by[r.who] = {}); b.r = (b.r || 0) + 1; b.n = (b.n || 0) + Object.values(r.got || {}).reduce((a, v) => a + (+v || 0), 0);
+    for (const [sp, lb, sh] of r.fish || []) put(r.who, sh ? 's' : 'f', sp, +lb || 0); for (const [sp, lb, sh] of r.game || []) put(r.who, 'g', sh && sp === 'deer' ? 'white stag' : sp, +lb || 0); }
+}
+async function catchAll(env, game) {
+  const B = (await env.SCAV.get('catch', 'json')) || { to: 0, by: {} }, from = Math.max(B.to + 1, game.day - 21, 1), days = []; for (let d = from; d < game.day; d++) days.push(d);
+  if (days.length) { const logs = await Promise.all(days.map(d => tally(env, d))); logs.forEach((t, i) => catchAdd(B.by, t.log, days[i])); B.to = game.day - 1; if (JSON.stringify(B).length < 1.5e6) await env.SCAV.put('catch', JSON.stringify(B)); }
+  const by = structuredClone(B.by); catchAdd(by, (await tally(env, game.day)).log, game.day); return by;
+}
+async function catchGet(env, game) { const [by, bunks] = await Promise.all([catchAll(env, game), env.SCAV.get('bunks', 'json')]); return { day: game.day, by, bunks: bunks || {} }; }
+async function bunkSet(body, env, key, game) {       // your own bunk: the blanket, the poster, and which fish and animal go up on the wall
+  const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'That\u2019s only for your own survivor. DM @surviveoakhaven for your link.' }, 403];
+  const all = JSON.parse(await env.SCAV.get('bunks') || '{}'), b = { ...(all[who] || {}) }, n = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)), mine = (await catchAll(env, game))[who] || {};
+  if (body.b != null) b.b = n(body.b, 7); if (body.p != null) b.p = n(body.p, 7);
+  for (const [k, from] of [['f', { ...mine.f, ...mine.s }], ['g', mine.g || {}]]) if (body[k] != null) { if (body[k] === '') delete b[k]; else if (Object.hasOwn(from, body[k])) b[k] = body[k]; }
+  all[who] = b; await env.SCAV.put('bunks', JSON.stringify(all)); return [{ ok: true, bunk: b }];
+}
 // ---- signed run tokens (HMAC-SHA256); the key is generated once and kept in KV
 let KEY = null;
 async function signingKey(env) {
@@ -1389,7 +1412,8 @@ async function millAct(body, env, key, game) {    // POST /mill {do, survivor, k
 }
 
 export class Room {
-  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.line = Promise.resolve(); }
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.line = Promise.resolve();
+    try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q')); } catch (err) {} }      // 'p' gets a 'q' straight back without waking the room: how each player's page knows how far away it is
   async bookGet(k) {                              // the latest copy; the first time, whatever KV had
     let v = await this.ctx.storage.get('k:' + k);
     if (v === undefined) { v = await this.env.SCAV.get(k); if (v != null) { const now = await this.ctx.storage.get('k:' + k); if (now !== undefined) return now; await this.ctx.storage.put('k:' + k, v); } }
@@ -1452,7 +1476,7 @@ export class Room {
     return Response.json({ day, today: (await S.get('d:' + day)) || {}, all: (await S.get('all')) || {}, best: (await S.get('b:' + day)) || {} });
   }
   webSocketMessage(ws, raw) {
-    const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"z"') || raw.startsWith('{"t":"tw"') ? 3200 : 240)) return;   // the shared-zombie updates are the only big ones
+    const a = ws.deserializeAttachment() || {}; if (!a.n || typeof raw !== 'string' || raw.length > (raw.startsWith('{"t":"z"') || raw.startsWith('{"t":"tw"') ? 3200 : 320)) return;   // the shared-zombie updates are the only big ones
     let m; try { m = JSON.parse(raw); } catch (err) { return; }
     if (m.t) {                       // group runs and shared zombies: passed on to the player(s) it's for, nothing kept
       if (m.t === 'e') {             // an emote: everyone on the site sees it
@@ -1493,6 +1517,7 @@ export class Room {
     a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0; a.q = Math.max(0, Math.min(3, Math.round(+m.q) || 0)); a.ho = m.ho ? 1 : 0; a.cr = Math.max(0, Math.min(99, Math.round(+m.cr) || 0)); a.ac = Math.max(0, Math.min(9, Math.round(+m.ac) || 0)); a.am = Math.max(0, Math.min(159, Math.round(+m.am) || 0));      // what's in their arms, and what their hands are doing
       // on a computer: better at running the shared zombies than a phone   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
+    const vel = v => Math.max(-1500, Math.min(1500, Math.round(+v) || 0)); a.l = Math.max(0, Math.min(250, Math.round(+m.l) || 0)); a.vx = vel(m.vx); a.vy = vel(m.vy);      // how long their news takes to get here, and which way they're going (tenths of a pixel a second)
     ws.serializeAttachment(a);
     // anyone close enough to see them gets every step of it; the rest of town hears five times a second, unless something besides their place changed
     const now = Date.now(), F = this.far || (this.far = new Map()), k = [a.st, a.h, a.g, a.dn, a.q, a.ho, a.pc, a.cr, a.ac, a.am >> 5].join(), L = F.get(a.n), all = !L || L.k !== k || now - L.at > 190 || L.x === a.x && L.y === a.y; if (all) F.set(a.n, { k, at: now, x: a.x, y: a.y }); else { L.x = a.x; L.y = a.y; }
