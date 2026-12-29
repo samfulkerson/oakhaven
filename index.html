@@ -4475,9 +4475,39 @@ const PACK_CARRY = { 'Daypack': 4, 'Hiking pack': 5, 'Military rucksack': 6 };
 const packOf = d => Math.max(0, ...((d && d.gear) || []).filter(g => g.kind === 'pack').map(g => PACK_CARRY[g.name] || 4), packToday(d));
 function packToday(d) { try { const t = JSON.parse(localStorage.getItem('oak-pack') || 'null'); return t && d && t.day === DATA.day && t.name === d.name ? t.carry : 0; } catch (e) { return 0; } }
 const carryOf = d => Math.max(3, packOf(d));
+// ---- hand weapons: one picture each, for carrying and for swinging, so what comes round is what was in their hand. [along from the grip, across, colour];
+// the grip sits beside the hand (column 7, row 7), and it has to fit beside the face: 8 up, 4 down, one either side of the haft (the sign gets two)
+function ftRow(a, b, c, k) { const l = []; for (let i = a; i <= b; i++) l.push([i, c, k]); return l; }
+const HW = {
+  axe: [...ftRow(-2, 4, 0, '#8a5c34'), [-2, 0, '#4a3018'], ...ftRow(5, 7, 0, '#c8362a'), [6, -1, '#7c858c'], [4, 1, '#aeb6bc'], ...ftRow(5, 7, 1, '#eef2f4'), [8, 1, '#aeb6bc']],
+  hatchet: [...ftRow(-1, 5, 0, '#a87a46'), [-1, 0, '#5a3e22'], [5, 0, '#7c858c'], [4, 0, '#7c858c'], [5, -1, '#6c757c'], [3, 1, '#aeb6bc'], [4, 1, '#eef2f4'], [5, 1, '#eef2f4']],
+  pulaski: [...ftRow(-2, 5, 0, '#d0a860'), [-2, 0, '#8a6430'], [6, 0, '#6c757c'], [7, 0, '#6c757c'], [7, -1, '#c4ccd2'], [6, -1, '#dfe6ea'], [5, -1, '#8a949b'], ...ftRow(5, 8, 1, '#eef2f4')],
+  maul: [...ftRow(-2, 5, 0, '#a87a46'), [-2, 0, '#5a3e22'], ...ftRow(6, 8, -1, '#5a6268'), ...ftRow(6, 8, 0, '#8a949b'), [6, 1, '#aeb6bc'], [7, 1, '#f4f8fa'], [8, 1, '#aeb6bc']],
+  greataxe: [...ftRow(-4, 3, 0, '#5e4128'), [-3, 0, '#4a3220'], [-1, 0, '#4a3220'], [1, 0, '#4a3220'], [-4, 0, '#c09a40'], [3, 0, '#c09a40'], ...ftRow(4, 7, 0, '#6c7278'), [8, 0, '#aeb6bc'], [6, -1, '#8a949b'], [7, -1, '#5c6064'], [2, 1, '#c4ccd2'], ...ftRow(3, 8, 1, '#eef2f4')],
+  crowbar: [...ftRow(-3, 7, 0, '#c0352b'), [-3, 0, '#c4ccd2'], [1, 0, '#e0584a'], [4, 0, '#e0584a'], [8, 0, '#9a2a22'], [8, 1, '#c4ccd2'], [7, 1, '#eef2f4']],
+  halligan: [...ftRow(-3, 7, 0, '#aeb6bc'), [0, 0, '#3a3e42'], [1, 0, '#3a3e42'], [-3, 1, '#8a949b'], [8, 0, '#8a949b'], [8, -1, '#eef2f4'], [7, 1, '#dfe6ea'], [6, 1, '#dfe6ea']],
+  prop: [...ftRow(-2, 2, 0, '#6b4a2a'), [3, 0, '#a8842e'], ...ftRow(4, 8, 0, '#c9a24a'), ...ftRow(4, 7, 1, '#f0d890'), ...ftRow(5, 8, -1, '#a8842e')],
+  blade: [[-1, 0, '#1f1a16'], [0, 0, '#4a3828'], [1, 0, '#1f1a16'], ...ftRow(2, 7, 0, '#9aa4ab'), ...ftRow(3, 8, 1, '#eef2f4'), [2, 1, '#c4ccd2']],
+  hook: [...ftRow(-4, 6, 0, '#b88f54'), [-4, 0, '#7a5a30'], [6, 0, '#6c757c'], [7, 0, '#c8ced4'], [8, 0, '#f4f8fa'], [6, 1, '#c8ced4'], [5, 1, '#c8ced4']],
+  pitchfork: [...ftRow(-4, 4, 0, '#a87a46'), [-4, 0, '#5a3e22'], ...[-1, 0, 1].map(b => [5, b, '#7c858c']), ...ftRow(6, 8, -1, '#dfe6ea'), ...ftRow(6, 8, 1, '#dfe6ea')],
+  spear: [...ftRow(-4, 4, 0, '#8f6a3c'), [-4, 0, '#5a3e22'], [3, 0, '#3a2c20'], [4, 0, '#3a2c20'], [5, 0, '#7c858c'], [5, 1, '#5c6268'], [6, 0, '#c4ccd2'], [7, 0, '#eef2f4'], [8, 0, '#f6f8fa']],
+  sledge: [...ftRow(-3, 5, 0, '#a87a46'), [-3, 0, '#5a3e22'], ...[-1, 0, 1].flatMap(b => [[8, b, b > 0 ? '#dfe6ea' : '#a8b0b6'], [7, b, b > 0 ? '#a8b0b6' : '#7c858c'], [6, b, b > 0 ? '#7c858c' : '#5a6268']])],
+  nailbat: [[-1, 0, '#2e2620'], [0, 0, '#4a3a2c'], [1, 0, '#4a3a2c'], [2, 0, '#b98348'], ...ftRow(3, 8, 0, '#d8a864'), ...ftRow(4, 7, 1, '#b98348'), [5, -1, '#f4f8fa'], [7, -1, '#f4f8fa'], [6, 1, '#f4f8fa']],
+  sign: [...ftRow(-3, 4, 0, '#aeb6bc'), ...[-1, 0].map(b => [8, b, '#d8382c']), ...[-2, -1, 0, 1].flatMap(b => [[7, b, '#d8382c'], [6, b, b < -1 || b > 0 ? '#d8382c' : '#f6f2ea'], [5, b, '#c02c22']])],
+  chain: [[2, 0, '#d4dce0'], [1, 1, '#7a848b'], [0, 0, '#d4dce0'], [-1, 1, '#7a848b'], [-2, 0, '#d4dce0'], [-3, 0, '#e0b440'], [-3, 1, '#c89a34'], [-4, 0, '#c89a34'], [-4, 1, '#94691e']],
+  sickle: [...ftRow(-1, 2, 0, '#a87a46'), [-1, 0, '#5a3e22'], [3, 0, '#5c6268'], [4, 1, '#c4ccd2'], [5, 1, '#eef2f4'], [6, 1, '#eef2f4'], [7, 0, '#eef2f4'], [8, -1, '#f4f8fa']],
+}, HW_NAME = { 'Hatchet': 'hatchet', 'Pawn shop hatchet': 'hatchet', 'Pulaski fire axe': 'pulaski', 'Splitting maul': 'maul', 'Halligan bar': 'halligan', 'Propeller club': 'prop', 'Pitchfork': 'pitchfork' }, hwOf = L => L.wk || (L.weapon === 'club' ? 'crowbar' : L.weapon) || (L.axe ? 'axe' : '');
+const hwDraw = (L, put) => { const l = HW[hwOf(L)]; if (l) for (const [a, b, k] of l) put(7 + b, 7 - a, k); };
+// the dark edge that falls outside a person's own little picture (it's only as wide as they are): put on after, in the same place and the same way round
+const HW_EDGE = {};
+function hwEdge(g, L, back) {
+  const k = hwOf(L), l = HW[k]; if (!l || L.zombie) return; const id = k + (back ? '<' : ''); let E = HW_EDGE[id];
+  if (!E) { E = HW_EDGE[id] = []; const at = new Set(); for (const [a, b] of l) { const X = (back ? 6 - 7 - b : 7 + b) + OX, Y = 7 - a + OY; for (const [i, j] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const x = X + i, y = Y + j, q = x + ',' + y; if ((x < 0 || x >= GW || y < 0) && !at.has(q)) { at.add(q); E.push([x - 5, y + 1 - GH]); } } } }
+  g.fillStyle = '#0e0c0a'; for (const [x, y] of E) g.fillRect(x, y, 1, 1);
+}
 function gearLook(d) {
   const g = d.gear || [], ws = g.filter(x => x.kind === 'weapon'), isGun = x => x.icon === 'rifle' || x.icon === 'pistol', hand = ws.find(x => x.icon === 'greataxe') || ws.find(x => !isGun(x)), gun = ws.find(isGun), w = hand || gun;   // a greataxe outranks whatever else they carry
-  return { ...(w ? { weapon: w.icon || 'club' } : {}), ...(hand && gun ? { sling: gun.icon } : {}), ...(g.some(x => x.kind === 'armor' && x.icon !== 'shins') ? { armor: 1 } : {}),
+  return { ...(w ? { weapon: w.icon || 'club' } : {}), ...(w && HW_NAME[w.name] ? { wk: HW_NAME[w.name] } : {}), ...(hand && gun ? { sling: gun.icon } : {}), ...(g.some(x => x.kind === 'armor' && x.icon !== 'shins') ? { armor: 1 } : {}),
            ...(g.some(x => x.kind === 'armor' && x.icon === 'shins') ? { shins: 1 } : {}), ...(packOf(d) ? { pack: packOf(d) } : {}) };
 }
 function lookFor(seed, role, zombie) {
@@ -4567,7 +4597,7 @@ function lookExtras(g, look, v, hair, skin) {
   }
 }
 function spriteFront(look, pose) {   // the front picture; sprite() below turns it to face the way they're going
-  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.buzz ? 'bz' : '', look.hat || '', look.hatc || '', look.glasses ? 'gl' : '', look.custom ? (look.jobfit ? 'jf' : 'cu') : '', look.weapon || '', look.sling || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.xh || '', look.xf || '', look.xo || '', look.xg || '', look.px ? JSON.stringify(look.px) : '', look.tear || '', look.arm || '', look.out || '', pose].join('|');
+  const key = [look.zombie ? 'z' + (look.ztype || '') : 'h', look.skin, look.hair, look.jacket, look.pants, look.role || '', look.axe ? 'axe' : '', look.long ? 'long' : '', look.bun ? 'bun' : '', look.buzz ? 'bz' : '', look.hat || '', look.hatc || '', look.glasses ? 'gl' : '', look.custom ? (look.jobfit ? 'jf' : 'cu') : '', (look.weapon || '') + (look.wk || ''), look.sling || '', look.armor ? 'arm' : '', look.shins ? 'shin' : '', look.pack || '', look.xh || '', look.xf || '', look.xo || '', look.xg || '', look.px ? JSON.stringify(look.px) : '', look.tear || '', look.arm || '', look.out || '', pose].join('|');
   if (CACHE.has(key)) return CACHE.get(key);
   const g = Array.from({ length: GH }, () => Array(GW).fill(null));
   const set = (c, r, col) => { const X = c + OX, Y = r + OY; if (X >= 0 && X < GW && Y >= 0 && Y < GH) g[Y][X] = col; };
@@ -4595,17 +4625,9 @@ function spriteFront(look, pose) {   // the front picture; sprite() below turns 
   if (look.sling && !look.zombie) slingOn(look, 's', set);
   if (look.armor) { set(1, 5, '#8a8e92'); set(5, 5, '#8a8e92'); set(2, 6, '#6e7276'); set(3, 6, '#7a7e82'); set(4, 6, '#6e7276'); }
   if (look.shins) for (let c = 0; c < 7; c++) { const X = c + OX, Y = 9 + OY; if (g[Y] && g[Y][X] === look.pants) g[Y][X] = '#e4e0d4'; }   // white hockey shin guards over the jeans
-  if (look.weapon === 'blade') { for (let r = 3; r <= 6; r++) set(7, r, '#c4c8cc'); set(7, 2, '#e2e5e8'); set(7, 7, '#3a2a1a'); set(6, 7, '#5a5e62'); set(8, 7, '#5a5e62'); }
-  if (look.weapon === 'spear') { for (let r = 1; r <= 9; r++) set(7, r, '#8a6234'); set(7, -1, '#f2f4f6'); set(7, 0, '#c4c8cc'); set(8, 0, '#9aa0a4'); set(7, 2, '#b4b8bc'); set(7, 3, '#b4b8bc'); }   // a bayonet lashed to a pole, taller than him
   if (look.weapon === 'rifle') { for (let r = 2; r <= 7; r++) set(7, r, '#262626'); set(7, 8, '#5a3d22'); }   // a long gun slung or carried
   if (look.weapon === 'pistol') { set(8, 6, '#262626'); set(8, 7, '#3a3a3a'); }   // a revolver on the hip
-  if (look.weapon === 'hook') { for (let r = 3; r <= 9; r++) set(7, r, '#b08a52'); set(7, 2, '#c8ced4'); set(8, 3, '#9aa2aa'); }   // a boat hook from Pier 9: a long pole, a steel spike and a curled hook
-  if (NW[look.weapon]) for (const [c, r, k] of NW[look.weapon]) set(c, r, k);
-  if (look.weapon === 'club') { for (let r = 4; r <= 8; r++) set(7, r, '#7a5a34'); set(7, 2, '#5a3e22'); set(7, 3, '#5a3e22'); set(8, 2, '#5a3e22'); set(8, 3, '#9aa0a4'); }
-  if (look.weapon === 'greataxe') {   // Dottie's greataxe from the Millbrook museum: a long dark haft, a bronze collar, an old iron bearded blade
-    for (let r = 0; r <= 10; r++) set(7, r, r % 2 ? '#4a3220' : '#5e4128');
-    set(7, -1, '#3a3e42'); set(7, 1, '#c09a40'); set(8, 0, '#5c6064'); set(8, 1, '#5c6064'); set(8, 2, '#5c6064'); set(8, -1, '#e4e8ec'); set(8, 3, '#e4e8ec');
-  } else if (look.axe || look.weapon === 'axe') { for (let r = 2; r <= 8; r++) set(7, r, '#6b4a2a'); set(8, 2, '#c4c8cc'); set(8, 3, '#c4c8cc'); set(8, 4, '#9aa0a4'); set(9, 3, '#e2e5e8'); set(6, 2, '#9aa0a4'); }
+  hwDraw(look, set);
   if (role === 'Gunsmith') { for (let r = 5; r <= 8; r++) set(7, r, '#6b4a2a'); set(6, 4, '#8a8e92'); set(7, 4, '#9aa0a4'); set(8, 4, '#8a8e92'); for (let c = 2; c <= 4; c++) { set(c, 6, '#4a3424'); set(c, 7, '#4a3424'); } }   // a hammer and a leather apron
   if (role === 'Mechanic') { set(7, 6, '#9aa0a4'); set(7, 7, '#9aa0a4'); set(8, 6, '#9aa0a4'); for (let c = 1; c <= 5; c++) set(c, 0, '#3f5a7a'); set(6, 1, '#3f5a7a'); }
   if (role === 'Medic') { set(3, 5, '#b03a2e'); set(3, 6, '#b03a2e'); set(2, 6, '#b03a2e'); set(4, 6, '#b03a2e'); }
@@ -4732,15 +4754,9 @@ function sprite(look, pose) {
   if (look.armor) { if (side) { raw(3, 5, '#8a8e92'); raw(4, 6, '#7a7e82'); raw(3, 6, '#6e7276'); } else { raw(1, 5, '#8a8e92'); raw(5, 5, '#8a8e92'); raw(2, 6, '#6e7276'); raw(3, 6, '#7a7e82'); raw(4, 6, '#6e7276'); } }
   if (look.shins) for (let c = 0; c < 7; c++) { const X = c + OX, Y = 9 + OY; if (g[Y] && g[Y][X] === look.pants) g[Y][X] = '#e4e0d4'; }
   const W = look.weapon || (look.axe ? 'axe' : '');
-  if (W === 'blade') { for (let r = 3; r <= 6; r++) hand(7, r, '#c4c8cc'); hand(7, 2, '#e2e5e8'); hand(7, 7, '#3a2a1a'); hand(6, 7, '#5a5e62'); hand(8, 7, '#5a5e62'); }
-  if (W === 'spear') { for (let r = 1; r <= 9; r++) hand(7, r, '#8a6234'); hand(7, -1, '#f2f4f6'); hand(7, 0, '#c4c8cc'); hand(8, 0, '#9aa0a4'); hand(7, 2, '#b4b8bc'); hand(7, 3, '#b4b8bc'); }
   if (W === 'rifle') { for (let r = 2; r <= 7; r++) hand(7, r, '#262626'); hand(7, 8, '#5a3d22'); }
   if (W === 'pistol') { hand(8, 6, '#262626'); hand(8, 7, '#3a3a3a'); }
-  if (W === 'hook') { for (let r = 3; r <= 9; r++) hand(7, r, '#b08a52'); hand(7, 2, '#c8ced4'); hand(8, 3, '#9aa2aa'); }
-  if (NW[W]) for (const [c, r, k] of NW[W]) hand(c, r, k);
-  if (W === 'club') { for (let r = 4; r <= 8; r++) hand(7, r, '#7a5a34'); hand(7, 2, '#5a3e22'); hand(7, 3, '#5a3e22'); hand(8, 2, '#5a3e22'); hand(8, 3, '#9aa0a4'); }
-  if (W === 'greataxe') { for (let r = 0; r <= 10; r++) hand(7, r, r % 2 ? '#4a3220' : '#5e4128'); hand(7, -1, '#3a3e42'); hand(7, 1, '#c09a40'); hand(8, 0, '#5c6064'); hand(8, 1, '#5c6064'); hand(8, 2, '#5c6064'); hand(8, -1, '#e4e8ec'); hand(8, 3, '#e4e8ec'); }
-  else if (W === 'axe') { for (let r = 2; r <= 8; r++) hand(7, r, '#6b4a2a'); hand(8, 2, '#c4c8cc'); hand(8, 3, '#c4c8cc'); hand(8, 4, '#9aa0a4'); hand(9, 3, '#e2e5e8'); hand(6, 2, '#9aa0a4'); }
+  hwDraw(look, hand);
   if (!back) {                                                   // things worn on the chest: only from the front, or a little of it side on
     const dx = side ? 1 : 0;
     if (role === 'Gunsmith') for (let c = 2; c <= 4; c++) { raw(c + dx, 6, '#4a3424'); raw(c + dx, 7, '#4a3424'); }
@@ -5461,24 +5477,7 @@ function slingOn(look, v, put) {
   if (side) { const c = look.pack >= 6 ? -1 : look.pack ? 0 : 1, top = look.pack ? 0 : 4; for (let r = top; r <= 6; r++) put(c, r, r === top ? D : M); put(c, 7, S); put(c, 8, S); return; }
   const c = look.pack ? -1 : 0, top = look.pack ? -1 : 0; for (let r = top; r <= (look.pack ? 2 : 4); r++) put(c, r, r === top ? D : M); if (!look.pack) put(6, 8, S);
 }
-const GUNUP = new WeakMap(), gunUp = a => { const L = a.look; if (!L.sling || !(a.gunT > frame)) return L; let g = GUNUP.get(L); if (!g) GUNUP.set(L, g = { ...L, weapon: L.sling, sling: '' }); return g; };      // firing: the gun's in their hands
-// ---- hand weapons drawn from a list: [column, row, colour]. What's carried has to fit beside the face; swung, it's drawn whole (WPSW), the size it really is
-const bar = (c, a, b, k) => { const l = []; for (let r = a; r <= b; r++) l.push([c, r, k]); return l; };
-const NW = {
-  sledge: [...bar(7, 2, 9, '#a07440'), [6, -1, '#a8b0b6'], [7, -1, '#a8b0b6'], [8, -1, '#c8d0d6'], [6, 0, '#7c858c'], [7, 0, '#7c858c'], [8, 0, '#98a2a9'], [6, 1, '#5a6268'], [7, 1, '#5a6268'], [8, 1, '#6c757c']],
-  nailbat: [[7, 8, '#2e2620'], [7, 7, '#4a3a2c'], [7, 6, '#4a3a2c'], [7, 5, '#b98348'], ...bar(7, 0, 4, '#d09c5a'), ...bar(8, 1, 3, '#b98348'), [7, -1, '#e0b070'], [8, 0, '#f0f4f7'], [6, 2, '#f0f4f7'], [8, 4, '#f0f4f7']],
-  sign: [...bar(7, 4, 10, '#aeb6bc'), ...[6, 7].map(c => [c, -1, '#d8382c']), ...[5, 6, 7, 8].flatMap(c => [[c, 0, '#d8382c'], [c, 1, c === 5 || c === 8 ? '#d8382c' : '#f6f2ea'], [c, 2, '#c02c22']]), ...[6, 7].map(c => [c, 3, '#c02c22'])],
-  chain: [[7, 5, '#c2cad0'], [8, 6, '#7a848b'], [7, 7, '#c2cad0'], [8, 8, '#7a848b'], [7, 9, '#c2cad0'], [7, 10, '#e0b440'], [8, 10, '#b8862a'], [7, 11, '#c89a34'], [8, 11, '#94691e']],
-  sickle: [...bar(7, 5, 8, '#9a6a3a'), [7, 4, '#5c6268'], [8, 3, '#dfe6ea'], [8, 2, '#dfe6ea'], [8, 1, '#c4ccd2'], [7, 0, '#dfe6ea'], [6, -1, '#f4f8fa']],
-};
-const WPSW = {
-  sledge: [...bar(7, 1, 8, '#a07440'), ...[5, 6, 7, 8, 9].flatMap(c => [[c, -3, c > 8 ? '#dfe6ea' : '#a8b0b6'], [c, -2, c > 8 ? '#a8b0b6' : '#7c858c'], [c, -1, c > 8 ? '#a8b0b6' : '#7c858c'], [c, 0, '#5a6268']])],
-  nailbat: [[7, 8, '#2e2620'], [7, 7, '#4a3a2c'], [7, 6, '#4a3a2c'], [7, 5, '#b98348'], [7, 4, '#d09c5a'], ...bar(7, -2, 3, '#d09c5a'), ...bar(8, -2, 3, '#b98348'), [7, -3, '#e0b070'], [9, -1, '#f0f4f7'], [6, 0, '#f0f4f7'], [9, 1, '#f0f4f7'], [6, -2, '#f0f4f7'], [6, 2, '#f0f4f7']],
-  sign: [...bar(7, 1, 9, '#aeb6bc'), ...[-6, -5, -4, -3, -2, -1, 0].flatMap((r, i) => [4, 5, 6, 7, 8, 9, 10].filter(c => !((i === 0 || i === 6) && (c < 6 || c > 8)) && !((i === 1 || i === 5) && (c < 5 || c > 9))).map(c => [c, r, r === -3 && c > 4 && c < 10 && c !== 7 || r === -3 && c === 7 ? '#f6f2ea' : i > 4 ? '#c02c22' : '#d8382c']))],
-  chain: [[7, 7, '#c2cad0'], [8, 6, '#7a848b'], [7, 5, '#c2cad0'], [8, 4, '#7a848b'], [7, 3, '#c2cad0'], [8, 2, '#7a848b'], [7, 1, '#c2cad0'], [8, 0, '#7a848b'], [7, -1, '#dfe6ea'], [8, -1, '#dfe6ea'], ...[6, 7, 8, 9].flatMap(c => [[c, -2, '#e0b440'], [c, -3, c === 7 ? '#3a2a10' : '#c89a34'], [c, -4, '#94691e']])],
-  sickle: [...bar(7, 5, 8, '#9a6a3a'), [7, 4, '#5c6268'], [8, 3, '#c4ccd2'], [9, 2, '#c4ccd2'], [10, 1, '#dfe6ea'], [10, 0, '#dfe6ea'], [10, -1, '#dfe6ea'], [9, -2, '#dfe6ea'], [8, -3, '#f4f8fa'], [7, -3, '#f4f8fa'], [6, -2, '#f4f8fa'], [9, 1, '#8d979e'], [9, 0, '#8d979e'], [9, -1, '#8d979e'], [8, -2, '#8d979e']],
-};
-function swungPix(l) { const at = new Set(l.map(q => q[0] + ',' + q[1])), out = []; for (const [c, r] of l) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!at.has((c + a) + ',' + (r + b))) out.push([c + a + OX, r + b + OY, '#0e0c0a', true]); return [...out, ...l.map(([c, r, k]) => [c + OX, r + OY, k, false])]; }
+const GUNUP = new WeakMap(), gunUp = a => { const L = a.look; if (!L.sling || !(a.gunT > frame)) return L; let g = GUNUP.get(L); if (!g) GUNUP.set(L, g = { ...L, weapon: L.sling, wk: '', sling: '' }); return g; };      // firing: the gun's in their hands
 // ---- what each one does in your hands. dmg: 10 drops an ordinary one, a soldier takes 20, the big ones 30; whatever's left of a blow carries into the next one
 // beside it. cd: ticks between swings (60 a second), reach: how far off you can hit, hit: how often it lands, kb: how hard it shoves. The crew's own names count too.
 const HANDW = {
@@ -5508,7 +5507,7 @@ const HANDW_AS = { axe: 'Fire axe', blade: 'Machete', club: 'Crowbar', hook: 'Bo
 const handOf = d => { const ws = ((d && d.gear) || []).filter(g => g.kind === 'weapon' && !isGunG(g)); return ws.find(g => g.icon === 'greataxe') || ws[0] || null; };      // the one they carry (gearLook draws the same one)
 const handStat = g => g ? HANDW[g.name] || HANDW[HANDW_AS[g.icon]] || NO_HANDW : NO_HANDW;
 const handLine = g => { const w = handStat(g); return `${w.dmg} damage \u00b7 ${(60 / w.cd).toFixed(1)} swings a second`; };
-function bareLook(look) { const r = look.role === 'Guard' || look.role === 'Sharpshooter' ? '' : look.role; return { ...look, axe: 0, weapon: '', role: r }; }
+function bareLook(look) { const r = look.role === 'Guard' || look.role === 'Sharpshooter' ? '' : look.role; return { ...look, axe: 0, weapon: '', wk: '', role: r }; }
 function weaponPix(look) {
   const full = sprite(look, 'stand');
   if (WPN.has(full)) return WPN.get(full);
@@ -5519,7 +5518,7 @@ function weaponPix(look) {
   }
   out.sort((p, q) => q[3] - p[3]);                                  // dark outline first, the steel and wood on top of it
   const jab = look.weapon === 'spear' || look.weapon === 'hook';
-  const v = { px: WPSW[look.weapon] ? swungPix(WPSW[look.weapon]) : out, jab }; WPN.set(full, v); return v;
+  const v = { px: out, jab }; WPN.set(full, v); return v;
 }
 function swingAngle(k, jab) {
   const ease = t => t * t * (3 - 2 * t);
@@ -5557,11 +5556,10 @@ function drawSwing(a, w, g = f) {
     put(hx + rx * cs - ry * sn + jx, 8 + rx * sn + ry * cs + jy, col);
   }
 }
-const swingOn = e => { e.swingN = e.d ? Math.max(11, Math.min(28, Math.round(handStat(handOf(e.d)).cd * .82))) : SWING; e.swingT = e.swingN; };      // a heavy one takes longer to come round
+const swingOn = e => { e.swingN = e.d ? swN(e.d) : SWING; e.swingT = e.swingN; };
 function melee(from, target, hitChance) {
   faceToward(from, target.x, target.y);
-  const w = from.look && !from.look.zombie && weaponPix(from.look);
-  if (w && w.px.length) swingOn(from);
+  if (from.look && !from.look.zombie) swingOn(from);
   else swings.push({ x: from.x, y: from.y, dir: from.flip ? -1 : 1, life: 7 });
   if (from === PLAY.e && PLAY.on) { handBlow(from, target, zombies, hitChance, (z, n) => { zHit(z, from, PLAY.T.kb); if ((z.hp -= n) <= 1e-6) { z.dying = 1; killAdd(z, true); } }, 1); return; }
   const hit = rand() < hitChance; if (hit) zHit(target, from, 1.8);
@@ -6483,13 +6481,13 @@ function draw() {
       const hun = PLAY.on && a === PLAY.e && HUNT.fig && hunting(a, a.moving);
       if (hun) hunterDraw(f, a.look, a, hun);
       else if (ang && angUp(ang)) anglerDraw(f, a.look, a, ang);
-      else if (a.swingT > 0 && !spin) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade)); swingers.push(a); }
+      else if (a.swingT > 0) { const A = ftDraw(a); if (A.front) swingers.push([A.f, a.x, a.y]); }
       else if (a === PLAY.e && PLAY.on && !spin && (bothArms(a.d) ? bowPick(a.d) : a.bowT > frame)) { drawSprite(sprite(bareLook(a.look), poseOf(a)), a.x, a.y, a.flip, 1, (a.fade == null ? 1 : a.fade)); drawBow(a); }      // the bow's in their hands
-      else drawSprite(sprite(gunUp(a), poseOf(a)), a.x, a.y, spin ? !!((frame >> 2) & 1) : a.flip, 1, (a.fade == null ? 1 : a.fade));
+      else { const L = gunUp(a), fl = spin ? !!((frame >> 2) & 1) : a.flip, al = a.fade == null ? 1 : a.fade; drawSprite(sprite(L, poseOf(a)), a.x, a.y, fl, 1, al); if (hwOf(L)) { f.save(); f.globalAlpha = al; f.translate(Math.round(a.x), Math.round(a.y)); if (fl) f.scale(-1, 1); hwEdge(f, L, BACKV(faceOf(a))); f.restore(); } }
     }
   }
   if (fSeen) fNext(1e9);
-  for (const a of swingers) drawSwing(a, weaponPix(a.look));
+  for (const [im, x, y] of swingers) f.drawImage(im, Math.round(x) - ANG_X, Math.round(y) - ANG_Y);
   candleTag(inView);
   emStep(); liveTags(performance.now() / 1000, inView); emBubbles(inView); if (twrOk()) twrTop();   // other players, live: names over their heads
   grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
@@ -8057,10 +8055,10 @@ function actGot(m) {
   const n = String(m.n || ''); if (!n || n === NET.as || EPI.on || ROOM.on) return; const snd = (x, y) => m.k ? sfx(m.k === 2 ? 'bow' : GUNS[m.s] ? m.s : 'pistol', x, y, { vol: m.q ? .25 : .7 }) : sfx('swing', x, y, { vol: .5 });
   if (MB.on) {
     const q = mbOthers().find(q => q.o.n === n); if (!q) return; const o = q.o; if (m.v) o.mv2 = m.v; const far = Math.hypot(o.mx - MB.me.x, o.my - MB.me.y); if (far < 260) snd(null, null);
-    if (!m.k) { o.asw = 12; return; } if (m.k === 1) o.agun = frame + 55; o.mv2 = mbFace(m.x - o.mx, m.y - o.my); MB.shots.push([o.mx, o.my - 6, m.x, m.y - 6, 5, m.k === 2 ? 1 : 0]); return;
+    if (!m.k) { o.asw = o.aswN = o.n && byName[o.n] && byName[o.n].d ? swN(byName[o.n].d) : 16; return; } if (m.k === 1) o.agun = frame + 55; o.mv2 = mbFace(m.x - o.mx, m.y - o.my); MB.shots.push([o.mx, o.my - 6, m.x, m.y - 6, 5, m.k === 2 ? 1 : 0]); return;
   }
   const e = byName[n] || people.find(p => p.d && p.d.name === n); if (!e || e.mode !== 'remote' || e.hidden || e.lying) return; snd(e.x, e.y);
-  if (!m.k) { e.flip = !!m.f; if (m.v) e.view = m.v; const w = weaponPix(e.look); if (w && w.px.length) swingOn(e); else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); return; }
+  if (!m.k) { e.flip = !!m.f; if (m.v) e.view = m.v; swingOn(e); return; }
   if (Math.abs(m.x - e.x) > 320 || Math.abs(m.y - e.y) > 320) return; if (m.k === 2) e.bowT = frame + 55; else e.gunT = frame + 55; faceToward(e, m.x, m.y); const [mx, my] = muzzle(e); shots.push({ x1: mx, y1: my, x2: m.x, y2: m.y, life: 5, arrow: m.k === 2 });
 }
 function playSwing() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbSwing(); return; }
@@ -8071,8 +8069,8 @@ function playSwing() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbSwing();
   let tw = null;
   if (!t) for (const z of zombies) if (z.twin != null && !z.dying) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < PLAY.T.atkReach && (d < 6 || (z.x < e.x) === !!e.flip)) tw = z; }
   if (t) melee(e, t, PLAY.T.hit);
-  else if (tw) { const w = weaponPix(e.look); if (w && w.px.length) swingOn(e); else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); protectTwin(tw); }
-  else { const w = weaponPix(e.look); if (w && w.px.length) swingOn(e); else swings.push({ x: e.x, y: e.y, dir: e.flip ? -1 : 1, life: 7 }); }
+  else if (tw) { swingOn(e); protectTwin(tw); }
+  else { swingOn(e); }
   actSay(0);
 }
 function playStep() {
@@ -9403,7 +9401,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 152, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 153, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9887,7 +9885,7 @@ function gearSync(ops) {                              // [{k: 'claim' | 'use' | 
     for (const u of by[n] || []) if (u.k === 'break' || u.k === 'store') { const q = l.findIndex(x => x.name === u.ag); if (q >= 0) l = l.filter((x, z) => z !== q); }
     if (JSON.stringify([g, l]) === JSON.stringify([d.gear || [], d.locker || []])) continue;
     d.gear = g; d.locker = l;
-    for (const p of people) if (p.d === d) { const { weapon, sling, armor, shins, pack, ...rest } = p.look; p.look = { ...rest, ...gearLook(d) }; }
+    for (const p of people) if (p.d === d) { const { weapon, wk, sling, armor, shins, pack, ...rest } = p.look; p.look = { ...rest, ...gearLook(d) }; }
     if (PLAY.on && PLAY.e && PLAY.e.d === d) { gunHud(); scavHud(); }
     if (n === ACCT.me) benchRender();
   }
@@ -10190,7 +10188,7 @@ async function bjDo(op, bet) {
   bjTake(r);
 }
 function bjVal(cs) { let t = 0, a = 0; for (const c of cs) { if (c === '?') continue; if (c[0] === 'A') { a++; t += 11; } else t += 'TJQK'.includes(c[0]) ? 10 : +c[0]; } while (t > 21 && a) { t -= 10; a--; } return t; }
-function bjFace(n) { if (BJ.face[n]) return BJ.face[n]; const e = people.find(p => p.d && p.d.name === n); if (!e) return ''; try { return BJ.face[n] = sprite({ ...e.look, weapon: '', sling: '', axe: 0, pack: 0, armor: 0 }, 'stand:s').toDataURL(); } catch (err) { return ''; } }
+function bjFace(n) { if (BJ.face[n]) return BJ.face[n]; const e = people.find(p => p.d && p.d.name === n); if (!e) return ''; try { return BJ.face[n] = sprite({ ...e.look, weapon: '', wk: '', sling: '', axe: 0, pack: 0, armor: 0 }, 'stand:s').toDataURL(); } catch (err) { return ''; } }
 const bjWho = n => { const u = bjFace(n); return `${u ? `<img src="${u}" alt="">` : ''}<span>${esc(n)}</span>`; };
 const bjMini = (c, k) => `<div class="bjm ${'HD'.includes(c[1]) ? 'red' : ''}${k ? ' in' : ''}" role="img" aria-label="${c[0] === 'T' ? 10 : c[0]} of ${{ S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' }[c[1]]}">${c[0] === 'T' ? 10 : c[0]}<small>${{ S: '♠', H: '♥', D: '♦', C: '♣' }[c[1]]}&#xFE0E;</small></div>`;
 const BJ_TAG = { bust: 'Bust', blackjack: 'Blackjack!', dealerbj: 'Lost', dealerbust: 'Won', win: 'Won', lose: 'Lost', push: 'Push' };
@@ -10268,7 +10266,7 @@ async function shopDo(op, id) {
   SHP.busy = false; shopRender();
 }
 function shopArt(id, slot) {                       // the item on your own survivor, facing front
-  if (SHP.art[id]) return SHP.art[id]; const e = shopMe(), L = { ...(e ? e.look : lookFor('shop', '')), weapon: '', sling: '', axe: 0, pack: 0, armor: 0 }; if (slot !== 'xh') L.xh = ''; if (slot !== 'xf') L.xf = ''; if (slot !== 'xo') L.xo = ''; if (slot !== 'xg') L.xg = ''; L[slot] = id;
+  if (SHP.art[id]) return SHP.art[id]; const e = shopMe(), L = { ...(e ? e.look : lookFor('shop', '')), weapon: '', wk: '', sling: '', axe: 0, pack: 0, armor: 0 }; if (slot !== 'xh') L.xh = ''; if (slot !== 'xf') L.xf = ''; if (slot !== 'xo') L.xo = ''; if (slot !== 'xg') L.xg = ''; L[slot] = id;
   return SHP.art[id] = sprite(L, 'stand:' + (id === 'patch' ? 'se' : 's')).toDataURL();
 }
 function shopRender() {
@@ -11206,7 +11204,7 @@ function mbDeadStep(reach, noise) {
 }
 function mbHurt(z, kb, n) { z.flash = 6; const dx = z.x - MB.me.x, dy = z.y - MB.me.y, d = Math.hypot(dx, dy) || 1; if (!z.brute) { const k = kb / 4 * (MB.oak ? HS_K : 1); z.kx = dx / d * k; z.ky = dy / d * k; z.kt = 4; } z.fall = dx < 0 ? -1 : 1; sfx('hit'); for (let i = 0; i < 4; i++) MB.bits.push({ x: z.x, y: z.y - 6, vx: dx / d * (.3 + rand() * .5), vy: (rand() - .7) * .5, t: 14 + rand() * 10 | 0, k: rand() < .6 ? '#4a1a14' : '#2e2a24' }); const dead = (z.hp -= n) <= 0; if (z.ghost) { z.lastHp = z.lastHp == null ? z.hp + n : z.lastHp; ghostHit(z); } if (dead) { z.dying = 1; sfx('kill'); return true; } return false; }
 function mbSwing() {
-  if (PLAY.down || PLAY.bleed || PLAY.atkCool > 0 || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk || MB.next) return; const m = MB.me; PLAY.atkCool = PLAY.T.cd; sfx('swing', null, null, { vol: .8 }); m.sw = 12; let t = null, td = PLAY.T.atkReach * (MB.oak ? 1.35 : 1);
+  if (PLAY.down || PLAY.bleed || PLAY.atkCool > 0 || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk || MB.next) return; const m = MB.me; PLAY.atkCool = PLAY.T.cd; sfx('swing', null, null, { vol: .8 }); m.sw = m.swN = swN(PLAY.e.d); let t = null, td = PLAY.T.atkReach * (MB.oak ? 1.35 : 1);
   for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td && (!MB.oak || hsSee(m, z))) { td = d; t = z; } } if (t) m.v = mbFace(t.x - m.x, t.y - m.y); actSay(0); if (!t) return; handBlow(m, t, MB.dead.filter(z => !MB.oak || hsSee(m, z)), PLAY.T.hit, (z, n) => { if (mbHurt(z, PLAY.T.kb, n)) killAdd(z, true); }, MB.oak ? 1.35 : 1);
 }
 function mbShoot() {
@@ -11648,14 +11646,13 @@ const mbZoom = () => { if (MB.sled) return clamp(Math.round(Math.min((MB.c.clien
 function mbWho(g, L, x, y, v, mv, step, sc, o = {}) {
   const f = { w: 'e', sw: 'se', nw: 'ne' }[v], s = sprite(L, (mv ? ((step / 4 | 0) % 2 ? 'w0' : 'w1') : 'stand') + ':' + (f || v)), q = MB.S || 1; x = Math.round(x * q) / q; y = Math.round(y * q) / q;
   if (o.lie) { g.save(); g.globalAlpha = o.a; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 7, y, 14, 1); g.translate(x, y - 2); g.rotate(o.lie * Math.PI / 2 * Math.min(1, o.d / 10)); g.scale(sc, sc); g.drawImage(s, -5, -7); g.restore(); return; }
-  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - Math.round(3 * sc), y, Math.round(7 * sc), sc > 1 ? 2 : 1); g.save(); g.translate(x, y); g.scale(f ? -sc : sc, sc); g.drawImage(s, -5, 1 - GH); if (o.flash) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(s, -5, 1 - GH); } g.restore();
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - Math.round(3 * sc), y, Math.round(7 * sc), sc > 1 ? 2 : 1); g.save(); g.translate(x, y); g.scale(f ? -sc : sc, sc); g.drawImage(s, -5, 1 - GH); if (hwOf(L)) hwEdge(g, L, BACKV(f || v)); if (o.flash) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(s, -5, 1 - GH); } g.restore();
 }
 // you, indoors or in Millbrook: mid-swing the weapon leaves your hands and goes round, the same as out on the street
 function mbMe(g, m, me, sc, look = PLAY.e.look) {      // look: or one of the others, mid-swing
-  const w = m.sw > 0 && weaponPix(look), [x, y] = me;
-  if (!w || !w.px.length) { mbWho(g, m.sw > 0 ? look : gunUp({ look, gunT: m.gunT }), x, y, m.v, m.mv, m.step, sc); if (m.sw > 0) mbArc(g, { x, y, v: m.v, sw: m.sw }); return; }
-  const f = { w: 'e', sw: 'se', nw: 'ne' }[m.v], draw = () => { g.save(); g.translate(x, y); g.scale(sc, sc); drawSwing({ x: 0, y: 0, view: f || m.v, flip: !!f, swingT: m.sw * SWING / 12 }, w, g); g.restore(); };
-  mbWho(g, bareLook(look), x, y, m.v, m.mv, m.step, sc); draw();                      // on top, as on the street
+  const [x, y] = me; if (!(m.sw > 0)) return mbWho(g, gunUp({ look, gunT: m.gunT }), x, y, m.v, m.mv, m.step, sc);
+  const A = fighter(m.who || m, look, { d: m.d || PLAY.e.d, face: FACE_A[m.v] || 0, legs: m.mv ? ((m.step / 4 | 0) % 2 ? 'w0' : 'w1') : '' }, 1 - Math.min(1, m.sw / (m.swN || 16))), q = MB.S || 1;
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(Math.round(x) - Math.round(3 * sc), Math.round(y), Math.round(7 * sc), sc > 1 ? 2 : 1); g.save(); g.translate(Math.round(x * q) / q, Math.round(y * q) / q); g.scale(sc, sc); g.drawImage(A.c, -ANG_X, -ANG_Y); g.restore();
 }
 function mbArc(g, m) { const k = 1 - m.sw / 12, a0 = { e: 0, se: .8, s: 1.57, sw: 2.36, w: 3.14, nw: -2.36, n: -1.57, ne: -.8 }[m.v] || 0; for (let i = 0; i < 7; i++) { const a = a0 - 1.1 + k * 2.2 - i * .13, r = 9; g.fillStyle = `rgba(240,240,232,${.85 - i * .11})`; g.fillRect(Math.round(m.x + Math.cos(a) * r), Math.round(m.y - 6 + Math.sin(a) * r), 1, 1); g.fillRect(Math.round(m.x + Math.cos(a) * (r - 1)), Math.round(m.y - 6 + Math.sin(a) * (r - 1)), 1, 1); } }
 const mbName = (g, n, x, y) => { const nm = n.split(' ')[0].toUpperCase().replace(/[^A-Z0-9 ]/g, ''), w = textW(nm), X = Math.round(x - w / 2), Y = Math.round(y); P(g, X - 4, Y - 1, 'rgba(0,0,0,.65)', w + 6, 7); P(g, X - 3, Y + 2, '#5ad16a', 2, 2); text(g, nm, X, Y, '#e8f4ff'); };
@@ -11798,7 +11795,7 @@ function mbDraw() {
   if (!inn && !MB.oak && !lp) bfGround(g, see); if (!inn && !MB.oak && !lp && SCAV.run) huntMarks(g, see, m);
   const L = []; if (!inn && HUNT.a && HUNT.a.mb) L.push([HUNT.a.y, 6, c => huntBeast(c, see, m)]); if (!inn && !MB.oak && !lp && SCAV.run) L.push([1e9, 6, c => huntAsk(c, see, m)]); if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] - A.pos[o[0]][4] + A.pos[o[0]][2] > cx - 60 && o[1] - A.pos[o[0]][4] < cx + w + 60 && o[2] > cy - 4 && o[2] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) L.push([lp.y + 34, 7]); else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && !MB.oak) for (const q of [...BF_TREES, [BF_BOOK[0], 307]]) if (see(q[0], q[1])) { L.push([q[1] + .1, 6, c => bfMarks(c, (x, y) => y === (q[1] === 307 ? 306 : q[1]) && x === q[0])]); } if (MB.map === 'hall' && bfFound().length) L.push([BF_CASE[1], 6, bfCase]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
   const HL = MB.oak ? hsLight() : null, wk = inn ? '' : wxNow(), wsn = wk === 'snow' && !!MB_CAPS, wwt = wk === 'rain' || wk === 'storm';
-  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1, sk = MB.shake && q[1] === MB.shake.x && q[2] === MB.shake.y ? (performance.now() - MB.shake.t < 1500 ? Math.round(Math.sin(t * 38) * 1.4) : (MB.shake = null, 0)) : 0; g.drawImage(wsn ? MB_CAPS : A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4] + sk, q[2] - p[5] * s, p[2] * s, p[3] * s); if (wwt && q[0] > 59 && p[2] < 21 && p[3] < 14) { const X = q[1] - p[4], Y = q[2] - p[5]; P(g, X + 3, Y + 1, 'rgba(200,220,240,.4)', Math.max(2, p[2] >> 1), 1); if ((frame + q[1] * 7) % 46 < 5) P(g, X + 2 + (hash2(q[1], frame / 46 | 0, 895) * (p[2] - 4) | 0), Y - 1, 'rgba(214,228,240,.7)'); } } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, MB.oak ? q.step * 1.6 / HS_K : q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && SEAT.has(q.o.n)) orgFig(g, q.e.look, q.o.mx, q.o.my, sc, SEAT.get(q.o.n), q.o.n); else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); anglerDraw(g, q.e.look, at, F); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame)) mbMe(g, { sw: q.o.asw || 0, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (HUNT.fig && !inn && hunting(m, m.mv)) hunterDraw(g, PLAY.e.look, m, HUNT.fig); else if (angUp(FISH) && !inn) { anglerDraw(g, PLAY.e.look, m, FISH); drawFish(null, g, m); } else if (SEAT.has(PLAY.e.d.name)) orgFig(g, PLAY.e.look, me[0], me[1], sc, SEAT.get(PLAY.e.d.name), PLAY.e.d.name); else if (MB.film) mbWho(g, PLAY.e.look, me[0], me[1], 'n', 0, 0, sc); else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
+  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1, sk = MB.shake && q[1] === MB.shake.x && q[2] === MB.shake.y ? (performance.now() - MB.shake.t < 1500 ? Math.round(Math.sin(t * 38) * 1.4) : (MB.shake = null, 0)) : 0; g.drawImage(wsn ? MB_CAPS : A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4] + sk, q[2] - p[5] * s, p[2] * s, p[3] * s); if (wwt && q[0] > 59 && p[2] < 21 && p[3] < 14) { const X = q[1] - p[4], Y = q[2] - p[5]; P(g, X + 3, Y + 1, 'rgba(200,220,240,.4)', Math.max(2, p[2] >> 1), 1); if ((frame + q[1] * 7) % 46 < 5) P(g, X + 2 + (hash2(q[1], frame / 46 | 0, 895) * (p[2] - 4) | 0), Y - 1, 'rgba(214,228,240,.7)'); } } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, MB.oak ? q.step * 1.6 / HS_K : q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { flash: q.flash }); } else if (k === 3 && !q.o.dn && SEAT.has(q.o.n)) orgFig(g, q.e.look, q.o.mx, q.o.my, sc, SEAT.get(q.o.n), q.o.n); else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); anglerDraw(g, q.e.look, at, F); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame)) mbMe(g, { who: q.o, d: q.e.d, sw: q.o.asw || 0, swN: q.o.aswN, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : {}); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (HUNT.fig && !inn && hunting(m, m.mv)) hunterDraw(g, PLAY.e.look, m, HUNT.fig); else if (angUp(FISH) && !inn) { anglerDraw(g, PLAY.e.look, m, FISH); drawFish(null, g, m); } else if (SEAT.has(PLAY.e.d.name)) orgFig(g, PLAY.e.look, me[0], me[1], sc, SEAT.get(PLAY.e.d.name), PLAY.e.d.name); else if (MB.film) mbWho(g, PLAY.e.look, me[0], me[1], 'n', 0, 0, sc); else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
   if (!inn && !lp && m.x > 1324 && m.x < 1406 && m.y > 1228 && m.y < 1267 && !PLAY.down) { g.globalAlpha = .38; mbWho(g, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc); g.globalAlpha = 1; }      // behind the welcome sign: a faint you, so you don't lose yourself
   emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); if (!MB.film) emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
@@ -12529,7 +12526,7 @@ function figSheet(A, look, an) {
     A.hand = rgb(side ? col(5, 6) : col(0, 7)); A.sdk = rgb(d.map(n => n * .5 | 0)); A.slv = rgb(d.map(n => Math.min(255, n * 1.16 + 10 | 0))); }
   x.clearRect(0, 0, ANG_W, ANG_W); const K = { x, v, fl, sd, back, side, tilt: side || v === 'se' || v === 'ne' };
   const part = (y0, y1, dx, dy) => { const im = sprite(B, 'fish:' + v); x.save(); x.translate(ANG_X, ANG_Y); if (fl) x.scale(-1, 1); x.drawImage(im, 0, y0, GW, y1 - y0, -5 + dx * sd, 1 - GH + y0 + dy, GW, y1 - y0); x.restore(); };
-  K.legs = () => part(OY + 8, GH, 0, 0); K.body = (lean, dip) => { K.legs(); part(0, OY + 8, lean, dip); };      // the feet stay planted: only what's above the belt leans
+  K.legs = st => { if (!st) return part(OY + 8, GH, 0, 0); const im = sprite(B, st + ':' + v); x.save(); x.translate(ANG_X, ANG_Y); if (fl) x.scale(-1, 1); x.drawImage(im, 0, OY + 8, GW, GH - OY - 8, -5, 9 + OY - GH, GW, GH - OY - 8); x.restore(); }; K.top = (lean, dip) => part(0, OY + 8, lean, dip); K.body = (lean, dip) => { K.legs(); part(0, OY + 8, lean, dip); };      // the feet stay planted: only what's above the belt leans
   K.arm = (sx, s2, tx, ty) => { const n = Math.max(2, Math.ceil(Math.hypot(tx - sx, ty - s2))), pts = []; for (let i = 0; i <= n; i++) { const q = i / n, sag = Math.sin(q * Math.PI) * .9; pts.push([Math.round(sx + (tx - sx) * q), Math.round(s2 + (ty - s2) * q + sag)]); }
     for (const [a, b] of pts) P(x, a, b + 1, A.sdk); for (const [a, b] of pts) P(x, a, b, A.slv); P(x, Math.round(tx), Math.round(ty) + 1, '#0e0c0a'); P(x, Math.round(tx), Math.round(ty), A.hand); };
   return K;
@@ -12559,6 +12556,82 @@ function angler(look, e, F) {                          // the whole figure on it
 }
 const angUp = F => F.on && F.s && F.phase !== 'walk' || F === FISH && FISH.idle && FISH.s && PLAY.on;
 const anglerDraw = (c, look, e, F) => figDraw(c, angler(look, e, F), e);
+// ---- a fight up close: real arms, planted feet, and a set of moves for each weapon, taken in turn. Every move is worked out as where the weapon points,
+// like the anglers' rods: psi carries it round the body, phi lifts it (90 is straight up, past that it's back over the shoulder), push is how far out the hands are.
+// [when, psi, phi, push, hands up, lean, how far the body turns with it]
+const FT_M = {
+  chop:   [[0, 0, 78, 0, 0, 0, 0], [.24, 0, 148, 0, 5, -1, 0], [.4, 0, 6, 1.5, 1, 1, 0], [.5, 0, -24, 1.5, 0, 1, 0], [.64, 0, -20, 1, 0, 1, 0], [1, 0, 78, 0, 0, 0, 0]],
+  slash:  [[0, 0, 78, 0, 0, 0, 0], [.24, -75, 118, 0, 4, -1, -15], [.4, 0, 28, 2, 1, 1, 10], [.5, 62, -26, 1, 0, 1, 25], [.64, 72, -30, 0, 0, 1, 25], [1, 0, 78, 0, 0, 0, 0]],
+  back:   [[0, 0, 78, 0, 0, 0, 0], [.24, 100, 14, -1, 1, 0, 25], [.4, 0, 12, 2, 1, 1, 0], [.5, -74, 24, 1, 2, 0, -20], [.64, -84, 34, 0, 2, 0, -20], [1, 0, 78, 0, 0, 0, 0]],
+  sweep:  [[0, 0, 78, 0, 0, 0, 0], [.26, -118, 12, 0, 1, -1, -40], [.4, -10, 4, 2, 0, 1, 0], [.52, 92, 4, 1, 0, 1, 35], [.66, 112, 12, 0, 1, 0, 35], [1, 0, 78, 0, 0, 0, 0]],
+  low:    [[0, 0, 78, 0, 0, 0, 0], [.28, -105, -16, 0, 0, -1, -35], [.42, -8, -24, 2, -1, 1, 0], [.54, 80, -8, 1, 0, 1, 30], [.68, 98, 20, 0, 2, 0, 30], [1, 0, 78, 0, 0, 0, 0]],
+  upper:  [[0, 0, 78, 0, 0, 0, 0], [.26, 0, -58, -1, -1, 1, 0], [.4, 0, 10, 2, 0, 0, 0], [.5, 0, 74, 1.5, 3, -1, 0], [.66, 0, 118, 0, 4, -1, 0], [1, 0, 78, 0, 0, 0, 0]],
+  stab:   [[0, 0, 60, 0, 0, 0, 0], [.24, 0, 4, -3, 1, -1, 0], [.38, 0, 0, 6, 0, 1, 0], [.54, 0, 0, 5.5, 0, 1, 0], [.7, 0, 6, -1, 0, 0, 0], [1, 0, 60, 0, 0, 0, 0]],
+  high:   [[0, 0, 60, 0, 0, 0, 0], [.24, 0, 38, -2, 1, -1, 0], [.38, 0, 16, 5, 2, 1, 0], [.54, 0, 14, 5, 2, 1, 0], [.72, 0, 34, 0, 1, 0, 0], [1, 0, 60, 0, 0, 0, 0]],
+  drag:   [[0, 0, 60, 0, 0, 0, 0], [.2, 0, 14, -1, 1, 0, 0], [.34, 0, -8, 6, 0, 1, 0], [.46, 0, -14, 6, 0, 1, 0], [.72, 0, 10, -4, 1, -1, 0], [1, 0, 60, 0, 0, 0, 0]],
+  poke:   [[0, 0, 78, 0, 0, 0, 0], [.22, 0, 12, -2.5, 1, -1, 0], [.36, 0, 2, 5, 0, 1, 0], [.52, 0, 2, 4.5, 0, 1, 0], [1, 0, 78, 0, 0, 0, 0]],
+  slam:   [[0, 0, 82, 0, 0, 0, 0], [.2, 0, 60, -1, 0, 0, 0], [.4, 0, 158, 0, 7, -1, 0], [.52, 0, 10, 2, 2, 1, 0], [.58, 0, -40, 2, 0, 1, 0], [.8, 0, -38, 2, 0, 1, 0], [1, 0, 82, 0, 0, 0, 0]],
+  spin:   [[0, 0, 82, 0, 0, 0, 0], [.2, -95, 10, 0, 1, 0, -60], [.42, 20, 4, 2, 1, 1, 20], [.62, 200, 6, 2, 1, 0, 200], [.76, 335, 14, 1, 1, 0, 335], [1, 360, 82, 0, 0, 0, 360]],
+  whirl:  [[0, 0, 60, 0, 0, 0, 0], [.14, -120, 24, 0, 5, 0, 0], [.4, 110, 18, 0, 6, 0, 0], [.6, 300, 14, 0, 6, 0, 0], [.72, 372, -6, 2, 2, 1, 10], [.84, 420, -20, 1, 0, 1, 10], [1, 360, 60, 0, 0, 0, 0]],
+  lash:   [[0, 0, 60, 0, 0, 0, 0], [.28, 0, 165, 0, 5, -1, 0], [.44, 0, 10, 3, 2, 1, 0], [.54, 0, -26, 3, 0, 1, 0], [.68, 0, -34, 1, 0, 1, 0], [1, 0, 60, 0, 0, 0, 0]],
+  bash:   [[0, 0, 82, 0, 0, 0, 0], [.24, 0, 88, -2, 0, -1, 0], [.38, 0, 80, 6, 0, 1, 0], [.56, 0, 80, 5.5, 0, 1, 0], [1, 0, 82, 0, 0, 0, 0]],
+  jab:    [[0, 0, 0, 0, 0, 0, 0], [.18, 0, 0, -1, 0, 0, 0], [.36, 0, 0, 5, 0, 1, 12], [.5, 0, 0, 5, 0, 1, 12], [1, 0, 0, 0, 0, 0, 0]],
+  hookr:  [[0, 0, 0, 0, 0, 0, 0], [.24, -80, 0, 2, 0, -1, -30], [.42, -10, 4, 4.5, 1, 1, 10], [.54, 40, 6, 3.5, 1, 1, 25], [1, 0, 0, 0, 0, 0, 0]],
+  shove:  [[0, 0, 0, 0, 0, 0, 0], [.24, 0, 0, -1.5, 0, -1, 0], [.4, 0, 0, 5, 0, 1, 0], [.58, 0, 0, 4.5, 0, 1, 0], [1, 0, 0, 0, 0, 0, 0]],
+};
+// what each does: its moves in turn, `two` how far up the haft the other hand holds, `tr` the colour of the streak it leaves, `th` it shakes the ground
+const FT = {
+  axe: { m: ['slash', 'chop', 'sweep'], two: 3 }, pulaski: { m: ['chop', 'slash', 'upper'], two: 3 }, hatchet: { m: ['chop', 'back', 'slash'], art: 'hatchet' }, maul: { m: ['slam', 'sweep'], two: 3, th: 1 },
+  greataxe: { m: ['sweep', 'slam', 'spin'], two: 3, th: 1 }, crowbar: { m: ['slash', 'back', 'poke'] }, halligan: { m: ['sweep', 'poke', 'chop'], two: 3 }, prop: { m: ['sweep', 'chop', 'low'], two: 3 },
+  machete: { m: ['slash', 'back', 'chop'] }, hook: { m: ['stab', 'drag', 'low'], two: 3 }, pitchfork: { m: ['stab', 'high', 'upper'], two: 3 }, spear: { m: ['stab', 'high', 'sweep'], two: 3 },
+  sledge: { m: ['slam', 'low', 'upper'], two: 3, th: 1 }, nailbat: { m: ['sweep', 'chop', 'back'], two: 1.6, tr: '#f0d8a8' }, sign: { m: ['sweep', 'bash', 'chop'], two: 3, tr: '#f0b0a8' }, chain: { m: ['whirl', 'lash', 'sweep'], tr: '#e0d0a0' },
+  sickle: { m: ['back', 'slash', 'drag'] }, gun: { m: ['bash', 'back'], two: 3 }, fist: { m: ['jab', 'jab', 'hookr', 'shove'], tr: '#f2ede0' }, tool: { m: ['chop', 'back'] },
+};
+const FT_ICON = { club: 'crowbar', blade: 'machete', rifle: 'gun', pistol: 'fist' }, FT_MAPS = new Map(), FT_ON = new WeakMap(), FT_OUT = '#0e0c0a';
+const ftKind = (d, look, w) => { if (look.wk && FT[look.wk]) return look.wk; const k0 = look.weapon || (look.axe ? 'axe' : ''), k = FT_ICON[k0] || k0; if (FT[k]) return k; return look.role === 'Guard' ? 'spear' : look.role === 'Sharpshooter' ? 'gun' : w && w.px.length ? 'tool' : 'fist'; };
+function ftMap(kind, w) {      // the weapon as a lookup, along and across, with its dark edge; the ones with no picture of their own borrow what's in the hand
+  const art = HW[kind === 'machete' ? 'blade' : kind], key = art ? kind : w; let M = FT_MAPS.get(key); if (M) return M; M = { m: new Map(), a: -1, b: 1, r: 1 };
+  if (key !== kind) for (const [X, Y, c, dark] of w.px) { if (!dark || !M.m.has((8 - Y) + ',' + (X - 9))) M.m.set((8 - Y) + ',' + (X - 9), c); }
+  else { const at = new Set(art.map(q => q[0] + ',' + q[1])); for (const [a, b] of art) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!at.has((a + i) + ',' + (b + j))) M.m.set((a + i) + ',' + (b + j), FT_OUT); for (const [a, b, k] of art) M.m.set(a + ',' + b, k); }
+  for (const k of M.m.keys()) { const [a, b] = k.split(',').map(Number); M.a = Math.min(M.a, a); M.b = Math.max(M.b, a); M.r = Math.max(M.r, Math.abs(b)); } FT_MAPS.set(key, M); return M;
+}
+function ftAt(K, u) { let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; let q = Math.max(0, Math.min(1, (u - K[i][0]) / (K[i + 1][0] - K[i][0]))); q = i === 1 ? q * q * (2 - q) : q * q * (3 - 2 * q); return K[i].map((n, j) => n + (K[i + 1][j] - n) * q); }
+const swN = d => { const g = handOf(d); return Math.max(13, Math.min(34, Math.round((g ? handStat(g).cd : 19) * .9))); };      // a heavy one takes longer to come round
+// the whole figure on its own sheet, and what's in front of them on a second one (drawn again over whatever they're hitting, so a blow is never hidden)
+function fighter(key, look, e, k) {      // e: { d, face, legs: the step they're on }, k: 0 to 1 through the blow
+  const w = weaponPix(look), kind = ftKind(e.d, look, w), S = FT[kind], O = FT_ON.get(key) || { n: -1, k: 2 }; if (k < O.k - .02) O.n++; O.k = k; FT_ON.set(key, O);
+  const mv = S.m[O.n % S.m.length], K = FT_M[mv], q = ftAt(K, k), rad = Math.PI / 180, A = figOf(O); if (!A.f) [A.f, A.fx] = mk(ANG_W, ANG_W); A.fx.clearRect(0, 0, ANG_W, ANG_W);
+  const an = e.face, mir = Math.abs(an) > 1.6 ? -1 : 1, sh = figSheet(A, look, an + q[6] * mir * rad), { x, v, sd, back, side, tilt } = sh, body = () => { sh.legs(e.legs); sh.top(lean, dip); };
+  const lean = Math.round(q[5]) * (tilt ? sd : 0), dip = v === 's' ? Math.max(0, Math.round(q[5])) : 0, cx = ANG_X + lean, sy = ANG_Y - 6 + dip, aim = v === 's' && !S.fist ? an - .32 : v === 'n' ? an - .3 : an;
+  // where it points at any moment, and where the hands are: it leaves the side it's carried on and goes back there
+  const off = back ? -4 : 4, carry = [ANG_X + (sh.fl ? -1 - off : off), ANG_Y - 4], home = kind === 'fist' ? 0 : k < .12 ? 1 - k / .12 : k > .86 ? (k - .86) / .14 : 0;
+  const aimAt = u => { const p = ftAt(K, Math.max(0, Math.min(1, u))), th = aim + p[1] * mir * rad, ph = (back ? p[2] < 0 && Math.abs(p[1]) < 60 ? 12 : Math.max(p[2], Math.abs(p[1]) < 60 ? 12 : -30) : p[2]) * rad, c = Math.cos(ph), s = Math.sin(ph), dn = .85; let ux = Math.cos(th) * c, uy = Math.sin(th) * dn * c - s; const q1 = .35 + .65 * Math.abs(c), out = 2.6 * q1 + p[3] * Math.max(.85, q1);
+    let hx = cx + Math.cos(th) * out, hy = sy + 2 + Math.sin(th) * dn * (2.6 * Math.abs(c) + p[3] * .85) - p[4]; if (home) { const z = home * home * (3 - 2 * home); hx += (carry[0] - hx) * z; hy += (carry[1] - hy) * z; ux *= 1 - z; uy += (-1 - uy) * z; } const L = Math.hypot(ux, uy) || 1, m = Math.max(.85, Math.min(1, L)); return { hx, hy, ux: ux / L, uy: uy / L, m, deep: Math.sin(th) * c }; };
+  const P0 = aimAt(k), behind = P0.deep < -.22 || back && P0.deep < .1, near = side ? [cx + sd, sy] : [cx + 3 * (back ? -sd : sd), sy], far = side ? [cx, sy] : [cx - 3 * (back ? -sd : sd), sy], hot = k > K[1][0] + (mv === 'slam' ? .2 : 0) && k < (mv === 'spin' || mv === 'whirl' ? .84 : .62);
+  const arm = (g, a, b) => { if (g === x) return sh.arm(a[0], a[1], b[0], b[1]); const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))), l = []; for (let i = 0; i <= n; i++) l.push([Math.round(a[0] + (b[0] - a[0]) * i / n), Math.round(a[1] + (b[1] - a[1]) * i / n + Math.sin(i / n * Math.PI) * .9)]); for (const [i, j] of l) P(g, i, j + 1, A.sdk); for (const [i, j] of l) P(g, i, j, A.slv); P(g, Math.round(b[0]), Math.round(b[1]) + 1, FT_OUT); P(g, Math.round(b[0]), Math.round(b[1]), A.hand); };
+  if (kind === 'fist') {      // no weapon: one, two, a hook, and a good shove
+    const R = O.n % 4 === 1, push = q[3], th = an + q[1] * mir * rad, wd = back ? (R ? 1 : -1) * 4 * sd * (1 - Math.abs(Math.cos(an))) : 0, to = r => [cx + Math.cos(th) * r + wd * Math.min(1, push / 2), sy + 1 - q[4] + Math.sin(th) * r * (back ? 1 : .75)], guard = s => [cx + (side ? 2.4 * sd : 1.6 * s) + Math.cos(an) * 1.2, sy + Math.sin(an) * .9], hit = to(3.2 + push * .7), S2 = mv === 'shove', a = R ? far : near, b = R ? near : far;
+    const paint = g => { if (hot && push > 2 && !S2) for (let i = 1; i < 4; i++) { const t = to(3.2 + push * .7 - i * 1.4); g.globalAlpha = .55 - i * .13; P(g, Math.round(t[0]), Math.round(t[1]) - 1, S.tr); g.globalAlpha = 1; } arm(g, b, S2 ? [hit[0] + (side ? 0 : 1.6), hit[1] + 1] : guard(R ? 1 : -1)); arm(g, a, S2 ? [hit[0] - (side ? 0 : 1.6), hit[1]] : hit); };
+    if (back) { paint(x); body(); if (push > 1) { if (S2) arm(x, b, [cx - wd, hit[1]]); arm(x, R ? [cx + 3 * sd, sy] : [cx - 3 * sd, sy], hit); } A.front = 0; } else { body(); paint(x); paint(A.fx); A.front = 1; } return A;
+  }
+  const M = ftMap(kind, w), flipB = home > .5 ? (back !== sh.fl ? -1 : 1) : (P0.ux < -.05 || Math.abs(P0.ux) <= .05 && mir < 0) ? -1 : 1, whip = kind === 'chain';
+  const paint = g => { const box = M.b + M.r + 2, seen = [];
+    if (hot) { const col = S.tr || '#eef4f6', N = 7; let q0 = null; for (let i = 0; i <= N; i++) { const T = aimAt(k - i * .014), r = M.b * T.m, pt = r1 => [Math.round(T.hx + T.ux * r1), Math.round(T.hy + T.uy * r1)], p1 = pt(r - 1), p2 = pt(r - 2.6); if (q0) { g.globalAlpha = .62 * (1 - i / (N + 1)); line(g, q0[0][0], q0[0][1], p1[0], p1[1], col); if (i < 5) line(g, q0[1][0], q0[1][1], p2[0], p2[1], col); } q0 = [p1, p2]; } g.globalAlpha = 1; }
+    if (whip) {      // links: each one a beat behind the one before it, and the padlock last of all
+      const lk = [], n = 8; let p = [P0.hx, P0.hy]; for (let i = 0; i <= n; i++) { const T = aimAt(k - i * .011 * (home ? 0 : 1)); lk.push([Math.round(p[0]), Math.round(p[1])]); p = [p[0] + T.ux * Math.max(.6, T.m), p[1] + T.uy * Math.max(.6, T.m) + (hot ? 0 : i * .05)]; }
+      for (const [a, b] of lk) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) P(g, a + i, b + j, FT_OUT); lk.forEach(([a, b], i) => P(g, a, b, i % 2 ? '#7a848b' : '#d4dce0')); const [a, b] = lk[n]; P(g, a - 1, b - 1, FT_OUT, 4, 4); P(g, a, b, '#e0b440', 2, 1); P(g, a, b + 1, '#a87a22', 2, 1); return; }
+    const X0 = Math.round(P0.hx), Y0 = Math.round(P0.hy), hd = [];
+    for (let j = -box; j <= box; j++) for (let i = -box; i <= box; i++) { const al = (i * P0.ux + j * P0.uy) / P0.m, ac = (-i * P0.uy + j * P0.ux) * flipB, c = M.m.get(Math.round(al) + ',' + Math.round(ac)); if (c) (c === FT_OUT ? seen : hd).push([X0 + i, Y0 + j, c]); }
+    for (const [a, b, c] of seen) P(g, a, b, c); for (const [a, b, c] of hd) P(g, a, b, c); };
+  const g1 = [P0.hx, P0.hy], t2 = (S.two || 0) * P0.m, g2 = S.two ? [P0.hx + P0.ux * t2, P0.hy + P0.uy * t2] : [far[0] + (side ? -1 * sd : (far[0] < cx ? -1 : 1)) - Math.cos(an) * q[3] * .3, sy + 3 - Math.max(0, q[5])];
+  const dust = g => { if (!S.th || mv !== 'slam' || k < .56 || k > .86) return; const T = aimAt(.6), r = M.b * T.m, X = Math.round(T.hx + T.ux * r), Y = Math.round(T.hy + T.uy * r) + 1, z = (k - .56) / .3; g.globalAlpha = .8 * (1 - z); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, d = 2 + z * 7 * (.7 + (i * 7 % 5) * .12); P(g, Math.round(X + Math.cos(a) * d), Math.round(Y + Math.sin(a) * d * .4 - z * 2), i % 2 ? '#b8ac94' : '#8d8470', i % 3 ? 1 : 2, 1); } g.globalAlpha = 1; };
+  if (S.two && !behind) { body(); for (const g of [x, A.fx]) { arm(g, far, g2); paint(g); arm(g, near, g1); P(g, Math.round(g2[0]), Math.round(g2[1]), A.hand); dust(g); } A.front = 1; }
+  else if (!behind) { body(); arm(x, far, g2); for (const g of [x, A.fx]) { paint(g); arm(g, near, g1); dust(g); } A.front = 1; }
+  else { paint(x); arm(x, far, g2); arm(x, near, g1); body(); if (P0.hy < sy - 2.5 || !back) arm(x, near, g1); A.front = 0; }
+  return A;
+}
+const ftFace = e => { const f = e.view || 'e'; return FACE_A[e.flip ? { e: 'w', se: 'sw', ne: 'nw' }[f] || f : f]; };
+function ftDraw(a) { const A = fighter(a, a.look, { d: a.d, face: ftFace(a), legs: a.moving ? ((a.step / 2.5 | 0) % 2 ? 'w0' : 'w1') : '' }, 1 - Math.min(1, a.swingT / (a.swingN || SWING))); figDraw(f, A.c, a); return A; }
 // ---- the hunter: the gun comes off their back (or the bow comes up), into both hands and onto the animal, follows it while the needle runs, and kicks
 // when it goes off. HUNT.fig: { w, t0, at: [x, y] what it's pointed at, shot: when it fired, down: when they gave up on it }
 const FIG_UP = 380, GUNPIX = {      // [along the barrel, across it, colour]
