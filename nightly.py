@@ -1414,6 +1414,7 @@ def daily_settle(data, notes, day):
         log(f"!! daily rewards unavailable: {e}")
         notes.append("!! DAILY REWARDS NOT PAID (the server didn't answer). Tell Claude before the next nightly.")
         return
+    swaps_get(day)                                   # which of today's finds they already have
     S = {x["name"]: x for x in data.get("survivors", [])}
     for g in data.get("gifts") or []:
         if g.get("day") == day: g.setdefault("opened", {})      # the server answered: we know who opened theirs
@@ -1425,12 +1426,17 @@ def daily_settle(data, notes, day):
         if w.get("why") == "supply drop": crate = w.get("who")
         if not who or who.get("status") == "dead": continue
         if w.get("why") == "gift":          # a present
-            got = gift_give(data, who, w, notes); gf = next((g for g in data.get("gifts") or [] if g.get("day") == day), None)
+            if w.get("gear") and (spent(BROKEN, who["name"], w["gear"].get("name")) or spent(HANDED, who["name"], w["gear"].get("name"))):
+                got = w["gear"]["name"]; notes.append(f"Present: {who['name']} got a {got.lower()}, and has had it since they opened it.")
+            else: got = gift_give(data, who, w, notes)
+            gf = next((g for g in data.get("gifts") or [] if g.get("day") == day), None)
             if gf is not None: gf.setdefault("opened", {})[who["name"]] = got
             continue
         if w.get("part"):
             part_in(data, who, w["part"], notes); parts.setdefault(who["name"], []).append(w["part"].lower())
         if w.get("gear"):
+            if spent(BROKEN, who["name"], w["gear"].get("name")) or spent(HANDED, who["name"], w["gear"].get("name")):
+                notes.append(f"Supply crate: {who['name']} pulled a {w['gear']['name'].lower()} out of it, and has had it since."); continue
             went = gear_in(data, who, w["gear"], notes)
             notes.append(f"Supply crate: {who['name']} pulled a {w['gear']['name'].lower()} out of it. " + ("They carry it now." if went == "carried" else f"It went to their {went}."))
     if crate: notes.append(f"Supply drop: {crate} got to the crate first.")
@@ -1447,15 +1453,32 @@ def daily_settle(data, notes, day):
         if f.get("b"): notes.append(f"Big moment: {f['who']} {f['s']}.")
 
 BROKEN = {}                                         # finds broken down before they were ever handed out: {(who, name): how many}
+HANDED = {}                                         # finds they already have: the server hands gear over as they get home (a "find" in GET /swaps)
+SWAPS = {"day": None, "j": None}
+def swaps_get(day):
+    """Everything that moved gear today, asked for once a night, so every step works from the same list. None if the server can't be reached:
+    then nothing counts as handed over, and tonight's finds go out the old way."""
+    if SWAPS["day"] == day: return SWAPS["j"]
+    SWAPS.update(day=day, j=None); HANDED.clear(); BROKEN.clear()
+    for i in range(3):
+        try:
+            import requests
+            r = requests.get(f"{SCAV_API}/swaps", timeout=20); r.raise_for_status(); SWAPS["j"] = r.json(); break
+        except Exception as e:
+            log(f"!! swaps unavailable (try {i + 1}): {e}"); time.sleep(3 * (i + 1))
+    for d in (SWAPS["j"] or {}).get("deals") or []:
+        if d.get("day") != day or d.get("kind") not in ("find", "fbreak"): continue
+        w = HANDED if d["kind"] == "find" else BROKEN; k = (d.get("a"), str(d.get("ag"))); w[k] = w.get(k, 0) + 1
+    return SWAPS["j"]
+def spent(counts, who, name):
+    """One of these was already dealt with today (handed over, or broken down): tick it off."""
+    if counts.get((who, name), 0) <= 0: return False
+    counts[(who, name)] -= 1; return True
 def gear_orders(data, notes, day, add):
     """What people did with their spares today (GET /swaps), before tonight's finds are handed out, so the room they made counts. The same order the
     server and the page use: out of the armory (claim), carried instead (use), then broken down at the bench (break, fbreak) or left in the armory (store)."""
-    BROKEN.clear()
-    try:
-        import requests
-        j = requests.get(f"{SCAV_API}/swaps", timeout=20).json()
-    except Exception as e:
-        log(f"!! gear orders unavailable: {e}"); return
+    j = swaps_get(day)
+    if not j: notes.append("!! GEAR: the server didn't answer, so nothing people carried, traded or broke down today went through. Tell Claude."); return
     S = {x["name"]: x for x in data.get("survivors", [])}
     deals = [d for d in j.get("deals") or [] if d.get("day") == day and d.get("a") in S]
     slim = lambda g: {k: g[k] for k in ("kind", "name", "icon", "mods") if g.get(k)}
@@ -1463,6 +1486,8 @@ def gear_orders(data, notes, day, add):
     for x in data.get("surplus") or []:
         k = "|".join([str(x.get("from") or ""), str(x.get("name")), str(x.get("day") or 0)]); seen[k] = seen.get(k, 0) + 1; ids[f"{k}|{seen[k]}"] = x
     took, broke, left = [], [], []
+    for d in (x for x in deals if x["kind"] == "find"):      # today's finds: in their hands since they got home
+        if d.get("it"): S[d["a"]].setdefault("locker", []).append(slim(d["it"]))
     for d in (x for x in deals if x["kind"] == "claim"):
         a, it = S[d["a"]], ids.pop(d.get("sid"), None)
         if not it: notes.append(f"!! GEAR CHECK: {a['name']} took a {str(d.get('ag')).lower()} from the armory, but it isn't there."); continue
@@ -1479,12 +1504,11 @@ def gear_orders(data, notes, day, add):
         for cur in [x for x in a.get("gear", []) if sl and gear_slot(x) == sl]:
             a["gear"] = [x for x in a["gear"] if x is not cur]; a.setdefault("locker", []).append({**slim(cur), **({"keep": True} if cur.get("keep") else {})})
         a.setdefault("gear", []).append(it)
-        notes.append(f"Footlocker: {a['name']} took the {it['name'].lower()} out of their footlocker and carries it now.")
+        if not d.get("auto"): notes.append(f"Footlocker: {a['name']} took the {it['name'].lower()} out of their footlocker and carries it now.")
     scrap = 0
     for d in (x for x in deals if x["kind"] in ("break", "fbreak", "store")):
         a, name = S[d["a"]], str(d.get("ag"))
-        if d["kind"] == "fbreak": BROKEN[(a["name"], name)] = BROKEN.get((a["name"], name), 0) + 1
-        else:
+        if d["kind"] != "fbreak":
             it = pull(a, name)
             if not it: notes.append(f"!! GEAR CHECK: {a['name']}'s {name.lower()} was meant to be {'broken down' if d['kind'] == 'break' else 'left in the armory'}, but it isn't in their footlocker. Nothing moved."); continue
             if d["kind"] == "store": data.setdefault("surplus", []).append({**slim(it), "from": a["name"], "day": data.get("day")}); left.append(f"{a['name']} left a {name.lower()}"); continue
@@ -1497,11 +1521,8 @@ def gear_orders(data, notes, day, add):
 
 def swaps_settle(data, notes, day):
     """Trades agreed on the camp board today go through tonight."""
-    try:
-        import requests
-        j = requests.get(f"{SCAV_API}/swaps", timeout=20).json()
-    except Exception as e:
-        log(f"!! swaps unavailable: {e}"); return
+    j = swaps_get(day)
+    if not j: return
     S = {x["name"]: x for x in data.get("survivors", [])}
     def take(who, name):
         if name in PARTS:
@@ -1805,16 +1826,18 @@ def keep_stockpile(data, outings, rng, new_day):
             if not isinstance(g, dict): continue
             if who is None:
                 notes.append(f"!! GEAR CHECK: a {g.get('name', 'rare find')} was found by {r.get('who')}, who isn't on the roster. Add it by hand."); continue
-            if BROKEN.get((who["name"], g.get("name")), 0) > 0:      # they chose to break it down instead of keeping it
-                BROKEN[(who["name"], g.get("name"))] -= 1
+            if spent(BROKEN, who["name"], g.get("name")):      # they chose to break it down instead of keeping it
                 data["gear_log"] = (data.get("gear_log") or [])[-300:] + [{"day": done_day, "who": who["name"], "name": g.get("name"), "at": g.get("at"), "went": "broken down"}]; continue
+            where = (POI_NAMES.get(g.get("at")) or "town") if isinstance(g.get("at"), str) else "town"
+            if spent(HANDED, who["name"], g.get("name")):      # it was theirs the moment they got home (gear_orders wrote it down)
+                data["gear_log"] = (data.get("gear_log") or [])[-300:] + [{"day": done_day, "who": who["name"], "name": g.get("name"), "at": g.get("at"), "went": "handed over"}]
+                notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}, and has had it since they got home."); continue
             before = gear_held(data, who, g.get("name"))
             went = gear_in(data, who, g, notes)            # better than what's in that slot: carried (the old one to the footlocker); else stowed
             if gear_held(data, who, g.get("name")) <= before:   # it should always be one more than before; never let a find vanish
                 went = stow(data, who, g, notes, " (put there by the gear check)")
                 notes.append(f"!! GEAR CHECK: {who['name']}'s {g.get('name', 'find').lower()} didn't land on their card, so it went to their {went}. Tell Claude: the hand-out code has a bug.")
             data["gear_log"] = (data.get("gear_log") or [])[-300:] + [{"day": done_day, "who": who["name"], "name": g.get("name"), "at": g.get("at"), "went": went}]
-            where = (POI_NAMES.get(g.get("at")) or "town") if isinstance(g.get("at"), str) else "town"
             notes.append(f"Rare find: {who['name']} found a {g.get('name', 'something').lower()} scavenging at {where}. " + ("They carry it now." if went == "carried" else "It went in their footlocker (they've got better, or it's a spare to trade)." if went == "footlocker" else "Their footlocker was full: it's in the camp's armory, on hold for them for 3 days."))
         nid = r.get("note")                          # a scavenger found one of the townspeople's notes
         if nid:
