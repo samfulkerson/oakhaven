@@ -252,14 +252,14 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 96;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 97;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
 // ---- the camp's books: today's hauls, trades, Hudson's orders, looks and infestations. Cloudflare's KV can show an old copy for
 // up to a minute, so two people handing something in close together could wipe each other out. These live in one Room (named 'book')
 // that always has the latest, and anything that changes them goes through it one at a time. KV keeps a spare copy.
-const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$|boat$|catch$|bunks$)/, BOOK_POST = /^\/(finish|boat|craft|look|candle|wear|swap\/[a-z]+|handout|bunk)$/;
+const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$|boat$|catch$|bunks$|cargo$|odell$)/, BOOK_POST = /^\/(finish|boat|craft|look|candle|wear|swap\/[a-z]+|handout|bunk|cargo|odell)$/;
 const bookRoom = env => env.ROOM.get(env.ROOM.idFromName('book'));
 function booked(env) {
   const ask = async o => { const r = await bookRoom(env).fetch('https://room/book', { method: 'POST', headers: { 'X-Book': 'kv' }, body: JSON.stringify(o) }); if (r.status !== 200) throw new Error('book'); return r.json(); };
@@ -322,6 +322,7 @@ const worker = {
       if (req.method === 'GET' && path === '/looks') return json({ day: game.day, looks: JSON.parse(await env.SCAV.get('looks') || '{}') });   // the camp mirror: what everyone chose (the page and the nightly read this)
       if (req.method === 'GET' && path === '/boat') return json(boatPublic(game, await boatLoad(env)));   // how far along the tugboat is (the page and the nightly read this)
       if (req.method === 'GET' && path === '/mill') return json(await millAsk(env, 'get', { mode: millMode(game), day: +url.searchParams.get('day') || game.day }));   // how clearing Millbrook's going (the nightly reads this too)
+      if (req.method === 'GET' && path === '/cargo') return json(cargoOn(game) ? cargoPublic(await cargoLoad(env, game), game) : { sail: 0 });      // what's aboard for the next trip (the page and the nightly read this)
       if (req.method === 'GET' && path === '/book') return json(await catchGet(env, game));      // everything each survivor has ever landed or brought down, and how they keep their bunk
       if (req.method === 'GET' && path === '/candles') return json({ candles: JSON.parse(await env.SCAV.get('candles') || '{}') });   // who lit one, at whose grave
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
@@ -353,6 +354,8 @@ const worker = {
         if (r.got.tok) { let paid = null; for (let i = 0; i < 3 && !paid; i++) { try { paid = await cardsAsk(env, 'gift', { day: game.day, who, n: r.got.tok, x2: x2Days(game) }); } catch (err) {} } if (!paid) return json({ error: 'Couldn\u2019t reach the camp. Tap it once more.' }, 503); r.tok = paid.tok; }
         return json({ ...r, ...await handNow(env, who) });
       }
+      if (path === '/cargo') return json(...await cargoAct(body, env, key, game));
+      if (path === '/odell') return json(...await odAct(body, env, key, game));
       if (path === '/bunk') return json(...await bunkSet(body, env, key, game));
       if (path === '/handout') return json({ ok: true, ...await handAll(env, game, game.names.has(String(body.who)) ? String(body.who) : '') });      // the worker asks itself, after a crate or a present
       if (path === '/craft') return json(...await craftAct(body, env, key, await todays(env, game)));
@@ -453,15 +456,15 @@ const worker = {
         if (!run.ph || (run.hk || 0) >= HUNT_BAG) return json({ token: body.token });
         const [item, amt, species, lb, shiny] = run.ph; run.ph = null;
         run.f.push([item, amt]); run.hk = (run.hk || 0) + 1;
-        (run.gw = run.gw || []).push(shiny ? [species, lb, 1] : [species, lb]);
+        (run.gw = run.gw || []).push(shiny ? [species, lb, 1] : [species, lb]); (run.gv = run.gv || []).push(amt);
         return json({ landed: true, token: await sign(key, run) });
       }
       if (path === '/land') {                                    // the fish on the line made it onto the stringer
         if (!run.pf) return json({ token: body.token });
         const [item, amt, species, lb, shiny] = run.pf; run.pf = null;
         run.f.push([item, amt]); if (item === 'Food') { run.fk = (run.fk || 0) + 1; if (nightNow(game.tz)) run.nf = (run.nf || 0) + 1; }   // only fish go on the stringer: a tackle box's shells go in your arms
-        if (species) (run.fw = run.fw || []).push(shiny ? [species, lb, 1] : [species, lb]);
-        const dl = species ? await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':fish' + run.fw.length, pr: 1, ev: { fish: [[species, lb]], nfish: nightNow(game.tz) ? 1 : 0 } }) : null;
+        if (species) { (run.fw = run.fw || []).push(shiny ? [species, lb, 1] : [species, lb]); (run.fv = run.fv || [])[run.fw.length - 1] = amt; }
+        const dl = species ? await dayTry(env, 'event', { day: game.day, tz: game.tz, who: run.w, rid: run.id + ':fish' + (run.fw.length + (run.fs || []).length), pr: 1, ev: { fish: [[species, lb]], nfish: nightNow(game.tz) ? 1 : 0 } }) : null;
         return json({ daily: dl, landed: true, token: await sign(key, run) });
       }
       if (path === '/boat') {                                    // on the pier, loading her up: boat parts, and as much of your scrap as she still needs
@@ -490,6 +493,8 @@ const worker = {
         if (t.done.includes(run.id)) return json({ error: 'already counted' }, 400);
         const charged = (t.charged || []).includes(run.id), Bo = boatOf(game), bst = Bo || charged ? await boatLoad(env) : null; let aboard = null;
         if (bst && (run.dn || 0) !== (bst.runs[run.id] || 0)) { run.f = run.f.filter(x => x[0] !== 'Scrap'); run.bp = []; }      // an old copy of a haul that's already on the boat
+        if (charged) handedOver(run, { runs: {}, ...((await env.SCAV.get('cargo', 'json')) || {}) }, { runs: {}, ...((await env.SCAV.get('odell', 'json')) || {}) });
+        const fish = [...(run.fw || []), ...(run.fs || [])], hunted = [...(run.gw || []), ...(run.gs || [])];
         if (!charged && (t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return json({ counted: false, why: 'runs', credited: {} });
         const credited = {}, cached = {}, cap = capOf(game);
         t.cache = t.cache || {};
@@ -509,10 +514,10 @@ const worker = {
         const note = run.n && !(t.notes || []).includes(run.n) ? run.n : null;
         if (note) (t.notes = t.notes || []).push(note);
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
-        t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}), ...((run.gw || []).length ? { game: run.gw } : {}) }); if (t.log.length > 300) t.log.shift();
+        t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...(fish.length ? { fish } : {}), ...(hunted.length ? { game: hunted } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
         try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'haul', day, n: t.log.length, r: t.log[t.log.length - 1], camp: t.camp }) }); } catch (err) {}      // it goes up on everybody's board as it's dropped off
-        const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, rid: run.id, ev: { runs: 1, at: run.s.map(placeOf), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
+        const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, rid: run.id, ev: { runs: 1, at: run.s.map(placeOf), fish, nfish: run.nf || 0, game: hunted, food: got.Food || 0, gear: gear.map(g => g.name) } });
         let home = {}; try { home = await handAll(env, game, run.w); } catch (err) {}      // what they found is theirs now (if this fails, the nightly still hands it over)
         return json({ ...home, daily: dl, counted: true, credited, cached, bonus: 0, gear, note, parts, aboard, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
@@ -592,7 +597,7 @@ async function gameData(env) {
   }
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
-    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, cargo: d.cargo || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
   GAME.air = d.tower_defense || null; GAME.horde = d.horde || null;
   return GAME;
 }
@@ -602,10 +607,11 @@ const gearSlot = g => g.kind === 'pack' || g.kind === 'armor' || g.kind === 'bow
 // Four things move gear the moment you ask, always in this order: taken out of the armory (claim), carried instead of what you had (use),
 // then broken down at the bench (break) or put in the armory for somebody else (store). The nightly does the same, in the same order.
 // A fifth goes ahead of them all: something brought home today, handed over as you come through the gate (find, see handOut).
-const GEAR_OPS = ['find', 'claim', 'use', 'break', 'store'];
+// And two at Millbrook: bought off Odell's shelf (buy, with the finds), and gone for good, to him or onto the boat (sent, with the breaking down).
+const GEAR_OPS = ['find', 'buy', 'claim', 'use', 'break', 'store', 'sent'];
 const slim = g => ({ kind: g.kind, name: g.name, icon: g.icon, mods: g.mods || [] });
 function claimed(game, deals) {                             // last night's lockers, plus today's finds and what's been taken out of the armory
-  const c = [...deals.filter(x => x.kind === 'find' && x.day === game.day), ...deals.filter(x => x.kind === 'claim' && x.day === game.day)]; if (!c.length || game.claimed) return game;
+  const c = [...deals.filter(x => x.kind === 'find' && x.day === game.day), ...deals.filter(x => x.kind === 'buy' && x.it && x.day === game.day), ...deals.filter(x => x.kind === 'claim' && x.day === game.day)]; if (!c.length || game.claimed) return game;
   const lockers = { ...game.lockers }; for (const x of c) lockers[x.a] = [...(lockers[x.a] || []), x.it];
   return { ...game, claimed: 1, lockers };
 }
@@ -619,7 +625,7 @@ function geared(game, deals) {
     g.arms[u.a] = g.gear[u.a].filter(x => x.kind === 'weapon');
     delete g.packs[u.a]; for (const x of g.gear[u.a]) if (x.kind === 'pack') g.packs[u.a] = Math.max(g.packs[u.a] || 3, PACK_CARRY[x.name] || 4);
   }
-  for (const u of ops.filter(x => x.kind === 'break' || x.kind === 'store')) {
+  for (const u of ops.filter(x => x.kind === 'break' || x.kind === 'store' || x.kind === 'sent')) {
     const l = [...(g.lockers[u.a] || [])], i = l.findIndex(x => x.kind !== 'part' && x.name === u.ag); if (i < 0) { g.miss.push(u.a); continue; }
     l.splice(i, 1); g.lockers[u.a] = l;
   }
@@ -649,7 +655,7 @@ function partsToday(game, log, deals, rw) {
     if (p !== 'Empty bottle') { if (n[w] == null) n[w] = Object.entries(game.parts[w] || {}).reduce((a, [k, v]) => a + (k === 'Empty bottle' ? 0 : v), 0); if (n[w] >= POUCH) return; n[w]++; }
     const o = out[w] || (out[w] = {}); o[p] = (o[p] || 0) + 1; };
   for (const x of rw) if (x.part) add(x.who, x.part);
-  for (const x of deals) if ((x.kind === 'break' || x.kind === 'fbreak') && x.part && x.day === game.day) add(x.a, x.part);
+  for (const x of deals) if ((x.kind === 'break' || x.kind === 'fbreak' || x.kind === 'buy') && x.part && x.day === game.day) add(x.a, x.part);
   for (const l of log) for (const p of l.parts || []) add(l.who, p);
   return out;
 }
@@ -695,6 +701,84 @@ async function handAll(env, game0, only) {                    // inside the book
   const game = await todays(env, game0), sw = await swapsLoad(env, game), out = handOut(sw, game, only);
   if (out.some(x => x.to !== 'full')) await env.SCAV.put('swaps', JSON.stringify(sw));
   return { handed: out.filter(x => x.who === only), ops: opsPublic(sw.deals, game.day), pouch: game.fresh };
+}
+// ---- trading with Millbrook (Day 53, Sam's pick): the cargo run, and Odell's stall. Both are kept with the camp's other books.
+// The cargo run: every third night the tugboat goes across with whatever people put aboard (scrap, shells and medicine off a run, or a spare from their
+// footlocker) and is back by morning with what they asked for. The nightly reads GET /cargo and puts it in the stockpile. More hands, better price.
+// Odell: he gives credit for spares, fish and game, and sells off a shelf that changes daily, plus one thing a week that only one person gets.
+const WORTH = { 'Crowbar': 3, 'Hatchet': 3, 'Pawn shop hatchet': 3, 'Pitchfork': 3, 'Machete': 4, 'Fire axe': 4, 'Boat hook': 4, 'Nail bat': 4, 'Sickle': 4, 'Stop sign': 5, 'Padlock chain': 5, 'Sledgehammer': 6, 'Revolver': 9, 'Hunting rifle': 12, 'Pump shotgun': 14, 'Kevlar vest': 9, 'Riot vest': 10, 'Plate carrier': 13,
+  'Hockey shin guards': 3, 'Daypack': 3, 'Hiking pack': 6, 'Military rucksack': 10 };      // anything not on this list (the greataxe, somebody's own) isn't for sale
+const worthOf = g => Object.hasOwn(WORTH, g.name) && !g.keep ? WORTH[g.name] + 2 * (g.mods || []).length : 0;
+const CARGO_FROM = 55, CARGO_EVERY = 3, CARGO_HOLD = 100, CARGO_EACH = 40, CARGO_PT = { Scrap: 1, Ammo: 1, Medicine: 5 }, CARGO_BACK = { Food: 2, Water: 2, Fuel: 4 };      // points a unit is worth going out, and what a unit costs coming back
+const cargoSail = day => { for (let d = Math.max(day, CARGO_FROM); ; d++) { const on = (d - CARGO_FROM) % CARGO_EVERY === 0; if (on && d % 7 || !on && (d - 1 - CARGO_FROM) % CARGO_EVERY === 0 && (d - 1) % 7 === 0 && d > CARGO_FROM) return d; } };      // never on a horde night (every seventh day): she goes the night after
+async function cargoLoad(env, game) {
+  const st = { sail: 0, L: [], ask: {}, runs: {}, ...((await env.SCAV.get('cargo', 'json')) || {}) }, next = cargoSail(game.day);
+  if (st.sail !== next) {                                     // she's been: whatever went aboard after the nightly counted it waits for the next trip
+    const c = game.cargo || {}, cut = c.sail === st.sail ? +c.cut || 0 : 0; st.L = st.L.filter(x => x.at > cut); for (const w of Object.keys(st.ask)) if (!st.L.some(x => x.w === w)) delete st.ask[w]; st.sail = next; }
+  return st;
+}
+const cargoPts = (st, who) => st.L.reduce((a, x) => a + (who && x.w !== who ? 0 : x.p), 0);
+function cargoBack(st) {                                      // what comes home if she left now
+  const who = [...new Set(st.L.map(x => x.w))], v = cargoPts(st) * (1 + .05 * Math.min(10, who.length)), out = {}, n = {}; if (!who.length) return out;
+  for (const w of who) { const a = CARGO_BACK[st.ask[w]] ? st.ask[w] : 'Food'; n[a] = (n[a] || 0) + 1; }
+  for (const [a, k] of Object.entries(n)) { const q = Math.floor(v * k / who.length / CARGO_BACK[a] + 1e-6); if (q) out[a] = q; } return out;
+}
+const cargoPublic = (st, game) => ({ sail: st.sail, day: game.day, hold: CARGO_HOLD, each: CARGO_EACH, pt: CARGO_PT, back: cargoBack(st), pts: cargoPts(st), by: Object.fromEntries([...new Set(st.L.map(x => x.w))].map(w => [w, { p: cargoPts(st, w), ask: st.ask[w] || 'Food' }])), L: st.L.map(x => ({ w: x.w, it: x.it, n: x.n, p: x.p, at: x.at })), last: (game.cargo || {}).last || null, worth: WORTH, now: Date.now() });
+const cargoOn = game => !!(game.mill && game.mill.open);
+async function runCharge(env, game, run) {                    // handing something over counts as one of the day's runs, whether or not you make it home
+  const t = await tally(env, game.day); t.charged = t.charged || [];
+  if (t.done.includes(run.id)) return 'That trip is over.'; if (t.charged.includes(run.id)) return ''; if ((t.per[run.w] || 0) >= RUNS_PER_SURVIVOR) return 'No counted runs left today.';
+  t.per[run.w] = (t.per[run.w] || 0) + 1; t.charged.push(run.id); await env.SCAV.put('day:' + game.day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 }); return '';
+}
+const keep300 = o => { const k = Object.keys(o); if (k.length > 300) delete o[k[0]]; };
+async function runOf(body, key, who) { const run = await verify(key, body.token); return !run || run.w !== who || Date.now() - run.t0 > RUN_TTL_MS ? 'That trip is over.' : run.x ? 'This trip isn\u2019t one of your counted runs, so there\u2019s nothing to hand over.' : run; }
+async function cargoAct(body, env, key, game) {               // POST /cargo {survivor, key, do: 'load', token, item} | {do: 'ask', ask}
+  const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'You need your own link for that.' }, 403]; if (!cargoOn(game)) return [{ error: 'The crossing isn\u2019t open yet.' }, 400];
+  const st = await cargoLoad(env, game), save = () => env.SCAV.put('cargo', JSON.stringify(st));
+  if (body.do === 'ask') { if (!Object.hasOwn(CARGO_BACK, String(body.ask))) return [{ error: 'not found' }, 400]; if (!cargoPts(st, who)) return [{ error: 'Put something aboard first.' }, 400]; st.ask[who] = body.ask; await save(); return [{ ok: true, cargo: cargoPublic(st, game) }]; }
+  if (body.do !== 'load') return [{ error: 'bad op' }, 400];
+  const it = String(body.item || ''); if (!Object.hasOwn(CARGO_PT, it)) return [{ error: 'They don\u2019t need that over there.' }, 400];
+  const run = await runOf(body, key, who); if (typeof run === 'string') return [{ error: run }, 400];
+  const gone = st.runs[run.id] || {}, cg = run.cg || {}; if (Object.keys(CARGO_PT).some(k => (gone[k] || 0) !== (cg[k] || 0))) return [{ error: 'already loaded' }, 400];      // each copy of a haul goes aboard once
+  const have = run.f.filter(x => x[0] === it).reduce((a, x) => a + x[1], 0), n = Math.min(have, Math.floor(Math.min(CARGO_HOLD - cargoPts(st), CARGO_EACH - cargoPts(st, who)) / CARGO_PT[it]));
+  if (!have) return [{ error: `You\u2019re not carrying any ${it.toLowerCase()}.` }, 400]; if (n < 1) return [{ error: cargoPts(st) + CARGO_PT[it] > CARGO_HOLD ? 'Her hold is full.' : 'That\u2019s your share of the hold. Leave some room for the rest.' }, 400];
+  const no = await runCharge(env, game, run); if (no) return [{ error: no }, 400];
+  run.f = run.f.filter(x => x[0] !== it); if (have > n) run.f.push([it, have - n]); run.cg = { ...cg, [it]: (cg[it] || 0) + n }; st.runs[run.id] = { ...run.cg }; keep300(st.runs);
+  st.L.push({ w: who, it, n, p: n * CARGO_PT[it], at: Date.now() }); await save();
+  return [{ ok: true, loaded: [it, n], token: await sign(key, run), finds: run.f, cargo: cargoPublic(st, game) }];
+}
+// Odell. Credit is only good at his stall. Two spares and three catches a day each, and two things off the shelf
+const OD_GEAR = 2, OD_CATCH = 3, OD_BUY = 2, OD_FROM = 53;
+const OD_PARTS = [['Duct tape', 4], ['Insulated wire', 5], ['Batteries', 5], ['Springs', 5], ['Oil filter', 5], ['Small fuel canister', 6]];
+const odG = (name, kind, icon, p, mods) => ({ it: { kind, name, icon, mods: mods || [] }, p });
+const OD_SHELF = [odG('Daypack', 'pack', 'pack', 8), odG('Hiking pack', 'pack', 'pack', 14), odG('Machete', 'weapon', 'blade', 9), odG('Boat hook', 'weapon', 'hook', 9), odG('Sickle', 'weapon', 'sickle', 9), odG('Stop sign', 'weapon', 'sign', 11), odG('Padlock chain', 'weapon', 'chain', 11), odG('Sledgehammer', 'weapon', 'sledge', 14), odG('Revolver', 'weapon', 'pistol', 22), odG('Kevlar vest', 'armor', 'vest', 22)];
+const OD_SPECIAL = [odG('Pump shotgun', 'weapon', 'rifle', 32), odG('Plate carrier', 'armor', 'vest', 32), odG('Hunting rifle', 'weapon', 'rifle', 36, ['suppressor']), odG('Military rucksack', 'pack', 'pack', 28), odG('Riot vest', 'armor', 'vest', 26)];
+const odWeek = day => Math.max(0, Math.floor((day - OD_FROM) / 7));
+function odShelf(day) {
+  const R = dayRand(day, 19), pick = (l, n) => { const p = [...l], o = []; while (o.length < n) o.push(p.splice(Math.floor(R() * p.length), 1)[0]); return o; }, w = odWeek(day);
+  return [...pick(OD_PARTS, 2).map(([name, p]) => ({ id: 'p:' + name, it: { kind: 'part', name, icon: 'part' }, p })), ...pick(OD_SHELF, 2).map(q => ({ id: 'g:' + q.it.name, ...q })), { id: 'w:' + w, ...OD_SPECIAL[w % OD_SPECIAL.length], week: 1, until: OD_FROM + w * 7 + 6 }];
+}
+const catchWorth = (hunt, [sp, lb, shiny]) => /^white /.test(sp) || shiny ? 12 : hunt ? lb < 25 ? 1 : lb < 80 ? 2 : lb < 300 ? 4 : 6 : lb < 5 ? 1 : lb < 15 ? 2 : lb < 40 ? 3 : 5;
+async function odLoad(env, game) { const o = { cr: {}, sp: {}, runs: {}, ...((await env.SCAV.get('odell', 'json')) || {}) }; if (o.day !== game.day) { o.day = game.day; o.d = {}; } return o; }
+const odMe = (o, who) => o.d[who] || (o.d[who] = { g: 0, c: 0, b: [] });
+const odPublic = (o, game, who) => ({ day: game.day, shelf: odShelf(game.day).map(q => ({ ...q, ...(q.week && o.sp[q.id] ? { sold: o.sp[q.id] } : {}) })), worth: WORTH, cr: (who && o.cr[who]) || 0, me: who ? { g: 0, c: 0, b: [], ...o.d[who] } : null, max: { g: OD_GEAR, c: OD_CATCH, b: OD_BUY } });
+async function odAct(body, env, key, game) {                  // POST /odell {survivor, key, do: 'get' | 'catch', token, hunt, i, sp}. Spares and the shelf go through /swap: they move gear
+  const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'You need your own link for that.' }, 403]; if (!cargoOn(game)) return [{ error: 'Millbrook isn\u2019t open yet.' }, 400];
+  const o = await odLoad(env, game); if (body.do === 'get') return [{ ok: true, odell: odPublic(o, game, who) }]; if (body.do !== 'catch') return [{ error: 'bad op' }, 400];
+  const run = await runOf(body, key, who); if (typeof run === 'string') return [{ error: run }, 400]; const me = odMe(o, who); if (me.c >= OD_CATCH) return [{ error: `He\u2019ll take ${OD_CATCH} a day from one person. Come back tomorrow.` }, 400];
+  const was = o.runs[run.id] || [0, 0]; if ((run.sn || 0) !== was[0]) return [{ error: 'He already has that one.' }, 400];
+  const h = body.hunt ? 1 : 0, L = (h ? run.gw : run.fw) || [], V = (h ? run.gv : run.fv) || [], i = Math.floor(+body.i), q = L[i]; if (!q || q[0] !== body.sp) return [{ error: 'You haven\u2019t got that one on you.' }, 400];
+  const have = run.f.filter(x => x[0] === 'Food').reduce((a, x) => a + x[1], 0), f = V[i] || 1; if (have < f) return [{ error: 'You haven\u2019t got that one on you.' }, 400];
+  const no = await runCharge(env, game, run); if (no) return [{ error: no }, 400]; const p = catchWorth(h, q);
+  L.splice(i, 1); V.splice(i, 1); run.f = run.f.filter(x => x[0] !== 'Food'); if (have > f) run.f.push(['Food', have - f]);
+  (run[h ? 'gs' : 'fs'] = run[h ? 'gs' : 'fs'] || []).push(q); run.sn = was[0] + 1; o.runs[run.id] = [run.sn, was[1] + f]; run.sf = was[1] + f; keep300(o.runs);      // it's sold, but you still caught it: it counts on the board and in your catch book
+  me.c++; o.cr[who] = (o.cr[who] || 0) + p; await env.SCAV.put('odell', JSON.stringify(o));
+  return [{ ok: true, paid: p, token: await sign(key, run), odell: odPublic(o, game, who) }];
+}
+// an old copy of a haul, brought home after some of it was handed over: take that part out
+function handedOver(run, cargo, odell) {
+  const less = (it, n) => { if (n <= 0) return; const h = run.f.filter(x => x[0] === it).reduce((a, x) => a + x[1], 0) - n; run.f = run.f.filter(x => x[0] !== it); if (h > 0) run.f.push([it, h]); };
+  const c = cargo.runs[run.id] || {}; for (const k of Object.keys(c)) less(k, c[k] - ((run.cg || {})[k] || 0)); const s = odell.runs[run.id]; if (s) less('Food', s[1] - (run.sf || 0));
 }
 // ---- swaps
 async function swapsLoad(env, game) {
@@ -1190,6 +1274,27 @@ async function swapAct(act, body, env, key, game) {
     if (!holds()) return [{ error: 'That one is part of something else you set up today.' }, 400];
     tidy(); return save(act === 'break' ? { broke: { name: give, ...got } } : {});
   }
+  if (act === 'sell' || act === 'ship') {                     // a spare to Odell, for credit; or onto the boat, for the camp
+    if (!cargoOn(game)) return [{ error: 'The crossing isn\u2019t open yet.' }, 400];
+    const it = (game.lockers[who] || []).find(g => g.kind !== 'part' && g.name === give); if (!it) return [{ error: "That isn't in your footlocker." }, 400]; const p = worthOf(it);
+    if (!p) return [{ error: 'That one isn\u2019t for trading.' }, 400]; if (count(game, give) <= owed(give)) return [{ error: 'You promised that to somebody today.' }, 400];
+    const o = act === 'sell' ? await odLoad(env, game) : null, st = o ? null : await cargoLoad(env, game);
+    if (o && odMe(o, who).g >= OD_GEAR) return [{ error: `He\u2019ll take ${OD_GEAR} a day from one person. Come back tomorrow.` }, 400];
+    if (st && cargoPts(st) + p > CARGO_HOLD) return [{ error: 'There isn\u2019t room for that in her hold.' }, 400]; if (st && cargoPts(st, who) + p > CARGO_EACH) return [{ error: 'That\u2019s more than your share of the hold. Leave some room for the rest.' }, 400];
+    sw.deals.push({ id: id(), kind: 'sent', to: o ? 'odell' : 'boat', a: who, ag: give, p, day }); if (!holds()) return [{ error: 'That one is part of something else you set up today.' }, 400];
+    tidy(); const r = await save(); if (o) { odMe(o, who).g++; o.cr[who] = (o.cr[who] || 0) + p; await env.SCAV.put('odell', JSON.stringify(o)); return [{ ...r[0], paid: p, odell: odPublic(o, game, who) }]; }
+    st.L.push({ w: who, it: give, n: 1, p, at: Date.now() }); await env.SCAV.put('cargo', JSON.stringify(st)); return [{ ...r[0], loaded: [give, 1], cargo: cargoPublic(st, game) }];
+  }
+  if (act === 'obuy') {                                       // off Odell's shelf, into your footlocker or your parts pouch
+    if (!cargoOn(game)) return [{ error: 'Millbrook isn\u2019t open yet.' }, 400];
+    const o = await odLoad(env, game), m = odMe(o, who), q = odShelf(day).find(x => x.id === body.id); if (!q) return [{ error: 'He hasn\u2019t got that today.' }, 400];
+    if (q.week && o.sp[q.id]) return [{ error: `${o.sp[q.id].by} got to that one first.` }, 400]; if (m.b.includes(q.id)) return [{ error: 'You already had one of those today.' }, 400]; if (m.b.length >= OD_BUY) return [{ error: `${OD_BUY} things a day each. Come back tomorrow.` }, 400];
+    if ((o.cr[who] || 0) < q.p) return [{ error: `That\u2019s ${q.p} credit. You have ${o.cr[who] || 0}.` }, 400]; const part = q.it.kind === 'part';
+    if (part && Object.entries(game.parts[who] || {}).reduce((a, [k, v]) => a + (k === 'Empty bottle' ? 0 : v), 0) >= POUCH) return [{ error: 'Your parts pouch is full.' }, 400];
+    if (!part && (game.lockers[who] || []).filter(g => g.kind !== 'part').length + sw.deals.filter(x => x.kind === 'gift' && x.b === who && !PARTS.includes(x.ag)).length >= LOCKER) return [{ error: 'Your footlocker is full. Sell him something first.' }, 400];
+    sw.deals.push({ id: id(), kind: 'buy', a: who, ag: q.it.name, ...(part ? { part: q.it.name } : { it: slim(q.it) }), ...(q.week ? { week: 1 } : {}), day }); const r = await save(part ? { broke: { part: 1 } } : {}); if (r[0]) delete r[0].broke;
+    o.cr[who] -= q.p; m.b.push(q.id); if (q.week) o.sp[q.id] = { by: who, day }; await env.SCAV.put('odell', JSON.stringify(o)); return [{ ...r[0], bought: q.it, odell: odPublic(o, game, who) }];
+  }
   if (act === 'fbreak') {                                     // a find from today that hasn't been handed out yet
     const n = waiting(game.found || [], sw.deals, day, true).filter(g => g.who === who && g.name === give).length;
     if (n < 1) return [{ error: "You didn't bring one of those home today." }, 400];
@@ -1406,7 +1511,7 @@ async function millAct(body, env, key, game) {    // POST /mill {do, survivor, k
   if (J.look && !run.s.some(x => x === 'm:' + J.look || x.startsWith(`i:mill${J.look}:`))) return [{ error: 'You haven\u2019t been in there on this trip yet.' }, 400]; if (J.fish && !(run.fw || []).length) return [{ error: 'You haven\u2019t got a fish on you.' }, 400]; if (J.bring && has(J.bring[0]) < J.bring[1]) return [{ error: `You\u2019re not carrying ${J.bring[1]} ${J.bring[0].toLowerCase()}.` }, 400];
   if (J.fish && has('Food') < 1) return [{ error: 'You haven\u2019t got a fish on you.' }, 400];
   const r = await millAsk(env, 'job', { ...base, i: w }); if (!r.ok) return [r, 400];
-  if (J.bring) take(...J.bring); if (J.fish) { take('Food', 1); run.fw = run.fw.slice(1); }
+  if (J.bring) take(...J.bring); if (J.fish) { take('Food', 1); run.fw = run.fw.slice(1); run.fv = (run.fv || []).slice(1); }
   let paid = 0; for (let i = 0; i < 3 && !paid; i++) { try { paid = (await cardsAsk(env, 'pay', { day: game.day, who, x2: x2Days(game), n: J.pay, ref: `${game.day}:${w}` })).paid || 0; } catch (err) {} }
   return [{ ...r, paid, token: await sign(key, run), finds: run.f, parts: run.pt || [] }];
 }
