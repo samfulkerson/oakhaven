@@ -9507,7 +9507,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 165, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 166, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -11756,7 +11756,10 @@ function bfMarks(g, see) { if (!bfHas('book')) { if (bfHas('paper') && see(BF_BO
 function bfCase(g) { const [x, y] = BF_CASE; P(g, x - 8, y - 4, '#3a2818', 16, 5); P(g, x - 8, y - 4, '#6a4a2c', 16, 1); P(g, x - 8, y - 15, 'rgba(150,190,205,.35)', 16, 11); P(g, x - 8, y - 15, '#8ab0c0', 16, 1); P(g, x - 8, y - 15, '#8ab0c0', 1, 11); P(g, x + 7, y - 15, '#8ab0c0', 1, 11); P(g, x - 6, y - 10, '#e8e2d2', 10, 5); P(g, x - 5, y - 9, '#b4ac98', 7, 3); P(g, x + 4, y - 11, '#e8e2d2', 2, 2); P(g, x + 4, y - 8, '#e8e2d2', 2, 2); P(g, x + 4, y - 5, '#e8e2d2', 2, 1); }
 const bfCard = () => { const N = bfFound(); return `Seventeen inches, heel to toe. The label says ORIGIN UNKNOWN. Brought in by ${N.slice(0, 5).join(', ')}${N.length > 5 ? ` and ${N.length - 5} more` : ''}.`; };
 // ---- things drawn over the street: paper to read, rings off the bell, the count on a doorway, somebody who needs picking up
+// the same bobbing "!" the yard has, for the foot of the sled hill
+function mbMark(g, t, x, y) { y += CALM.matches ? 0 : Math.round(Math.sin(t * 4.3) * .8); P(g, x - 1, y - 1, 'rgba(20,14,6,.9)', 3, 9); P(g, x, y, '#ffd23a', 1, 4); P(g, x, y + 6, '#ffd23a'); P(g, x, y, '#fff3b0'); }
 function mbOver(g, t, see) {
+  if (!MB.lift && !MB.sled && see(...MB_LIFT)) mbMark(g, t, MB_LIFT[0], MB_LIFT[1] - 24);
   MB_NOTES.forEach((q, i) => { if (!see(q[0], q[1])) return; const got = mbNoteGot(i), x = q[0], y = q[1]; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - 2, y + 1, 5, 1); g.fillStyle = got ? '#a89c84' : '#f4eedc'; g.fillRect(x - 2, y - 3, 4, 4); g.fillStyle = '#8a7a60'; g.fillRect(x - 1, y - 2, 2, 1); g.fillRect(x - 1, y, 2, 1); if (!got && (t * 1.6 + i) % 2 < .35) { g.fillStyle = '#fffbe0'; g.fillRect(x + 1, y - 7, 1, 5); g.fillRect(x - 1, y - 5, 5, 1); } });
   if (MB.bell) { const el = performance.now() - MB.bell; if (el < 7600 && see(1176, 560, 120)) for (let k = 0; k < 5; k++) { const q = (el - k * 1500) / 1400; if (q < 0 || q > 1) continue; g.strokeStyle = `rgba(255,232,150,${(.7 * (1 - q)).toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.arc(1176, 562, 10 + q * 70, 0, 6.283); g.stroke(); } }
   for (const q of [...NET.others.values()]) if (q.dn && q.st === 'mill' && q.x > 0 && q.x < 2000 && GRP.id && q.g === GRP.id && see(q.x, q.y)) { const k = PLAY.revT && PLAY.revT.n === q.n && !PLAY.revT.sent ? Math.min(1, (performance.now() - PLAY.revT.t0) / GRP_REV) : 0; g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(q.x, q.y - 4, 9, 0, 6.283); g.stroke(); g.strokeStyle = '#ff8a70'; g.beginPath(); g.arc(q.x, q.y - 4, 9, -1.571, -1.571 + 6.283 * Math.max(.04, k)); g.stroke(); const w = textW('REVIVE'); P(g, Math.round(q.x - w / 2) - 1, Math.round(q.y) - 33, 'rgba(0,0,0,.7)', w + 2, 7); text(g, 'REVIVE', Math.round(q.x - w / 2), Math.round(q.y) - 32, '#ff8a70'); }
