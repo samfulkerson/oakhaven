@@ -1089,7 +1089,7 @@ LOOT = {"pharmacy": {"Medicine": 6, "Food": 2}, "diner": {"Food": 12, "Water": 6
         "freight": {"Food": 25}, "farm": {"Food": 15, "Water": 6}, "fair": {"Food": 10, "Scrap": 8}, "harbor": {"Water": 10, "Food": 6},
         "hunter": {"Ammo": 12, "Food": 8}, "cold": {"Food": 30}, "greenhouse": {"Food": 8, "Water": 4}, "airfreight": {"Medicine": 15},
         "checkpoint": {"Ammo": 60, "Food": 6, "Medicine": 4}, "surplus": {"Water": 15, "Food": 6, "Medicine": 2},
-        "funhouse": {"Scrap": 12}, "arcade": {"Scrap": 10}, "showbarn": {"Food": 12}}
+        "bank": {"Ammo": 15, "Scrap": 12, "Water": 5}, "funhouse": {"Scrap": 12}, "arcade": {"Scrap": 10}, "showbarn": {"Food": 12}}
 AMMO_USE = {"easy": 2, "medium": 6, "hard": 15, "deadly": 30}     # rounds a squad burns on an outing
 # Horde strength: a base, more every week, and more for every survivor at the laundromat (that share also grows each week).
 # Tuned so a normal camp usually holds or barely holds, a neglected one (low fence, little ammo, people hurt) can be breached.
@@ -1130,7 +1130,7 @@ def hand_out(data, gear, squad, present):
     return given
 
 
-POI_NAMES = {"church": "Church", "pharmacy": "Pharmacy", "diner": "Rosie’s Diner", "gas": "Gas station", "market": "Fresh Market", "hardware": "Hardware store", "gunshop": "Gun & Pawn", "port": "Pier 9 warehouse", "ranger": "Ranger station", "hangar": "Hangar 2", "hospital": "Mercy Hospital", "police": "Police station", "terminal": "Airport terminal", "ship": "Cargo ship Mara", "firestation": "Fire Station 3", "storage": "U-Store-It units", "maple": "Maple Court", "farm": "Hollow Creek Farm", "mall": "Oakhaven Mall", "freight": "Freight yard", "harbor": "Harbor Master", "cold": "Cold Storage", "watertower": "Water tower", "hunter": "Hunter’s cabin", "greenhouse": "Hollow Creek greenhouse", "airfreight": "Air Freight terminal", "fair": "Fairground", "prison": "Blackrock Penitentiary", "fort": "Fort Corran", "fortwall": "Fort Corran south wall", "checkpoint": "Army checkpoint", "surplus": "Army surplus store", "funhouse": "Fun House", "arcade": "Starlight Arcade", "showbarn": "4-H show barn", "radio": "KOAK radio tower"}   # the map's place names (index.html POIS)
+POI_NAMES = {"church": "Church", "pharmacy": "Pharmacy", "diner": "Rosie’s Diner", "gas": "Gas station", "market": "Fresh Market", "hardware": "Hardware store", "gunshop": "Gun & Pawn", "port": "Pier 9 warehouse", "ranger": "Ranger station", "hangar": "Hangar 2", "hospital": "Mercy Hospital", "police": "Police station", "terminal": "Airport terminal", "ship": "Cargo ship Mara", "firestation": "Fire Station 3", "storage": "U-Store-It units", "maple": "Maple Court", "farm": "Hollow Creek Farm", "mall": "Oakhaven Mall", "freight": "Freight yard", "harbor": "Harbor Master", "cold": "Cold Storage", "watertower": "Water tower", "hunter": "Hunter’s cabin", "greenhouse": "Hollow Creek greenhouse", "airfreight": "Air Freight terminal", "fair": "Fairground", "prison": "Blackrock Penitentiary", "fort": "Fort Corran", "fortwall": "Fort Corran south wall", "checkpoint": "Army checkpoint", "surplus": "Army surplus store", "funhouse": "Fun House", "arcade": "Starlight Arcade", "showbarn": "4-H show barn", "bank": "Oakhaven Bank", "radio": "KOAK radio tower"}   # the map's place names (index.html POIS)
 SCAV_API = os.environ.get("SCAV_API", "https://oakhaven-scav.sam-fulkerson.workers.dev")
 INFEST = {}                                         # the server's word on infestations tonight (see the worker): cleared by our runs, found by players
 # ---- footlockers: a survivor carries one pack, one hand weapon, one gun and one piece of armor; spare gear goes in their
@@ -1986,7 +1986,7 @@ LABELS = {"millclinic": "CLINIC", "millsheriff": "SHERIFF", "millcannery": "CANN
 EMOJI = {"twins": "🪓", "pharmacy": "💊", "diner": "🍳", "gas": "⛽", "market": "🛒", "hardware": "🔨", "gunshop": "🔫", "port": "⚓", "ranger": "🌲",
          "hangar": "🛩", "firestation": "🚒", "maple": "🏘", "storage": "📦", "mall": "🛍", "freight": "🚂", "farm": "🌾", "fair": "🎡",
          "harbor": "⛵", "hunter": "🏕", "cold": "🧊", "greenhouse": "🌱", "airfreight": "🛫", "checkpoint": "🪖", "surplus": "🎒", "windmill": "💧", "watertower": "🚰", "harvest": "🌽", "cattle": "🐄", "fortify": "🧱",
-         "funhouse": "🤡", "arcade": "🕹", "showbarn": "🐄", "hospital": "🏥", "police": "🚓", "terminal": "🛬", "radio": "📡", "fort": "🏰"}
+         "bank": "🏦", "funhouse": "🤡", "arcade": "🕹", "showbarn": "🐄", "hospital": "🏥", "police": "🚓", "terminal": "🛬", "radio": "📡", "fort": "🏰"}
 UNLOCK = {"easy": 1, "medium": 2, "hard": 4, "deadly": 6}     # healthy survivors needed before a difficulty shows up in the vote
 
 VOTE_PROMPT = """You write the daily vote for Oakhaven, an Instagram zombie survival story told by a gravelly narrator.
@@ -2010,7 +2010,7 @@ def vote_options(data, new_day, rng, missions_ok=True):
     runs = [r for r in data.get("runs", []) if ok(r.get("difficulty", "easy"))]
     fresh = [r for r in runs if not r.get("done_day")]
     again = sorted([r for r in runs if r.get("done_day")], key=lambda r: r["done_day"])   # longest since the last visit first
-    pool = [("run", r) for r in (fresh[:5] or again[:5])]
+    pool = [("run", r) for r in (fresh[:2] + again)[:5]]          # new places turn up beside ones we know
     picks = rng.sample(pool, min(3, len(pool)))
     missions = [m for m in data.get("missions", []) if m.get("poi") and m.get("status") != "done" and n >= SQUAD_SIZE.get(m.get("difficulty", "hard"), 4)
                 and new_day >= m.get("from_day", 0) and not m.get("story_only")]   # "from_day": keep a mission off the ballot until a set day; "story_only": only when a story beat puts it there

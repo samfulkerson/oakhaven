@@ -1618,6 +1618,7 @@ const DATA = {
     { dest: 'checkpoint', difficulty: 'hard', squad: ['Sam'], loot: 'A radio log, two MREs and a box of 5.56 rounds under a cot' },
     { dest: 'surplus', difficulty: 'easy', squad: ['Sam'], loot: 'A gas mask, wool blankets and a pair of boots that almost fit' },
     { dest: 'funhouse', difficulty: 'medium', squad: ['Sam'], loot: 'A string of bulbs, a toolbox from the mirror maze and a scare he won’t talk about' },
+    { dest: 'bank', difficulty: 'medium', squad: ['Sam'], loot: 'The guards\u2019 ammunition, tools out of the armored truck and more money than anyone will ever need' },
     { dest: 'arcade', difficulty: 'medium', squad: ['Sam'], loot: 'A sack of quarters, a car battery and the prize counter’s candy' },
     { dest: 'showbarn', difficulty: 'medium', squad: ['Sam'], loot: 'Bags of feed, a stock trailer hitch and three goats that followed him home' }
   ],
@@ -1841,6 +1842,7 @@ const POIS = {
   freight: { name: 'Freight yard', area: 'Southside', box: [800, 1066, 60, 30], door: [830, 1096], entry: [760, 1100], approach: [[830, 1100], [830, 1099]], win: [[812, 1090], [848, 1090]] },
   harbor: { name: 'Harbor Master', area: 'Port', box: [786, 450, 52, 38], door: [822, 488], entry: [776, 552], approach: [[822, 552], [822, 491]], win: [[793, 484], [807, 484]] },
   cold: { name: 'Cold Storage', area: 'Port', box: [784, 600, 64, 46], door: [816, 646], entry: [776, 552], approach: [[860, 552], [860, 656], [816, 656], [816, 649]], win: [[793, 642], [841, 642]] },
+  bank: { name: 'Oakhaven Bank', area: 'City', box: [506, 688, 100, 48], door: [556, 736], entry: [522, 784], approach: [[522, 742], [556, 742], [556, 739]], win: [[529, 731], [583, 731]] },
   watertower: { name: 'Water tower', area: 'Forest', nosolid: true, box: [157, 888, 36, 78], door: [174, 964], entry: [216, 966], approach: [[176, 966]], win: [] },
   hunter: { name: 'Hunter\u2019s cabin', area: 'Forest', box: [120, 846, 40, 26], door: [140, 872], entry: [216, 882], approach: [[140, 882], [140, 875]], win: [[129, 864], [151, 864]] },
   greenhouse: { name: 'Hollow Creek greenhouse', area: 'Farmland', box: [150, 1150, 46, 30], door: [173, 1180], entry: [60, 1040], approach: [[60, 1136], [204, 1136], [204, 1186], [173, 1186], [173, 1183]], win: [[160, 1172], [188, 1172]] },
@@ -9401,7 +9403,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 149, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 150, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
