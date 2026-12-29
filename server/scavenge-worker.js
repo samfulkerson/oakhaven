@@ -252,7 +252,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 92;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 93;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -507,6 +507,7 @@ const worker = {
         const got = { ...credited }; for (const [k, v] of Object.entries(cached)) got[k] = (got[k] || 0) + v;
         t.log.push({ who: run.w, got, at: Date.now(), ...(Object.keys(cached).length ? { cached } : {}), ...(gear.length ? { gear } : {}), ...(note ? { note } : {}), ...(parts.length ? { parts } : {}), ...((run.fw || []).length ? { fish: run.fw } : {}), ...((run.gw || []).length ? { game: run.gw } : {}) }); if (t.log.length > 300) t.log.shift();
         await env.SCAV.put('day:' + day, JSON.stringify(t), { expirationTtl: 60 * 60 * 24 * 21 });
+        try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'haul', day, n: t.log.length, r: t.log[t.log.length - 1], camp: t.camp }) }); } catch (err) {}      // it goes up on everybody's board as it's dropped off
         const dl = await dayTry(env, 'event', { day, tz: game.tz, who: run.w, rid: run.id, ev: { runs: 1, at: run.s.map(placeOf), fish: run.fw || [], nfish: run.nf || 0, game: run.gw || [], food: got.Food || 0, gear: gear.map(g => g.name) } });
         return json({ daily: dl, counted: true, credited, cached, bonus: 0, gear, note, parts, aboard, camp: t.camp, cache: t.cache, cap, open: cap, full: false, runsLeft: Math.max(0, RUNS_PER_SURVIVOR - t.per[run.w]) });
       }
@@ -948,7 +949,16 @@ async function craftsLoad(env, game) {
   if (c.day !== game.day) return { day: game.day, orders: [] };
   return c;
 }
-async function craftsGet(env, game) { const c = await craftsLoad(env, game); return { day: c.day, orders: c.orders, mods: MODS, parts: PARTS, perDay: CRAFTS_PER_DAY }; }
+// parts brought home today only reach the pouch at the nightly (before it builds the orders), but the workbench can use them right away.
+// Past a full pouch the nightly bins them, so those don't count; empty bottles never fill it (same rule as part_in in nightly.py)
+const POUCH = 12;
+async function partsToday(env, game) {
+  const out = {}, n = {}; for (const l of (await tally(env, game.day)).log) for (const p of l.parts || []) {
+    if (p !== 'Empty bottle') { if (n[l.who] == null) n[l.who] = Object.entries(game.parts[l.who] || {}).reduce((a, [k, v]) => a + (k === 'Empty bottle' ? 0 : v), 0); if (n[l.who] >= POUCH) continue; n[l.who]++; }
+    const o = out[l.who] || (out[l.who] = {}); o[p] = (o[p] || 0) + 1; }
+  return out;
+}
+async function craftsGet(env, game) { const c = await craftsLoad(env, game); return { day: c.day, orders: c.orders, today: await partsToday(env, game), mods: MODS, parts: PARTS, perDay: CRAFTS_PER_DAY }; }
 async function craftAct(body, env, key, game) {
   const who = String(body.survivor || '');
   if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
@@ -978,7 +988,7 @@ async function craftAct(body, env, key, game) {
   if (m.on !== 'crate' && (arm.mods.includes(body.mod) || mine.some(o => o.weapon === weapon && o.mod === body.mod))) return [{ error: `Your ${weapon.toLowerCase()} already has that (or it's on order).` }, 400];
   if (m.on !== 'crate' && mine.filter(o => o.mod !== 'molotov').length >= CRAFTS_PER_DAY) return [{ error: `Hudson takes ${CRAFTS_PER_DAY} orders a day from each of you. Try again tomorrow.` }, 400];
   const need = {}; for (const o of [...mine, { mod: body.mod }]) for (const [p, n] of Object.entries(MODS[o.mod].parts)) need[p] = (need[p] || 0) + n;
-  const have = game.parts[who] || {}, sw = await swapsLoad(env, game);
+  const have = { ...(game.parts[who] || {}) }, sw = await swapsLoad(env, game); for (const [p, n] of Object.entries((await partsToday(env, game))[who] || {})) have[p] = (have[p] || 0) + n;
   const promised = p => sw.deals.filter(x => x.day === game.day && ((x.a === who && x.ag === p) || (x.b === who && x.bg === p))).length + sw.posts.filter(q => q.who === who && q.give === p).length;
   for (const [p, n] of Object.entries(need)) if ((have[p] || 0) - promised(p) < n) return [{ error: `You need ${n} ${p.toLowerCase()} for that (counting your other orders and trades).` }, 400];
   c.orders.push({ id: crypto.randomUUID().slice(0, 6), who, weapon: loose ? '' : weapon, mod: body.mod, at: Date.now() });
