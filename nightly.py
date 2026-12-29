@@ -1513,7 +1513,7 @@ def swaps_settle(data, notes, day):
         if it: who["locker"].remove(it)
         return it
     def put(who, it):
-        if it.get("kind") == "part": part_in(data, who, it["name"], [])
+        if it.get("kind") == "part": part_in(data, who, it["name"], notes)
         else: who.setdefault("locker", []).append(it)
     done = []
     for d in j.get("deals") or []:
