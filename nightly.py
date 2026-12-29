@@ -1268,6 +1268,34 @@ MILL_MISSIONS = [      # Millbrook's four locked buildings, once the town is ope
     ("high", "millschool", "Millbrook High", 3, "Clear the high school, where the Guard set up before they left.", "Whatever the Guard left behind", {"Medicine": 4, "Ammo": 25}),
 ]
 
+def cargo_settle(data, notes, day, add):
+    """The cargo run to Millbrook, every third night: what people loaded (GET /cargo) goes over, and what they asked for comes back into the stockpile.
+    data.json "cargo" remembers which trip was counted and when (cut), so anything loaded after that waits for the next one."""
+    if not (data.get("millbrook") or {}).get("open"): return
+    C = data.setdefault("cargo", {})
+    j = None
+    for i in range(3):
+        try:
+            import requests
+            r = requests.get(f"{SCAV_API}/cargo", timeout=20); r.raise_for_status(); j = r.json(); break
+        except Exception as e:
+            log(f"!! cargo unavailable (try {i + 1}): {e}"); time.sleep(3 * (i + 1))
+    if j is None: notes.append("!! CARGO: the server didn't answer, so if the tugboat was due out tonight nothing was counted. It's all still aboard and goes on the next trip. Tell Claude."); return
+    if int(j.get("sail") or 0) != day or C.get("sail") == day: 
+        if j.get("pts"): notes.append(f"The tugboat's hold for the next trip (night of Day {j['sail']}): {j['pts']} of {j['hold']} full.")
+        return
+    C["sail"], C["cut"] = day, int(j.get("now") or 0)
+    L = j.get("L") or []
+    if not L: notes.append("The tugboat was due across to Millbrook tonight, but nobody put anything aboard, so she stayed tied up."); return
+    out = {}
+    for x in L: out[x["it"]] = out.get(x["it"], 0) + int(x.get("n") or 0)
+    back = {k: int(v) for k, v in (j.get("back") or {}).items() if k in ("Food", "Water", "Fuel") and int(v) > 0}
+    for k, v in back.items(): add(k, v, "the cargo run to Millbrook")
+    by = sorted((j.get("by") or {}).items(), key=lambda kv: -kv[1]["p"])
+    say = lambda o: ", ".join(f"{v} {k.lower()}" for k, v in o.items())
+    C["last"] = {"day": day, "out": out, "back": back, "by": {n: q["p"] for n, q in by}}
+    notes.append(f"THE CARGO RUN: the tugboat went over to Millbrook with {say(out)} and came back with {say(back) or 'nothing much'}. Loaded by " + ", ".join(n for n, _ in by[:6]) + (f" and {len(by) - 6} more" if len(by) > 6 else "") + ". Name them in the Reel.")
+
 def mill_settle(data, notes, day):
     """Millbrook's locked buildings (data.json "millbrook"): what the players cleared today, what the squad cleared, and the next one for the ballot. Does nothing until the town is open."""
     M = data.get("millbrook") or {}
@@ -1493,6 +1521,9 @@ def gear_orders(data, notes, day, add):
         if not it: notes.append(f"!! GEAR CHECK: {a['name']} took a {str(d.get('ag')).lower()} from the armory, but it isn't there."); continue
         data["surplus"] = [x for x in data["surplus"] if x is not it]
         a.setdefault("locker", []).append(slim(it)); took.append(f"{a['name']} took a {it['name'].lower()}")
+    bought, sold, shipped = [], [], []
+    for d in (x for x in deals if x["kind"] == "buy" and x.get("it")):      # off Odell's shelf in Millbrook
+        S[d["a"]].setdefault("locker", []).append(slim(d["it"])); bought.append(f"{d['a']} got a {str(d.get('ag')).lower()}" + (" (the one thing he had all week)" if d.get("week") else ""))
     def pull(a, name):
         it = next((g for g in a.get("locker", []) if g.get("name") == name), None)
         if it: a["locker"] = [g for g in a["locker"] if g is not it]
@@ -1506,17 +1537,24 @@ def gear_orders(data, notes, day, add):
         a.setdefault("gear", []).append(it)
         if not d.get("auto"): notes.append(f"Footlocker: {a['name']} took the {it['name'].lower()} out of their footlocker and carries it now.")
     scrap = 0
-    for d in (x for x in deals if x["kind"] in ("break", "fbreak", "store")):
+    for d in (x for x in deals if x["kind"] in ("break", "fbreak", "store", "sent") or x["kind"] == "buy" and x.get("part")):
         a, name = S[d["a"]], str(d.get("ag"))
+        if d["kind"] == "buy":
+            if d["part"] in PARTS: part_in(data, a, d["part"], notes); bought.append(f"{a['name']} got {name.lower()}")
+            continue
         if d["kind"] != "fbreak":
             it = pull(a, name)
-            if not it: notes.append(f"!! GEAR CHECK: {a['name']}'s {name.lower()} was meant to be {'broken down' if d['kind'] == 'break' else 'left in the armory'}, but it isn't in their footlocker. Nothing moved."); continue
+            if not it: notes.append(f"!! GEAR CHECK: {a['name']}'s {name.lower()} was meant to be {'broken down' if d['kind'] == 'break' else 'traded in Millbrook' if d['kind'] == 'sent' else 'left in the armory'}, but it isn't in their footlocker. Nothing moved."); continue
+            if d["kind"] == "sent": (sold if d.get("to") == "odell" else shipped).append(f"{a['name']}'s {name.lower()}"); continue
             if d["kind"] == "store": data.setdefault("surplus", []).append({**slim(it), "from": a["name"], "day": data.get("day")}); left.append(f"{a['name']} left a {name.lower()}"); continue
         scrap += int(d.get("scrap") or 0)
         if d.get("part") in PARTS: part_in(data, a, d["part"], notes)
         broke.append(f"{a['name']}'s {name.lower()}" + (f" ({d['part'].lower()})" if d.get("part") else ""))
     if scrap: add("Scrap", scrap, "gear broken down at the workbench")
     if broke: notes.append(f"Broken down at the workbench: {'; '.join(broke)}. +{scrap} scrap.")
+    if sold: notes.append(f"Sold to Odell in Millbrook: {'; '.join(sold)}.")
+    if bought: notes.append(f"Off Odell's shelf in Millbrook: {'; '.join(bought)}." + (" Name the big one in the Reel." if any("all week" in x for x in bought) else ""))
+    if shipped: notes.append(f"Spares put aboard the tugboat for the next cargo run: {'; '.join(shipped)}.")
     if took or left: notes.append(f"The armory: {'; '.join(took + left)}. {len(data.get('surplus') or [])} things in it now.")
 
 def swaps_settle(data, notes, day):
@@ -1848,6 +1886,7 @@ def keep_stockpile(data, outings, rng, new_day):
     parts_banked(data, runs, notes)              # parts for Hudson's workbench
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
     boat_settle(data, notes, new_day - 1)        # the tugboat to Millbrook
+    cargo_settle(data, notes, new_day - 1, add)  # what went over on her, and what came back
     mill_settle(data, notes, new_day - 1)        # Millbrook's locked buildings, once it's open
     crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
     streaks_settle(data, notes, new_day - 1, add)   # the day's kill streaks: a shoutout, and scrap for the big ones
