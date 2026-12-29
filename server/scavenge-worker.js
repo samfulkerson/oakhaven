@@ -250,7 +250,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 87;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 88;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1255,10 +1255,14 @@ const millMode = game => game.mill && game.mill.open ? 'live' : 'test';
 const millIn = (game, who) => !!game.mill && (!!game.mill.open || (game.mill.testers || []).includes(who));
 async function millAsk(env, op, b) { return (await env.ROOM.get(env.ROOM.idFromName('mill')).fetch('https://room/mill', { method: 'POST', headers: { 'X-Mill': op }, body: JSON.stringify(b) })).json(); }
 async function millCleared(env, game) { const m = game.mill; if (!m) return []; let l = m.cleared || []; try { l = [...new Set([...l, ...Object.keys((await millAsk(env, 'get', { mode: millMode(game), day: game.day })).cleared)])]; } catch (err) {} return l; }
+// the hunt in the woods: each survivor follows it in this order (the three trees in any order; the prints come a day after the last of them)
+const BF_TREE = ['t0', 't1', 't2'], BF_PAY = 40, bfCan = (s, k) => k === 'rumor' || k === 'paper' && s.includes('rumor') || k === 'book' && s.includes('paper') || BF_TREE.includes(k) && s.includes('book') || k === 'end' && BF_TREE.every(t => s.includes(t));
+// the sled hill: a day's best times, quickest first. A run can't be quicker than the hill allows, or than the time since it started
+const SLED_MIN = 9000, SLED_MAX = 300000, sledTop = d => Object.entries(d).sort((a, b) => a[1] - b[1]).slice(0, 10);
 async function millOp(S, op, q) {                 // only the room named 'mill'
   const K = q.mode + ':', st = (await S.get(K + 'st')) || { cleared: {}, holds: {}, by: {}, log: [] }, D = (await S.get(K + 'd:' + q.day)) || {}, who = q.who, me = who ? D[who] || (D[who] = { h: 0, t: [], j: [] }) : null;
   const save = () => S.put({ [K + 'st']: st, [K + 'd:' + q.day]: D });
-  const pub = async x => ({ cleared: st.cleared, holds: st.holds, by: st.by, need: MILL_NEED, offers: millOffers(q.day).map(i => MILL_TRADES[i]), jobs: (j => ({ dottie: MILL_JOBS.dottie[j.dottie], walt: MILL_JOBS.walt[j.walt] }))(millJobs(q.day)), day: q.day, log: st.log.slice(-12), me: me && { ...me, holds: HOLDS_PER_DAY, trades: TRADES_PER_DAY, notes: (await S.get(K + 'n:' + who)) || [] }, ...x });
+  const pub = async x => ({ cleared: st.cleared, holds: st.holds, by: st.by, need: MILL_NEED, offers: millOffers(q.day).map(i => MILL_TRADES[i]), jobs: (j => ({ dottie: MILL_JOBS.dottie[j.dottie], walt: MILL_JOBS.walt[j.walt] }))(millJobs(q.day)), day: q.day, log: st.log.slice(-12), me: me && { ...me, holds: HOLDS_PER_DAY, trades: TRADES_PER_DAY, notes: (await S.get(K + 'n:' + who)) || [], ...(b => ({ bf: b.s, bfr: BF_TREE.every(t => b.s.includes(t)) && (q.day > b.day || q.mode === 'test') ? 1 : 0 }))((await S.get(K + 'bf:' + who)) || { s: [] }) }, bf: (await S.get(K + 'bfw')) || [], sled: { day: sledTop((await S.get(K + 'sl:' + q.day)) || {}), rec: (await S.get(K + 'slr')) || null }, ...x });
   if (op === 'get') return pub();
   if (op === 'begin') {
     if (!Object.hasOwn(MILL_NEED, q.id)) return pub({ error: 'There is nothing to clear there.' }); if (st.cleared[q.id] || (q.done || []).includes(q.id)) return pub({ error: "It's already clear." });
@@ -1277,6 +1281,14 @@ async function millOp(S, op, q) {                 // only the room named 'mill'
     me.t.push(i); await save(); return pub({ ok: true, t: MILL_TRADES[i] });
   }
   if (op === 'job') { if (me.j.includes(q.i)) return pub({ error: 'You already did that one today.' }); me.j.push(q.i); await save(); return pub({ ok: true }); }
+  if (op === 'bf') {
+    const b = (await S.get(K + 'bf:' + who)) || { s: [] }; if (b.s.includes(q.k)) return pub({ ok: true, had: 1 }); if (!bfCan(b.s, q.k) || q.k === 'end' && !(q.day > b.day || q.mode === 'test')) return pub({ error: 'Not yet.' });
+    b.s.push(q.k); if (BF_TREE.every(t => b.s.includes(t)) && b.day == null) b.day = q.day; await S.put(K + 'bf:' + who, b); if (q.k === 'end') { const w = (await S.get(K + 'bfw')) || []; if (!w.includes(who)) { w.push(who); await S.put(K + 'bfw', w); } } return pub({ ok: true, end: q.k === 'end' ? 1 : 0 });
+  }
+  if (op === 'sled') {
+    if (q.go) { await S.put(K + 'sg:' + who, q.now); return pub({ ok: true }); } const at = await S.get(K + 'sg:' + who), ms = Math.round(+q.ms); if (!(ms >= SLED_MIN && ms <= SLED_MAX) || !at || q.now - at < ms - 1500) return pub({ error: 'That run didn\u2019t count.' });
+    await S.delete(K + 'sg:' + who); const D2 = (await S.get(K + 'sl:' + q.day)) || {}; if (!(D2[who] <= ms)) { D2[who] = ms; await S.put(K + 'sl:' + q.day, D2); } const R = await S.get(K + 'slr'); if (!R || ms < R[1]) await S.put(K + 'slr', [who, ms, q.day]); return pub({ ok: true });
+  }
   if (op === 'note') {
     const n = (await S.get(K + 'n:' + who)) || []; if (!(q.i >= 0 && q.i < MILL_NOTES)) return pub({ error: 'no note' }); if (n.includes(q.i)) return pub({ ok: true, had: 1 });
     n.push(q.i); await S.put(K + 'n:' + who, n); return pub({ ok: true, all: n.length === MILL_NOTES ? 1 : 0 });
@@ -1287,6 +1299,8 @@ async function millAct(body, env, key, game) {    // POST /mill {do, survivor, k
   const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'You need your own link for that.' }, 403]; if (!millIn(game, who)) return [{ error: 'Millbrook isn\u2019t open yet.' }, 400];
   const base = { mode: millMode(game), day: game.day, who, now: Date.now(), done: (game.mill.cleared || []) }, op = String(body.do || '');
   if (op === 'get') return [await millAsk(env, 'get', base)];
+  if (op === 'sled') return [await millAsk(env, 'sled', { ...base, go: body.go ? 1 : 0, ms: +body.ms || 0 })];
+  if (op === 'bf') { const r = await millAsk(env, 'bf', { ...base, k: String(body.k || '').slice(0, 8) }); if (r.end) { try { r.paid = (await cardsAsk(env, 'pay', { day: game.day, who, x2: x2Days(game), n: BF_PAY, ref: base.mode + ':bf' })).paid; } catch (err) {} } return [r]; }
   if (op === 'begin') return [await millAsk(env, 'begin', { ...base, id: String(body.id || '') })];
   if (op === 'note') { const r = await millAsk(env, 'note', { ...base, i: Math.floor(+body.i) }); if (r.all) { try { const w = await cardsAsk(env, 'pay', { day: game.day, who, x2: x2Days(game), n: MILL_NOTE_PAY, ref: base.mode + ':notes' }); r.paid = w.paid; } catch (err) {} } return [r]; }
   if (op === 'hold') { const id = String(body.id || ''), r = await millAsk(env, 'hold', { ...base, id });
