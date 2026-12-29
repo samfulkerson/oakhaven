@@ -5691,7 +5691,7 @@ const fitToGo = d => !!d && !d.npc && d.status !== 'dead' && d.status !== 'injur
 const CREW_N = { easy: 2, medium: 2, hard: 3, deadly: 4 };
 let nextCrew = null;
 // somebody's playing them right now (out in town, indoors, over in Millbrook): the pretend supply runs leave them alone, or they'd vanish from their friends' screens
-const liveOut = e => { if (e.mode === 'remote' || e.mode === 'player') return true; const o = e.d && NET.others.get(e.d.name); return !!o && o.st !== 'look'; };
+const liveOut = e => { if (e.mode === 'remote' || e.mode === 'player') return true; if (!liveOut.net) return false; const o = e.d && NET.others.get(e.d.name); return !!o && o.st !== 'look'; };
 function runQuit(e) {                                  // they've just started playing while their survivor was out on one: the rest carry on without them
   const a = runOf(e); if (!a) return; a.members = a.members.filter(m => m !== e); a.r.crew = crewOf(a.r).filter(n => n !== e.d.name);
   if (!a.members.length) { a.r.status = 'back'; if (a.dr) tallyFind(a.dr); active.splice(active.indexOf(a), 1); runWait = Math.max(runWait, 200); } renderRuns();
@@ -7930,7 +7930,6 @@ $('scanBtn').addEventListener('click', () => { FX.scan = !FX.scan; $('scanBtn').
 })();
 for (let i = 0; i < 88; i++) spawnZombie(false, false);
 spawnTwins();
-for (let i = 0; i < 600; i++) update();   // let the world settle before the first frame
 fit();
 setZoom(view.getBoundingClientRect().width < 640 ? 5 : 4, HOME_CENTER[0], HOME_CENTER[1]);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8414,6 +8413,7 @@ acctRefresh();
 // Each game still runs its own zombies: the room only passes along where people are. ?live=0 turns it off on this device,
 // and the Reel studio (an automated browser) never joins.
 const NET = { ws: null, as: null, on: !/[?&]live=0/.test(location.search) && (!navigator.webdriver || /[?&]liveapi=/.test(location.search)), others: new Map(), visitors: 0, sent: null, sentAt: 0, retry: 1000, gone: false, open: false };
+liveOut.net = true;      // the map settles itself before any of this exists: until here, nobody's out there to ask about
 const LIVE_URL = (new URLSearchParams(location.search).get('liveapi') || SCAV_API.replace(/^http/, 'ws')) + '/live';
 function liveWant() { return ACCT.me && ACCT.key ? ACCT.me : ''; }
 function liveConnect() {
@@ -9467,7 +9467,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 157, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 158, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -14159,6 +14159,8 @@ window.oakEpisode = {
   }
   tick(); setInterval(tick, 500);
 })();
+// let the world settle before the first frame. Last of all, once everything above exists: the camp's own runs and fights can start in here
+if (!EPI.on && !PLAY.on) try { for (let i = 0; i < 600; i++) update(); } catch (err) { console.error('settling:', err); }
 </script>
 <script>
 // Loader: get data.json from next to this page (the nightly script keeps it current) and start the game with it. On the site it keeps trying until
