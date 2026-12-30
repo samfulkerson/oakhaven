@@ -252,14 +252,14 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 101;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 102;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
 // ---- the camp's books: today's hauls, trades, Hudson's orders, looks and infestations. Cloudflare's KV can show an old copy for
 // up to a minute, so two people handing something in close together could wipe each other out. These live in one Room (named 'book')
 // that always has the latest, and anything that changes them goes through it one at a time. KV keeps a spare copy.
-const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$|boat$|catch$|bunks$|cargo$|odell$)/, BOOK_POST = /^\/(finish|boat|craft|look|candle|wear|swap\/[a-z]+|handout|bunk|cargo|odell)$/;
+const BOOK = /^(day:|swaps$|crafts$|looks$|lookday:|infest$|infest-runs:|candles$|boat$|catch$|bunks$|cargo$|odell$|album:)/, BOOK_POST = /^\/(finish|boat|craft|look|candle|wear|swap\/[a-z]+|handout|bunk|cargo|odell|album)$/;
 const bookRoom = env => env.ROOM.get(env.ROOM.idFromName('book'));
 function booked(env) {
   const ask = async o => { const r = await bookRoom(env).fetch('https://room/book', { method: 'POST', headers: { 'X-Book': 'kv' }, body: JSON.stringify(o) }); if (r.status !== 200) throw new Error('book'); return r.json(); };
@@ -362,6 +362,7 @@ const worker = {
       }
       if (path === '/cargo') return json(...await cargoAct(body, env, key, game));
       if (path === '/odell') return json(...await odAct(body, env, key, game));
+      if (path === '/album') return json(...await albumAct(body, env, key, game));
       if (path === '/bunk') return json(...await bunkSet(body, env, key, game));
       if (path === '/handout') return json({ ok: true, ...await handAll(env, game, game.names.has(String(body.who)) ? String(body.who) : '') });      // the worker asks itself, after a crate or a present
       if (path === '/craft') return json(...await craftAct(body, env, key, await todays(env, game)));
@@ -454,7 +455,8 @@ const worker = {
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
         let box = null; if (!fish && !run.bx && (t.boxes || 0) < BOX_PER_DAY && Math.random() < BOX_P * (more ? MORE_X : 1)) { run.bx = 1; box = 1; }      // a locked box: it only opens at home
-        return json({ item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, box, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: Math.max(0, SEARCHES_PER_RUN - run.s.length) });
+        let find = null; if (!fish && !run.pc) { try { find = await cardFind(env, game, run.w); } catch (err) {} if (find) run.pc = 1; }      // a card: a bonus on top, never instead
+        return json({ find, item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, box, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: Math.max(0, SEARCHES_PER_RUN - run.s.length) });
       }
       if (path === '/putdown') {                                 // a full pack: something stays behind. Asking twice does no harm
         if (body.part) { for (const l of [run.pt, run.bp]) { const i = (l || []).indexOf(String(body.part)); if (i >= 0) { l.splice(i, 1); break; } } }
@@ -588,10 +590,28 @@ async function tally(env, day) {
 }
 // the current game day and who's alive, read from the site itself (cached for a minute)
 let GAME = null;
+// ---- survivor cards (Sam's idea): Victoria prints them and hides them for people to find. A collection is its own thing:
+// no pack space, nothing to carry home, nothing lost if you go down. Who has art is listed in player-cards/index.json.
+const CARD_P = .06, CARD_PER_DAY = 3, CARD_FOIL_P = .1;
+const albumOf = async (env, who) => (await env.SCAV.get('album:' + who, 'json')) || { c: {}, day: 0, n: 0, gift: 0 };
+async function cardFind(env, game, who) {
+  if (!game.cards.length || Math.random() >= CARD_P) return null;
+  const a = await albumOf(env, who); if (a.day !== game.day) { a.day = game.day; a.n = 0; } if (a.n >= CARD_PER_DAY) return null;
+  const id = game.cards[Math.random() * game.cards.length | 0] + '|' + (Math.random() < CARD_FOIL_P ? 'f' : 'n'), first = !Object.keys(a.c).length;
+  a.n++; a.c[id] = (a.c[id] || 0) + 1; await env.SCAV.put('album:' + who, JSON.stringify(a));
+  return { id, first, count: a.c[id] };
+}
+async function albumAct(body, env, key, game) {                   // your own collection; the first visit to the printer, Victoria gives you yours
+  const who = await ownLink(body, env, key, game); if (!who) return [{ error: 'You need your own link for that.' }, 403];
+  const a = await albumOf(env, who); let gift = null;
+  if (body.gift && !a.gift && game.cards.includes(who)) { gift = who + '|n'; a.gift = game.day; a.c[gift] = (a.c[gift] || 0) + 1; await env.SCAV.put('album:' + who, JSON.stringify(a)); }
+  return [{ cards: a.c, gift, total: game.cards.length * 2 }];
+}
 async function gameData(env) {
   if (GAME && Date.now() - GAME.at < 60000) return GAME;
   const r = await fetch(SITE + '/data.json', { cf: { cacheTtl: 60 } });
   const d = await r.json();
+  let cards = []; try { cards = (await (await fetch(SITE + '/player-cards/index.json', { cf: { cacheTtl: 60 } })).json()).cards || []; } catch (err) {}
   const names = new Set((d.survivors || []).filter(s => s.status !== 'dead' && s.status !== 'away' && (s.joined || 1) <= d.day).map(s => s.name));
   const notes = {}, noteWhat = {};
   for (const n of d.notes || []) if (n.scav && !n.found_day && n.dest) { notes[n.dest] = n.id; noteWhat[n.dest] = n.what; }
@@ -608,7 +628,7 @@ async function gameData(env) {
   const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, cargo: d.cargo || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
-  GAME.air = d.tower_defense || null; GAME.horde = d.horde || null;
+  GAME.cards = cards; GAME.air = d.tower_defense || null; GAME.horde = d.horde || null;
   return GAME;
 }
 // ---- carrying something out of your footlocker counts right away: a 'use' in today's list moves it on everything the server checks (and on

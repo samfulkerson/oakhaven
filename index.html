@@ -7512,6 +7512,8 @@ function buildHome(opt = {}) {
   R(272, 134, 22, 1, '#6b4a2c'); for (const [X, k] of [[273, '#4a5a3a'], [280, '#7a3b33'], [287, '#3f5466']]) { R(X + 2, 133, 1, 2, '#c8ccd0'); R(X, 135, 6, 9, k); R(X, 135, 6, 1, lit(k, 1.45)); R(X, 135, 1, 9, lit(k, 1.22)); R(X + 5, 136, 1, 8, lit(k, .7)); R(X + 3, 136, 1, 8, lit(k, .6)); R(X + 1, 139, 2, 2, lit(k, .8)); R(X + 4, 138, 1, 1, '#c9a24a'); R(X + 4, 141, 1, 1, '#c9a24a'); } poster(308, 124, 6, 8, '#e8dcb0', '#3a6a80'); poster(332, 124, 5, 7, '#d8c8c0', '#8a4a3a');
   for (const [Y, xs] of [[169, [272, 308, 326, 344]], [205, [272, 290, 326, 344]]]) for (const X of xs) { const k = ['#4a5a3a', '#5a4128', '#3a4a5a'][X / 18 % 3 | 0]; R(X, Y, 12, 6, k); R(X, Y, 12, 2, lit(k, 1.3)); R(X, Y, 12, 1, lit(k, 1.65)); R(X, Y + 2, 12, 1, lit(k, .55)); R(X, Y + 5, 12, 1, lit(k, .6)); for (const a of [2, 9]) R(X + a, Y, 1, 6, '#6a4a2a'); for (const a of [0, 11]) { R(X + a, Y, 1, 1, '#c8a85a'); R(X + a, Y + 5, 1, 1, '#c8a85a'); } R(X + 5, Y + 2, 2, 2, '#c9a24a'); R(X + 5, Y + 2, 1, 1, '#fff0b0'); R(X + 4, Y + 4, 4, 1, '#bdb59d'); R(X, Y + 6, 12, 1, 'rgba(0,0,0,.35)'); } boots(301, 160); boots(284, 196, '#5a4128'); rugS(294, 212, 38, 15, '#6a3a3a', '#d8b070');
   pr(306, 212, 15, 12, 6, () => { crate(306, 215, 15, 9); R(308, 214, 3, 2, '#f0ece0'); R(312, 213, 2, 3, '#f0ece0'); R(309, 214, 1, 1, '#c03a2e'); R(316, 213, 2, 2, '#c9a24a'); R(318, 214, 1, 1, '#3f5a8a'); }); pr(270, 206, 10, 26, 3, () => { R(274, 207, 2, 12, '#5a3a22'); R(273, 206, 4, 2, '#3a2416'); for (let b = 0; b < 12; b++) { const w = b < 5 ? 6 - Math.abs(b - 2) : 9 - Math.abs(b - 8); R(275 - (w >> 1), 219 + b, w, 1, b % 5 ? '#b8743a' : '#a8642e'); } R(274, 222, 2, 2, '#1a120c'); R(274, 208, 1, 20, '#e8dcb0'); }); R(342, 226, 4, 2, '#8a2a2a'); R(347, 225, 3, 3, '#e8e4da');
+  // the photo printer on the floor, with a card half out of it
+  pr(81, 249, 16, 12, 5, () => { R(83, 249, 12, 4, '#eef0ea'); R(84, 250, 10, 2, '#c8ccd0'); R(81, 252, 16, 7, '#8f9498'); R(81, 252, 16, 1, '#d6dade'); R(81, 258, 16, 1, '#4a4e52'); R(96, 253, 1, 5, '#63686c'); R(84, 255, 10, 2, '#1c1e20'); R(85, 256, 8, 5, '#f0c040'); R(86, 257, 6, 3, '#5a7a9a'); R(88, 258, 2, 2, '#f1c9a5'); R(94, 253, 1, 1, '#6fe06a'); R(82, 259, 2, 2, '#2a2a2e'); R(95, 259, 2, 2, '#2a2a2e'); });
   places.push(['The map table', 152, 80, 64, 28], ['The machines', 112, 26, 105, 22], ['The dryers', 220, 14, 39, 36], ['The price list', 181, 8, 28, 15], ['Supper table', 150, 142, 68, 16], ["Felipe's table", 109, 112, 32, 26], ['The footlockers', 109, 141, 9, 50], ['The armory chest', 128, 174, 34, 17], ['The scrapbook', 245, 122, 14, 14], ['Vending machine', 229, 164, 29, 28], ['The rack', 111, 222, 28, 26], ['Tex', 212, 208, 17, 11], ['Front door', 172, 256, 24, 6], ['The infirmary', 12, 30, 84, 80], ['Medicine cabinet', 70, 22, 27, 28], ["Victoria's kitchen", 12, 146, 84, 100], ['Rain tank tap', 12, 226, 20, 24], ['The radio', 271, 28, 46, 24], ['Patient Zero table', 294, 78, 62, 28], ['The board', 336, 30, 22, 26], ['The bunks', 270, 146, 86, 106], ["Reyes's cot", 290, 148, 12, 20], ["Asa's cot", 317, 148, 21, 20], ["Elder's shelf", 341, 124, 15, 44]);
     return { c, W: MW, H: MH, walls, wins, objs: [], cars, sol, cols, lights, glow, smoke, npc, water: new Uint8Array(MW * MH), places };
 }
@@ -7520,7 +7522,78 @@ const ROOM_SAY = {"The armory chest":"Spares nobody had room for. Take one thing
 const ROOM_TALK = { 'Seth': ['Millbrook checks in at eight. Everyone else, I just listen for.', 'The padlock stays on.'], 'Victoria': ["Supper's when I say it is.", 'Tanny brings it in, I make it look like food.'], 'Felipe': ["If it's not in the book, it didn't come in.", "You want to trade, there's a sheet for that."], 'Kim': ["He was under the water tower. Now he's here.", 'Tex, stay. Good boy.'], 'Officer Reyes': ["Ski would've hated this place. Too clean.", "I've got second watch."], 'Tanny': ['I can do the north road in a day, if the weather holds.', 'Always count the doors first.'],
   Medic: ['Wash your hands. Yes, you.', "Keep your voice down. They're almost mended."], EMT: ['Sit down before you fall down.', "We're low on gauze. We're always low on gauze."], Guard: ["I've got the gate next.", 'Quiet out there. I hate quiet.'], Engineer: ["Don't touch that. It's holding up the other thing."], Mechanic: ["If it's humming, leave it alone."], Builder: ["That wall wasn't there last week. You're welcome."], Scout: ['Always count the doors first.'], Sharpshooter: ['Count your rounds before you leave. Count them again after.'], Farmer: ["First greens are up. Don't tell everyone."], Chef: ["Wash your own cup."], Gunsmith: ['Bring it back clean or bring it back never.'], 'Radio Operator': ['Mostly static. Sometimes not.'], Scavenger: ['Found socks. Clean ones.', "I'm out again at first light."], Decoy: ['Somebody has to be loud.'], any: ['Warm in here.', 'Save me a seat at supper.'] };
 // what you can use in here: [key, button, rectangle, where its "!" floats, what it opens]
-const ROOM_PROPS = [['map', 'LOOK', [152, 76, 64, 32], [184, 66], () => govOpen('map')], ['radio', 'LISTEN', [271, 28, 46, 27], [287, 20], () => openRadio()], ['book', 'OPEN', [245, 122, 14, 14], [252, 112], () => openBook()], ['swaps', 'SWAPS', [111, 112, 32, 20], [127, 88], () => openBoard('swaps')], ['stock', 'STOCK', [109, 141, 9, 50], [113, 133], () => openBoard('stock')], ['armory', 'ARMORY', [128, 174, 34, 17], [144, 164], () => armOpen()], ['pantry', 'STOCK', [80, 132, 17, 30], [88, 122], () => openBoard('stock')], ['bunk', 'MY BUNK', [286, 170, 56, 16], [312, 142], () => bunkOpen()]].map(([k, lbl, r, at, open]) => ({ k, lbl, r, at, open }));
+// ---- survivor cards: Victoria prints them and hides them where people search. They live in their own collection, never in your pack
+const ALBUM = { open: false, el: null, cards: {}, total: 0, raf: 0 };
+const cardSrc = id => { const [n, e] = id.split('|'); return `player-cards/${encodeURIComponent(n.replace(/ /g, '-'))}-${e}.webp`; };
+const cardName = id => { const [n, e] = id.split('|'); return `${n}\u2019s ${e === 'f' ? 'foil ' : ''}card`; };
+function albumCss() {
+  if ($('albCss')) return; const c = document.createElement('style'); c.id = 'albCss';
+  c.textContent = `#alb{position:fixed;inset:0;z-index:2147483000;background:rgba(10,11,14,.97);overflow:auto;padding:18px 14px 30px;color:#f4f1e8;text-align:center;font-family:var(--f-body)}
+#alb h3{margin:4px 0 2px;letter-spacing:.14em;color:#f0a93a;font-size:15px}#alb p{margin:6px auto;max-width:360px;font-size:14px;color:#cfcbc0}
+#alb .x{position:sticky;top:0;float:right;z-index:2;background:#1d1f27;border:2px solid #33353f;color:#f4f1e8;border-radius:8px;padding:6px 11px;font:700 13px var(--f-body);cursor:pointer}
+#alb .say{background:#15171d;border:1px solid #33353f;border-radius:8px;text-align:left;padding:10px 14px}#alb .say b{display:block;color:#e8c46a}
+#alb .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-width:520px;margin:14px auto}
+#alb .grid button{position:relative;background:none;border:0;padding:0;cursor:pointer;aspect-ratio:5/7}#alb .grid img{width:100%;height:100%;display:block}
+#alb .grid span{position:absolute;right:-4px;top:-4px;background:#f0a93a;color:#1a140c;border-radius:9px;padding:1px 6px;font:700 12px var(--f-body)}
+#alb .big{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(8,9,12,.97);perspective:1100px}
+#alb .card{position:relative;width:min(82vw,360px,50vh);aspect-ratio:5/7;touch-action:none;border-radius:5.6%/4%;overflow:hidden;cursor:grab}
+#alb .card img,#alb .card canvas,#alb .card i{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#alb .card canvas{mix-blend-mode:screen;image-rendering:pixelated}#alb .card i{mix-blend-mode:soft-light}
+#cardChip{position:fixed;left:50%;transform:translateX(-50%);top:150px;z-index:2147482000;display:flex;gap:10px;align-items:center;background:#15171d;border:2px solid #f0a93a;border-radius:10px;padding:8px 14px 8px 8px;color:#f4f1e8;font:600 13px/1.35 var(--f-body);text-align:left;cursor:pointer;width:max-content;max-width:88vw}
+#cardChip img{width:44px}#cardChip b{display:block;color:#f0a93a}`;
+  document.head.appendChild(c);
+}
+function cardFound(f) {                              // a small tag, not a pop-up: there may be something right behind you
+  albumCss(); const old = $('cardChip'); if (old) old.remove(); ALBUM.cards[f.id] = f.count;
+  const b = document.createElement('button'); b.id = 'cardChip'; b.type = 'button';
+  const im = document.createElement('img'); im.src = cardSrc(f.id); im.alt = '';
+  const t = document.createElement('span'), h = document.createElement('b'); h.textContent = f.first ? '\u201cThought you could use this.\u201d \u2013V' : f.count > 1 ? `Another one (\u00d7${f.count})` : 'You found a card'; t.append(h, cardName(f.id));
+  b.append(im, t); b.addEventListener('click', ev => { ev.stopPropagation(); b.remove(); albumShell(); cardBig(f.id); });
+  for (const n of ['pointerdown', 'touchstart']) b.addEventListener(n, ev => ev.stopPropagation(), { passive: true });
+  (document.fullscreenElement || document.body).appendChild(b); sfx('drop', null, null, { vol: .3 }); setTimeout(() => b.remove(), f.first ? 9000 : 5500);
+}
+function albumShell() {
+  albumCss(); if (ALBUM.el) ALBUM.el.remove(); const d = ALBUM.el = document.createElement('div'); d.id = 'alb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Your card collection');
+  const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '\u2715 Close'; x.addEventListener('click', albumClose); d.appendChild(x);
+  for (const n of ['pointerdown', 'wheel', 'touchstart']) d.addEventListener(n, ev => ev.stopPropagation(), { passive: true });
+  (document.fullscreenElement || document.body).appendChild(d); ALBUM.open = true; if (PLAY.keys) PLAY.keys.clear(); return d;
+}
+function albumClose() { cancelAnimationFrame(ALBUM.raf); ALBUM.open = false; if (ALBUM.el) ALBUM.el.remove(); ALBUM.el = null; }
+const albEl = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+async function albumOpen() {
+  const d = albumShell(); d.append(albEl('h3', 'YOUR CARDS'));
+  if (!ACCT.me || !ACCT.key) return d.append(albEl('p', 'Open your own link to keep a card collection.'));
+  const wait = albEl('p', 'Looking through the stack\u2026'); d.append(wait);
+  let r = null; try { r = await scavCall('/album', { survivor: ACCT.me, key: ACCT.key, gift: 1 }); } catch (err) {}
+  if (ALBUM.el !== d) return;
+  if (!r || r.error) { wait.textContent = (r && r.error) || 'Couldn\u2019t reach the camp. Try again in a moment.'; return; }
+  wait.remove(); ALBUM.cards = r.cards; ALBUM.total = r.total;
+  if (r.gift) { const s = albEl('p', '', 'say'); s.append(albEl('b', 'Victoria'), 'Guilty. I used to design things for a living. Figured you all could use something good to find out there. Here, this one\u2019s yours.'); d.append(s); }
+  const ids = Object.keys(r.cards).sort();
+  d.append(albEl('p', `${ids.length} of ${r.total} found`));
+  const g = albEl('div', '', 'grid'); d.append(g);
+  for (const id of ids) { const b = albEl('button'); b.type = 'button'; b.setAttribute('aria-label', cardName(id)); const im = albEl('img'); im.src = cardSrc(id); im.alt = ''; im.loading = 'lazy'; b.append(im); if (r.cards[id] > 1) b.append(albEl('span', '\u00d7' + r.cards[id])); b.addEventListener('click', () => cardBig(id)); g.append(b); }
+  if (r.gift) cardBig(r.gift);
+}
+function cardBig(id) {                               // one card in the hand: it tilts with a finger or the mouse, and foils catch the light
+  cancelAnimationFrame(ALBUM.raf); const d = ALBUM.el, wrap = albEl('div', '', 'big'), card = albEl('div', '', 'card'), im = albEl('img'), cv = albEl('canvas'), gl = albEl('i'), ok = albEl('button', 'Keep it', 'x'), foil = id.endsWith('|f');
+  im.src = cardSrc(id); im.alt = cardName(id); cv.width = 125; cv.height = 175; card.append(im); if (foil) card.append(cv); card.append(gl); ok.type = 'button'; wrap.append(card, ok); d.append(wrap);
+  ok.addEventListener('click', () => { cancelAnimationFrame(ALBUM.raf); wrap.remove(); });
+  const g = cv.getContext('2d'), pix = g.createImageData(125, 175), HUES = [[255, 90, 170], [255, 190, 70], [150, 255, 140], [70, 225, 255], [110, 140, 255], [205, 110, 255]];
+  let x = 0, y = 0, tx = 0, ty = 0, held = false;
+  const aim = e => { const r = card.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); ty = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); };
+  card.addEventListener('pointerdown', e => { held = true; try { card.setPointerCapture(e.pointerId); } catch (err) {} aim(e); });
+  card.addEventListener('pointermove', e => { if (held || e.pointerType === 'mouse') aim(e); });
+  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) card.addEventListener(n, () => { held = false; tx = ty = 0; });
+  const frame = () => {
+    if (!card.isConnected) return; x += (tx - x) * .15; y += (ty - y) * .15; card.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 15}deg)`;
+    gl.style.background = `radial-gradient(circle at ${50 + x * 45}% ${50 + y * 45}%,rgba(255,255,255,${foil ? .9 : .55}),rgba(255,255,255,0) 55%)`;
+    if (foil) { const a = pix.data, move = Math.min(1, Math.hypot(x, y) * 1.4); for (let py = 0, i = 0; py < 175; py++) for (let px = 0; px < 125; px++, i += 4) { const ph = (px + py * .62) / 46 + x * 1.15 - y * .8, c = HUES[Math.floor((ph - Math.floor(ph)) * 6)], sw = Math.pow(.5 + .5 * Math.cos((px - py * .5) / 22 - x * 4.2 + y * 2.6), 6), edge = px < 5 || py < 5 || px >= 120 || py >= 170, q = py > 105 || py < 25 ? .35 : 1; a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = (edge ? .28 + .4 * sw : (.07 + .1 * move + .34 * sw) * q) * 255; } g.putImageData(pix, 0, 0); }
+    ALBUM.raf = requestAnimationFrame(frame);
+  };
+  frame();
+}
+window.addEventListener('keydown', ev => { if (ALBUM.open && ev.key === 'Escape') { ev.stopImmediatePropagation(); albumClose(); } }, true);
+const ROOM_PROPS = [['map', 'LOOK', [152, 76, 64, 32], [184, 66], () => govOpen('map')], ['radio', 'LISTEN', [271, 28, 46, 27], [287, 20], () => openRadio()], ['book', 'OPEN', [245, 122, 14, 14], [252, 112], () => openBook()], ['swaps', 'SWAPS', [111, 112, 32, 20], [127, 88], () => openBoard('swaps')], ['stock', 'STOCK', [109, 141, 9, 50], [113, 133], () => openBoard('stock')], ['armory', 'ARMORY', [128, 174, 34, 17], [144, 164], () => armOpen()], ['pantry', 'STOCK', [80, 132, 17, 30], [88, 122], () => openBoard('stock')], ['bunk', 'MY BUNK', [286, 170, 56, 16], [312, 142], () => bunkOpen()], ['cards', 'CARDS', [80, 247, 18, 15], [89, 240], () => albumOpen()]].map(([k, lbl, r, at, open]) => ({ k, lbl, r, at, open }));
 const rdist = (x, y, r) => Math.hypot(Math.max(r[0] - x, 0, x - r[0] - r[2]), Math.max(r[1] - y, 0, y - r[1] - r[3]));
 const roomProp = () => { if (!ROOM.on || !ROOM.play || ROOM.next) return null; let b = null, d = 10; for (const p of ROOM_PROPS) { const q = rdist(ROOM.me.x, ROOM.me.y, p.r); if (q < d) { d = q; b = p; } } return b; };
 function roomHit(x, y) { const M = ROOM.M; if (x < 5 || y < 12 || x > M.W - 5 || y > M.H - 3) return true; for (const q of M.sol) if (x > q[0] - 2.5 && x < q[0] + q[2] + 2.5 && y > q[1] - 1 && y < q[1] + q[3] + 2) return true; return false; }
@@ -7647,7 +7720,7 @@ const ROOM_SC = 1.5;      // people stand half again as big in here: the room's 
 function roomDraw() {
   const M = ROOM.M, c = ROOM.c, g = ROOM.g, m = ROOM.me, z = roomZoom(), w = Math.ceil((c.clientWidth || 640) / z), h = Math.ceil((c.clientHeight || 400) / z), t = performance.now() / 1000, zd = Math.max(1, Math.round(z * (devicePixelRatio || 1))), S = zd % 4 === 0 && zd > 4 ? zd / 2 : zd; if (c.width !== w * S || c.height !== h * S) { c.width = w * S; c.height = h * S; }
   if (ROOM.next) { ROOM.fade = Math.min(1, ROOM.fade + .09); if (ROOM.fade >= 1) { sfx('door', null, null, { vol: .45, shut: true }); roomClose(); return; } } else ROOM.fade = Math.max(0, ROOM.fade - .07);
-  if (ROOM.play) { ROOM.cam[0] += (m.x - ROOM.cam[0]) * .12; ROOM.cam[1] += (m.y - 6 - ROOM.cam[1]) * .12; } const pad = 18, cl = (v, V, S) => V >= S + pad * 2 ? (S - V) / 2 : clamp(v - V / 2, -pad, S + pad - V), rx = cl(ROOM.cam[0], w, M.W), ry = cl(ROOM.cam[1], h, M.H), q = ROOM.play ? S : 1, cx = Math.round(rx * q) / q, cy = Math.round(ry * q) / q; ROOM.at = ROOM.play ? [cx + Math.round((m.x - rx) * q) / q, cy + Math.round((m.y - ry) * q) / q, q] : null; if (!ROOM.play) { ROOM.cam[0] = clamp(ROOM.cam[0], 0, M.W); ROOM.cam[1] = clamp(ROOM.cam[1], 0, M.H); } ROOM.o = [cx, cy, z];
+  if (ROOM.play) { ROOM.cam[0] += (m.x - ROOM.cam[0]) * .12; ROOM.cam[1] += (m.y - 6 - ROOM.cam[1]) * .12; } const pad = 18, cl = (v, V, S, low = 0) => V >= S + pad * 2 + low ? (S - V) / 2 : clamp(v - V / 2, -pad, S + pad + low - V), rx = cl(ROOM.cam[0], w, M.W), ry = cl(ROOM.cam[1], h, M.H, !ROOM.play && (ROOM.c.clientWidth || 640) < 600 ? 80 : 0), q = ROOM.play ? S : 1, cx = Math.round(rx * q) / q, cy = Math.round(ry * q) / q; ROOM.at = ROOM.play ? [cx + Math.round((m.x - rx) * q) / q, cy + Math.round((m.y - ry) * q) / q, q] : null; if (!ROOM.play) { ROOM.cam[0] = clamp(ROOM.cam[0], 0, M.W); ROOM.cam[1] = clamp(ROOM.cam[1], 0, M.H); } ROOM.o = [cx, cy, z];
   g.setTransform(S, 0, 0, S, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, w, h); g.translate(-cx, -cy); ROOM.sq = S; rlStep(t); emStep(); roomPaint(g, t); for (const q of roomOthers()) { mbName(g, q.o.n, q.o.mx, q.o.my - 30); emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * ROOM_SC); } if (ROOM.play && ROOM.at) emBubble(g, emOf(PLAY.e.d.name), ROOM.at[0], ROOM.at[1] - 18 * ROOM_SC);
   const bob = Math.round(Math.sin(t * 4.3) * .8); for (const p of ROOM_PROPS) { if (p.k === 'pantry') continue; const [x, y0] = p.at, y = y0 + bob; g.fillStyle = 'rgba(20,14,6,.9)'; g.fillRect(x - 1, y - 1, 3, 9); g.fillStyle = '#ffd23a'; g.fillRect(x, y, 1, 4); g.fillRect(x, y + 6, 1, 1); g.fillStyle = '#fff3b0'; g.fillRect(x, y, 1, 1); }
   if (ROOM.fade > .01) { g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = `rgba(8,9,12,${ROOM.fade})`; g.fillRect(0, 0, w, h); }
@@ -9164,7 +9237,7 @@ async function scavRoll(p) {                     // what this building turns up 
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
       if (r.daily) dayResult(r.daily);                                       // today's challenges move the moment you've searched it (the banner waits for the cards)
-      return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, bpart: r.bpart || null, box: r.box || 0, infest: r.infest || null, picked: r.picked || 0, card: r.card || null };
+      return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, bpart: r.bpart || null, box: r.box || 0, find: r.find || null, infest: r.infest || null, picked: r.picked || 0, card: r.card || null };
     } catch (err) {}
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt, card: /^i:.*:card$/.test(p.id) };
@@ -9551,7 +9624,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 176, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 177, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9564,6 +9637,7 @@ function scavShow(p, res) {
   const run = SCAV.run; if (!run) return; run.fresh = [];
   if (res.item && res.amt) { run.finds.push([res.item, res.amt]); run.fresh.push(['f', run.finds[run.finds.length - 1]]); }
   lootReveal(res, p);
+  if (res.find) cardFound(res.find);
   if (res.part) {                                  // a part for Hudson's workbench: it takes a slot in your arms
     (run.parts = run.parts || []).push(res.part); run.fresh.push(['p', res.part]);
     if (res.part === 'Empty bottle' && !PLAY.btlTold) { PLAY.btlTold = PLAY.partTold = true; lootToast('An empty bottle. Get it home, then fill it at the workbench for the camp\u2019s Molotov crate.', 4600); }
@@ -9881,7 +9955,7 @@ const PROPS = [
 const boatHere = e => !!DATA.boat && (DATA.day >= (DATA.boat.from_day || 0) || mbTester()) && e.x > 921 && e.x < 938 && e.y > 837 && e.y < 860;      // on the pier, by the plank
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) PROP_MARKS.push([930, 834]);
 const propNear = e => MB.on ? mbProp() : ROOM.on ? roomProp() : PROPS.find(p => p.near(e)) || null;
-const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cargo || GOV.cards || GOV.shop || GOV.boat || GOV.mbt;
+const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cargo || GOV.cards || GOV.shop || GOV.boat || GOV.mbt || ALBUM.open;
 var GOV = { map: false, gen: false, look: false, bench: false, grave: false, cards: false, shop: false, boat: false, full: false, mbt: false };
 const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cargo || GOV.cards || GOV.shop || GOV.boat || GOV.full || GOV.mbt || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
 
