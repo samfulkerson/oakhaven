@@ -252,7 +252,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 97;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 98;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -709,7 +709,7 @@ async function handAll(env, game0, only) {                    // inside the book
 const WORTH = { 'Crowbar': 3, 'Hatchet': 3, 'Pawn shop hatchet': 3, 'Pitchfork': 3, 'Machete': 4, 'Fire axe': 4, 'Boat hook': 4, 'Nail bat': 4, 'Sickle': 4, 'Stop sign': 5, 'Padlock chain': 5, 'Sledgehammer': 6, 'Revolver': 9, 'Hunting rifle': 12, 'Pump shotgun': 14, 'Kevlar vest': 9, 'Riot vest': 10, 'Plate carrier': 13,
   'Hockey shin guards': 3, 'Daypack': 3, 'Hiking pack': 6, 'Military rucksack': 10 };      // anything not on this list (the greataxe, somebody's own) isn't for sale
 const worthOf = g => Object.hasOwn(WORTH, g.name) && !g.keep ? WORTH[g.name] + 2 * (g.mods || []).length : 0;
-const CARGO_FROM = 55, CARGO_EVERY = 3, CARGO_HOLD = 100, CARGO_EACH = 40, CARGO_PT = { Scrap: 1, Ammo: 1, Medicine: 5 }, CARGO_BACK = { Food: 2, Water: 2, Fuel: 4 };      // points a unit is worth going out, and what a unit costs coming back
+const CARGO_FROM = 55, CARGO_EVERY = 3, CARGO_HOLD = 100, CARGO_EACH = 20, CARGO_PT = { Scrap: 1, Ammo: 1, Medicine: 5 }, CARGO_BACK = { Food: 2, Water: 2, Fuel: 4 };      // points a unit is worth going out, and what a unit costs coming back
 const cargoSail = day => { for (let d = Math.max(day, CARGO_FROM); ; d++) { const on = (d - CARGO_FROM) % CARGO_EVERY === 0; if (on && d % 7 || !on && (d - 1 - CARGO_FROM) % CARGO_EVERY === 0 && (d - 1) % 7 === 0 && d > CARGO_FROM) return d; } };      // never on a horde night (every seventh day): she goes the night after
 async function cargoLoad(env, game) {
   const st = { sail: 0, L: [], ask: {}, runs: {}, ...((await env.SCAV.get('cargo', 'json')) || {}) }, next = cargoSail(game.day);
