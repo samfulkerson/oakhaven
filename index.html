@@ -9523,7 +9523,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 171, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 172, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10508,6 +10508,7 @@ $('boatBody').addEventListener('click', async ev => {
     scavHud(); } else BOAT.err = (r && r.error) || "That didn't get through. Try again.";
   if (r && r.boat) BOAT.v = r.boat; boatRender(); boatCard();
 });
+const CG = { v: null, busy: '', ok: '', err: '' }, OD = { v: null, tab: 'sell', busy: '', ok: '', err: '', sure: '' };
 function boatCard() {                                 // on the map table, with the missions
   const el = $('boatCard'), v = BOAT.v || boatSaved(); if (!el || !v || DATA.day < (DATA.boat.from_day || 0)) return; const done = v.status === 'done'; el.hidden = false;
   if (done && CG.v) { const q = CG.v; el.innerHTML = `<div class="run active"><span><button type="button" class="place" data-boat>The cargo run</button><span class="area">Seaview pier \u00b7 everyone</span></span><span class="status">${q.pts}/${q.hold}</span><span class="why">The tugboat goes across to Millbrook ${cargoWhen(q)} with whatever we load, and brings back supplies for the camp, plus workbench parts for everyone who loaded her.${q.pts ? ` So far that\u2019s ${trList(q.back)}.` : ''}</span></div>`; return; }
@@ -10517,7 +10518,6 @@ function boatCard() {                                 // on the map table, with 
 $('boatCard').addEventListener('click', ev => { if (ev.target.closest('[data-boat]')) setTimeout(() => campGo('boat'), 0); });
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) { document.querySelectorAll('[data-go="boat"]').forEach(b => { b.hidden = false; }); boatCard(); setTimeout(() => boatLoad().then(cargoLoad), 2500); setInterval(() => { if (!document.hidden) { boatLoad(); cargoLoad(); } }, 120000); }
 // ---- trading with Millbrook: the cargo run (load the tugboat at the pier, she's back by morning with what was asked for) and Odell's stall
-const CG = { v: null, busy: '', ok: '', err: '' }, OD = { v: null, tab: 'sell', busy: '', ok: '', err: '', sure: '' };
 const trCap = s => s ? s[0].toUpperCase() + s.slice(1) : s, trArt = g => LOOT_ART[g.name] || LOOT_ART[PACK_ART[g.icon]] || '', trCatch = (hunt, sp, lb) => /^white /.test(sp) ? 12 : hunt ? lb < 25 ? 1 : lb < 80 ? 2 : lb < 300 ? 4 : 6 : lb < 5 ? 1 : lb < 15 ? 2 : lb < 40 ? 3 : 5, trMine = () => !!(ACCT.me && ACCT.key && (!PLAY.on || !PLAY.e || PLAY.e.d.name === ACCT.me)), trSpares = () => ((meD() || {}).locker || []).filter(g => g.kind !== 'part'), trWorth = (g, W) => W && Object.hasOwn(W, g.name) && !g.keep ? W[g.name] + 2 * (g.mods || []).length : 0;
 const trName = g => esc(g.name) + ((g.mods || []).includes('suppressor') ? ' <em>with a suppressor</em>' : (g.mods || []).length ? ' <em>upgraded</em>' : '');
 const trList = o => { const l = Object.entries(o || {}).map(([k, n]) => `${n} ${k.toLowerCase()}`); return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || ''; };
