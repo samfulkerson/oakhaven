@@ -227,7 +227,7 @@ canvas#world.dragging{cursor:grabbing}
 .cboard .scavboard li,.cboard .scavboard p{font-size:19px;line-height:24px;color:var(--ink)}
 .cboard .scavboard p{color:var(--pencil)}
 .scavboard li.me{background:rgba(240,192,64,.24);border-radius:4px;box-shadow:0 0 0 3px rgba(240,192,64,.24)}
-.trb{min-height:42px;min-width:74px;padding:0 12px;border-radius:7px;border:2px solid #7a2a20;background:#b03a2e;color:#fff;font:800 14px var(--f-head);cursor:pointer;touch-action:manipulation}.trb:disabled{opacity:.45}.lmenu.boat .bneed em{font-style:normal;font-weight:600;font-size:13px;color:#7a5a1c}.lmenu.boat h4 small{font-weight:500;opacity:.7}.lmenu.boat .cgh{margin:16px 0 4px;font-size:20px}.lmenu.boat .bneed .odp{display:inline;font-size:13px}.cgask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;color:#2a2118}.cgask span{display:flex;gap:6px}.cgask button{min-height:42px;padding:0 13px;border:2px solid #6b4a2c;border-radius:7px;background:none;color:#3a2818;font:700 14px var(--f-body)}.cgask button[aria-pressed="true"]{background:#6b4a2c;color:#f4ead2}.odcr{margin:4px 0 8px;font-size:16px;color:#2a2118}.odcr b{font:800 20px var(--f-head);color:#7a2a20}.odwk{background:rgba(214,168,60,.2)!important}
+.trb{min-height:42px;min-width:74px;padding:0 12px;border-radius:7px;border:2px solid #7a2a20;background:#b03a2e;color:#fff;font:800 14px var(--f-head);cursor:pointer;touch-action:manipulation}.trb:disabled{opacity:.45}.lmenu.boat .bneed em{font-style:normal;font-weight:600;font-size:13px;color:#7a5a1c}.lmenu.boat h4 small{font-weight:500;opacity:.7}.lmenu.boat .cgh{margin:16px 0 4px;font-size:20px}.lmenu.boat .bneed .odp{display:inline;font-size:13px}.cgask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;color:#2a2118}.cgask span{display:flex;gap:6px}.cgask button{min-height:42px;padding:0 13px;border:2px solid #6b4a2c;border-radius:7px;background:none;color:#3a2818;font:700 14px var(--f-body)}.cgask button[aria-pressed="true"]{background:#6b4a2c;color:#f4ead2}.cgcards{display:flex;justify-content:center;gap:22px;margin:22px 0 16px;perspective:900px}.cgc{border:0;padding:0;background:none;cursor:pointer;width:111px;height:150px;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.cgc:disabled{cursor:default}.cgz{display:block;width:74px;height:100px;scale:1.5;perspective:700px}.cgz .lcard{animation-fill-mode:backwards}.cgtap{text-align:center}.cgyou{margin:10px 0;padding:10px 12px;border-radius:8px;background:rgba(214,168,60,.25);border:1px solid rgba(140,100,30,.4);color:#2a2118;font-size:15px;line-height:1.4}.odcr{margin:4px 0 8px;font-size:16px;color:#2a2118}.odcr b{font:800 20px var(--f-head);color:#7a2a20}.odwk{background:rgba(214,168,60,.2)!important}
 #catchBody h3,#bunkBody h3{margin-right:110px}.ctabs{display:flex;gap:8px;margin:6px 0}.ctabs button{flex:1;padding:9px 6px;border:2px solid #6b4a2c;border-radius:8px;background:none;color:#3a2818;font:700 15px var(--f-body)}.ctabs button[aria-pressed="true"]{background:#6b4a2c;color:#f4ead2}
 .cprog{height:8px;border-radius:5px;background:rgba(60,40,20,.2);overflow:hidden;margin:2px 0 8px}.cprog i{display:block;height:100%;background:#a8322a}.cfull{text-align:center;font:800 18px var(--f-head);color:#a8322a;margin:4px 0}
 #catchBody h4{margin:14px 0 6px;font-size:16px}#catchBody h4 small{font-weight:500;opacity:.65}.cgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px}.cgrid li{display:flex;flex-direction:column;align-items:center;text-align:center;padding:7px 4px 6px;border:1px dashed rgba(60,40,20,.35);border-radius:8px;min-height:104px}.cgrid li.got{border:1px solid rgba(60,40,20,.4);background:rgba(255,250,235,.75)}.cgrid li.sh{background:linear-gradient(160deg,#fff4c4,#f4dc8a)}
@@ -1087,7 +1087,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
             <canvas id="world" aria-label="Pixel-art map of a ruined city: a forest with a ranger station to the west, an airport with a crashed plane to the north, a container port and cargo ship on the bay to the east, and Sam's fenced laundromat in the middle of the street grid."></canvas>
             <button type="button" class="playbtn" id="playBtn" hidden>▶ Play as <span></span></button>
             <button type="button" class="verpill" id="verPill" hidden>New version is out. Tap to refresh.</button>
-            <div class="dpills"><button type="button" id="dropPill" hidden></button><button type="button" id="dayPill" hidden></button></div>
+            <div class="dpills"><button type="button" id="dropPill" hidden></button><button type="button" id="dayPill" hidden></button><button type="button" id="cargoPill" hidden>Your cargo's in</button></div>
             <div class="feedbox" id="feedBox" aria-live="polite"></div><div class="goldban" id="goldBan" aria-live="polite"></div>
             <div class="playui" id="playUI" hidden>
               <div class="hurt" id="pHurt"></div>
@@ -1162,7 +1162,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
                     <h4>Day 53 · Millbrook is open</h4>
-                    <ul><li><b>The cargo run.</b> Every third night the tugboat takes a load to Millbrook and comes back with food, water or fuel. Load scrap, ammo, medicine or a spare from your footlocker at Seaview pier, then say what we should ask for. The more people load her, the better the price.</li>
+                    <ul><li><b>The cargo run.</b> Every third night the tugboat takes a load to Millbrook and comes back with food, water or fuel. Load scrap, ammo, medicine or a spare from your footlocker at Seaview pier, then say what we should ask for. Everyone who puts in 10 gets a workbench part for sure, with a chance at more. The more people load her, the better it gets for all of us.</li>
                     <li><b>Odell buys things now.</b> He's in Millbrook. Sell him spare gear, fish and animals for credit, then spend it on his shelf. It changes every day, and there's one special thing a week that only one person can get.</li>
                     <li><b>Playing together is quicker.</b> You see everyone nearby closer to where they really are, on any phone or computer.</li>
                     <li><b>Your own bunk</b> in the laundromat, with your best catches on the wall. Walk up to the beds and tap <b>MY BUNK</b>.</li>
@@ -1449,6 +1449,9 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
             <div class="gov" id="catchOv" hidden role="dialog" aria-modal="true" aria-label="The catch book">
               <div class="lmenu bench catchb"><button type="button" class="x" id="catchClose">✕ close it</button><div id="catchBody"></div></div>
             </div>
+            <div class="gov" id="cargoOv" hidden role="dialog" aria-modal="true" aria-label="The tugboat's back">
+              <div class="lmenu bench boat"><button type="button" class="x" id="cargoClose">✕ close</button><div id="cargoBody" aria-live="polite"></div></div>
+            </div>
             <div class="gov" id="odellOv" hidden role="dialog" aria-modal="true" aria-label="Odell's stall">
               <div class="lmenu bench boat"><button type="button" class="x" id="odellClose">✕ step away</button><div id="odellBody"></div></div>
             </div>
@@ -1708,7 +1711,7 @@ const DATA = {
 // live data: when the page is hosted next to data.json (GitHub Pages), the loader at the bottom of the page fetches it and the
 // nightly script's numbers replace the sample data above. With no data.json (or offline), the sample data is used as is.
 const LIVE = !!window.LIVE_DATA;
-if (LIVE) for (const k of ['fish_records', 'shiny_catches', 'trades', 'surplus', 'boat', 'millbrook', 'molotovs']) if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
+if (LIVE) for (const k of ['fish_records', 'shiny_catches', 'trades', 'surplus', 'boat', 'millbrook', 'cargo', 'molotovs']) if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
 if (LIVE) document.querySelectorAll('.sample').forEach(e => e.remove());   // real numbers: drop the 'Sample data' badge
 if (LIVE) for (const k of ['tower_defense', 'handle', 'day', 'followers', 'timezone', 'stock', 'stock_change', 'cache', 'hungry_days', 'horde', 'broadcast', 'day_runs', 'features', 'highlights', 'zombie_types', 'milestones_hit', 'undead', 'survivors', 'runs', 'vote', 'power', 'missions', 'milestones', 'log', 'weather', 'twins', 'dog', 'npcs', 'lamps_out'])
   if (window.LIVE_DATA[k] != null) DATA[k] = window.LIVE_DATA[k];
@@ -9441,7 +9444,7 @@ async function dayClaim() {
 // ---- the two buttons over the map: today's reward, and a crate on the ground
 function dayPills() {
   const a = $('dayPill'), b = $('dropPill'), dot = $('dayDot'), gf = giftDue(), due = gf || !!(ACCT.me && DAILY.me && !DAILY.me.claimed);
-  if (a) { a.hidden = !due || EPI.on; if (due) a.textContent = gf ? 'Open your present' : `Day ${DAILY.me.next} reward`; } if (dot) dot.hidden = !due;
+  if (a) { a.hidden = !due || EPI.on; if (due) a.textContent = gf ? 'Open your present' : `Day ${DAILY.me.next} reward`; } if (dot) dot.hidden = !due; const cp = $('cargoPill'); if (cp) cp.hidden = !cargoDue() || EPI.on;
   const D = DAILY.drop, down = !!(D && D.state === 'down'); if (b) { b.hidden = !down || EPI.on; if (down) b.textContent = `Supply crate near ${D.near}`; }
 }
 function dropFly() { const D = DAILY.drop; if (!D || D.x == null || PLAY.on) return; selected = null; follow = false; setZoom(Math.max(0, ZOOMS.length - 2), D.x, D.y); centerOn(D.x, D.y); }
@@ -9513,7 +9516,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 167, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 168, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9840,9 +9843,9 @@ const PROPS = [
 const boatHere = e => !!DATA.boat && (DATA.day >= (DATA.boat.from_day || 0) || mbTester()) && e.x > 921 && e.x < 938 && e.y > 837 && e.y < 860;      // on the pier, by the plank
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) PROP_MARKS.push([930, 834]);
 const propNear = e => MB.on ? mbProp() : ROOM.on ? roomProp() : PROPS.find(p => p.near(e)) || null;
-const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cards || GOV.shop || GOV.boat || GOV.mbt;
+const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cargo || GOV.cards || GOV.shop || GOV.boat || GOV.mbt;
 var GOV = { map: false, gen: false, look: false, bench: false, grave: false, cards: false, shop: false, boat: false, full: false, mbt: false };
-const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cards || GOV.shop || GOV.boat || GOV.full || GOV.mbt || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
+const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cargo || GOV.cards || GOV.shop || GOV.boat || GOV.full || GOV.mbt || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
 
 // the radio: calls type themselves out on the little screen as they come in
 var RD = { open: false, typing: null };   // var: radio() can run before this line does
@@ -10439,14 +10442,14 @@ function bjKey(k, ev) {                            // on a computer: H hit, S st
 }
 function govOpen(k) { GOV[k] = true; $(k + 'Ov').hidden = false; if (PLAY.on) PLAY.keys.clear(); ovSync(); setTimeout(() => $(k + 'Close').focus(), 0); }
 function govClose(k) { GOV[k] = false; $(k + 'Ov').hidden = true; ovSync(); }
-for (const k of ['map', 'gen', 'bench', 'grave', 'cards', 'shop', 'boat', 'full', 'arm', 'catch', 'bunk', 'odell']) {
+for (const k of ['map', 'gen', 'bench', 'grave', 'cards', 'shop', 'boat', 'full', 'arm', 'catch', 'bunk', 'odell', 'cargo']) {
   const shut = () => k === 'shop' ? shopShut() : govClose(k);
   $(k + 'Close').addEventListener('click', shut);
   $(k + 'Ov').addEventListener('pointerdown', ev => { if (ev.target === $(k + 'Ov')) shut(); });
   $(k + 'Ov').addEventListener('click', ev => { if (ev.target.closest('.place')) setTimeout(() => govClose(k), 0); });   // tapping a place flies the camera there
 }
 window.addEventListener('keydown', ev => {
-  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : GOV.grave ? 'grave' : GOV.cards ? 'cards' : GOV.shop ? 'shop' : GOV.boat ? 'boat' : GOV.full ? 'full' : GOV.odell ? 'odell' : null;
+  const k = ev.key.toLowerCase(), open = GOV.map ? 'map' : GOV.gen ? 'gen' : GOV.bench ? 'bench' : GOV.grave ? 'grave' : GOV.cards ? 'cards' : GOV.shop ? 'shop' : GOV.boat ? 'boat' : GOV.full ? 'full' : GOV.odell ? 'odell' : GOV.cargo ? 'cargo' : null;
   if (open === 'cards' && bjKey(k, ev)) return;
   if (open) { if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); open === 'shop' ? shopShut() : govClose(open); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); return; }
   if (HOWV.on && k === 'escape') { ev.preventDefault(); ev.stopImmediatePropagation(); howClose(); return; }
@@ -10499,7 +10502,7 @@ $('boatBody').addEventListener('click', async ev => {
 });
 function boatCard() {                                 // on the map table, with the missions
   const el = $('boatCard'), v = BOAT.v || boatSaved(); if (!el || !v || DATA.day < (DATA.boat.from_day || 0)) return; const done = v.status === 'done'; el.hidden = false;
-  if (done && CG.v) { const q = CG.v; el.innerHTML = `<div class="run active"><span><button type="button" class="place" data-boat>The cargo run</button><span class="area">Seaview pier \u00b7 everyone</span></span><span class="status">${q.pts}/${q.hold}</span><span class="why">The tugboat goes across to Millbrook ${cargoWhen(q)} with whatever we load, and brings back what we ask for.${q.pts ? ` So far that\u2019s ${trList(q.back)}.` : ''}</span></div>`; return; }
+  if (done && CG.v) { const q = CG.v; el.innerHTML = `<div class="run active"><span><button type="button" class="place" data-boat>The cargo run</button><span class="area">Seaview pier \u00b7 everyone</span></span><span class="status">${q.pts}/${q.hold}</span><span class="why">The tugboat goes across to Millbrook ${cargoWhen(q)} with whatever we load, and brings back supplies for the camp, plus workbench parts for everyone who loaded her.${q.pts ? ` So far that\u2019s ${trList(q.back)}.` : ''}</span></div>`; return; }
   el.innerHTML = `<div class="run ${done ? 'back' : 'active'}"><span><button type="button" class="place" data-boat>${esc(DATA.boat.name || 'The tugboat')}</button><span class="area">Seaview pier · everyone</span></span><span class="status">${done ? 'She runs' : boatPct(v) + '%'}</span>
     <span class="why">${esc(DATA.boat.goal || '')}</span><span class="checklist">${v.needs.map(q => `<span class="${q.have >= q.n ? 'got' : ''}">${q.have >= q.n ? '\u2714' : '\u25cb'} ${esc(q.name)} ${q.have}/${q.n}</span>`).join('')}</span></div>`;
 }
@@ -10512,19 +10515,22 @@ const trName = g => esc(g.name) + ((g.mods || []).includes('suppressor') ? ' <em
 const trList = o => { const l = Object.entries(o || {}).map(([k, n]) => `${n} ${k.toLowerCase()}`); return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || ''; };
 async function trRun(run) { packSettle(run); if (run.landing) await run.landing; await runReady(run); if (run.q) await run.q.catch(() => {}); return !!run.token; }
 async function cargoLoad() { if (!mbDone() || !(DATA.millbrook && DATA.millbrook.open)) return; try { const r = await scavCall('/cargo'); if (r && r.sail) CG.v = r; } catch (err) {} if (GOV.boat) boatRender(); boatCard(); }
+// everyone who loads her gets workbench parts out of it too: 10 is a sure one, and every 10 after that is another chance (the nightly rolls it: cargo_parts)
+const cargoOdds = (p, n) => { const more = Math.round(Math.min(.8, .3 + .05 * Math.min(10, n)) * 100), x = Math.max(0, Math.floor(p / 10) - 1); return (p >= 10 ? 'one workbench part for sure' : `a ${p * 10}% chance at a workbench part`) + (x ? `, and ${x} more chance${x > 1 ? 's' : ''} at ${more}% each` : ''); };
 const cargoWhen = v => { const n = v.sail - v.day; return n < 1 ? 'tonight' : n === 1 ? 'tomorrow night' : `the night of Day ${v.sail}`; };
 function cargoHtml(at) {
   const v = CG.v; if (!v) return '<p class="sub">Checking her hold\u2026</p>'; const run = SCAV.run, me = trMine() ? ACCT.me : '', m = v.by[me], pct = Math.round(v.pts / v.hold * 100), room = Math.min(v.hold - v.pts, v.each - (m ? m.p : 0)), n = Object.keys(v.by).length;
-  let h = `<h4 class="cgh">The cargo run</h4><p class="sub">She goes across ${cargoWhen(v)} with whatever we put aboard, and she\u2019s back by morning with what we asked for.</p><div class="prog" role="img" aria-label="Hold ${pct} percent full"><i style="width:${pct}%"></i></div><p class="sub"><b>${v.pts} of ${v.hold}</b> in the hold${v.pts ? `. Right now that brings home <b>${trList(v.back)}</b>` : ''}.</p>`;
+  let h = `<h4 class="cgh">The cargo run</h4><p class="sub">She goes across ${cargoWhen(v)} with whatever we put aboard, and she\u2019s back by morning with supplies for the camp <b>and workbench parts for everyone who loaded her</b>.</p><div class="prog" role="img" aria-label="Hold ${pct} percent full"><i style="width:${pct}%"></i></div><p class="sub"><b>${v.pts} of ${v.hold}</b> in the hold${v.pts ? `. Right now that brings the camp <b>${trList(v.back)}</b>` : ''}.</p>`;
   if (CG.ok) h += `<p class="msg">${esc(CG.ok)}</p>`; if (CG.err) h += `<p class="msg no">${esc(CG.err)}</p>`;
-  if (m) h += `<div class="cgask"><b>You put in ${m.p}. Ask for</b><span>${['Food', 'Water', 'Fuel'].map(a => `<button type="button" data-cga="${a}" aria-pressed="${m.ask === a}">${a}</button>`).join('')}</span></div>`;
+  h += `<p class="cgyou">${m ? `<b>You put in ${m.p}.</b> For you: ${cargoOdds(m.p, n)}.${m.p < 10 ? ` ${10 - m.p} more makes it a sure thing.` : m.p < v.each ? ` Put in ${v.each} and you get a chance at another.` : ''}` : `<b>Put in 10 and you get a workbench part for sure.</b> Put in ${v.each} and you get a chance at another.`}</p>`;
+  if (m) h += `<div class="cgask"><b>For the camp, ask for</b><span>${['Food', 'Water', 'Fuel'].map(a => `<button type="button" data-cga="${a}" aria-pressed="${m.ask === a}">${a}</button>`).join('')}</span></div>`;
   if (at && me) { const row = (img, name, note, btn) => `<div class="bneed"><img src="${img}" alt=""><div><b>${name}</b><small>${note}</small></div>${btn}</div>`, off = CG.busy || room < 1 ? ' disabled' : ''; let l = '';
     if (run && run.counted) for (const it of ['Scrap', 'Ammo', 'Medicine']) { const k = mbHas(it); if (k) l += row(LOOT_ART[it] || '', `${k} ${it.toLowerCase()}`, `Off this run. Worth ${v.pt[it]} each`, `<button type="button" class="trb" data-cgl="${it}"${off}>${CG.busy === it ? '\u2026' : 'Load'}</button>`); }
     for (const g of trSpares()) { const p = trWorth(g, v.worth); if (p) l += row(trArt(g), trName(g), `From your footlocker. Worth ${p}`, `<button type="button" class="trb" data-cgg="${esc(g.name)}"${CG.busy || room < p ? ' disabled' : ''}>${CG.busy === g.name ? '\u2026' : OD.sure === 'b' + g.name ? 'Sure?' : 'Load'}</button>`); }
     h += `<div class="bw"><h4>What you could load</h4>${l || '<p class="sub">Nothing right now. They want scrap, ammo and medicine off a run, or a spare from your footlocker.</p>'}</div>`; if (room < 1) h += `<p class="sub">${v.pts >= v.hold ? 'She\u2019s full. Nothing more fits until she\u2019s been.' : `That\u2019s your ${v.each}. The rest is for somebody else to fill.`}</p>`; else if (run && run.counted && l) h += '<p class="sub">Loading something off a run counts as one of your 3 today. You keep the rest of what you\u2019re carrying.</p>'; }
   else h += '<p class="sub">Load her at Seaview pier: scrap, ammo and medicine off a run, or a spare from your footlocker.</p>';
-  h += `<div class="bw"><h4>Who\u2019s loaded her</h4>${n ? `<ol>${Object.entries(v.by).sort((a, b) => b[1].p - a[1].p).map(([w, q]) => `<li><b>${esc(w)}</b>: ${q.p}, asking for ${q.ask.toLowerCase()}</li>`).join('')}</ol>` : '<p class="sub">Nobody yet.</p>'}<p class="sub">Every pair of hands gets us a better price, up to ten people.</p></div>`;
-  if (v.last && v.last.back) h += `<p class="sub">Last trip, Day ${v.last.day}: took ${esc(trList(v.last.out))}, brought back <b>${esc(trList(v.last.back)) || 'nothing much'}</b>.</p>`; return h;
+  h += `<div class="bw"><h4>Who\u2019s loaded her</h4>${n ? `<ol>${Object.entries(v.by).sort((a, b) => b[1].p - a[1].p).map(([w, q]) => `<li><b>${esc(w)}</b>: ${q.p}, asking for ${q.ask.toLowerCase()}</li>`).join('')}</ol>` : '<p class="sub">Nobody yet.</p>'}<p class="sub">Every pair of hands gets the camp a better price and everybody better odds, up to ten people.</p></div>`;
+  if (v.last && v.last.back) h += `<p class="sub">Last trip, Day ${v.last.day}: took ${esc(trList(v.last.out))}, brought back <b>${esc(trList(v.last.back)) || 'nothing much'}</b>.${me && (v.last.got || {})[me] && !cargoDue() ? ` You got ${esc(v.last.got[me].map(x => x.toLowerCase()).join(', '))}.` : ''}</p>`; return h;
 }
 async function cargoDo(what, x) {
   if (CG.busy) return; CG.busy = x.item || x.give || 'ask'; CG.ok = CG.err = ''; boatRender(); let r = null; const run = SCAV.run, who = { survivor: ACCT.me, key: ACCT.key };
@@ -10536,6 +10542,29 @@ async function cargoDo(what, x) {
   CG.busy = ''; if (r && r.cargo) { CG.v = r.cargo; if (r.loaded) { CG.ok = `${r.loaded[1]} ${r.loaded[0].toLowerCase()} aboard.`; sfx('part'); } } else CG.err = (r && r.error) || 'That didn\u2019t get through. Try again.'; boatRender(); boatCard();
 }
 $('boatBody').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.cga) cargoDo('ask', { ask: d.cga }); if (d.cgl) cargoDo('load', { item: d.cgl }); if (d.cgg) { if (OD.sure !== 'b' + d.cgg) { OD.sure = 'b' + d.cgg; boatRender(); } else { OD.sure = ''; cargoDo('ship', { give: d.cgg }); } } });
+// she's back: what you got for loading her comes as face-down cards, yours to turn over. One card for every chance you had. Waits for you until the next trip
+const CR = { cards: [], up: 0 };
+function crKey() { const l = (DATA.cargo || {}).last; return l && l.by && ACCT.me && l.by[ACCT.me] ? `${l.day}|${ACCT.me}` : ''; }
+function cargoDue() { if (!crKey() || DATA.day <= DATA.cargo.last.day) return false; try { return localStorage.getItem('oak-cargo') !== crKey(); } catch (err) { return false; } }
+function cargoReveal() {
+  const l = (DATA.cargo || {}).last; if (!crKey() || GOV.cargo) return; const got = (l.got || {})[ACCT.me] || [], n = Math.max(1, Math.floor(l.by[ACCT.me] / 10), got.length);
+  CR.up = 0; CR.cards = Array.from({ length: n }, (_, i) => got[i] ? { art: got[i], big: '', name: got[i], rar: 2, tag: 'YOURS' } : { art: null, big: '', name: 'Nothing this time', rar: -1 });
+  $('cargoBody').innerHTML = `<h3>The tugboat\u2019s back</h3><p class="sub">You put ${l.by[ACCT.me]} aboard on Day ${l.day}. Here\u2019s your share.</p><div class="cgcards">${CR.cards.map((c, i) => `<button type="button" class="cgc" data-cr="${i}" aria-label="Card ${i + 1} of ${n}, face down. Tap to turn it over"><span class="cgz">${lootCardHtml(c, i)}</span></button>`).join('')}</div><p class="sub cgtap">${n > 1 ? 'Tap a card to turn it over.' : 'Tap the card to turn it over.'}</p><div id="cgAfter" hidden></div>`;
+  $('cargoBody').querySelectorAll('.lcard').forEach(c => c.style.setProperty('--rc', '#f0c040')); govOpen('cargo'); sfx('paper');
+}
+function cargoFlip(b) {
+  const i = +b.dataset.cr, c = CR.cards[i], card = b.querySelector('.lcard'); if (!c || b.disabled) return; b.disabled = true; card.classList.add('tease'); sfx('riser', null, null, {});
+  setTimeout(() => {
+    card.classList.remove('tease'); card.style.setProperty('--rc', c.rar < 0 ? '#5a5650' : LOOT_RAR[c.rar][1]); card.classList.add('flip', 'pop'); sfx('flip'); if (c.rar < 0) sfx('nothing'); else { lootBurst(card, 18, 60); sfx('rare'); } b.setAttribute('aria-label', c.name);
+    if (++CR.up < CR.cards.length) return; try { localStorage.setItem('oak-cargo', crKey()); } catch (err) {} dayPills(); const l = DATA.cargo.last, got = (l.got || {})[ACCT.me] || [], hands = Object.keys(l.by);
+    setTimeout(() => { const t = $('cargoBody').querySelector('.cgtap'), a = $('cgAfter'); if (!a) return; t.hidden = true; a.hidden = false; a.innerHTML = `<p class="cgyou">${got.length ? `<b>${got.map(esc).join(' and ')}.</b> ${(l.full || []).includes(ACCT.me) ? 'Your parts pouch was full, so what didn\u2019t fit is in the bin by the workbench.' : 'In your parts pouch, ready for the workbench.'}` : '<b>No luck this trip.</b> Put in 10 next time and you get a part for sure.'}</p><p class="sub">And for the camp: <b>${esc(trList(l.back)) || 'nothing much'}</b>.</p><p class="sub">Loaded by ${hands.map(esc).join(', ')}. ${CG.v && CG.v.sail > l.day ? `She goes again ${cargoWhen(CG.v)}.` : ''}</p>`; }, 650);
+  }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 520);
+}
+$('cargoBody').addEventListener('click', ev => { const b = ev.target.closest('[data-cr]'); if (b) cargoFlip(b); });
+$('cargoPill').addEventListener('click', cargoReveal);
+if (ACCT.key && (DATA.cargo || {}).last && DATA.day > DATA.cargo.last.day) { let n = 0; const t = setInterval(() => {      // once we know who's looking, and nothing else is on screen
+  if (!ACCT.me) { if (++n > 40) clearInterval(t); return; } $('cargoPill').hidden = !cargoDue() || EPI.on; if (!cargoDue()) return clearInterval(t);
+  if (document.hidden || PLAY.on || EPI.on || document.body.classList.contains('ovl') || document.querySelector('dialog[open]')) return; clearInterval(t); cargoReveal(); }, 1500); }
 // crates on the pier beside her, more of them as the hold fills
 const cargoCrates = () => CG.v && CG.v.sail && mbDone() ? Math.ceil(CG.v.pts / CG.v.hold * 6) : 0;
 function cargoDraw(inView) { const n = cargoCrates(); if (!n || !inView(904, 864, 30)) return; [[898, 868], [909, 868], [903, 869], [900, 864], [907, 864], [903, 865]].slice(0, n).forEach(([x, y], i) => { P(f, x - 3, y + 1, 'rgba(0,0,0,.45)', 7, 1); P(f, x - 3, y - 4, '#3a2614', 6, 5); P(f, x - 2, y - 3, i % 2 ? '#9a7040' : '#a87c4a', 4, 3); P(f, x - 3, y - 4, '#c89a5e', 6, 1); P(f, x - 1, y - 3, '#5a4024', 1, 3); }); }
