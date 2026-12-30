@@ -1168,6 +1168,10 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 54 · The Courier's got wise</h4>
+                    <ul><li><b>It runs now.</b> Get close, or land a hit, and it bolts away from you, too fast to run down. Its glowing yellow pack shows you where it went.</li>
+                    <li><b>Cut it off.</b> It won't turn round once it's running, so get ahead of it: take the short way round the corner, or have somebody waiting. After a bolt it's out of breath for a few seconds. That's your chance.</li>
+                    <li><b>Sneak</b> and it doesn't notice you until you're right on it. It still takes three hits, and you still get five minutes.</li></ul>
                     <h4>Day 54 · More on Hudson's bench</h4>
                     <ul><li><b>Four new materials:</b> leather, steel pipe, nails and binoculars. Parts turn up a little more often too, and your pouch holds 16.</li>
                     <li><b>Six new upgrades:</b> rifle scope, smooth action, long handle, weighted head, nail studs and fire wrap. A weapon holds up to four, so choose.</li>
@@ -6472,7 +6476,7 @@ function drawXmas(inView) {
 function collectLights(inView) {
   const out = [[BARREL[0], BARREL[1] - 5, 26 + rand() * 3, 1, '255,140,40', true]];
   for (const [x, y, col] of xmasBulbs()) { const n = parseInt(col.slice(1), 16); out.push([x + .5, y + .5, col === '#ffcf80' ? 11 : 3.5, col === '#ffcf80' ? .22 : .5, `${n >> 16},${(n >> 8) & 255},${n & 255}`, false]); }
-  if (SURP.z && !SURP.z.dying && inView(SURP.z.x, SURP.z.y, 60)) out.push([SURP.z.x, SURP.z.y - 6, 26, .55, '255,200,90', false]); if (SURP.fx && performance.now() - SURP.fx.t > 1500 && performance.now() - SURP.fx.t < 7000) out.push([BOX_AT[0], BOX_AT[1] - 12, 44, .6, SURP.fx.gold ? '255,206,84' : '190,130,255', false]);
+  if (SURP.z && !SURP.z.dying && inView(SURP.z.x, SURP.z.y, 60)) out.push([SURP.z.x, SURP.z.y - 6, 34, .5, '255,214,60', false]); if (SURP.fx && performance.now() - SURP.fx.t > 1500 && performance.now() - SURP.fx.t < 7000) out.push([BOX_AT[0], BOX_AT[1] - 12, 44, .6, SURP.fx.gold ? '255,206,84' : '190,130,255', false]);
   candleLights(out, inView); if (EPI.on && MOLO.length) moloLights(out);
   if (people.some(e => e.inside)) out.push([440, 488, 10, .9, '255,190,90', true]);   // somebody's home
   for (const [x, y, r, a, col, kind, grid] of TWR.on ? [...LIGHTS, ...TWR_LIGHTS] : LIGHTS) {
@@ -8283,7 +8287,7 @@ function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot();
   if (!t) { scavToast(twin ? "Don't. Nothing you carry can hurt them." : 'Nothing in range to shoot at.', 2000); return; }
   if (gunJam(d, g, e, true, t)) { faceToward(e, t.x, t.y); return; }
   roundsSpend(d); PLAY.shotCool = G.cd; PLAY.readyF = frame; if (g.bow) e.bowT = frame + 55; else e.gunT = frame + 55; faceToward(e, t.x, t.y); gunFig(e, e.look, g, t.x, t.y - 6); sfx(g.bow ? 'bow' : g.name, e.x, e.y, { vol: !g.bow && modsOn(d, 'gun').has('suppressor') ? .35 : 1 });
-  const close = td < G.range * .5, hit = rand() < (close ? G.kill[0] : G.kill[1]) * (t.brute ? .7 : 1);
+  const close = td < G.range * .5, hit = rand() < (close ? G.kill[0] : G.kill[1]) * (t.brute ? .7 : 1) * (t.cour && t.st === 2 ? .3 : 1);      // the Courier flat out is a hard thing to hit
   const ty = t.y - (t.brute ? Math.round(6 * BRUTE_SC) : 6);
   const [mx, my] = muzzle(e);
   shots.push({ x1: mx, y1: my, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!g.bow }); { const S = shots[shots.length - 1]; actSay(g.bow ? 2 : 1, S.x2, S.y2, g.name, !g.bow && modsOn(d, 'gun').has('suppressor')); }
@@ -8330,7 +8334,7 @@ function playSwing() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbSwing();
   if (!PLAY.on || PLAY.down || PLAY.bleed || PLAY.atkCool > 0) return;
   const e = PLAY.e; PLAY.atkCool = PLAY.T.cd; aimDrop(e); sfx('swing', e.x, e.y, { vol: .8 });
   const wire = TWR.on && Math.hypot(e.x - 1536, e.y - 973) < 90; let t = null, td = PLAY.T.atkReach + (wire ? 4 : 0);      // through the chain-link
-  for (const z of zombies) if (!z.dying && !z.vanish && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < td && (wire || d < 6 || (z.x < e.x) === !!e.flip || Math.abs(z.y - e.y) >= Math.abs(z.x - e.x))) { td = d; t = z; } }      // the side you're facing, or straight above or below you; at the station, whichever is nearest: you turn to it
+  for (const z of zombies) if (!z.dying && !z.vanish && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity) { const d = Math.hypot(z.x - e.x, z.y - e.y) - (z.cour ? 8 : 0); if (d < td && (wire || z.cour || d < 6 || (z.x < e.x) === !!e.flip || Math.abs(z.y - e.y) >= Math.abs(z.x - e.x))) { td = d; t = z; } }      // the side you're facing, or straight above or below you; at the station, whichever is nearest: you turn to it
   let tw = null;
   if (!t) for (const z of zombies) if (z.twin != null && !z.dying) { const d = Math.hypot(z.x - e.x, z.y - e.y); if (d < PLAY.T.atkReach && (d < 6 || (z.x < e.x) === !!e.flip)) tw = z; }
   if (t) melee(e, t, PLAY.T.hit);
@@ -8648,6 +8652,7 @@ function liveGot(m) {
   if (m.t === 'all') { { const on = new Set(m.list.map(a => a.n)); for (const n of [...NET.others.keys()]) if (!on.has(n)) liveLeave(n); } for (const a of m.list) if (a.n !== NET.as) { livePut(a); if (a.e && a.st !== 'look') emGot(a.n, a.e, true); } NET.visitors = m.visitors; }
   else if (m.t === 'p') { if (m.n !== NET.as) { const old = NET.others.get(m.n), was = (old || {}).dn, same = old && old.st === m.st && old.g === (m.g || '') && old.dn === (m.dn ? 1 : 0); livePut(m); if (same && !$('liveBox').classList.contains('open')) return; if (PLAY.on && GRP.id && m.g === GRP.id && m.dn && !was) scavToast(`${m.n.split(' ')[0]} is down! Stand over them to get them up.`, 3400); } }
   else if (m.t === 'bye') liveLeave(m.n);
+  else if (m.t === 'cour') courGot(m.c);
   else if (m.t === 'v') NET.visitors = Math.max(0, m.visitors);
   else if (m.t === 'z' || m.t === 'zh' || m.t === 'zk') { shareGot(m); return; }   // many a second: no list redraws for these
   else if (m.t === 'e') { if (m.n !== NET.as) emGot(m.n, m.k); return; }
@@ -9461,7 +9466,7 @@ function dayGot(D) {                                   // arrives with every sta
   if (!D || D.day !== DATA.day || EPI.on) return;
   const was = DAILY.drop, fresh = !DAILY.on; DAILY.on = true;
   Object.assign(DAILY, { drop: D.drop, ch: D.ch || [], login: D.login || [], badges: D.badges || {} }); if (D.me || !ACCT.me) DAILY.me = D.me;
-  if (D.cour) { SURP.off = D.cour.now - Date.now(); if (SURP.c && SURP.c.id === D.cour.id && D.cour.by && !SURP.c.by && SURP.z) { SURP.z.dying = SURP.z.dying || 1; } SURP.c = D.cour; if (!D.cour.by) courNews(D.cour); } else SURP.c = null; courPill();
+  if (D.cour) { SURP.off = D.cour.now - Date.now(); if (SURP.c && SURP.c.id === D.cour.id && D.cour.by && !SURP.c.by && SURP.z) { SURP.z.dying = SURP.z.dying || 1; } { const o = SURP.c, m = o && o.id === D.cour.id && o.m; SURP.c = m && (!D.cour.m || D.cour.m[4] < m[4]) ? { ...D.cour, m } : D.cour; } if (!D.cour.by) courNews(D.cour); } else SURP.c = null; courPill();
   if (D.drop && D.drop.state === 'down' && was && was.state === 'wait') DAILY.fallT = performance.now();      // you were here to see it come down
   feedGot(D.feed || [], fresh); bdgFill(); daySheet(); dayPills();
 }
@@ -9700,7 +9705,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 183, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 184, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10766,26 +10771,55 @@ new MutationObserver(() => { if ($('benchOv').hidden && !$('wbVidEl').hidden) wb
 // The server decides everything that's worth something; this shows it.
 const COUR_LOOPS = [[[216,312],[456,312],[624,312],[624,552],[384,552],[216,552]],[[488,552],[728,552],[760,552],[760,792],[760,912],[520,912],[488,912],[488,672]],[[216,784],[456,784],[488,784],[488,1024],[488,1040],[248,1040],[216,1040],[216,800]],[[760,912],[1000,912],[1240,912],[1280,912],[1280,1040],[1040,1040],[800,1040],[760,1040]],[[488,192],[728,192],[760,192],[760,432],[520,432],[488,432]]], COUR_MS = 300000;
 const courLen = COUR_LOOPS.map(p => p.reduce((a, q, i) => a + Math.hypot(p[(i + 1) % p.length][0] - q[0], p[(i + 1) % p.length][1] - q[1]), 0));
-function courAt(k, ms) {                              // the same sum the server does (courAt in the worker): a jog, with a sprint every ten seconds
-  const p = COUR_LOOPS[k], s = Math.max(0, ms) / 1000, u = s % 10; let d = (Math.floor(s / 10) * 224 + (u < 8 ? u * 18 : 144 + (u - 8) * 40)) % courLen[k];
-  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= n) return [a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n, b[0] - a[0], b[1] - a[1], u >= 8]; d -= n; }
-  return [...p[0], 1, 0, false];
+// Left alone it jogs its loop, with a sprint every ten seconds. Spooked (somebody gets close, or lands one on it), it bolts away from them flat out for COUR_BOLT seconds
+// and won't turn round, then it's winded for COUR_WIND. m = [when, where on the loop, which way, how fast, how many times it's been spooked]. The same sum is in the worker
+const COUR_BOLT = 5.5, COUR_WIND = 5, COUR_V = 70;
+const courJog = s => { const u = s % 10; return Math.floor(s / 10) * 224 + (u < 8 ? u * 18 : 144 + (u - 8) * 40); };
+function courD(c, ms) {                               // [how far round, which way, 0 jogging / 1 a sprint / 2 bolting / 3 winded]
+  const m = c.m; if (!m) { const s = Math.max(0, ms) / 1000; return [courJog(s), 1, s % 10 >= 8 ? 1 : 0]; }
+  const u = Math.max(0, ms - m[0]) / 1000, v = m[3]; if (u < COUR_BOLT) return [m[1] + m[2] * v * u, m[2], 2]; if (u < COUR_BOLT + COUR_WIND) return [m[1] + m[2] * (v * COUR_BOLT + 8 * (u - COUR_BOLT)), m[2], 3];
+  const s = u - COUR_BOLT - COUR_WIND; return [m[1] + m[2] * (v * COUR_BOLT + 8 * COUR_WIND + courJog(s)), m[2], s % 10 >= 8 ? 1 : 0];
+}
+function courPos(k, d) {                              // a distance round the loop, as a place and a heading
+  const p = COUR_LOOPS[k], L = courLen[k]; d = ((d % L) + L) % L;
+  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= n) return [a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n, (b[0] - a[0]) / n, (b[1] - a[1]) / n]; d -= n; }
+  return [...p[0], 1, 0];
+}
+const courAt = (c, ms) => { const [d, s, st] = courD(c, ms), q = courPos(c.k, d); return [q[0], q[1], q[2] * s, q[3] * s, st]; };
+function courSpook(c, ms, x, y, spd) {                // which way it goes: whichever takes it further from them
+  const [d] = courD(c, ms), a = courPos(c.k, d + 40), b = courPos(c.k, d - 40);
+  return [Math.round(ms), Math.round(d * 10) / 10, Math.hypot(a[0] - x, a[1] - y) >= Math.hypot(b[0] - x, b[1] - y) ? 1 : -1, Math.round(COUR_V * Math.max(1, Math.min(1.3, +spd || 1))), ((c.m && c.m[4]) || 0) + 1];
 }
 // it's one of the dead like any other, so it's drawn, hit and dropped like one; only where it goes is different
 const courLive = () => !EPI.on && SURP.c && !SURP.c.by && Date.now() + SURP.off - SURP.c.at < COUR_MS ? SURP.c : null;
 function courSync() {
   const c = courLive(); let z = SURP.z; if (z && (!zombies.includes(z) || !c || z.cid !== c.id)) { if (z && !z.dying && zombies.includes(z)) { z.vanish = true; } z = SURP.z = null; }
-  if (!c || z || SURP.got === c.id) return; const [x, y] = courAt(c.k, Date.now() + SURP.off - c.at); spawnZombie(false, true); z = zombies[zombies.length - 1];
-  Object.assign(z, { x, y, cour: 1, cid: c.id, own: true, ztype: '', hp: 1e6, hits: 3, free: null, street: null, brute: false, fade: 0, look: { zombie: 1, skin: '#8a9a6a', hair: '#2a2520', jacket: '#d8932a', pants: '#26303a', tear: 0, arm: 0, orl: 0 } }); SURP.z = z;
+  if (!c || z || SURP.got === c.id) return; const [x, y] = courAt(c, Date.now() + SURP.off - c.at); spawnZombie(false, true); z = zombies[zombies.length - 1];
+  Object.assign(z, { x, y, cour: 1, cid: c.id, own: true, ztype: '', hp: 1e6, hits: 3, free: null, street: null, brute: false, fade: 0, look: { zombie: 1, skin: '#8a9a6a', hair: '#2a2520', jacket: '#39424a', pants: '#26303a', tear: 0, arm: 0, orl: 0 } }); SURP.z = z;
 }
+const COUR_SEE = 42, COUR_SNEAK = 20;                 // how close you get before it notices
 function courStep(z) {
   const c = courLive(); if (!c) { z.vanish = true; return; } if (z.fade < 1) z.fade = Math.min(1, z.fade + .04);
-  const [x, y, dx, dy, run] = courAt(c.k, Date.now() + SURP.off - c.at), d = Math.hypot(x - z.x, y - z.y); z.moving = d > .02; z.step += Math.min(3, d) * 1.1; if (Math.abs(dx) > 1) z.flip = dx < 0; z.x = x; z.y = y; z.run = run;
-  if (frame % (run ? 3 : 9) === 0 && parts.length < 400) parts.push({ x: x - (z.flip ? -4 : 4), y: y - 7 - rand() * 4, vx: 0, vy: -.06, life: 22, col: rand() < .5 ? '#ffe08a' : '#f0b030' });
+  const [cx, cy, dx, dy, st] = courAt(c, Date.now() + SURP.off - c.at), gap = Math.hypot(cx - z.x, cy - z.y), k = gap > 70 || gap < .05 ? 1 : .3;      // word of where it went comes a moment late: ease over, don't jump
+  const x = z.x + (cx - z.x) * k, y = z.y + (cy - z.y) * k, d = Math.hypot(x - z.x, y - z.y); z.moving = d > .02; z.step += Math.min(3, d) * 1.1; if (Math.abs(dx) > .3) z.flip = dx < 0; z.x = x; z.y = y; z.run = st === 1 || st === 2; z.st = st;
+  if (st === 2 && frame % 3 === 0 && parts.length < 400) parts.push({ x: x - dx * 4, y: y + 1, vx: -dx * .2, vy: -.12 - rand() * .1, life: 26, col: '#a89c84' });      // kicking up dust
+  if (st === 3 && frame % 22 < 3 && parts.length < 400) parts.push({ x: x + (z.flip ? -4 : 4), y: y - 11, vx: (z.flip ? -.2 : .2) + (rand() - .5) * .1, vy: -.08, life: 16, col: '#e8eef0', hot: 1 });     // out of breath
+  if (frame % (st === 2 ? 1 : 4) === 0 && parts.length < 400) parts.push({ x: x - dx * 9 + (rand() - .5) * 3, y: y - 4 - rand() * 6, vx: -dx * .08, vy: -.05, life: 12 + rand() * 12, col: ['#fff6b0', '#ffe03a', '#ffc400'][rand() * 3 | 0], hot: 1 });
+  // it's seen you: a beat, then it's gone. Round a corner or low and slow, you get closer first
+  const e = PLAY.on && PLAY.e, mine = e && !e.hidden && !PLAY.down && !MB.on && !ROOM.on && ACCT.key && ACCT.me === e.d.name; if (!mine || st >= 2) { if (st >= 2) z.spot = 0; return; }
+  if (!z.spot && Math.hypot(x - e.x, y - e.y) < (PLAY.sneak ? COUR_SNEAK : COUR_SEE) && clearShot(e.x, e.y - 6, x, y - 6)) { z.spot = performance.now(); SCAV.floats.push({ x, y: y - 24, s: '!', col: '#ffe03a', life: 40 }); sfx('knock', x, y); }
+  if (z.spot && performance.now() - z.spot > 350) { z.spot = 0; courBolt(false); }
+}
+async function courBolt(hit) {                        // it goes here straight away; the server says the same to everybody else, and has the last word
+  const c = courLive(), e = PLAY.e; if (!c || !e) return; const spd = (PLAY.T && PLAY.T.spd) || 1; SURP.c = { ...c, m: courSpook(c, Date.now() + SURP.off - c.at, e.x, e.y, spd) };
+  try { const t0 = Date.now(), r = await scavCall('/spook', { survivor: ACCT.me, key: ACCT.key, hit: hit ? 1 : 0, spd }, 6000), t1 = Date.now(); if (r && r.cour) courGot(r.cour, r.cour.now - (t0 + t1) / 2, true); } catch (err) {}
+}
+function courGot(c, off, own) {                       // where it is now, from the server
+  const o = SURP.c; if (!c || !o || o.id !== c.id || o.by) return; if (!own && o.m && (!c.m || c.m[4] < o.m[4])) return; if (off != null && Math.abs(off - SURP.off) < 1500) SURP.off = off; SURP.c = c;
 }
 function courHit(z) {                                 // called for every blow or shot of yours that lands on it
   if (z.dying || z.busy) return; const now = performance.now(); if (now - (z.lastHit || 0) < 650) return; z.lastHit = now; z.hits--; SHAKE = Math.max(SHAKE, 3); SCAV.floats.push({ x: z.x, y: z.y - 22, s: z.hits > 0 ? `${3 - z.hits} OF 3` : 'GOT IT!', col: '#ffd860', life: 90 });
-  if (z.hits > 0) return; z.busy = 1; z.dying = 1; z.dk = handDK(PLAY.e); SURP.got = z.cid; courCatch(z.x, z.y);
+  if (z.hits > 0) { z.spot = 0; courBolt(true); return; } z.busy = 1; z.dying = 1; z.dk = handDK(PLAY.e); SURP.got = z.cid; courCatch(z.x, z.y);
 }
 async function courCatch(x, y) {
   if (!(ACCT.key && ACCT.me && PLAY.e && ACCT.me === PLAY.e.d.name)) { scavToast('Only your own survivor can keep what\u2019s in the pack. DM @surviveoakhaven for your link.', 3800); return; }
@@ -10796,13 +10830,15 @@ async function courCatch(x, y) {
 }
 function courOver(inView) {                           // over the people: the glowing pack, and an arrow to it while you're out
   const z = SURP.z; if (!z || z.dying > 40 || EPI.on) return; const t = performance.now() / 1000;
-  if (inView(z.x, z.y, 30) && !z.dying) { const x = Math.round(z.x) + (z.flip ? 3 : -6), y = Math.round(z.y) - 9 + (Math.round(z.step / 4) % 2), a = .5 + .3 * Math.sin(t * 7); P(f, x - 1, y - 1, '#1a1206', 5, 8); P(f, x, y, '#f0b030', 3, 6); P(f, x, y, '#ffe9a0', 3, 1); P(f, x + 1, y + 2, '#8a5a14', 1, 3); P(f, x - 2, y - 2, `rgba(255,216,96,${(a * .35).toFixed(2)})`, 7, 10); }
+  if (inView(z.x, z.y, 40) && !z.dying) { const x = Math.round(z.x) + (z.flip ? 3 : -8), y = Math.round(z.y) - 10 + (Math.round(z.step / 4) % 2), a = .7 + .3 * Math.sin(t * 6), cx = x + 2.5, cy = y + 3.5, nk = isNight() ? .5 : 1;
+    f.save(); f.globalCompositeOperation = 'lighter'; const g = f.createRadialGradient(cx, cy, 2, cx, cy, 19); g.addColorStop(0, `rgba(255,205,30,${(.42 * a * nk).toFixed(3)})`); g.addColorStop(.45, `rgba(255,185,20,${(.2 * a * nk).toFixed(3)})`); g.addColorStop(1, 'rgba(255,170,0,0)'); f.fillStyle = g; f.fillRect(cx - 19, cy - 19, 38, 38); f.restore();
+    P(f, x, y - 1, '#4a3000', 5, 9); P(f, x - 1, y, '#4a3000', 7, 7); P(f, x, y, '#ffd000', 5, 7); P(f, x, y, '#fff27a', 5, 1); P(f, x, y + 1, '#ffe64a', 1, 5); P(f, x + 1, y + 3, '#c98600', 3, 3); P(f, x + 1, y + 3, '#fff6b8', 3, 1); P(f, x + 1, y - 2, '#4a3000', 3, 1); P(f, z.flip ? x - 2 : x + 6, y + 1, '#ffd000', 1, 4); }
   if (PLAY.on && PLAY.e && !PLAY.e.hidden && !PLAY.down && !z.dying && !dropDown()) { const e = PLAY.e, dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy); if (d < 60 || d > 520) return; const ux = dx / d, uy = dy / d, r = 23 + Math.sin(t * 6) * 1.5, ax = e.x + ux * r, ay = e.y - 6 + uy * r;
     for (let j = 0; j < 7; j++) for (let s = -j; s <= j; s++) P(f, Math.round(ax - ux * j - uy * s * .8), Math.round(ay - uy * j + ux * s * .8), j === 6 || Math.abs(s) === j ? '#3a2606' : '#ffc83c'); }
 }
 function courPill() { const b = $('courPill'), c = courLive(); if (!b) return; b.hidden = !c || PLAY.on; if (c) { const s = Math.max(0, Math.ceil((COUR_MS - (Date.now() + SURP.off - c.at)) / 1000)); b.textContent = `The Courier is out: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } }
 $('courPill').addEventListener('click', () => { const z = SURP.z; if (!z) return; selected = null; follow = false; setZoom(Math.max(0, ZOOMS.length - 2), z.x, z.y); centerOn(z.x, z.y); });
-function courNews(c) { if (EPI.on || SURP.said === c.id) return; SURP.said = c.id; banner({ k: 'gold', top: 'THE COURIER IS OUT', big: 'Catch it', sub: 'Three hits and the pack is yours. Five minutes.', img: LOOT_ART['Courier pack'], snd: 'rare' }); }
+function courNews(c) { if (EPI.on || SURP.said === c.id) return; SURP.said = c.id; banner({ k: 'gold', top: 'THE COURIER IS OUT', big: 'Catch it', sub: 'It runs when you get close. Cut it off and land three hits.', img: LOOT_ART['Courier pack'], snd: 'rare' }); }
 setInterval(() => { courSync(); courPill(); }, 500);
 // ---- the locked box: strapped to your back till you're home, then onto the table in the yard, where anybody standing there sees it open
 const BOX_AT = [398, 529], boxHas = () => !!(DAILY.me && DAILY.me.box > 0), boxTable = () => boxHas() || (SURP.fx && performance.now() - SURP.fx.t < 9000);
@@ -10840,7 +10876,7 @@ function moreBurst(p) {                               // the price of it
 }
 { const ic = (n, fn) => { const [c, g] = mk(32, 32); fn(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }); LOOT_ART[n] = c.toDataURL(); };
   ic('Locked box', (g, R) => { R(3, 8, 26, 19, '#12161a'); R(4, 9, 24, 17, '#5a6a78'); R(4, 9, 24, 3, '#9ab0c0'); R(4, 23, 24, 3, '#36424e'); R(4, 15, 24, 1, '#36424e'); R(12, 5, 8, 4, '#12161a'); R(13, 6, 6, 2, '#8a9aa6'); R(12, 13, 8, 9, '#12161a'); R(13, 14, 6, 7, '#e0b040'); R(13, 14, 6, 1, '#fff0b0'); R(15, 16, 2, 3, '#3a2a10'); for (const [x, y] of [[5, 10], [26, 10], [5, 24], [26, 24]]) R(x, y, 1, 1, '#dfe8ee'); });
-  ic('Courier pack', (g, R) => { R(6, 5, 20, 24, '#1a1206'); R(7, 6, 18, 22, '#d8932a'); R(7, 6, 18, 5, '#ffe08a'); R(7, 24, 18, 4, '#9a6414'); R(10, 15, 12, 9, '#1a1206'); R(11, 16, 10, 7, '#f0b84a'); R(15, 16, 2, 4, '#5a3a0c'); R(11, 2, 10, 4, '#1a1206'); R(12, 3, 8, 2, '#7a5418'); }); }
+  ic('Courier pack', (g, R) => { R(6, 5, 20, 24, '#1a1206'); R(7, 6, 18, 22, '#ffd000'); R(7, 6, 18, 5, '#fff27a'); R(7, 24, 18, 4, '#c88a00'); R(10, 15, 12, 9, '#1a1206'); R(11, 16, 10, 7, '#f0b84a'); R(15, 16, 2, 4, '#5a3a0c'); R(11, 2, 10, 4, '#1a1206'); R(12, 3, 8, 2, '#7a5418'); }); }
 // crates on the pier beside her, more of them as the hold fills
 const cargoCrates = () => CG.v && CG.v.sail && mbDone() ? Math.ceil(CG.v.pts / CG.v.hold * 6) : 0;
 function cargoDraw(inView) { const n = cargoCrates(); if (!n || !inView(904, 864, 30)) return; [[898, 868], [909, 868], [903, 869], [900, 864], [907, 864], [903, 865]].slice(0, n).forEach(([x, y], i) => { P(f, x - 3, y + 1, 'rgba(0,0,0,.45)', 7, 1); P(f, x - 3, y - 4, '#3a2614', 6, 5); P(f, x - 2, y - 3, i % 2 ? '#9a7040' : '#a87c4a', 4, 3); P(f, x - 3, y - 4, '#c89a5e', 6, 1); P(f, x - 1, y - 3, '#5a4024', 1, 3); }); }
@@ -13342,7 +13378,7 @@ function blowStep() {
   if (BURN.length) burnStep(); if (PLAY.T.fire && frame % 5 === 0 || PLAY.T.shock && frame % 26 < 2) { const mb = !!MB.on, m = mb ? MB.me : PLAY.e; if (m && !m.hidden && !(m.gf && !m.gf.down)) { const w = mb ? /w/.test(m.v || '') : m.flip; burnSpeck({ x: m.x + (w ? -4 : 4), y: m.y - 4 }, mb, PLAY.T.fire ? FIRE_K : SPARK_K, .7); } }
   const q = PLAY.pend; if (!q || --q.n > 0) return; PLAY.pend = null; const mb = !!MB.on, me = mb ? MB.me : PLAY.e; if (PLAY.down || PLAY.bleed || q.mb !== mb || mb && q.oak !== MB.oak || !me) return;
   const sc = mb && MB.oak ? 1.35 : 1, sees = z => !mb || !MB.oak || hsSee(me, z), lot = mb ? MB.dead : zombies, R = PLAY.T.atkReach * sc, ok = z => !z.dying && !z.vanish && !z.gone && z.twin == null && z !== EPI_BRUTE && z.hp !== Infinity && sees(z), dist = z => Math.hypot(z.x - me.x, z.y - me.y);
-  let t = lot.includes(q.t) && ok(q.t) && dist(q.t) < R + 9 ? q.t : null; if (!t) { let td = R; for (const z of lot) if (ok(z) && dist(z) < td) { td = dist(z); t = z; } } if (!t) return;
+  let t = lot.includes(q.t) && ok(q.t) && dist(q.t) < R + (q.t.cour ? 24 : 9) ? q.t : null; if (!t) { let td = R; for (const z of lot) if (ok(z) && dist(z) < td) { td = dist(z); t = z; } } if (!t) return;
   const dk = handDK(PLAY.e); PLAY.dk = dk; PLAY.dkFar = dk === 'fly' && PLAY.T.dmg < 2.4 ? .6 : 1;
   if (mb) handBlow(me, t, lot.filter(sees), PLAY.T.hit, (z, n) => { if (mbHurt(z, PLAY.T.kb, n)) killAdd(z, true); }, sc);
   else handBlow(me, t, zombies, PLAY.T.hit, (z, n) => { zHit(z, me, PLAY.T.kb); if ((z.hp -= n) <= 1e-6) { z.dying = 1; z.dk = dk; if (dk === 'fly') flung(z, Math.atan2(z.y - me.y, z.x - me.x), PLAY.dkFar); killAdd(z, true); } }, 1);
