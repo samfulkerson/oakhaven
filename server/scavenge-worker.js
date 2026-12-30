@@ -266,7 +266,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 103;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 104;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -360,6 +360,11 @@ const worker = {
         let at = null;
         if (path === '/drop') { const w = await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/where', { headers: { 'X-Where': encodeURIComponent(who) } })).json(); at = w.at; }   // where the live map has them
         const r = await dayAsk(env, path.slice(1), { day: game.day, tz: game.tz, who, at }); return json(r.ok ? { ...r, ...await handNow(env, who) } : r);
+      }
+      if (path === '/spook') {                           // the Courier's seen them
+        const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
+        const w = await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/where', { headers: { 'X-Where': encodeURIComponent(who) } })).json();
+        return json(await dayAsk(env, 'spook', { day: game.day, tz: game.tz, who, at: w.at, hit: !!body.hit, spd: +body.spd || 1 }));
       }
       if (path === '/box' || path === '/courier') {      // surprises (Day 54): a locked box, the Courier's pack
         const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
@@ -864,6 +869,7 @@ async function dayAsk(env, op, body) {
   if (r.news && r.news.length) {                  // a big moment: everyone on the site right now hears about it
     try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'feed', l: r.news }) }); } catch (err) {}
   }
+  if (r.spooked) { try { await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/cast', { method: 'POST', headers: { 'X-Cast': '1' }, body: JSON.stringify({ t: 'cour', c: r.spooked }) }); } catch (err) {} delete r.spooked; }      // which way the Courier went, to everybody at once
   if (r.tokFor) { for (let i = 0; i < 3; i++) { try { await cardsAsk(env, 'tok', { day: body.day, who: r.tokFor }); r.tok = RULES.ch3; break; } catch (err) {} } delete r.tokFor; }      // all three challenges: 30 laundry tokens
   delete r.news; return r;
 }
@@ -1064,7 +1070,7 @@ async function dailyOp(S, op, q) {
     const l = [], gap = (COUR_TO - COUR_FROM) / COUR_N; for (let i = 0; i < COUR_N; i++) { const m = COUR_FROM + gap * i + Math.random() * (gap - 90); if (m > lt.min + 2) l.push({ id: lt.date + '-' + i, at: now + Math.floor((m - lt.min) * 60000), k: Math.floor(Math.random() * COUR_LOOPS.length), by: null }); }
     cour = { date: lt.date, l }; await S.put('cour', cour);
   }
-  const cr = cour.l.find(c => now >= c.at && now < c.at + COUR_MS) || null, pubCour = cr ? { id: cr.id, at: cr.at, k: cr.k, by: cr.by, now, ms: COUR_MS } : null;
+  const cr = cour.l.find(c => now >= c.at && now < c.at + COUR_MS) || null, pubCour = cr ? { id: cr.id, at: cr.at, k: cr.k, m: cr.m || null, by: cr.by, now, ms: COUR_MS } : null;
   const feed = await get('feed', []), firsts = await get('firsts', {}), badges = await get('badges', {});
   const say = (s, big) => { const f = { id: now.toString(36) + Math.floor(Math.random() * 1296).toString(36), at: now, day, who, s, ...(big ? { b: big } : {}) }; feed.unshift(f); news.push(f); };
   const first = id => { if (firsts[id]) return false; firsts[id] = { who, day }; return true; };
@@ -1136,9 +1142,14 @@ async function dailyOp(S, op, q) {
     await S.put({ ['c:' + day]: C, ['u:' + who]: u }); await save();
     return { ok: true, done, part, tokFor, got, newBadges, news, me: await mine() };
   }
+  if (op === 'spook') {                           // somebody got close to the Courier, or hit it: it bolts, the same way on everybody's screen
+    if (!cr || cr.by) return { cour: pubCour }; const ms = now - cr.at, c = courAt(cr, ms);
+    if (!q.at || Math.hypot(q.at[0] - c[0], q.at[1] - c[1]) > COUR_NEAR || (q.hit ? cr.m && ms - cr.m[0] < 500 : c[4] >= 2)) return { cour: pubCour };      // already running, or too worn out to
+    cr.m = courSpook(cr, ms, q.at[0], q.at[1], q.spd); await S.put('cour', cour); return { ok: true, spooked: { ...pubCour, m: cr.m }, cour: { ...pubCour, m: cr.m } };
+  }
   if (op === 'courier') {                         // three hits landed: whose is it?
     if (!cr) return { error: 'It got away.' }; if (cr.by) return { error: `${cr.by} caught it first.`, cour: pubCour };
-    const c = courAt(cr.k, now - cr.at - 400); if (!q.at || Math.hypot(q.at[0] - c[0], q.at[1] - c[1]) > COUR_REACH) return { error: q.at ? 'It slipped past you.' : 'You need to be connected to catch it. Give it a second and try again.' };
+    const c = courAt(cr, now - cr.at - 400); if (!q.at || Math.hypot(q.at[0] - c[0], q.at[1] - c[1]) > COUR_REACH) return { error: q.at ? 'It slipped past you.' : 'You need to be connected to catch it. Give it a second and try again.' };
     cr.by = who; await S.put('cour', cour); const part = partPick(''), gear = Math.random() < COUR_GEAR_P ? { ...roll(GEAR.map(([g, w]) => [g, 0, 0, w]))[0], at: 'courier' } : null, item = roll([['Food', 0, 0, 3], ['Water', 0, 0, 3], ['Ammo', 0, 0, 3], ['Medicine', 0, 0, 1]])[0], amt = item === 'Medicine' ? 1 : item === 'Ammo' ? 6 : 4;
     await pay([{ who, item, amt, why: 'the Courier' }, { who, part, why: 'the Courier' }, ...(gear ? [{ who, gear, why: 'the Courier' }] : [])]);
     say(`caught the Courier${gear ? ` and got a ${gear.name.toLowerCase()}` : ''}`, first('courier') ? 'FIRST TO CATCH THE COURIER' : gear && GOLD_GEAR.includes(gear.name) ? gear.name.toUpperCase() : ''); await save();
@@ -1169,12 +1180,27 @@ async function dailyOp(S, op, q) {
 // ---- surprises (Day 54, Sam's picks)
 // The Courier: one of the dead with a pack on its back that won't stop moving. It runs a loop of streets for five minutes, a few times a day, and everybody's
 // game works out where it is from the clock, so it's in the same place for all of them. Three good hits and the pack is yours. First one gets it.
-const COUR_N = 5, COUR_MS = 300000, COUR_FROM = 480, COUR_TO = 1380, COUR_REACH = 60, COUR_GEAR_P = .2;
+const COUR_N = 5, COUR_MS = 300000, COUR_FROM = 480, COUR_TO = 1380, COUR_REACH = 120, COUR_NEAR = 110, COUR_GEAR_P = .2;
 const COUR_LOOPS = [[[216,312],[456,312],[624,312],[624,552],[384,552],[216,552]],[[488,552],[728,552],[760,552],[760,792],[760,912],[520,912],[488,912],[488,672]],[[216,784],[456,784],[488,784],[488,1024],[488,1040],[248,1040],[216,1040],[216,800]],[[760,912],[1000,912],[1240,912],[1280,912],[1280,1040],[1040,1040],[800,1040],[760,1040]],[[488,192],[728,192],[760,192],[760,432],[520,432],[488,432]]];
 const courLen = p => p.reduce((a, q, i) => a + Math.hypot(p[(i + 1) % p.length][0] - q[0], p[(i + 1) % p.length][1] - q[1]), 0);
-function courAt(k, ms) {                          // where it is, ms after it showed up: a jog, with a sprint every ten seconds (the same sum is in the page)
-  const p = COUR_LOOPS[k], s = ms / 1000, u = s % 10; let d = (Math.floor(s / 10) * 224 + (u < 8 ? u * 18 : 144 + (u - 8) * 40)) % courLen(p);
-  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= n) return [a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n]; d -= n; } return p[0];
+// Left alone it jogs its loop, with a sprint every ten seconds. Spooked (somebody gets close, or lands one on it), it bolts away from them flat out for COUR_BOLT seconds
+// and won't turn round, then it's winded for COUR_WIND. m = [when, where on the loop, which way, how fast, how many times it's been spooked]. The same sum is in the page
+const COUR_BOLT = 5.5, COUR_WIND = 5, COUR_V = 70;
+const courJog = s => { const u = s % 10; return Math.floor(s / 10) * 224 + (u < 8 ? u * 18 : 144 + (u - 8) * 40); };
+function courD(c, ms) {                               // [how far round, which way, 0 jogging / 1 a sprint / 2 bolting / 3 winded]
+  const m = c.m; if (!m) { const s = Math.max(0, ms) / 1000; return [courJog(s), 1, s % 10 >= 8 ? 1 : 0]; }
+  const u = Math.max(0, ms - m[0]) / 1000, v = m[3]; if (u < COUR_BOLT) return [m[1] + m[2] * v * u, m[2], 2]; if (u < COUR_BOLT + COUR_WIND) return [m[1] + m[2] * (v * COUR_BOLT + 8 * (u - COUR_BOLT)), m[2], 3];
+  const s = u - COUR_BOLT - COUR_WIND; return [m[1] + m[2] * (v * COUR_BOLT + 8 * COUR_WIND + courJog(s)), m[2], s % 10 >= 8 ? 1 : 0];
+}
+function courPos(k, d) {                              // a distance round the loop, as a place and a heading
+  const p = COUR_LOOPS[k], L = courLen(p); d = ((d % L) + L) % L;
+  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= n) return [a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n, (b[0] - a[0]) / n, (b[1] - a[1]) / n]; d -= n; }
+  return [...p[0], 1, 0];
+}
+const courAt = (c, ms) => { const [d, s, st] = courD(c, ms), q = courPos(c.k, d); return [q[0], q[1], q[2] * s, q[3] * s, st]; };
+function courSpook(c, ms, x, y, spd) {                // which way it goes: whichever takes it further from them
+  const [d] = courD(c, ms), a = courPos(c.k, d + 40), b = courPos(c.k, d - 40);
+  return [Math.round(ms), Math.round(d * 10) / 10, Math.hypot(a[0] - x, a[1] - y) >= Math.hypot(b[0] - x, b[1] - y) ? 1 : -1, Math.round(COUR_V * Math.max(1, Math.min(1.3, +spd || 1))), ((c.m && c.m[4]) || 0) + 1];
 }
 // Locked boxes: about one search in 45, one a trip, and they only open on the table in the yard. MORE_X: how much luckier the extra search is
 const BOX_P = 1 / 45, BOX_PER_DAY = 10, MORE_X = 4, BOX_GEAR_P = .4, BOX_AT = [452, 527], BOX_MAX = 5;
