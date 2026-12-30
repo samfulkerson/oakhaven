@@ -199,8 +199,8 @@ function gearAt(place, r = Math.random()) {      // what this search turned up, 
 // ---- the Weaponsmith (Day 44, Hudson's idea): parts turn up in searches, go in a survivor's parts pouch, trade on the board,
 // and Hudson builds weapon upgrades from them at the yard workbench overnight (the nightly reads GET /crafts).
 const PART_P = 1 / 10, PARTS_PER_DAY = 20, PARTS_PER_RUN = 2;
-const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister', 'Leather', 'Steel pipe', 'Nails', 'Binoculars', 'Empty bottle'];
-const PART_BASE = { 'Duct tape': 40, 'Insulated wire': 15, 'Batteries': 15, 'Springs': 10, 'Oil filter': 10, 'Small fuel canister': 10, 'Leather': 15, 'Steel pipe': 15, 'Nails': 15, 'Binoculars': 8 };
+const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister', 'Leather', 'Steel pipe', 'Nails', 'Binoculars', 'Whetstone', 'Scythe blade', 'Empty bottle'];
+const PART_BASE = { 'Duct tape': 40, 'Insulated wire': 15, 'Batteries': 15, 'Springs': 10, 'Oil filter': 10, 'Small fuel canister': 10, 'Leather': 15, 'Steel pipe': 15, 'Nails': 15, 'Binoculars': 8, 'Whetstone': 2, 'Scythe blade': 2 };
 const PART_AT = {                                   // where each part is likelier: a building id gets these on top of the base odds
   'Insulated wire': ['hardware', 'hangar', 'freight', 'storage', 'radio', 'maple', 'airfreight', 'fair', 'funhouse', 'arcade', 'terminal'],
   'Small fuel canister': ['gas', 'hunter', 'farm', 'ranger', 'hangar', 'harbor', 'showbarn'],
@@ -229,6 +229,8 @@ const MODS = {                                      // what Hudson can build, an
   weight: { name: 'Weighted head', parts: { 'Steel pipe': 1, 'Oil filter': 1 }, on: 'hand' },
   studs: { name: 'Nail studs', parts: { 'Nails': 1, 'Leather': 1 }, on: 'hand' },
   fire: { name: 'Fire wrap', parts: { 'Small fuel canister': 1, 'Leather': 1 }, on: 'hand' },
+  serrated: { name: 'Serrated edge', parts: { 'Whetstone': 1 }, on: 'hand', icons: ['blade', 'sickle'] },
+  scythe: { name: 'Scythe head', parts: { 'Scythe blade': 1 }, on: 'hand', icons: ['sickle'], needs: 'handle', free: 1 },      // a rebuild: doesn't use one of the four slots
   baton: { name: 'Shock baton', parts: { 'Steel pipe': 1, 'Batteries': 1, 'Insulated wire': 1 }, on: 'build', item: { kind: 'weapon', name: 'Shock baton', icon: 'baton' } },
   scrapgun: { name: 'Scrap rifle', parts: { 'Steel pipe': 2, 'Springs': 1, 'Nails': 1 }, on: 'build', item: { kind: 'weapon', name: 'Scrap rifle', icon: 'rifle' } },
   jacket: { name: 'Leather jacket', parts: { 'Leather': 2, 'Nails': 1 }, on: 'build', item: { kind: 'armor', name: 'Leather jacket', icon: 'jacket' } },
@@ -266,7 +268,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 104;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 105;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1243,8 +1245,10 @@ async function craftAct(body, env, key, game) {
   const gun = arm.icon === 'pistol' || arm.icon === 'rifle';
   if ((m.on === 'gun' && !gun) || (m.on === 'hand' && gun)) return [{ error: `A ${m.name.toLowerCase()} doesn't go on a ${weapon.toLowerCase()}.` }, 400];
   const mine = c.orders.filter(o => o.who === who);
+  if (m.icons && !m.icons.includes(arm.icon)) return [{ error: `A ${m.name.toLowerCase()} doesn't go on a ${weapon.toLowerCase()}.` }, 400];
+  if (m.needs && !arm.mods.includes(m.needs)) return [{ error: `That needs a ${MODS[m.needs].name.toLowerCase()} on your ${weapon.toLowerCase()} first.` }, 400];
   if (m.on !== 'crate' && (arm.mods.includes(body.mod) || mine.some(o => o.weapon === weapon && o.mod === body.mod))) return [{ error: `Your ${weapon.toLowerCase()} already has that (or it's on order).` }, 400];
-  if (!loose && arm.mods.length + mine.filter(o => o.weapon === weapon).length >= MODS_MAX) return [{ error: `Your ${weapon.toLowerCase()} has all the upgrades it can hold (${MODS_MAX}).` }, 400];
+  if (!loose && !m.free && arm.mods.filter(k => !(MODS[k] || {}).free).length + mine.filter(o => o.weapon === weapon && !(MODS[o.mod] || {}).free).length >= MODS_MAX) return [{ error: `Your ${weapon.toLowerCase()} has all the upgrades it can hold (${MODS_MAX}).` }, 400];
   if (m.on !== 'crate' && mine.filter(o => o.mod !== 'molotov').length >= CRAFTS_PER_DAY) return [{ error: `Hudson takes ${CRAFTS_PER_DAY} orders a day from each of you. Try again tomorrow.` }, 400];
   const need = {}; for (const o of [...mine, { mod: body.mod }]) for (const [p, n] of Object.entries(MODS[o.mod].parts)) need[p] = (need[p] || 0) + n;
   const have = game.parts[who] || {}, sw = await swapsLoad(env, game);
