@@ -9523,7 +9523,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 173, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 174, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -12629,7 +12629,7 @@ function huntStep(e, moving) {                              // called every fram
   if (!a) return;
   if (!SCAV.run || !!a.mb !== MB.on || !huntGround() || !MB.on && inFence(e.x, e.y)) { HUNT.a = null; huntAimEnd(); return; }   // home (or lost the run): whatever was out there stays out there
   const sp = HUNT_SP[a.sp], d = Math.hypot(a.x - e.x, a.y - e.y), now = performance.now();
-  const go = (tx, ty, v) => { const dx = tx - a.x, dy = ty - a.y, n = Math.hypot(dx, dy); if (n < .3) { a.moving = false; return true; } const k = Math.min(1, v / n), nx = a.x + dx * k, ny = a.y + dy * k; if (!(a.up > 0) && !huntFree(nx, ny) && !(MB.on && sp.swim && mbWater(nx, ny))) { a.moving = false; return true; } a.x = nx; a.y = ny; if (!MB.on) treePush(a); a.moving = true; a.step += v; if (Math.abs(dx) > .05) a.flip = dx < 0; return false; };
+  const go = (tx, ty, v) => { const dx = tx - a.x, dy = ty - a.y, n = Math.hypot(dx, dy); if (n < .3) { a.moving = false; return true; } const k = Math.min(1, v / n), nx = a.x + dx * k, ny = a.y + dy * k; if (!(a.up > 0) && !huntFree(nx, ny) && !(MB.on && sp.swim && a.state === 'flee' && mbWater(nx, ny))) { a.moving = false; return true; } a.x = nx; a.y = ny; if (!MB.on) treePush(a); a.moving = true; a.step += v; if (Math.abs(dx) > .05) a.flip = dx < 0; return false; };
   if (a.flock) for (const q of a.flock) if (q.go || a.state === 'flee') { q.go = 1; q.up = Math.min(60, q.up + .55); const ax = q.x - e.x, ay = q.y - e.y, n = Math.hypot(ax, ay) || 1; q.x += ax / n * 1.4; q.y += ay / n * 1.1; q.flip = ax < 0; }
   if (a.state === 'dead') return;
   if (a.state === 'flee' && sp.swim && a.mb) {               // a beaver makes for the water, and it's gone
