@@ -1216,7 +1216,7 @@ def looks_sync(data):
         s["look"] = lk
 # ---- the Weaponsmith (Day 44, Hudson's idea): parts from runs go in each survivor's parts pouch; orders placed at the yard
 # workbench are built overnight by Hudson and go on the weapon for good (g["mods"]). Same list as the scavenging server's MODS.
-PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Leather", "Steel pipe", "Nails", "Binoculars", "Empty bottle"]
+PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Leather", "Steel pipe", "Nails", "Binoculars", "Whetstone", "Scythe blade", "Empty bottle"]
 PARTS_MAX = 16                     # empty bottles don't count: they're for the shared Molotov crate, so a full pouch never costs the camp one
 MODS = {
     "suppressor": ("Makeshift suppressor", {"Oil filter": 1, "Duct tape": 1}, "gun"),
@@ -1231,12 +1231,17 @@ MODS = {
     "weight": ("Weighted head", {"Steel pipe": 1, "Oil filter": 1}, "hand"),
     "studs": ("Nail studs", {"Nails": 1, "Leather": 1}, "hand"),
     "fire": ("Fire wrap", {"Small fuel canister": 1, "Leather": 1}, "hand"),
+    "serrated": ("Serrated edge", {"Whetstone": 1}, "hand"),
+    "scythe": ("Scythe head", {"Scythe blade": 1}, "hand"),
     "baton": ("Shock baton", {"Steel pipe": 1, "Batteries": 1, "Insulated wire": 1}, "build"),
     "scrapgun": ("Scrap rifle", {"Steel pipe": 2, "Springs": 1, "Nails": 1}, "build"),
     "jacket": ("Leather jacket", {"Leather": 2, "Nails": 1}, "build"),
     "molotov": ("Molotov", {"Empty bottle": 1}, "crate"),      # for the shared crate, with MOLO_FUEL liters of the camp's fuel
 }
 MODS_MAX = 4                       # upgrades one weapon can hold
+MOD_ICONS = {"serrated": ("blade", "sickle"), "scythe": ("sickle",)}      # upgrades that only go on some weapons
+MOD_NEEDS = {"scythe": "handle"}
+MOD_FREE = ("scythe",)             # a rebuild: doesn't use one of the slots
 BUILDS = {"bow": {"kind": "bow", "name": "Hunting bow", "icon": "bow"}, "baton": {"kind": "weapon", "name": "Shock baton", "icon": "baton"}, "scrapgun": {"kind": "weapon", "name": "Scrap rifle", "icon": "rifle"}, "jacket": {"kind": "armor", "name": "Leather jacket", "icon": "jacket"}}
 MOLO_MAX, MOLO_FUEL, MOLO_KEEP, MOLO_DEFENSE = 15, 2, 20, 2      # the crate holds 15; 2 L each, never below 20 L; +2 defense each on horde night
 SMITH = "Hudson"
@@ -1392,7 +1397,8 @@ def crafts_settle(data, notes, day):
         w = next((g for g in who.get("gear", []) + who.get("locker", []) if g.get("kind") == "weapon" and g.get("name") == o.get("weapon")), None)   # they may have put it away since ordering
         gun = bool(w) and w.get("icon") in ("pistol", "rifle")
         have = who.get("parts") or {}
-        if not w or (on == "gun" and not gun) or (on == "hand" and gun) or o.get("mod") in (w.get("mods") or []) or len(w.get("mods") or []) >= MODS_MAX:
+        if not w or (on == "gun" and not gun) or (on == "hand" and gun) or o.get("mod") in (w.get("mods") or []) or (o["mod"] not in MOD_FREE and len([k for k in w.get("mods") or [] if k not in MOD_FREE]) >= MODS_MAX) \
+                or (o["mod"] in MOD_ICONS and w.get("icon") not in MOD_ICONS[o["mod"]]) or (o["mod"] in MOD_NEEDS and MOD_NEEDS[o["mod"]] not in (w.get("mods") or [])):
             notes.append(f"Workbench: {who['name']}'s order ({name.lower()} for a {str(o.get('weapon')).lower()}) couldn't be built: the weapon isn't on them anymore, or it can't take another."); continue
         if any(have.get(p, 0) < n for p, n in need.items()):
             notes.append(f"Workbench: {who['name']}'s {name.lower()} couldn't be built: the parts weren't in their pouch by tonight."); continue
