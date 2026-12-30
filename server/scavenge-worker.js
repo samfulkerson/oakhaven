@@ -252,7 +252,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 98;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 99;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1088,7 +1088,7 @@ async function dailyOp(S, op, q) {
 // ---- zombie kills: the player's own game counts them and sends them in batches. Only a survivor's own link counts.
 // The totals live in their own copy of the Room (named 'kills'), whose storage takes one change at a time, so no batch is lost.
 // The game reports the number, so it's for bragging rights: a batch is capped, and so is a day.
-const KILLS_PER_POST = 80, KILLS_PER_DAY = 1500, STREAK_MAX = 60;
+const KILLS_PER_POST = 80, KILLS_PER_DAY = 20000;      // a streak has no top: it only has to fit inside the kills they've reported that day (Room.kills)
 const killsRoom = env => env.ROOM.get(env.ROOM.idFromName('kills'));
 // ---- the workbench: orders for Hudson, one day's worth at a time (the nightly builds them and clears the list)
 async function craftsLoad(env, game) {
@@ -1143,7 +1143,7 @@ async function killsAdd(body, env, key, game) {
   if (!game.names.has(who)) return [{ error: 'unknown survivor' }, 400];
   const lv = await env.SCAV.get('lv:' + who), l = await verify(key, body.key);
   if (lv == null || !l || l.k !== 'l' || l.n !== who || l.v !== +lv) return [{ counted: false, why: 'owned' }];
-  const n = Math.max(0, Math.min(KILLS_PER_POST, Math.round(+body.n) || 0)), best = Math.max(0, Math.min(STREAK_MAX, Math.round(+body.best) || 0));   // best: their longest kill streak today
+  const n = Math.max(0, Math.min(KILLS_PER_POST, Math.round(+body.n) || 0)), best = Math.max(0, Math.min(KILLS_PER_DAY, Math.round(+body.best) || 0));   // best: their longest kill streak today
   const r = await killsRoom(env).fetch('https://room/kills', { method: 'POST', headers: { 'X-Kills': 'add' }, body: JSON.stringify({ who, n, best, day: game.day }) });
   const out = await r.json();
   if (n || best) {
