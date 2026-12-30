@@ -5987,22 +5987,29 @@ function runnersOutside() {
   return out;
 }
 
-// who'd rather be indoors right now: the injured always, and about four in ten of the rest, reshuffled every twenty minutes
+// who's out in the yard right now: a handful at a time, so it never looks like a crowd. Each person's turn comes round on their own clock (about every
+// twenty minutes), so they swap a few at a time and everybody gets a spell outside. The hurt stay in. Your own survivor is always out where you can find them.
+const YARD_OUT = 13, YARD_DUSK = 8; let YARD_SET = new Set(), YARD_AT = 0, YARD_ON = false;
+function yardTurns(dark) {
+  const t = Date.now(); if (t < YARD_AT) return; YARD_AT = t + 3000;
+  const L = people.filter(e => e.d && !e.d.npc && e.mode === 'wander' && e.d.status !== 'injured' && e.d.name !== ACCT.me).map(e => { const k = strHash(e.d.name) & 1023; return [hash2(k, Math.floor((t + k * 1171) / 1200000), 5), e.d.name]; }).sort((a, b) => a[0] - b[0]);
+  YARD_SET = new Set(L.slice(0, dark < .3 ? YARD_OUT : YARD_DUSK).map(q => q[1])); if (ACCT.me) YARD_SET.add(ACCT.me);
+  if (!YARD_ON && runWait <= 1e8) { YARD_ON = true; for (const e of people) if (e.mode === 'wander' && !e.inside && !e.atCards && (dark > .5 || wantsIn(e))) { e.inside = true; e.hidden = true; e.x = HOME.door[0]; e.y = HOME.door[1] + 1; e.job = e.jb = null; } }      // the page has only just opened: whoever's in is in already, not queueing at the door
+}
 function wantsIn(e) {
   if (!e.d || runWait > 1e8) return false;                    // the studio scripts its own cast
-  if (e.d.status === 'injured') return true;
-  return hash2(strHash(e.d.name) & 1023, Math.floor(Date.now() / 1200000), 5) < .4;
+  if (e.d.status === 'injured') return true; if (e.d.npc) return hash2(strHash(e.d.name) & 1023, Math.floor(Date.now() / 1200000), 5) < .4; return !YARD_SET.has(e.d.name);
 }
 function update() {
   frame++;
   for (const [k, n] of OPEN_DOORS) if (n <= 1) OPEN_DOORS.delete(k); else OPEN_DOORS.set(k, n - 1);
-  if (NET_UP) livePulse(); const h = hourNow(), dark = darkness(h);
+  if (NET_UP) livePulse(); const h = hourNow(), dark = darkness(h); yardTurns(dark);
   for (const e of people) {
     e.moving = false;
     if (e.mode === 'wander' && cardStep(e)) continue;
     if (e.mode === 'wander') {
       // everyone is in for the night; by day some stay in too (it changes every so often), and anyone hurt rests inside
-      const stayIn = dark > .5 || (dark < .3 && wantsIn(e));
+      const stayIn = dark > .5 || wantsIn(e);
       if (stayIn && !e.inside) { if (yardMove(e, HOME.door[0], HOME.door[1] + 1, e.spd + .05)) { e.inside = true; e.hidden = true; e.ix = 0; } continue; }
       if (dark < .3 && e.inside && !stayIn) { e.inside = false; e.hidden = false; e.x = HOME.door[0]; e.y = HOME.door[1] + 2; e.wait = 40 + rand() * 120 | 0; yardNext(e); }
       if (e.inside) { e.job = e.jb = null; continue; }
@@ -9516,7 +9523,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 169, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 170, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
