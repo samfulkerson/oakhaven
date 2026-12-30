@@ -7539,8 +7539,33 @@ function albumCss() {
 #alb .card{position:relative;width:min(82vw,360px,50vh);aspect-ratio:5/7;touch-action:none;border-radius:5.6%/4%;overflow:hidden;cursor:grab}
 #alb .card img,#alb .card canvas,#alb .card i{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#alb .card canvas{mix-blend-mode:screen;image-rendering:pixelated}#alb .card i{mix-blend-mode:soft-light}
 #cardChip{position:fixed;left:50%;transform:translateX(-50%);top:150px;z-index:2147482000;display:flex;gap:10px;align-items:center;background:#15171d;border:2px solid #f0a93a;border-radius:10px;padding:8px 14px 8px 8px;color:#f4f1e8;font:600 13px/1.35 var(--f-body);text-align:left;cursor:pointer;width:max-content;max-width:88vw}
-#cardChip img{width:44px}#cardChip b{display:block;color:#f0a93a}`;
+#cardChip img{width:44px}#cardChip b{display:block;color:#f0a93a}
+#cardFly{position:fixed;left:50%;top:38%;width:min(46vw,210px);aspect-ratio:5/7;z-index:2147482500;pointer-events:none;transform:translate(-50%,-50%);border-radius:5.6%/4%}
+#cardFly img{width:100%;height:100%;display:block}#cardFly.foil{filter:drop-shadow(0 0 16px #ff8ad8) drop-shadow(0 0 30px #6fd8ff)}#cardFly.plain{filter:drop-shadow(0 0 18px #f0a93a)}
+.cardSpark{position:fixed;width:9px;height:9px;box-shadow:0 0 6px 1px rgba(255,255,255,.7);z-index:2147483100;pointer-events:none}
+#alb .hold{position:relative}#alb .sweep{position:absolute;inset:0;overflow:hidden;border-radius:5.6%/4%;pointer-events:none}
+#alb .sweep:after{content:'';position:absolute;top:-20%;bottom:-20%;width:45%;left:-70%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:cardSweep .9s ease-out .45s 1 forwards}
+@keyframes cardSweep{to{left:130%}}
+@media (prefers-reduced-motion:reduce){#alb .sweep{display:none}}`;
   document.head.appendChild(c);
+}
+const cardCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cardSparks(x, y, foil, reach) {               // a little burst of pixels, the foils in every colour
+  if (cardCalm()) return; const cols = foil ? ['#ff5aaa', '#ffbe46', '#96ff8c', '#46e1ff', '#cd6eff'] : ['#f0a93a', '#ffe9a8', '#ffffff'];
+  for (let i = 0; i < (foil ? 44 : 24); i++) { const d = document.createElement('i'); d.className = 'cardSpark'; d.style.cssText = `left:${x}px;top:${y}px;background:${cols[i % cols.length]}`; (document.fullscreenElement || document.body).appendChild(d);
+    const a = i * 2.4, r = reach * (.8 + Math.random() * .5); d.animate([{ transform: 'translate(0,0) scale(1.4)', opacity: 1 }, { opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 24}px) scale(.4)`, opacity: 0 }], { duration: 650 + Math.random() * 350, easing: 'cubic-bezier(.15,.7,.35,1)' }).onfinish = () => d.remove(); }
+}
+function cardFly(id, then) {                           // the card you just found drops in, hangs a second, and tucks itself into the tag
+  if (cardCalm()) return then(); const old = $('cardFly'); if (old) old.remove(); const foil = id.endsWith('|f'), w = document.createElement('div'), im = document.createElement('img');
+  w.id = 'cardFly'; w.className = foil ? 'foil' : 'plain'; im.src = cardSrc(id); im.alt = ''; w.appendChild(im); (document.fullscreenElement || document.body).appendChild(w);
+  const go = () => {
+    const c = 'translate(-50%,-50%)', up = 150 + 30 - innerHeight * .38;
+    w.animate([{ transform: `${c} translateY(-70vh) rotate(-16deg) scale(.7)`, opacity: 0, offset: 0 }, { transform: `${c} translateY(14px) rotate(5deg) scale(1.06)`, opacity: 1, offset: .24 },
+      { transform: `${c} translateY(-6px) rotate(-2deg) scale(1)`, offset: .34 }, { transform: `${c} rotate(0deg) scale(1)`, offset: .42 }, { transform: `${c} rotate(0deg) scale(1)`, opacity: 1, offset: .8 },
+      { transform: `${c} translateY(${up}px) rotate(-6deg) scale(.2)`, opacity: .2, offset: 1 }], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => { w.remove(); then(); };
+    setTimeout(() => cardSparks(innerWidth / 2, innerHeight * .38, foil, 200), 470);
+  };
+  let done = false; const once = () => { if (!done) { done = true; go(); } }; im.decode().then(once, once);
 }
 function cardFound(f) {                              // a small tag, not a pop-up: there may be something right behind you
   albumCss(); const old = $('cardChip'); if (old) old.remove(); ALBUM.cards[f.id] = f.count;
@@ -7549,7 +7574,10 @@ function cardFound(f) {                              // a small tag, not a pop-u
   const t = document.createElement('span'), h = document.createElement('b'); h.textContent = f.first ? '\u201cThought you could use this.\u201d \u2013V' : f.count > 1 ? `Another one (\u00d7${f.count})` : 'You found a card'; t.append(h, cardName(f.id));
   b.append(im, t); b.addEventListener('click', ev => { ev.stopPropagation(); b.remove(); albumShell(); cardBig(f.id); });
   for (const n of ['pointerdown', 'touchstart']) b.addEventListener(n, ev => ev.stopPropagation(), { passive: true });
-  (document.fullscreenElement || document.body).appendChild(b); sfx('drop', null, null, { vol: .3 }); setTimeout(() => b.remove(), f.first ? 9000 : 5500);
+  sfx('pop'); cardFly(f.id, () => {
+    (document.fullscreenElement || document.body).appendChild(b); sfx('drop', null, null, { vol: .3 }); setTimeout(() => b.remove(), f.first ? 9000 : 5500);
+    if (!cardCalm()) b.animate([{ transform: 'translateX(-50%) scale(.6)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.06)', opacity: 1, offset: .7 }, { transform: 'translateX(-50%) scale(1)' }], { duration: 320, easing: 'ease-out' });
+  });
 }
 function albumShell() {
   albumCss(); if (ALBUM.el) ALBUM.el.remove(); const d = ALBUM.el = document.createElement('div'); d.id = 'alb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Your card collection');
@@ -7571,12 +7599,17 @@ async function albumOpen() {
   const ids = Object.keys(r.cards).sort();
   d.append(albEl('p', `${ids.length} of ${r.total} found`));
   const g = albEl('div', '', 'grid'); d.append(g);
-  for (const id of ids) { const b = albEl('button'); b.type = 'button'; b.setAttribute('aria-label', cardName(id)); const im = albEl('img'); im.src = cardSrc(id); im.alt = ''; im.loading = 'lazy'; b.append(im); if (r.cards[id] > 1) b.append(albEl('span', '\u00d7' + r.cards[id])); b.addEventListener('click', () => cardBig(id)); g.append(b); }
+  for (const id of ids) { const b = albEl('button'); b.type = 'button'; b.setAttribute('aria-label', cardName(id)); const im = albEl('img'); im.src = cardSrc(id); im.alt = ''; im.loading = 'lazy'; b.append(im); if (r.cards[id] > 1) b.append(albEl('span', '\u00d7' + r.cards[id])); b.addEventListener('click', () => cardBig(id)); g.append(b); if (!cardCalm()) b.animate([{ transform: 'translateY(26px) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: Math.min(ids.indexOf(id), 14) * 55, easing: 'ease-out', fill: 'backwards' }); }
   if (r.gift) cardBig(r.gift);
 }
 function cardBig(id) {                               // one card in the hand: it tilts with a finger or the mouse, and foils catch the light
   cancelAnimationFrame(ALBUM.raf); const d = ALBUM.el, wrap = albEl('div', '', 'big'), card = albEl('div', '', 'card'), im = albEl('img'), cv = albEl('canvas'), gl = albEl('i'), ok = albEl('button', 'Keep it', 'x'), foil = id.endsWith('|f');
-  im.src = cardSrc(id); im.alt = cardName(id); cv.width = 125; cv.height = 175; card.append(im); if (foil) card.append(cv); card.append(gl); ok.type = 'button'; wrap.append(card, ok); d.append(wrap);
+  im.src = cardSrc(id); im.alt = cardName(id); cv.width = 125; cv.height = 175; card.append(im); if (foil) card.append(cv); card.append(gl); ok.type = 'button'; const hold = albEl('div', '', 'hold'), sweep = albEl('div', '', 'sweep'); hold.append(card, sweep); wrap.append(hold, ok); d.append(wrap);
+  if (!cardCalm()) {
+    wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+    hold.animate([{ transform: 'translateY(75vh) rotate(10deg) scale(.6)' }, { transform: 'translateY(-18px) rotate(-3deg) scale(1.04)', offset: .7 }, { transform: 'translateY(5px) rotate(1deg) scale(.99)', offset: .86 }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.2,.75,.3,1)' });
+    setTimeout(() => { if (!card.isConnected) return; const r = card.getBoundingClientRect(); cardSparks(r.left + r.width / 2, r.top + r.height / 2, foil, r.width * .7); }, 520);
+  }
   ok.addEventListener('click', () => { cancelAnimationFrame(ALBUM.raf); wrap.remove(); });
   const g = cv.getContext('2d'), pix = g.createImageData(125, 175), HUES = [[255, 90, 170], [255, 190, 70], [150, 255, 140], [70, 225, 255], [110, 140, 255], [205, 110, 255]];
   let x = 0, y = 0, tx = 0, ty = 0, held = false;
@@ -9624,7 +9657,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 177, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 178, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
