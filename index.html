@@ -9523,7 +9523,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 170, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 171, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -13277,12 +13277,12 @@ function killDaily() {                              // the kill that finishes to
   if ((me.prog.fight || 0) + (c.k === 'melee' ? KILLS.m || 0 : c.k === 'nkills' && !isNight() ? 0 : KILLS.n) >= c.n) setTimeout(() => killFlush(), 50);
 }
 async function killFlush(keep) {
-  if ((!KILLS.n && !(STREAK.best > (KILLS.sentBest || 0))) || KILLS.busy || !ACCT.key || !ACCT.me) return;
-  KILLS.sentBest = Math.max(KILLS.sentBest || 0, STREAK.best || 0);
+  const best = Math.max(KILLS.best || 0, STREAK.best || 0, STREAK.n >= 3 ? STREAK.n : 0);      // a streak still going counts too, in case they close the page on it
+  if ((!KILLS.n && !(best > (KILLS.sentBest || 0))) || KILLS.busy || !ACCT.key || !ACCT.me) return;
   const n = Math.min(KILLS.n, 80), hm = Math.min(KILLS.m || 0, n); KILLS.busy = true; KILLS.n -= n; KILLS.m = (KILLS.m || 0) - hm;
   try {
-    const r = await fetch(SCAV_API + '/kills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ survivor: ACCT.me, key: ACCT.key, n, melee: hm, best: Math.max(KILLS.best || 0, STREAK.best || 0) }), keepalive: !!keep }).then(x => x.json());
-    if (r && r.today != null) { KILLS.today = r.today + KILLS.n; killHud(); dayResult(r.daily); }
+    const r = await fetch(SCAV_API + '/kills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ survivor: ACCT.me, key: ACCT.key, n, melee: hm, best }), keepalive: !!keep }).then(x => x.json());
+    if (r && r.today != null) { KILLS.today = r.today + KILLS.n; KILLS.sentBest = KILLS.n ? Math.min(best, r.best || 0) : best; killHud(); dayResult(r.daily); }
     else if (!(r && r.why === 'owned')) { KILLS.n += n; KILLS.m += hm; }           // the server didn't take them: try again later
   } catch (err) { KILLS.n += n; KILLS.m += hm; }
   KILLS.busy = false;
