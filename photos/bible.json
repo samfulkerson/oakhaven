@@ -35,11 +35,11 @@
   },
   "Javier": {
    "role": "Guard",
-   "skin": "medium-brown skin",
-   "hair": "under a gray beanie",
-   "outfit": "black puffer jacket, gray beanie, jeans",
-   "signature": "an aluminum baseball bat; a head bandage after his Day 7 concussion (until Day 10)",
-   "face": "from behind"
+   "skin": "fair skin",
+   "hair": "dark brown hair",
+   "outfit": "khaki-tan jacket, khaki-brown pants, dark green bandana over the lower face, dark glasses, black military gloves",
+   "signature": "a large olive-green military rucksack, a fire axe in hand, a suppressed riot shotgun slung on the back",
+   "face": "from behind; bandana and dark glasses"
   },
   "Sam": {
    "role": "Scavenger, camp leader",
@@ -92,10 +92,10 @@
   "Asa": {
    "role": "Guard",
    "skin": "fair skin",
-   "hair": "near-black hair, under a hoodie",
-   "outfit": "charcoal-gray hoodie, navy pants",
-   "signature": "never without his red-handled fire axe",
-   "face": "hoodie up and in shadow"
+   "hair": "long black hair",
+   "outfit": "charcoal-gray jacket, black jeans, charcoal bandana over the lower face, a riot vest, black military gloves",
+   "signature": "a large olive-green military rucksack, never without Dottie's greataxe, a huge long-handled two-handed axe",
+   "face": "from behind; long hair and bandana"
   },
   "Gabe": {
    "role": "Medic",
@@ -343,12 +343,11 @@
   },
   "Hudson": {
    "role": "Engineer",
-   "skin": "fair skin",
-   "hair": "auburn hair, under safety goggles pushed up on the forehead",
-   "outfit": "slate-blue jacket, dark brown pants, safety goggles pushed up on the forehead, work gloves",
-   "signature": "a canvas tool roll",
-   "face": "goggles down, or from behind",
-   "auto": true
+   "skin": "light tan skin",
+   "hair": "brown hair, under an orange hard hat",
+   "outfit": "orange hard hat, safety goggles, bright yellow hi-vis vest with a gray reflective band and orange front strip, a kevlar vest, khaki-brown pants, black military gloves",
+   "signature": "a large olive-green military rucksack, a sickle in hand, a suppressed hunting rifle slung on the back",
+   "face": "from behind"
   },
   "Opeta Teo": {
    "role": "Sharpshooter",
@@ -361,12 +360,11 @@
   },
   "Albin Parson": {
    "role": "Medic",
-   "skin": "brown skin",
-   "hair": "dark brown hair",
-   "outfit": "off-white medic jacket with a red cross on the chest, navy pants, work gloves",
-   "signature": "a red first-aid bag",
-   "face": "a surgical mask, or head down over a patient",
-   "auto": true
+   "skin": "light tan skin",
+   "hair": "black hair",
+   "outfit": "brown work jacket, khaki-brown pants, dark green bandana over the lower face, dark glasses, black military gloves",
+   "signature": "a large olive-green military rucksack, a crowbar in hand, a suppressed hunting rifle slung on the back",
+   "face": "from behind; bandana and dark glasses"
   },
   "Kathryn": {
    "role": "Scout",
