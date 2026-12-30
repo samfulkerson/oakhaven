@@ -1034,6 +1034,12 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
 .hshead{display:flex;align-items:center;gap:14px;margin-bottom:14px}.hshead h3,.hshead p{margin:0!important}.hsteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.hsteps li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel-2);border-radius:10px;font-size:15px;line-height:1.35}.hsteps i{flex:none;width:38px;height:38px;border-radius:9px;background:var(--accent);display:grid;place-items:center}.hsteps svg{width:22px;height:22px;fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #homeCard{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;display:flex;gap:14px;padding:14px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 12px 40px #000a}#homeCard b{display:block;font-size:16px}#homeCard span{color:var(--muted);font-size:14px}#homeCard .row{display:flex;gap:8px;margin-top:10px}
 #acctTop.go ~ #joinTop{display:none}
+
+/* ---- surprises: the Courier, one more search */
+.dpills #courPill{background:#1a1410;color:#ffd860;border-color:#ffd860;animation:courp 1s ease-in-out infinite alternate}@keyframes courp{to{box-shadow:0 0 16px #ffb020}}
+body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
+.morebox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(330px,88%);padding:16px 16px 14px;border-radius:10px;background:rgba(16,12,10,.95);border:2px solid #ff5a3c;box-shadow:0 0 34px rgba(255,70,40,.45);text-align:center;color:#f0e8d8;pointer-events:auto}.morebox[hidden]{display:none}.morebox b{font:800 26px var(--f-head);color:#ff7a54;letter-spacing:.04em}.morebox p{margin:6px 0 0;font:500 15px/1.4 var(--f-body)}.morebox em{font-style:normal;font-weight:800;color:#ffd860}.morebox .at{color:#ffb4a0;font-size:14px}.morebox div{display:flex;gap:10px;margin-top:14px}.morebox button{flex:1;min-height:48px;border-radius:8px;border:2px solid #6a5a48;background:none;color:#f0e8d8;font:800 16px var(--f-head);cursor:pointer;touch-action:manipulation}.morebox .go{background:#d8402f;border-color:#d8402f;color:#fff}
+@media (prefers-reduced-motion:reduce){.dpills #courPill{animation:none}}
 </style>
 
 <header class="topbar gut">
@@ -1087,7 +1093,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
             <canvas id="world" aria-label="Pixel-art map of a ruined city: a forest with a ranger station to the west, an airport with a crashed plane to the north, a container port and cargo ship on the bay to the east, and Sam's fenced laundromat in the middle of the street grid."></canvas>
             <button type="button" class="playbtn" id="playBtn" hidden>▶ Play as <span></span></button>
             <button type="button" class="verpill" id="verPill" hidden>New version is out. Tap to refresh.</button>
-            <div class="dpills"><button type="button" id="dropPill" hidden></button><button type="button" id="dayPill" hidden></button><button type="button" id="cargoPill" hidden>Your cargo's in</button></div>
+            <div class="dpills"><button type="button" id="courPill" hidden></button><button type="button" id="dropPill" hidden></button><button type="button" id="dayPill" hidden></button><button type="button" id="cargoPill" hidden>Your cargo's in</button></div>
             <div class="feedbox" id="feedBox" aria-live="polite"></div><div class="goldban" id="goldBan" aria-live="polite"></div>
             <div class="playui" id="playUI" hidden>
               <div class="hurt" id="pHurt"></div>
@@ -1101,7 +1107,7 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
               <div class="twrbox" id="twrBox" role="status" hidden></div>
               <div class="emwheel" id="emWheel" role="group" aria-label="Emotes" hidden></div>
               <button type="button" class="srch" id="pSearch" hidden>SEARCH</button>
-              <div class="ptoast" id="pToast"></div>
+              <div class="ptoast" id="pToast"></div><div class="morebox" id="moreBox" hidden role="dialog" aria-label="One more search?"></div>
               <button type="button" class="atk" id="pAtk">HIT</button>
               <button type="button" class="shoot" id="pShoot" hidden>SHOOT<small id="pShootN"></small></button>
               <button type="button" class="swapw" id="pSwap" hidden>USE<br>BOW</button>
@@ -1161,6 +1167,10 @@ html.booting .tile > *:not(:first-child), html.booting .pill, html.booting .chip
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 54 · Chase it, carry it, push it</h4>
+                    <ul><li><b>The Courier.</b> A few times a day, one of the dead shows up with a glowing pack and won't stop moving. You get five minutes. Follow the yellow arrow, cut it off and land three hits. The first one to catch it keeps what's inside.</li>
+                    <li><b>Locked boxes.</b> Once in a while a search turns up a locked box. It won't open out there: get it home alive, then open it on the table by the front fence. If you go down, you lose it.</li>
+                    <li><b>One more search.</b> After your eighth search of a trip you can push it once. Four times the odds of a rare find, but it's loud, and they will come.</li></ul>
                     <h4>Day 53 · Millbrook is open</h4>
                     <ul><li><b>The cargo run.</b> Every third night the tugboat takes a load to Millbrook and comes back with food, water or fuel. Load scrap, ammo, medicine or a spare from your footlocker at Seaview pier, then say what we should ask for. Everyone who puts in 10 gets a workbench part for sure, with a chance at more. The more people load her, the better it gets for all of us.</li>
                     <li><b>Odell buys things now.</b> He's in Millbrook. Sell him spare gear, fish and animals for credit, then spend it on his shelf. It changes every day, and there's one special thing a week that only one person can get.</li>
@@ -5200,7 +5210,7 @@ function muzzle(e) {
 const WHITE = new WeakMap();
 function whiteOf(img) { let w = WHITE.get(img); if (!w) { const [c, x] = mk(img.width, img.height); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, img.width, img.height); WHITE.set(img, w = c); } return w; }
 function zHit(z, from, kb = 1.6) {
-  if (!z || z.kind !== 'z') return; z.flash = 6; sfx('hit', z.x, z.y, { vol: from === PLAY.e ? 1 : .6 });
+  if (!z || z.kind !== 'z') return; if (z.cour) { if (from !== PLAY.e || !PLAY.on) return; z.flash = 6; sfx('hit', z.x, z.y); courHit(z); return; } z.flash = 6; sfx('hit', z.x, z.y, { vol: from === PLAY.e ? 1 : .6 });
   const dx = from ? z.x - from.x : (z.flip ? 1 : -1), dy = from ? z.y - from.y : 0, m = Math.hypot(dx, dy) || 1;
   if (!z.brute && !z.ghost) { z.kb = [dx / m * kb, dy / m * kb]; z.kbT = 4; }
   z.fallDir = dx < 0 ? -1 : 1; zReel(z, Math.atan2(dy, dx));
@@ -6061,6 +6071,7 @@ function update() {
     if (z.twin != null) { twinStep(z, dark); twinKeepOut(z); continue; }
     if (z.dying) { if (z.tg) twrHit(z); if (z.ghost) ghostHit(z); z.dying++; continue; }   // a ghost we just dropped: tell whoever runs it
     if (z.vanish) { z.fade = Math.max(0, (z.fade == null ? 1 : z.fade) - .06); if (z.fade <= 0) z.dying = CORPSE + 1; continue; }   // giving way to a shared one
+    if (z.cour) { courStep(z); continue; }           // the Courier keeps to its round
     if (z.ghost) { ghostStep(z); continue; }         // someone else's game is running this one (shared zombies, below)
     if (z.tw) { twrZ(z); continue; }
     if (z.horde) {
@@ -6433,6 +6444,7 @@ function drawXmas(inView) {
 function collectLights(inView) {
   const out = [[BARREL[0], BARREL[1] - 5, 26 + rand() * 3, 1, '255,140,40', true]];
   for (const [x, y, col] of xmasBulbs()) { const n = parseInt(col.slice(1), 16); out.push([x + .5, y + .5, col === '#ffcf80' ? 11 : 3.5, col === '#ffcf80' ? .22 : .5, `${n >> 16},${(n >> 8) & 255},${n & 255}`, false]); }
+  if (SURP.z && !SURP.z.dying && inView(SURP.z.x, SURP.z.y, 60)) out.push([SURP.z.x, SURP.z.y - 6, 26, .55, '255,200,90', false]); if (SURP.fx && performance.now() - SURP.fx.t > 1500 && performance.now() - SURP.fx.t < 7000) out.push([BOX_AT[0], BOX_AT[1] - 12, 44, .6, SURP.fx.gold ? '255,206,84' : '190,130,255', false]);
   candleLights(out, inView); if (EPI.on && MOLO.length) moloLights(out);
   if (people.some(e => e.inside)) out.push([440, 488, 10, .9, '255,190,90', true]);   // somebody's home
   for (const [x, y, r, a, col, kind, grid] of TWR.on ? [...LIGHTS, ...TWR_LIGHTS] : LIGHTS) {
@@ -6525,7 +6537,7 @@ function draw() {
     P(f, gx + 2, gy + 7, 'rgba(0,0,0,.2)', 4, 1); P(f, gx, gy, '#f0f0ea', 2, 1); P(f, gx - 1, gy - up, '#e0e0da'); P(f, gx + 2, gy - up, '#e0e0da'); P(f, gx - 2, gy - 1 + up * 2, '#bcbcb4'); P(f, gx + 3, gy - 1 + up * 2, '#bcbcb4');
   }
   // a door stands open while someone goes in or comes out: a dark gap in the shopfront
-  townUnder(inView); dropDraw(inView); cargoDraw(inView); huntDraw(f, inView);   // tracks in the woods, and the animal you're after
+  townUnder(inView); dropDraw(inView); boxTable() && boxDraw(); cargoDraw(inView); huntDraw(f, inView);   // tracks in the woods, and the animal you're after
   for (const k of OPEN_DOORS.keys()) { const [dx, dy] = k.split(',').map(Number); if (inView(dx, dy)) { P(f, dx - 3, dy - 7, '#0b0907', 7, 7); P(f, dx - 3, dy - 7, '#2a2420', 7, 1); P(f, dx + 4, dy - 7, '#5a4a3a', 1, 7); } }
   candleDraw(inView);
   // actors
@@ -8234,7 +8246,7 @@ function playStep() {
   // the dead bite whoever they reach; the twins hit far harder than anything else out there
   let hit = false;
   for (const z of zombies) {
-    if (e.hidden || z.dying || z.vanish || PLAY.grace > performance.now() || Math.hypot(z.x - e.x, z.y - e.y) > (z.twin != null ? 7 : 6)) continue;
+    if (z.cour || e.hidden || z.dying || z.vanish || PLAY.grace > performance.now() || Math.hypot(z.x - e.x, z.y - e.y) > (z.twin != null ? 7 : 6)) continue;
     if (z.twin != null) { if (!(PLAY.twinBite > 0)) { PLAY.twinBite = 60; if (rand() < .9) { PLAY.hp -= TWIN_BITE; hit = true; bitten(z, e); lunge(z, e.x, e.y); z.luF -= LU_HIT; z.luD = 1; } } continue; }   // one bite a second between the two of them
     if (zBite(z, e)) { if (rand() < PLAY.T.biteP) { bitten(z, e); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } }
   }
@@ -8978,7 +8990,7 @@ const packTile = (art, txt, cls = '') => { const a = LOOT_ART[art] || FISH_ART[a
 function packDraw() {
   const b = $('bpBtn'), e = PLAY.e; if (!b || !PLAY.on || !e || typeof LOOT_ART === 'undefined') return;
   const run = SCAV.run, st = SCAV.status, cap = scavCarry(), finds = run ? run.finds : [], parts = (run && run.parts) || [], fish = (run && run.stringer) || [], game = (run && run.game) || [];
-  const used = finds.length + parts.length, all = used + fish.length + game.length + (run && run.gear ? 1 : 0) + (run && run.note ? 1 : 0);
+  const used = finds.length + parts.length, all = used + fish.length + game.length + (run && run.gear ? 1 : 0) + (run && run.note ? 1 : 0) + (run && run.box ? 1 : 0);
   const bag = run && run.gear && run.gear.kind === 'pack' ? run.gear : ((e.d.gear || []).filter(g => g.kind === 'pack').sort((x, y) => (PACK_CARRY[y.name] || 4) - (PACK_CARRY[x.name] || 4))[0]);
   const img = LOOT_ART[bag ? bag.name : 'Daypack'] || LOOT_ART.Daypack; if ($('bpImg').src !== img) $('bpImg').src = img;
   const txt = used >= cap ? 'FULL' : `${used}/${cap}`; if ($('bpN').textContent !== txt) $('bpN').textContent = txt;
@@ -8998,7 +9010,7 @@ function packDraw() {
   h += finds.map(([i, a]) => packTile(i, `+${a} ${esc(i.toLowerCase())}`)).join('') + parts.map(p => packTile(p, esc(p))).join('');
   for (let i = used; i < cap; i++) h += '<div class="bpi no">empty</div>';
   h += '</div>';
-  if (run && (run.gear || run.note)) h += `<h5>Rare finds</h5><div class="bpg">${run.gear ? packTile(LOOT_ART[run.gear.name] ? run.gear.name : PACK_ART[run.gear.icon], esc(run.gear.name), 'gold') : ''}${run.note ? packTile('note', 'A note', 'gold') : ''}</div>`;
+  if (run && (run.gear || run.note || run.box)) h += `<h5>Rare finds</h5><div class="bpg">${run.gear ? packTile(LOOT_ART[run.gear.name] ? run.gear.name : PACK_ART[run.gear.icon], esc(run.gear.name), 'gold') : ''}${run.note ? packTile('note', 'A note', 'gold') : ''}${run.box ? packTile('Locked box', 'Locked box', 'gold') : ''}</div>`;
   if (fish.length) h += `<h5>Fish: ${fish.length}, +${sum(fish)} food</h5><div class="bpg">${fish.map(f => packTile(f[2] || '', f[2] ? `${esc(cap1(f[2]))}${f[3] ? `<br>${f[3]} lb` : ''}` : `Fish<br>+${f[1]} food`)).join('')}</div>`;
   if (game.length) h += `<h5>Game: ${game.length}, +${sum(game)} food</h5><div class="bpg">${game.map(g => packTile(g[2], `${esc(cap1(g[2]))}<br>${g[3]} lb`)).join('')}</div>`;
   const wear = (e.d.gear || []).filter(g => g.kind !== 'pack');
@@ -9048,7 +9060,7 @@ async function scavLeave() {                       // out the gate: a new run st
 async function scavHome() {                        // back in the yard: drop off whatever you carried
   const run = SCAV.run; if (!run) return; packSettle(run); PACK.swap = false;
   SCAV.run = null; scavHud();
-  if (!run.finds.length && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) return;   // empty-handed: that didn't use up a run
+  moreShut(); if (!run.finds.length && !run.box && !run.gear && !run.note && !(run.parts || []).length && !(run.stringer || []).length && !(run.game || []).length) return;   // empty-handed: that didn't use up a run
   if (!run.counted) { scavToast(`Dropped off ${scavList(run.finds)} (just for fun, it doesn't count today).`); return; }
   if (run.q) await run.q; if (run.landing) await run.landing;                // the last fish has to be on the stringer before the trip is counted
   const wait = 21000 - (Date.now() - run.t0);       // the server won't count a trip under 20 seconds: a very quick one just waits for it
@@ -9060,10 +9072,10 @@ async function scavHome() {                        // back in the yard: drop off
       if (!r) { if (i === 1) scavToast('Weak signal. Your haul is safe: still trying to hand it in, so keep this page open.', 5200); await nap(Math.min(60000, 1500 * 2 ** i)); }
     }
     if (r.error === 'already counted') { scavToast('Home safe. Your haul is in.'); scavLivePoll(); scavHud(); return; }
-    if (r.daily) setTimeout(() => dayResult(r.daily), 900);
+    if (r.daily && r.daily.me) DAILY.me = r.daily.me; if (r.daily) setTimeout(() => dayResult(r.daily), 900);
     if (r.counted) {
       const got = Object.entries(r.credited || {}), cached = Object.entries(r.cached || {});
-      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} found ${/^[aeiou]/i.test(r.gear[0].name) ? 'an' : 'a'} ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} ${r.parts.length > 1 || /s$/.test(r.parts[0]) ? 'are' : 'is'} in your parts pouch` : '', r.note ? 'the note goes up on Found Notes tomorrow' : '', r.aboard && Object.keys(r.aboard).length ? `${boatList(r.aboard)} went down to the tugboat` : ''].filter(Boolean).join(', and ');
+      const xtra = [(r.gear || []).length ? `${PLAY.e ? PLAY.e.d.name : 'You'} found ${/^[aeiou]/i.test(r.gear[0].name) ? 'an' : 'a'} ${r.gear[0].name.toLowerCase()}` : '', (r.parts || []).length ? `the ${r.parts.map(p => p.toLowerCase()).join(' and ')} ${r.parts.length > 1 || /s$/.test(r.parts[0]) ? 'are' : 'is'} in your parts pouch` : '', (r.got || {}).box ? 'the locked box opens on the table by the front fence' : '', r.note ? 'the note goes up on Found Notes tomorrow' : '', r.aboard && Object.keys(r.aboard).length ? `${boatList(r.aboard)} went down to the tugboat` : ''].filter(Boolean).join(', and ');
       const binned = (r.parts || []).some(p => p !== 'Empty bottle') && pouchCount(r.parts) > POUCH_MAX;
       scavToast((got.length && cached.length ? `Dropped off: ${scavList(got)} for the stockpile, and ${scavList(cached)} into the Cache.`
         : got.length ? `Dropped off for the stockpile: ${scavList(got)}.`
@@ -9081,10 +9093,11 @@ async function scavHome() {                        // back in the yard: drop off
   scavHud();
 }
 function scavDropped() {
+  moreShut();
   if (FISH.on || FISH.idle) fishEnd('', 0, true);
   HUNT.a = null; huntAimEnd();
   SCAV.srch = null; PLAY.reach = PLAY.T.reach; PLAY.noise = null;
-  if (SCAV.run && (SCAV.run.finds.length || SCAV.run.gear || SCAV.run.note || (SCAV.run.parts || []).length || (SCAV.run.stringer || []).length || (SCAV.run.game || []).length)) scavToast('You dropped everything you were carrying' + (SCAV.run.gear || SCAV.run.note || (SCAV.run.parts || []).length ? ', rare finds and all.' : (SCAV.run.stringer || []).length ? ', fish and all.' : '.'));
+  if (SCAV.run && (SCAV.run.finds.length || SCAV.run.box || SCAV.run.gear || SCAV.run.note || (SCAV.run.parts || []).length || (SCAV.run.stringer || []).length || (SCAV.run.game || []).length)) scavToast('You dropped everything you were carrying' + (SCAV.run.box ? ', locked box and all.' : SCAV.run.gear || SCAV.run.note || (SCAV.run.parts || []).length ? ', rare finds and all.' : (SCAV.run.stringer || []).length ? ', fish and all.' : '.'));
   if (SCAV.run && SCAV.run.gear && SCAV.run.gear.kind === 'pack' && PLAY.e) PLAY.e.look = { ...PLAY.e.look, pack: packOf(PLAY.e.d) || 0 };   // the new pack went down with the rest
   SCAV.run = null; scavHud();
 }
@@ -9112,7 +9125,7 @@ function scavTrySearch() {
   if (!PLAY.on || PLAY.down || PLAY.bleed || SCAV.srch || !SCAV.run) return;
   const p = scavNear(PLAY.e); if (!p) return;
   packSettle();
-  if (SCAV.run.searched.size >= 8) { scavToast("That's as far as one trip goes. Head back to the yard."); return; }
+  if (!searchOk(SCAV.run, scavTrySearch)) return;
   SCAV.srch = { p, phase: 'in', t0: performance.now(), res: null }; PLAY.reach = Math.round(PLAY.T.reach * 1.9);
 }
 // every search, catch and kill in the woods goes through here, one at a time: a trip the server has let go (out over 3 hours) starts again,
@@ -9147,11 +9160,11 @@ async function scavRoll(p) {                     // what this building turns up 
   let item = null, amt = 0; await runReady(run);
   if (run.token) {
     try {
-      const r = await runCall(run, '/search', { spot: p.id, kind: p.kind }); if (!r) { run.searched.delete(p.id); return { item: null, amt: 0, picked: 0 }; }
+      const r = await runCall(run, '/search', { spot: p.id, kind: p.kind, ...(run.more === 1 ? { more: 1 } : {}) }); if (!r) { run.searched.delete(p.id); return { item: null, amt: 0, picked: 0 }; }
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
       if (r.daily) dayResult(r.daily);                                       // today's challenges move the moment you've searched it (the banner waits for the cards)
-      return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, bpart: r.bpart || null, infest: r.infest || null, picked: r.picked || 0, card: r.card || null };
+      return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, bpart: r.bpart || null, box: r.box || 0, infest: r.infest || null, picked: r.picked || 0, card: r.card || null };
     } catch (err) {}
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt, card: /^i:.*:card$/.test(p.id) };
@@ -9170,13 +9183,14 @@ function lootCards(res) {
   if (res.part) c.push({ art: res.part, big: '', name: res.part, rar: 1, tag: 'PART' });
   if (res.bpart) c.push({ art: res.bpart, big: '', name: res.bpart, rar: 2, tag: 'TUGBOAT' });
   if (res.card) c.push({ art: (HS.b && HS.b.lock.item) || 'Keycard', big: '', name: (HS.b && HS.b.lock.item) || 'Keycard', rar: 2, tag: 'KEY' });
+  if (res.box) c.push({ art: 'Locked box', big: '', name: 'Locked box', rar: 3, tag: 'LOCKED' });
   if (res.note) c.push({ art: 'note', big: '', name: 'A note', rar: 2 });
   if (res.gear) c.push({ art: res.gear.name, big: '', name: res.gear.name, rar: LOOT_GOLD.includes(res.gear.name) ? 4 : 3 });
   if (!c.length) c.push({ art: null, big: '', name: res.picked >= 100 ? 'Picked clean' : 'Nothing here', rar: -1 });
   return c.sort((a, b) => a.rar - b.rar);
 }
 const lootCardHtml = (c, i) => {
-  const r = LOOT_RAR[Math.max(0, c.rar)], art = c.art && LOOT_ART[c.art];
+  const r = LOOT_RAR[Math.max(0, c.rar)], art = c.img || c.art && LOOT_ART[c.art];
   return `<div class="lcard r${c.rar}" style="--rc:${c.rar < 0 ? '#5a5650' : r[1]};animation-delay:${i * 90}ms"><div class="lbk"></div><div class="lfr">${art ? `<img src="${art}" alt="">` : '<div style="height:48px"></div>'}<b>${esc(c.big)}</b><span>${esc(c.name)}</span>${c.rar >= 0 ? `<i>${c.tag || r[0]}</i>` : ''}</div></div>`;
 };
 function lootBurst(card, n, dist) {                          // sparks off a card as it turns
@@ -9260,6 +9274,7 @@ function lootEnd(now) {
 $('lootRev').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); lootSkip(); });
 // ---- every day (Day 47): the login reward and its streak, three challenges, the supply drop, the feed of big moments, gold
 // banners, and badges. The server decides all of it; this shows it. Never in a Reel.
+var SURP = { c: null, off: 0, z: null, got: '', said: '', fx: null, opening: false, go: null };
 var DAILY = { me: null, drop: null, ch: [], login: [], feed: [], badges: {}, on: false, ids: new Set(), fallT: 0, q: [], busy: false, lines: [] };
 const BDG = {
   regular: ['Regular', 'Showed up 7 days in a row', 2, ['.r.....r.', 'rrrrrrrrr', 'rrrrrrrrr', 'wwwwwwwww', 'wgwgwgwgw', 'wwwwwwwww', 'wgwgwgwrw', 'wwwwwwwww', '.........']],
@@ -9297,6 +9312,7 @@ function dayGot(D) {                                   // arrives with every sta
   if (!D || D.day !== DATA.day || EPI.on) return;
   const was = DAILY.drop, fresh = !DAILY.on; DAILY.on = true;
   Object.assign(DAILY, { drop: D.drop, ch: D.ch || [], login: D.login || [], badges: D.badges || {} }); if (D.me || !ACCT.me) DAILY.me = D.me;
+  if (D.cour) { SURP.off = D.cour.now - Date.now(); if (SURP.c && SURP.c.id === D.cour.id && D.cour.by && !SURP.c.by && SURP.z) { SURP.z.dying = SURP.z.dying || 1; } SURP.c = D.cour; if (!D.cour.by) courNews(D.cour); } else SURP.c = null; courPill();
   if (D.drop && D.drop.state === 'down' && was && was.state === 'wait') DAILY.fallT = performance.now();      // you were here to see it come down
   feedGot(D.feed || [], fresh); bdgFill(); daySheet(); dayPills();
 }
@@ -9317,8 +9333,9 @@ function feedGot(list, fresh) {
   const gold = add.filter(f => f.b && f.at > seen && now - f.at < 864e5).sort((a, b) => a.at - b.at).filter((f, i, l) => !l.slice(i + 1).some(q => q.who === f.who && q.b === f.b)).slice(-2);     // missed one while you were away? you still see it, once
   gold.forEach(f => banner({ k: 'gold', top: f.b, big: f.who, sub: f.s, snd: 'walkout', gold: 1 }));
   if (!fresh) add.filter(f => !f.b && f.who !== ACCT.me).slice(0, 4).reverse().forEach(feedLine);
-  if (!fresh && add.some(f => f.id[0] === 'd')) dayPoll();      // the crate: go and find out where
+  if (!fresh && add.some(f => f.id[0] === 'd' || f.id[0] === 'c' || /caught the Courier/.test(f.s))) dayPoll();      // the crate: go and find out where
   try { localStorage.setItem('oak-feed', String(Math.max(seen, ...add.map(f => f.at)))); } catch (e) {}
+  const bx = !fresh && add.find(f => f.x === 'box' && f.who !== ACCT.me); if (bx) SURP.fx = { t: performance.now() - 1500, gold: !!bx.b };      // somebody's opening one on the table right now
   daySheet();
 }
 const feedTxt = f => (f.who ? `<b>${esc(f.who)}</b> ` : '') + esc(f.s);
@@ -9330,7 +9347,7 @@ function feedLine(f) {
 function banner(b) { if (EPI.on) return; DAILY.q.push(b); bannerNext(); }
 function bannerNext() {
   if (DAILY.busy || !DAILY.q.length) return;
-  if (LOOT.on) { setTimeout(bannerNext, 600); return; }        // one show at a time
+  if (LOOT.on || SURP.opening) { setTimeout(bannerNext, 600); return; }        // one show at a time
   const b = DAILY.q.shift(), el = $('goldBan'); DAILY.busy = true;
   el.className = 'goldban ' + b.k; el.innerHTML = `<div class="gb-in">${b.img ? `<img src="${b.img}" alt="">` : ''}<div><i>${esc(b.top)}</i><b>${esc(b.big)}</b><span>${esc(b.sub)}</span></div></div>`;
   void el.offsetWidth; el.classList.add('on'); sfx(b.snd, null, null, { gold: b.gold });
@@ -9505,7 +9522,8 @@ function moloDraw() {
   for (const z of zombies) if (z.lit && !(z.dying > 14)) { const n = t * 12 | 0, x = Math.round(z.x), y = Math.round(z.y); for (let i = 0; i < 6; i++) { const h = 2 + (hash2(i, n, 3) * 4 | 0), X = x - 3 + i, Y = y - 1 - (hash2(i, 1, z.lit * 10 | 0) * 8 | 0); P(f, X, Y - h, MOLO_HOT[5], 1, h); P(f, X, Y - (h >> 1), MOLO_HOT[3], 1, h >> 1); } }
 }
 function moloLights(out) { const t = EPI.t; for (const m of MOLO) { const u = t - m.t0; if (u < 0) continue; if (u < MOLO_FLY) { const k = u / MOLO_FLY; out.push([m.x0 + (m.x1 - m.x0) * k, m.y0 + (m.y1 - m.y0) * k - 9 - Math.sin(k * Math.PI) * 20, 16, .6, '255,180,90', false]); continue; } const v = u - MOLO_FLY, live = clamp((MOLO_BURN - v) / 1.6, 0, 1); if (live > 0) out.push([m.x1, m.y1 - 4, 34, (v < .12 ? .85 : .4 + Math.sin(t * 17 + m.s) * .05) * live, '255,150,70', false]); } for (const z of zombies) if (z.lit && !z.dying) out.push([z.x, z.y - 5, 16, .5, '255,150,70', false]); }
-function dropSmoke(inView) {                            // over the people: the smoke, and the arrow that points the way while you play
+function dropSmoke(inView) { courOver(inView); boxGlow(); dropSmokeOn(inView); }
+function dropSmokeOn(inView) {                            // over the people: the smoke, and the arrow that points the way while you play
   if (EPI.on && MOLO.length) moloDraw();
   const D = dropDown(); if (!D) return;
   const t = performance.now() / 1000;
@@ -9533,7 +9551,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 175, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 176, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -9562,6 +9580,8 @@ function scavShow(p, res) {
     lootToast(res.gear.kind === 'pack' ? `Found a ${res.gear.name.toLowerCase()}! You can carry ${res.gear.carry || 4} finds now. Get it home and it's ${PLAY.e.d.name}'s for good.`
       : `Rare find: a ${res.gear.name.toLowerCase()}! Get it home and it goes on ${PLAY.e.d.name}'s card for good.`, 4800);
   }
+  if (res.box) { run.box = 1; lootToast('A locked box. It won\u2019t open out here: get it home alive, then open it on the table in the yard.', 5200); }
+  if (run.more === 1 && run.searched.size > 8) { run.more = 2; moreBurst(p); }
   if (res.card && MB.oak) hsKey();
   if (res.infest) (MB.oak ? hsInfest : infestBurst)(p, res.infest === 'found');
   else if (HARD_AT[p.id]) wardBurst(p, HARD_AT[p.id]);
@@ -9850,6 +9870,7 @@ const PROPS = [
   { k: 'mirror', lbl: 'LOOK', near: e => inFence(e.x, e.y) && !inHouse(e.x, e.y) && Math.hypot(e.x - MIRROR_AT[0], e.y - (MIRROR_AT[1] + 2)) < 8, open: () => lookOpen() },
   { k: 'gen', lbl: 'CHECK', near: e => inFence(e.x, e.y) && Math.hypot(e.x - 404, e.y - 497) < 9, open: () => govOpen('gen') },
   { k: 'cards', lbl: 'PLAY', near: e => inFence(e.x, e.y) && Math.hypot(e.x - CARDS_AT[0], (e.y - CARDS_AT[1] + 2) * 1.2) < 17, open: () => cardsOpen() },
+  { k: 'lockbox', lbl: 'UNLOCK', near: e => boxHas() && !SURP.opening && inFence(e.x, e.y) && Math.hypot(e.x - BOX_AT[0], e.y - BOX_AT[1]) < 15, open: () => boxOpen() },
   { k: 'crate', lbl: 'OPEN', near: e => dropNear(e), open: () => dropOpen() },
   { k: 'hosp', lbl: 'ENTER', near: e => !!hsNear(e), open: () => hsEnter() },
   { k: 'tracks', lbl: 'TRACKS', near: e => !!huntTrackNear(e), open: () => huntRead() },
@@ -10587,6 +10608,85 @@ if (ACCT.key && (DATA.cargo || {}).last && DATA.day > DATA.cargo.last.day) { let
 function cgVidShut() { const v = $('cgVidEl'); v.pause(); v.hidden = true; $('cgVidGo').setAttribute('aria-expanded', 'false'); if (CG.hush && SND.on && SND.ac) SND.ac.resume(); CG.hush = false; }
 $('cgVidGo').addEventListener('click', () => { const v = $('cgVidEl'); if (!v.hidden) return cgVidShut(); if (!v.src) v.src = 'tutorial/trade.mp4?v=1'; v.hidden = false; $('cgVidGo').setAttribute('aria-expanded', 'true'); if (SND.ac && SND.ac.state === 'running') { CG.hush = true; SND.ac.suspend(); } const p = v.play(); if (p) p.catch(() => {}); });
 new MutationObserver(() => { if ($('boatOv').hidden && !$('cgVidEl').hidden) cgVidShut(); }).observe($('boatOv'), { attributes: true, attributeFilter: ['hidden'] });
+// ---- surprises (Day 54, Sam's picks): the Courier, locked boxes, and one more search.
+// The server decides everything that's worth something; this shows it.
+const COUR_LOOPS = [[[216,312],[456,312],[624,312],[624,552],[384,552],[216,552]],[[488,552],[728,552],[760,552],[760,792],[760,912],[520,912],[488,912],[488,672]],[[216,784],[456,784],[488,784],[488,1024],[488,1040],[248,1040],[216,1040],[216,800]],[[760,912],[1000,912],[1240,912],[1280,912],[1280,1040],[1040,1040],[800,1040],[760,1040]],[[488,192],[728,192],[760,192],[760,432],[520,432],[488,432]]], COUR_MS = 300000;
+const courLen = COUR_LOOPS.map(p => p.reduce((a, q, i) => a + Math.hypot(p[(i + 1) % p.length][0] - q[0], p[(i + 1) % p.length][1] - q[1]), 0));
+function courAt(k, ms) {                              // the same sum the server does (courAt in the worker): a jog, with a sprint every ten seconds
+  const p = COUR_LOOPS[k], s = Math.max(0, ms) / 1000, u = s % 10; let d = (Math.floor(s / 10) * 224 + (u < 8 ? u * 18 : 144 + (u - 8) * 40)) % courLen[k];
+  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= n) return [a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n, b[0] - a[0], b[1] - a[1], u >= 8]; d -= n; }
+  return [...p[0], 1, 0, false];
+}
+// it's one of the dead like any other, so it's drawn, hit and dropped like one; only where it goes is different
+const courLive = () => !EPI.on && SURP.c && !SURP.c.by && Date.now() + SURP.off - SURP.c.at < COUR_MS ? SURP.c : null;
+function courSync() {
+  const c = courLive(); let z = SURP.z; if (z && (!zombies.includes(z) || !c || z.cid !== c.id)) { if (z && !z.dying && zombies.includes(z)) { z.vanish = true; } z = SURP.z = null; }
+  if (!c || z || SURP.got === c.id) return; const [x, y] = courAt(c.k, Date.now() + SURP.off - c.at); spawnZombie(false, true); z = zombies[zombies.length - 1];
+  Object.assign(z, { x, y, cour: 1, cid: c.id, own: true, ztype: '', hp: 1e6, hits: 3, free: null, street: null, brute: false, fade: 0, look: { zombie: 1, skin: '#8a9a6a', hair: '#2a2520', jacket: '#d8932a', pants: '#26303a', tear: 0, arm: 0, orl: 0 } }); SURP.z = z;
+}
+function courStep(z) {
+  const c = courLive(); if (!c) { z.vanish = true; return; } if (z.fade < 1) z.fade = Math.min(1, z.fade + .04);
+  const [x, y, dx, dy, run] = courAt(c.k, Date.now() + SURP.off - c.at), d = Math.hypot(x - z.x, y - z.y); z.moving = d > .02; z.step += Math.min(3, d) * 1.1; if (Math.abs(dx) > 1) z.flip = dx < 0; z.x = x; z.y = y; z.run = run;
+  if (frame % (run ? 3 : 9) === 0 && parts.length < 400) parts.push({ x: x - (z.flip ? -4 : 4), y: y - 7 - rand() * 4, vx: 0, vy: -.06, life: 22, col: rand() < .5 ? '#ffe08a' : '#f0b030' });
+}
+function courHit(z) {                                 // called for every blow or shot of yours that lands on it
+  if (z.dying || z.busy) return; const now = performance.now(); if (now - (z.lastHit || 0) < 650) return; z.lastHit = now; z.hits--; SHAKE = Math.max(SHAKE, 3); SCAV.floats.push({ x: z.x, y: z.y - 22, s: z.hits > 0 ? `${3 - z.hits} OF 3` : 'GOT IT!', col: '#ffd860', life: 90 });
+  if (z.hits > 0) return; z.busy = 1; z.dying = 1; z.dk = handDK(PLAY.e); SURP.got = z.cid; courCatch(z.x, z.y);
+}
+async function courCatch(x, y) {
+  if (!(ACCT.key && ACCT.me && PLAY.e && ACCT.me === PLAY.e.d.name)) { scavToast('Only your own survivor can keep what\u2019s in the pack. DM @surviveoakhaven for your link.', 3800); return; }
+  SURP.opening = true; let r = null; for (let i = 0; i < 3 && !r; i++) { try { r = await scavCall('/courier', { survivor: ACCT.me, key: ACCT.key }); } catch (err) { await nap(700); } } setTimeout(() => { SURP.opening = false; }, 60);
+  if (r && r.cour) { SURP.c = r.cour; courPill(); } if (!r || !r.ok) { scavToast((r && r.error) || 'Couldn\u2019t reach the camp. It got away.', 3800); return; }
+  if (r.me) DAILY.me = r.me; lootReveal({ cards: [{ art: r.item, big: '+' + r.amt, name: r.item, rar: r.item === 'Medicine' ? 1 : 0, tag: 'FOR CAMP' }, { art: r.part, big: '', name: r.part, rar: 1, tag: 'YOURS' }, ...(r.gear ? [{ art: r.gear.name, big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, { x, y });
+  lootToast(`You caught the Courier. ${r.gear ? `The ${r.gear.name.toLowerCase()} and the part are` : 'The part is'} yours already.${r.gear && r.handed ? ' ' + handSaid(r) : ''}`, 5200); homeSync(r); dayBadges(r.newBadges);
+}
+function courOver(inView) {                           // over the people: the glowing pack, and an arrow to it while you're out
+  const z = SURP.z; if (!z || z.dying > 40 || EPI.on) return; const t = performance.now() / 1000;
+  if (inView(z.x, z.y, 30) && !z.dying) { const x = Math.round(z.x) + (z.flip ? 3 : -6), y = Math.round(z.y) - 9 + (Math.round(z.step / 4) % 2), a = .5 + .3 * Math.sin(t * 7); P(f, x - 1, y - 1, '#1a1206', 5, 8); P(f, x, y, '#f0b030', 3, 6); P(f, x, y, '#ffe9a0', 3, 1); P(f, x + 1, y + 2, '#8a5a14', 1, 3); P(f, x - 2, y - 2, `rgba(255,216,96,${(a * .35).toFixed(2)})`, 7, 10); }
+  if (PLAY.on && PLAY.e && !PLAY.e.hidden && !PLAY.down && !z.dying && !dropDown()) { const e = PLAY.e, dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy); if (d < 60 || d > 520) return; const ux = dx / d, uy = dy / d, r = 23 + Math.sin(t * 6) * 1.5, ax = e.x + ux * r, ay = e.y - 6 + uy * r;
+    for (let j = 0; j < 7; j++) for (let s = -j; s <= j; s++) P(f, Math.round(ax - ux * j - uy * s * .8), Math.round(ay - uy * j + ux * s * .8), j === 6 || Math.abs(s) === j ? '#3a2606' : '#ffc83c'); }
+}
+function courPill() { const b = $('courPill'), c = courLive(); if (!b) return; b.hidden = !c || PLAY.on; if (c) { const s = Math.max(0, Math.ceil((COUR_MS - (Date.now() + SURP.off - c.at)) / 1000)); b.textContent = `The Courier is out: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } }
+$('courPill').addEventListener('click', () => { const z = SURP.z; if (!z) return; selected = null; follow = false; setZoom(Math.max(0, ZOOMS.length - 2), z.x, z.y); centerOn(z.x, z.y); });
+function courNews(c) { if (EPI.on || SURP.said === c.id) return; SURP.said = c.id; banner({ k: 'gold', top: 'THE COURIER IS OUT', big: 'Catch it', sub: 'Three hits and the pack is yours. Five minutes.', img: LOOT_ART['Courier pack'], snd: 'rare' }); }
+setInterval(() => { courSync(); courPill(); }, 500);
+// ---- the locked box: strapped to your back till you're home, then onto the table in the yard, where anybody standing there sees it open
+const BOX_AT = [398, 529], boxHas = () => !!(DAILY.me && DAILY.me.box > 0), boxTable = () => boxHas() || (SURP.fx && performance.now() - SURP.fx.t < 9000);
+function boxArt(g, x, y, open) { const R = (a, b, w, h, k) => { g.fillStyle = k; g.fillRect(x + a, y + b, w, h); }; R(0, 0, 11, 8, '#12161a'); R(1, 1, 9, 6, '#5a6a78'); R(1, 1, 9, 1, '#9ab0c0'); R(1, 6, 9, 1, '#36424e'); R(1, 3, 9, 1, '#36424e'); if (open) { R(0, -5, 11, 6, '#12161a'); R(1, -4, 9, 4, '#46545f'); R(1, 0, 9, 1, '#fff0b0'); } else { R(4, 2, 3, 4, '#12161a'); R(5, 3, 1, 2, '#f0c040'); } }
+function boxDraw() {                                  // an ammo crate on its end with a board on it
+  const [X, Y] = BOX_AT, fx = SURP.fx && performance.now() - SURP.fx.t < 9000 ? SURP.fx : null, u = fx ? (performance.now() - fx.t) / 1000 : 0; P(f, X - 10, Y + 1, 'rgba(0,0,0,.35)', 21, 2); P(f, X - 7, Y - 5, '#241a10', 14, 7); P(f, X - 6, Y - 5, '#6a4c2c', 12, 6); P(f, X - 6, Y - 2, '#4a3420', 12, 1); P(f, X - 10, Y - 8, '#1a120a', 21, 4); P(f, X - 9, Y - 7, '#a07848', 19, 2); P(f, X - 9, Y - 7, '#c49a64', 19, 1);
+  if (boxHas() || fx) { const sh = fx && u < 1.5 ? Math.round(Math.sin(u * 60) * (u > .5 ? 1.4 : .6)) : 0; boxArt(f, X - 5 + sh, Y - 15, fx && u >= 1.5); }
+}
+function boxGlow() { const fx = SURP.fx; if (!fx) return; const u = (performance.now() - fx.t) / 1000 - 1.5; if (u < 0 || u > 5) return; const [X, Y] = BOX_AT, k = Math.min(1, u * 5) * Math.min(1, (5 - u) / 1.2), c = fx.gold ? '255,206,84' : '190,130,255';
+  for (let j = 0; j < 80; j++) { const w = 7 + j * .14, a = k * .4 * (1 - j / 80); P(f, Math.round(X - w / 2), Y - 13 - j, `rgba(${c},${a.toFixed(3)})`, Math.round(w), 1); } for (let i = 0; i < 16; i++) { const q = fract(u * .5 + i / 16); P(f, Math.round(X + Math.sin(i * 2.4 + u) * (4 + q * 12)), Math.round(Y - 14 - q * 62), `rgba(${c},${(k * (1 - q)).toFixed(2)})`, i % 3 ? 1 : 2, i % 3 ? 1 : 2); } }
+async function boxOpen() {
+  if (SURP.opening || !PLAY.e) return; if (!(ACCT.key && ACCT.me === PLAY.e.d.name)) return; SURP.opening = true; const fx = SURP.fx = { t: performance.now(), gold: false }; sfx('riser', null, null, {}); scavToast('The lock\u2019s giving\u2026', 1400); setTimeout(() => sfx('knock', ...BOX_AT), 300); setTimeout(() => sfx('knock', ...BOX_AT), 800);
+  let r = null; const w = nap(1500); try { r = await scavCall('/box', { survivor: ACCT.me, key: ACCT.key }); } catch (err) {} await w; setTimeout(() => { SURP.opening = false; }, 60);
+  if (!r || !r.ok) { SURP.fx = null; scavToast((r && r.error) || 'Couldn\u2019t reach the camp. Try again.', 3600); return; }
+  fx.gold = !!r.gear; sfx('kill', ...BOX_AT); SHAKE = Math.max(SHAKE, 5); if (r.me) DAILY.me = r.me;
+  lootReveal({ cards: [...r.parts.map((p, i) => ({ art: p, big: '', name: p, rar: i ? 2 : 1, tag: 'YOURS' })), ...(r.gear ? [{ art: r.gear.name, big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, { x: BOX_AT[0], y: BOX_AT[1] });
+  lootToast(`It\u2019s all yours already.${r.gear && r.handed ? ' ' + handSaid(r) : ''}${r.left ? ` You\u2019ve got ${r.left} more to open.` : ''}`, 4600); homeSync(r); dayBadges(r.newBadges);
+}
+// ---- one more search: eight is the trip, unless you want to push it
+function searchOk(run, go, where = 'yard') {
+  if (run.searched.size < 8) return true; if (run.searched.size === 8 && run.more === 1) return true;
+  if (run.searched.size === 8 && !run.more && run.token) { moreAsk(run, go); return false; } scavToast(`That\u2019s as far as one trip goes. Head back to the ${where}.`); return false;
+}
+function moreAsk(run, go) {
+  const b = $('moreBox'); if (!b.hidden) return; PLAY.keys.clear(); b.hidden = false; const has = carryLoad(), odds = 4;
+  b.innerHTML = `<b>ONE MORE?</b><p>That\u2019s your eight. You can push it once: <em>${odds} times the odds</em> of a rare find, but it\u2019s loud and they will come.</p>${has ? `<p class="at">You\u2019re carrying ${has} ${has === 1 ? 'thing' : 'things'}. Go down and it\u2019s all gone.</p>` : ''}<div><button type="button" data-m="0">Head home</button><button type="button" class="go" data-m="1">Push it</button></div>`; sfx('riser', null, null, {}); SURP.go = [run, go]; setTimeout(() => b.querySelector('.go').focus(), 0);
+}
+$('moreBox').addEventListener('pointerdown', ev => ev.stopPropagation());
+$('moreBox').addEventListener('click', ev => { ev.stopPropagation(); const q = ev.target.closest('[data-m]'); if (!q) return; $('moreBox').hidden = true; const [run, go] = SURP.go || []; SURP.go = null; if (q.dataset.m === '1' && run && run === SCAV.run) { run.more = 1; go(); } });
+function moreShut() { const b = $('moreBox'); if (b && !b.hidden) { b.hidden = true; SURP.go = null; } }
+function moreBurst(p) {                               // the price of it
+  if (MB.oak) { for (let i = 0; i < 7; i++) { const z = hsPlace(MB.map, [MB.me.x, MB.me.y], 60); if (z) { z.on = 1; if (i < 2) { z.ztype = 'runner'; z.spd = .14 + rand() * .06; z.look = hsLook(z.id, false, 'runner'); } MB.dead.push(z); } } PLAY.loud = { x: MB.me.x, y: MB.me.y, until: performance.now() + 7000, reach: 260 }; lootToast('That carried through the whole building. Here they come. RUN.', 4200); return; }
+  if (MB.on) { for (let i = 0, n = 0; i < 60 && n < 8; i++) { const a = rand() * 6.283, d = 50 + rand() * 60, x = MB.me.x + Math.cos(a) * d, y = MB.me.y + Math.sin(a) * d; if (!mbDeadFree(x, y)) continue; const z = mbZed(x, y, false); z.to = [MB.me.x, MB.me.y]; MB.dead.push(z); n++; } PLAY.loud = { x: MB.me.x, y: MB.me.y, until: performance.now() + 7000, reach: 260 }; lootToast('The whole street heard that. RUN.', 4200); return; }
+  wardBurst(p, { n: 10, run: 3, out: [''], say: 'The whole street heard that. RUN.' });
+}
+{ const ic = (n, fn) => { const [c, g] = mk(32, 32); fn(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }); LOOT_ART[n] = c.toDataURL(); };
+  ic('Locked box', (g, R) => { R(3, 8, 26, 19, '#12161a'); R(4, 9, 24, 17, '#5a6a78'); R(4, 9, 24, 3, '#9ab0c0'); R(4, 23, 24, 3, '#36424e'); R(4, 15, 24, 1, '#36424e'); R(12, 5, 8, 4, '#12161a'); R(13, 6, 6, 2, '#8a9aa6'); R(12, 13, 8, 9, '#12161a'); R(13, 14, 6, 7, '#e0b040'); R(13, 14, 6, 1, '#fff0b0'); R(15, 16, 2, 3, '#3a2a10'); for (const [x, y] of [[5, 10], [26, 10], [5, 24], [26, 24]]) R(x, y, 1, 1, '#dfe8ee'); });
+  ic('Courier pack', (g, R) => { R(6, 5, 20, 24, '#1a1206'); R(7, 6, 18, 22, '#d8932a'); R(7, 6, 18, 5, '#ffe08a'); R(7, 24, 18, 4, '#9a6414'); R(10, 15, 12, 9, '#1a1206'); R(11, 16, 10, 7, '#f0b84a'); R(15, 16, 2, 4, '#5a3a0c'); R(11, 2, 10, 4, '#1a1206'); R(12, 3, 8, 2, '#7a5418'); }); }
 // crates on the pier beside her, more of them as the hold fills
 const cargoCrates = () => CG.v && CG.v.sail && mbDone() ? Math.ceil(CG.v.pts / CG.v.hold * 6) : 0;
 function cargoDraw(inView) { const n = cargoCrates(); if (!n || !inView(904, 864, 30)) return; [[898, 868], [909, 868], [903, 869], [900, 864], [907, 864], [903, 865]].slice(0, n).forEach(([x, y], i) => { P(f, x - 3, y + 1, 'rgba(0,0,0,.45)', 7, 1); P(f, x - 3, y - 4, '#3a2614', 6, 5); P(f, x - 2, y - 3, i % 2 ? '#9a7040' : '#a87c4a', 4, 3); P(f, x - 3, y - 4, '#c89a5e', 6, 1); P(f, x - 1, y - 3, '#5a4024', 1, 3); }); }
@@ -11310,7 +11410,7 @@ function hsProp() {
   const s = hsSite(); return s && !hsGot(s) ? { k: 'hss', lbl: 'SEARCH', open: () => hsSearch(s) } : null;
 }
 function hsSearch(s) {
-  const run = SCAV.run; if (!run || MB.srch) return; packSettle(); if (run.searched.size >= 8) return scavToast(`That\u2019s as far as one trip goes. Head back to the ${HS.b.mill ? 'boat' : 'yard'}.`);
+  const run = SCAV.run; if (!run || MB.srch) return; packSettle(); if (!searchOk(run, () => hsSearch(s), HS.b.mill ? 'boat' : 'yard')) return;
   const p = { id: `i:${MB.oak}:${s[0]}`, kind: HS.b.fun[s[0]] || HS.b.any, name: s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3] - 6] }; PLAY.keys.clear(); HS.din++; const S = MB.srch = { p, t0: performance.now(), res: null }; MB.me.v = 'n'; scavToast(`Searching the ${p.name}\u2026`, 3000); sfx('rummage', null, null, { vol: .8 }); { const had = HS.card; scavRoll(p).then(r => { if (had) r.card = null; S.res = r; }); }
 }
 function hsKey() { keyKeep([HS.b.id]); if (HS.open) return; lootToast(HS.b.lock.got + ' It\u2019s good until tonight, on any trip.', 5200); }
@@ -11506,7 +11606,7 @@ function mbProp() {                                   // what the button does ri
   return !FISH.on && mbShore() ? { k: 'fish', lbl: FISH.idle ? 'CAST' : 'FISH', open: fishStart } : null;
 }
 function mbPrompt() { const p = mbProp(), show = !!p, lbl = p ? p.lbl : ''; if (show !== SCAV.btn || (show && lbl !== SCAV.lbl)) { SCAV.btn = show; SCAV.lbl = lbl; $('pSearch').hidden = !show; if (show) $('pSearch').textContent = lbl; $('pSearch').classList.toggle('prop', show && lbl !== 'SEARCH'); } }
-function mbSearch(s) { const run = SCAV.run; if (!run) return; packSettle(); if (run.searched.size >= 8) return scavToast("That's as far as one trip goes. Head back to the boat."); const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .5 }); setTimeout(() => sfx('rummage', null, null, { vol: .8 }), 650); scavRoll(p).then(r => { S.res = r; }); }
+function mbSearch(s) { const run = SCAV.run; if (!run) return; packSettle(); if (!searchOk(run, () => mbSearch(s), 'boat')) return; const p = { id: 'm:' + s[0], kind: MB_KIND[s[0]] || 'crate', name: /^(Valley|Bay State|Millbrook|Linda)/.test(s[1]) ? s[1] : s[1].toLowerCase(), x: s[2], y: s[3], door: [s[2], s[3]] }; PLAY.keys.clear(); const S = MB.srch = { p, t0: performance.now(), res: null }; scavToast(`Searching ${/^(Linda|Millbrook|Valley)/.test(p.name) ? '' : 'the '}${p.name}\u2026`, 3600); sfx('door', null, null, { vol: .5 }); setTimeout(() => sfx('rummage', null, null, { vol: .8 }), 650); scavRoll(p).then(r => { S.res = r; }); }
 // ---- talking to Dottie: she says a line at a time, then you pick what to ask
 // Dottie, at her desk. [what you can ask, what she says (one line at a time)]
 const HELLO={first:["You're the ones from Oakhaven. I know that voice from the radio.","Wipe your feet. Then come and sign the book. I like to know who I'm feeding."],
