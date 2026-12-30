@@ -1149,11 +1149,11 @@ def gear_rank(g):
     if g.get("kind") == "pack": return PACK_SIZE.get(g.get("name"), 4)
     if g.get("kind") == "armor": return 3 if re.search(r"plate|riot", n) else 2 if re.search(r"coat|jacket", n) else 1
     if ic == "greataxe": return 6
-    if ic == "rifle": return 4 if "shotgun" in n else 3
+    if ic == "rifle": return 4 if "shotgun" in n else 1 if n == "scrap rifle" else 3
     if ic == "pistol": return 2
     if "hatchet" in n: return 3
     if n == "sledgehammer": return 5
-    if n in ("stop sign", "nail bat"): return 4
+    if n in ("stop sign", "nail bat", "shock baton"): return 4
     if ic in ("axe", "blade") or re.search(r"halligan|maul", n): return 4
     return 3                                              # crowbars, clubs, spears, hooks
 def stow(data, who, g, notes, why=""):
@@ -1216,8 +1216,8 @@ def looks_sync(data):
         s["look"] = lk
 # ---- the Weaponsmith (Day 44, Hudson's idea): parts from runs go in each survivor's parts pouch; orders placed at the yard
 # workbench are built overnight by Hudson and go on the weapon for good (g["mods"]). Same list as the scavenging server's MODS.
-PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Empty bottle"]
-PARTS_MAX = 12                     # empty bottles don't count: they're for the shared Molotov crate, so a full pouch never costs the camp one
+PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Leather", "Steel pipe", "Nails", "Binoculars", "Empty bottle"]
+PARTS_MAX = 16                     # empty bottles don't count: they're for the shared Molotov crate, so a full pouch never costs the camp one
 MODS = {
     "suppressor": ("Makeshift suppressor", {"Oil filter": 1, "Duct tape": 1}, "gun"),
     "rounds": ("Extra rounds", {"Springs": 2}, "gun"),
@@ -1225,8 +1225,19 @@ MODS = {
     "grip": ("Wrapped grip", {"Duct tape": 1, "Insulated wire": 1}, "hand"),
     "edge": ("Sharpened edge", {"Small fuel canister": 1, "Duct tape": 1}, "hand"),
     "bow": ("Hunting bow", {"Springs": 1, "Insulated wire": 1, "Duct tape": 1}, "build"),   # a new piece, not an upgrade
+    "scope": ("Rifle scope", {"Binoculars": 1, "Springs": 1}, "gun"),
+    "action": ("Smooth action", {"Springs": 1, "Oil filter": 1}, "gun"),
+    "handle": ("Long handle", {"Steel pipe": 1, "Leather": 1}, "hand"),
+    "weight": ("Weighted head", {"Steel pipe": 1, "Oil filter": 1}, "hand"),
+    "studs": ("Nail studs", {"Nails": 1, "Leather": 1}, "hand"),
+    "fire": ("Fire wrap", {"Small fuel canister": 1, "Leather": 1}, "hand"),
+    "baton": ("Shock baton", {"Steel pipe": 1, "Batteries": 1, "Insulated wire": 1}, "build"),
+    "scrapgun": ("Scrap rifle", {"Steel pipe": 2, "Springs": 1, "Nails": 1}, "build"),
+    "jacket": ("Leather jacket", {"Leather": 2, "Nails": 1}, "build"),
     "molotov": ("Molotov", {"Empty bottle": 1}, "crate"),      # for the shared crate, with MOLO_FUEL liters of the camp's fuel
 }
+MODS_MAX = 4                       # upgrades one weapon can hold
+BUILDS = {"bow": {"kind": "bow", "name": "Hunting bow", "icon": "bow"}, "baton": {"kind": "weapon", "name": "Shock baton", "icon": "baton"}, "scrapgun": {"kind": "weapon", "name": "Scrap rifle", "icon": "rifle"}, "jacket": {"kind": "armor", "name": "Leather jacket", "icon": "jacket"}}
 MOLO_MAX, MOLO_FUEL, MOLO_KEEP, MOLO_DEFENSE = 15, 2, 20, 2      # the crate holds 15; 2 L each, never below 20 L; +2 defense each on horde night
 SMITH = "Hudson"
 def part_in(data, who, name, notes):
@@ -1268,7 +1279,7 @@ MILL_MISSIONS = [      # Millbrook's four locked buildings, once the town is ope
     ("high", "millschool", "Millbrook High", 3, "Clear the high school, where the Guard set up before they left.", "Whatever the Guard left behind", {"Medicine": 4, "Ammo": 25}),
 ]
 
-CARGO_PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister"]
+CARGO_PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Leather", "Steel pipe", "Nails", "Binoculars"]
 def cargo_parts(pts, hands, rng):
     """What one person gets for loading her: 10 points is a sure part, less is a chance at one, and every 10 past that is another chance, better the more hands there were.
     The page (cargoOdds) tells people the same numbers."""
@@ -1364,24 +1375,25 @@ def crafts_settle(data, notes, day):
             if not have["Empty bottle"]: have.pop("Empty bottle")
             fuel[1] -= MOLO_FUEL; data.setdefault("stock_change", {})["Fuel"] = data.get("stock_change", {}).get("Fuel", 0) - MOLO_FUEL
             M["n"] = M.get("n", 0) + 1; b = M.setdefault("by", {}); b[who["name"]] = b.get(who["name"], 0) + 1; filled.append(who["name"]); continue
-        if on == "build":                                   # the bow: Hudson builds it from scratch
+        if on == "build":                                   # Hudson builds it from scratch
             have = who.get("parts") or {}
-            if any(g.get("kind") == "bow" for g in who.get("gear", []) + who.get("locker", [])):
-                notes.append(f"Workbench: {who['name']} already has a bow, so Hudson didn't build another."); continue
+            it = BUILDS[o["mod"]]
+            if any(g.get("name") == it["name"] or it["kind"] == g.get("kind") == "bow" for g in who.get("gear", []) + who.get("locker", [])):
+                notes.append(f"Workbench: {who['name']} already has a {name.lower()}, so Hudson didn't build another."); continue
             if any(have.get(p, 0) < n for p, n in need.items()):
                 notes.append(f"Workbench: {who['name']}'s {name.lower()} couldn't be built: the parts weren't in their pouch by tonight."); continue
             for p, n in need.items():
                 have[p] -= n
                 if not have[p]: have.pop(p)
-            gear_in(data, who, {"kind": "bow", "name": "Hunting bow", "icon": "bow"}, notes)
-            built.append(f"a hunting bow for {who['name']}")
+            went = gear_in(data, who, dict(it), notes)
+            built.append(f"a {name.lower()} for {who['name']}" + (" (in their footlocker)" if went == "footlocker" else ""))
             data["craft_log"] = (data.get("craft_log") or [])[-200:] + [{"day": day, "who": who["name"], "weapon": "", "mod": o["mod"]}]
             continue
         w = next((g for g in who.get("gear", []) + who.get("locker", []) if g.get("kind") == "weapon" and g.get("name") == o.get("weapon")), None)   # they may have put it away since ordering
         gun = bool(w) and w.get("icon") in ("pistol", "rifle")
         have = who.get("parts") or {}
-        if not w or (on == "gun" and not gun) or (on == "hand" and gun) or o.get("mod") in (w.get("mods") or []):
-            notes.append(f"Workbench: {who['name']}'s order ({name.lower()} for a {str(o.get('weapon')).lower()}) couldn't be built: the weapon isn't on them anymore, or it already has one."); continue
+        if not w or (on == "gun" and not gun) or (on == "hand" and gun) or o.get("mod") in (w.get("mods") or []) or len(w.get("mods") or []) >= MODS_MAX:
+            notes.append(f"Workbench: {who['name']}'s order ({name.lower()} for a {str(o.get('weapon')).lower()}) couldn't be built: the weapon isn't on them anymore, or it can't take another."); continue
         if any(have.get(p, 0) < n for p, n in need.items()):
             notes.append(f"Workbench: {who['name']}'s {name.lower()} couldn't be built: the parts weren't in their pouch by tonight."); continue
         for p, n in need.items():
