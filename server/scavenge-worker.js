@@ -408,7 +408,8 @@ const worker = {
         if (!fish && run.s.includes(spot)) return json({ error: 'already searched' }, 400);
         const more = !fish && !!body.more && run.s.length === SEARCHES_PER_RUN;      // the one extra search of a trip: better odds, and everything hears it
         if (!fish && run.s.length >= SEARCHES_PER_RUN && !more) return json({ full: true, token: body.token });
-        if (fish && ((run.fc || 0) >= FISH_CASTS || (run.fk || 0) >= STRINGER)) return json({ full: true, why: (run.fk || 0) >= STRINGER ? 'stringer' : 'casts', token: body.token });
+        const strung = (run.fw || []).length;               // fish on the stringer right now: selling or handing one over takes it off
+        if (fish && ((run.fc || 0) >= FISH_CASTS || strung >= STRINGER)) return json({ full: true, why: strung >= STRINGER ? 'stringer' : 'casts', token: body.token });
         if (Date.now() - run.last < SEARCH_GAP_MS) return json({ error: 'too fast' }, 429);
         if (fish) run.fc = (run.fc || 0) + 1; else run.s.push(spot);
         const card = inside && inq[2] === 'card' ? 1 : 0; if (card) { if (!(run.kc || []).includes(inq[1])) (run.kc = run.kc || []).push(inq[1]); const had = await keysOf(env, game.day, run.w); if (!had.includes(inq[1])) await env.SCAV.put(`keys:${game.day}:${run.w}`, JSON.stringify([...had, inq[1]]), { expirationTtl: 60 * 60 * 48 }); }
