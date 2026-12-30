@@ -1457,7 +1457,7 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
               </div>
             </div>
             <div class="gov" id="benchOv" hidden role="dialog" aria-modal="true" aria-label="Hudson's workbench">
-              <div class="lmenu bench"><button type="button" class="x" id="benchClose">✕ step away</button>
+              <div class="lmenu bench"><button type="button" class="x" id="benchClose">✕ step away</button><div class="cgvid" id="wbVid"><button type="button" id="wbVidGo" aria-expanded="false">▶ How the workbench works</button><video id="wbVidEl" playsinline preload="none" controls hidden></video></div>
                 <h3>Hudson's workbench</h3><p class="sub">Bring Hudson the parts and pick an upgrade. He builds it tonight, and it stays on the weapon for good.</p>
                 <div id="benchBody"></div><div id="benchGear"></div>
               </div>
@@ -9700,7 +9700,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 180, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 181, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10207,7 +10207,7 @@ function gearSync(ops) {                              // [{k: 'claim' | 'use' | 
     for (const u of by[n] || []) if (u.k === 'break' || u.k === 'store' || u.k === 'sent') { const q = l.findIndex(x => x.name === u.ag); if (q >= 0) l = l.filter((x, z) => z !== q); }
     if (JSON.stringify([g, l]) === JSON.stringify([d.gear || [], d.locker || []])) continue;
     d.gear = g; d.locker = l;
-    for (const p of people) if (p.d === d) { const { weapon, wk, sling, armor, shins, pack, ...rest } = p.look; p.look = { ...rest, ...gearLook(d) }; }
+    for (const p of people) if (p.d === d) { const { weapon, wk, sling, scrap, armor, shins, pack, ...rest } = p.look; p.look = { ...rest, ...gearLook(d) }; }
     if (PLAY.on && PLAY.e && PLAY.e.d === d) { gunHud(); scavHud(); }
     if (n === ACCT.me) benchRender();
   }
@@ -10759,6 +10759,9 @@ if (ACCT.key && (DATA.cargo || {}).last && DATA.day > DATA.cargo.last.day) { let
 function cgVidShut() { const v = $('cgVidEl'); v.pause(); v.hidden = true; $('cgVidGo').setAttribute('aria-expanded', 'false'); if (CG.hush && SND.on && SND.ac) SND.ac.resume(); CG.hush = false; }
 $('cgVidGo').addEventListener('click', () => { const v = $('cgVidEl'); if (!v.hidden) return cgVidShut(); if (!v.src) v.src = 'tutorial/trade.mp4?v=1'; v.hidden = false; $('cgVidGo').setAttribute('aria-expanded', 'true'); if (SND.ac && SND.ac.state === 'running') { CG.hush = true; SND.ac.suspend(); } const p = v.play(); if (p) p.catch(() => {}); });
 new MutationObserver(() => { if ($('boatOv').hidden && !$('cgVidEl').hidden) cgVidShut(); }).observe($('boatOv'), { attributes: true, attributeFilter: ['hidden'] });
+function wbVidShut() { const v = $('wbVidEl'); v.pause(); v.hidden = true; $('wbVidGo').setAttribute('aria-expanded', 'false'); if (BENCH.hush && SND.on && SND.ac) SND.ac.resume(); BENCH.hush = false; }
+$('wbVidGo').addEventListener('click', () => { const v = $('wbVidEl'); if (!v.hidden) return wbVidShut(); if (!v.src) v.src = 'tutorial/workbench.mp4?v=1'; v.hidden = false; $('wbVidGo').setAttribute('aria-expanded', 'true'); if (SND.ac && SND.ac.state === 'running') { BENCH.hush = true; SND.ac.suspend(); } const p = v.play(); if (p) p.catch(() => {}); });
+new MutationObserver(() => { if ($('benchOv').hidden && !$('wbVidEl').hidden) wbVidShut(); }).observe($('benchOv'), { attributes: true, attributeFilter: ['hidden'] });
 // ---- surprises (Day 54, Sam's picks): the Courier, locked boxes, and one more search.
 // The server decides everything that's worth something; this shows it.
 const COUR_LOOPS = [[[216,312],[456,312],[624,312],[624,552],[384,552],[216,552]],[[488,552],[728,552],[760,552],[760,792],[760,912],[520,912],[488,912],[488,672]],[[216,784],[456,784],[488,784],[488,1024],[488,1040],[248,1040],[216,1040],[216,800]],[[760,912],[1000,912],[1240,912],[1280,912],[1280,1040],[1040,1040],[800,1040],[760,1040]],[[488,192],[728,192],[760,192],[760,432],[520,432],[488,432]]], COUR_MS = 300000;
