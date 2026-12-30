@@ -198,15 +198,19 @@ function gearAt(place, r = Math.random()) {      // what this search turned up, 
 }
 // ---- the Weaponsmith (Day 44, Hudson's idea): parts turn up in searches, go in a survivor's parts pouch, trade on the board,
 // and Hudson builds weapon upgrades from them at the yard workbench overnight (the nightly reads GET /crafts).
-const PART_P = 1 / 12, PARTS_PER_DAY = 16, PARTS_PER_RUN = 2;
-const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister', 'Empty bottle'];
-const PART_BASE = { 'Duct tape': 40, 'Insulated wire': 15, 'Batteries': 15, 'Springs': 10, 'Oil filter': 10, 'Small fuel canister': 10 };
+const PART_P = 1 / 10, PARTS_PER_DAY = 20, PARTS_PER_RUN = 2;
+const PARTS = ['Duct tape', 'Insulated wire', 'Batteries', 'Springs', 'Oil filter', 'Small fuel canister', 'Leather', 'Steel pipe', 'Nails', 'Binoculars', 'Empty bottle'];
+const PART_BASE = { 'Duct tape': 40, 'Insulated wire': 15, 'Batteries': 15, 'Springs': 10, 'Oil filter': 10, 'Small fuel canister': 10, 'Leather': 15, 'Steel pipe': 15, 'Nails': 15, 'Binoculars': 8 };
 const PART_AT = {                                   // where each part is likelier: a building id gets these on top of the base odds
   'Insulated wire': ['hardware', 'hangar', 'freight', 'storage', 'radio', 'maple', 'airfreight', 'fair', 'funhouse', 'arcade', 'terminal'],
   'Small fuel canister': ['gas', 'hunter', 'farm', 'ranger', 'hangar', 'harbor', 'showbarn'],
   'Oil filter': ['gas', 'freight', 'hangar', 'storage', 'airfreight', 'checkpoint'],
   'Springs': ['hardware', 'gunshop', 'surplus', 'storage', 'police', 'mall', 'bank'],
   'Batteries': ['pharmacy', 'market', 'police', 'mall', 'firestation', 'hospital', 'checkpoint', 'surplus', 'terminal'],
+  'Leather': ['mall', 'maple', 'farm', 'showbarn', 'hunter', 'fair', 'surplus', 'diner'],
+  'Steel pipe': ['harbor', 'port', 'freight', 'storage', 'hardware', 'cold', 'firestation', 'hangar', 'airfreight'],
+  'Nails': ['hardware', 'storage', 'farm', 'greenhouse', 'showbarn', 'maple', 'harbor', 'port', 'fair'],
+  'Binoculars': ['ranger', 'hunter', 'gunshop', 'surplus', 'checkpoint', 'police', 'terminal', 'harbor'],
 };
 function partPick(dest) {
   const w = Object.entries(PART_BASE).map(([p, b]) => [p, b + ((PART_AT[p] || []).includes(dest) ? 45 : 0)]);
@@ -218,11 +222,21 @@ const MODS = {                                      // what Hudson can build, an
   light:      { name: 'Weapon light',         parts: { 'Insulated wire': 1, 'Batteries': 1 }, on: 'any' },
   grip:       { name: 'Wrapped grip',         parts: { 'Duct tape': 1, 'Insulated wire': 1 }, on: 'hand' },
   edge:       { name: 'Sharpened edge',       parts: { 'Small fuel canister': 1, 'Duct tape': 1 }, on: 'hand' },
-  bow:        { name: 'Hunting bow',          parts: { 'Springs': 1, 'Insulated wire': 1, 'Duct tape': 1 }, on: 'build' },   // a new piece, not an upgrade
+  bow:        { name: 'Hunting bow',          parts: { 'Springs': 1, 'Insulated wire': 1, 'Duct tape': 1 }, on: 'build', item: { kind: 'bow', name: 'Hunting bow', icon: 'bow' } },   // a new piece, not an upgrade
+  scope: { name: 'Rifle scope', parts: { 'Binoculars': 1, 'Springs': 1 }, on: 'gun' },
+  action: { name: 'Smooth action', parts: { 'Springs': 1, 'Oil filter': 1 }, on: 'gun' },
+  handle: { name: 'Long handle', parts: { 'Steel pipe': 1, 'Leather': 1 }, on: 'hand' },
+  weight: { name: 'Weighted head', parts: { 'Steel pipe': 1, 'Oil filter': 1 }, on: 'hand' },
+  studs: { name: 'Nail studs', parts: { 'Nails': 1, 'Leather': 1 }, on: 'hand' },
+  fire: { name: 'Fire wrap', parts: { 'Small fuel canister': 1, 'Leather': 1 }, on: 'hand' },
+  baton: { name: 'Shock baton', parts: { 'Steel pipe': 1, 'Batteries': 1, 'Insulated wire': 1 }, on: 'build', item: { kind: 'weapon', name: 'Shock baton', icon: 'baton' } },
+  scrapgun: { name: 'Scrap rifle', parts: { 'Steel pipe': 2, 'Springs': 1, 'Nails': 1 }, on: 'build', item: { kind: 'weapon', name: 'Scrap rifle', icon: 'rifle' } },
+  jacket: { name: 'Leather jacket', parts: { 'Leather': 2, 'Nails': 1 }, on: 'build', item: { kind: 'armor', name: 'Leather jacket', icon: 'jacket' } },
 };
 const CRAFTS_PER_DAY = 2;
 // ---- Molotovs (Day 50, Sam's idea): empty bottles turn up where people ate and drank. At the workbench a bottle and 2 L of the camp's fuel make one for the
 // shared crate, and on horde night the camp throws them all (nightly: +2 defense each). data.json "molotovs": { from_day, n, by }. They don't count as Hudson's orders.
+const MODS_MAX = 4;                                 // upgrades one weapon can hold (nightly.py and the page have the same number)
 MODS.molotov = { name: 'Molotov', parts: { 'Empty bottle': 1 }, on: 'crate' };
 const MOLO_MAX = 15, MOLO_FUEL = 2, MOLO_KEEP = 20, MOLO_PER_DAY = 3;      // the crate, liters each, liters the generators always keep, and how many each survivor can fill a day
 const BOTTLE_P = 1 / 8, BOTTLES_PER_DAY = 6, BOTTLE_AT = ['diner', 'market', 'mall', 'maple', 'fair', 'funhouse', 'gas', 'harbor'];
@@ -252,7 +266,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 102;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 103;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -626,8 +640,8 @@ async function gameData(env) {
     if (s.parts && Object.keys(s.parts).length) { parts[s.name] = s.parts; for (const [p, n] of Object.entries(s.parts)) for (let i = 0; i < n; i++) (lockers[s.name] = lockers[s.name] || []).push({ kind: 'part', name: p, icon: 'part' }); }
     arms[s.name] = (s.gear || []).filter(g => g.kind === 'weapon').map(g => ({ name: g.name, icon: g.icon, mods: g.mods || [] }));
   }
-  const bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
-  GAME = { day: d.day, tz: d.timezone, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
+  const own = Object.fromEntries((d.survivors || []).map(s => [s.name, new Set([...(s.gear || []), ...(s.locker || [])].map(g => g.name))])), bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
+  GAME = { day: d.day, tz: d.timezone, own, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
     roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, cargo: d.cargo || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
   GAME.cards = cards; GAME.air = d.tower_defense || null; GAME.horde = d.horde || null;
   return GAME;
@@ -674,12 +688,13 @@ const BREAK = {
   'Sledgehammer': [5, .25, ['Duct tape']], 'Nail bat': [2, .25, ['Duct tape']], 'Stop sign': [4, .2, ['Duct tape']], 'Padlock chain': [4, .2, ['Duct tape']], 'Sickle': [2, .2, ['Duct tape']],
   'Crowbar': [3, .2, ['Duct tape']], 'Boat hook': [3, .2, ['Duct tape']], 'Machete': [3, .25, ['Duct tape']], 'Fire axe': [3, .25, ['Duct tape']], 'Hatchet': [2, .2, ['Duct tape']], 'Pawn shop hatchet': [2, .2, ['Duct tape']], 'Pitchfork': [2, .2, ['Duct tape']],
   'Revolver': [4, .5, ['Springs']], 'Hunting rifle': [5, .7, ['Springs']], 'Pump shotgun': [5, .7, ['Springs']], 'Kevlar vest': [2, .35, ['Duct tape', 'Insulated wire']], 'Riot vest': [3, .35, ['Duct tape', 'Insulated wire']], 'Plate carrier': [4, .35, ['Duct tape', 'Insulated wire']], 'Hockey shin guards': [1, .2, ['Duct tape']],
-  'Daypack': [1, .3, ['Duct tape']], 'Hiking pack': [1, .35, ['Duct tape']], 'Military rucksack': [2, .4, ['Duct tape', 'Insulated wire']] };
+  'Daypack': [1, .3, ['Duct tape']], 'Hiking pack': [1, .35, ['Duct tape']], 'Military rucksack': [2, .4, ['Duct tape', 'Insulated wire']],
+  'Shock baton': [2, .3, ['Steel pipe', 'Batteries']], 'Scrap rifle': [3, .4, ['Steel pipe', 'Springs']], 'Leather jacket': [1, .4, ['Leather']] };
 const breakRoll = name => { const [scrap, p, parts] = BREAK[name], hit = Math.random() < p; return { scrap, ...(hit ? { part: parts[Math.floor(Math.random() * parts.length)] } : {}) }; };
 // ---- today's finds, yours the moment you're home. Parts and bottles: the pouch as it'll be tonight, counted in the order the nightly puts them in
 // (rewards and the supply crate, what came off a broken-down spare, then the runs). Past a full pouch the nightly bins them, so those don't count;
 // empty bottles never fill it (part_in in nightly.py). Gear: a 'find' next to the armory's claims, which the nightly writes down the same way.
-const POUCH = 12;
+const POUCH = 16;
 async function rewardsToday(env, game) { const d = await dayTry(env, 'public', { day: game.day, tz: game.tz, who: '' }); return (d && d.rw) || []; }
 function partsToday(game, log, deals, rw) {
   const out = {}, n = {}, add = (w, p) => { if (!PARTS.includes(p)) return;
@@ -738,7 +753,7 @@ async function handAll(env, game0, only) {                    // inside the book
 // footlocker) and is back by morning with what they asked for. The nightly reads GET /cargo and puts it in the stockpile. More hands, better price.
 // Odell: he gives credit for spares, fish and game, and sells off a shelf that changes daily, plus one thing a week that only one person gets.
 const WORTH = { 'Crowbar': 3, 'Hatchet': 3, 'Pawn shop hatchet': 3, 'Pitchfork': 3, 'Machete': 4, 'Fire axe': 4, 'Boat hook': 4, 'Nail bat': 4, 'Sickle': 4, 'Stop sign': 5, 'Padlock chain': 5, 'Sledgehammer': 6, 'Revolver': 9, 'Hunting rifle': 12, 'Pump shotgun': 14, 'Kevlar vest': 9, 'Riot vest': 10, 'Plate carrier': 13,
-  'Hockey shin guards': 3, 'Daypack': 3, 'Hiking pack': 6, 'Military rucksack': 10 };      // anything not on this list (the greataxe, somebody's own) isn't for sale
+  'Hockey shin guards': 3, 'Daypack': 3, 'Hiking pack': 6, 'Military rucksack': 10, 'Shock baton': 6, 'Scrap rifle': 7, 'Leather jacket': 5 };      // anything not on this list (the greataxe, somebody's own) isn't for sale
 const worthOf = g => Object.hasOwn(WORTH, g.name) && !g.keep ? WORTH[g.name] + 2 * (g.mods || []).length : 0;
 const CARGO_FROM = 55, CARGO_EVERY = 3, CARGO_HOLD = 100, CARGO_EACH = 20, CARGO_PT = { Scrap: 1, Ammo: 1, Medicine: 5 }, CARGO_BACK = { Food: 2, Water: 2, Fuel: 4 };      // points a unit is worth going out, and what a unit costs coming back
 const cargoSail = day => { for (let d = Math.max(day, CARGO_FROM); ; d++) { const on = (d - CARGO_FROM) % CARGO_EVERY === 0; if (on && d % 7 || !on && (d - 1 - CARGO_FROM) % CARGO_EVERY === 0 && (d - 1) % 7 === 0 && d > CARGO_FROM) return d; } };      // never on a horde night (every seventh day): she goes the night after
@@ -790,7 +805,7 @@ async function cargoAct(body, env, key, game) {               // POST /cargo {su
 }
 // Odell. Credit is only good at his stall. Two spares and three catches a day each, and two things off the shelf
 const OD_GEAR = 2, OD_CATCH = 3, OD_BUY = 2, OD_FROM = 53;
-const OD_PARTS = [['Duct tape', 4], ['Insulated wire', 5], ['Batteries', 5], ['Springs', 5], ['Oil filter', 5], ['Small fuel canister', 6]];
+const OD_PARTS = [['Duct tape', 4], ['Insulated wire', 5], ['Batteries', 5], ['Springs', 5], ['Oil filter', 5], ['Small fuel canister', 6], ['Leather', 4], ['Steel pipe', 5], ['Nails', 4], ['Binoculars', 6]];
 const odG = (name, kind, icon, p, mods) => ({ it: { kind, name, icon, mods: mods || [] }, p });
 const OD_SHELF = [odG('Daypack', 'pack', 'pack', 8), odG('Hiking pack', 'pack', 'pack', 14), odG('Machete', 'weapon', 'blade', 9), odG('Boat hook', 'weapon', 'hook', 9), odG('Sickle', 'weapon', 'sickle', 9), odG('Stop sign', 'weapon', 'sign', 11), odG('Padlock chain', 'weapon', 'chain', 11), odG('Sledgehammer', 'weapon', 'sledge', 14), odG('Revolver', 'weapon', 'pistol', 22), odG('Kevlar vest', 'armor', 'vest', 22)];
 const OD_SPECIAL = [odG('Pump shotgun', 'weapon', 'rifle', 32), odG('Plate carrier', 'armor', 'vest', 32), odG('Hunting rifle', 'weapon', 'rifle', 36, ['suppressor']), odG('Military rucksack', 'pack', 'pack', 28), odG('Riot vest', 'armor', 'vest', 26)];
@@ -1193,8 +1208,9 @@ async function craftAct(body, env, key, game) {
     if (game.fuel - MOLO_FUEL * (all.length + 1) < MOLO_KEEP) return [{ error: `The camp keeps ${MOLO_KEEP} L back for the generators. Bring home some fuel first.` }, 400];
   }
   const mine0 = c.orders.filter(o => o.who === who);
-  if (m.on === 'build') {                                   // the bow: built from scratch, one each
-    if ((game.bows || new Set()).has(who) || mine0.some(o => o.mod === body.mod)) return [{ error: 'You already have a bow (or one on order).' }, 400];
+  if (m.on === 'build') {                                   // built from scratch, one of each per person
+    const now = geared(game, sw0.deals), own = [...(now.arms[who] || []), ...(now.lockers[who] || [])].some(g => g.name === m.name) || ((game.own || {})[who] || new Set()).has(m.name) || body.mod === 'bow' && (game.bows || new Set()).has(who);
+    if (own || mine0.some(o => o.mod === body.mod)) return [{ error: `You already have a ${m.name.toLowerCase()} (or one on order).` }, 400];
   }
   const loose = m.on === 'build' || m.on === 'crate', arm = loose ? { name: '', icon: 'bow', mods: [] } : (geared(game, sw0.deals).arms[who] || []).find(g => g.name === weapon);
   if (!arm) return [{ error: "That weapon isn't one you're carrying." }, 400];
@@ -1202,6 +1218,7 @@ async function craftAct(body, env, key, game) {
   if ((m.on === 'gun' && !gun) || (m.on === 'hand' && gun)) return [{ error: `A ${m.name.toLowerCase()} doesn't go on a ${weapon.toLowerCase()}.` }, 400];
   const mine = c.orders.filter(o => o.who === who);
   if (m.on !== 'crate' && (arm.mods.includes(body.mod) || mine.some(o => o.weapon === weapon && o.mod === body.mod))) return [{ error: `Your ${weapon.toLowerCase()} already has that (or it's on order).` }, 400];
+  if (!loose && arm.mods.length + mine.filter(o => o.weapon === weapon).length >= MODS_MAX) return [{ error: `Your ${weapon.toLowerCase()} has all the upgrades it can hold (${MODS_MAX}).` }, 400];
   if (m.on !== 'crate' && mine.filter(o => o.mod !== 'molotov').length >= CRAFTS_PER_DAY) return [{ error: `Hudson takes ${CRAFTS_PER_DAY} orders a day from each of you. Try again tomorrow.` }, 400];
   const need = {}; for (const o of [...mine, { mod: body.mod }]) for (const [p, n] of Object.entries(MODS[o.mod].parts)) need[p] = (need[p] || 0) + n;
   const have = game.parts[who] || {}, sw = await swapsLoad(env, game);
