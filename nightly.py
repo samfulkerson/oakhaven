@@ -1460,12 +1460,14 @@ def daily_settle(data, notes, day):
     S = {x["name"]: x for x in data.get("survivors", [])}
     for g in data.get("gifts") or []:
         if g.get("day") == day: g.setdefault("opened", {})      # the server answered: we know who opened theirs
-    camp, parts, crate = {}, {}, None
+    camp, parts, crate, boxed = {}, {}, None, []
     for w in j.get("rewards") or []:
         who = S.get(w.get("who"))
         if w.get("item"):
             CACHE_IN[w["item"]] = CACHE_IN.get(w["item"], 0) + int(w.get("amt") or 0); camp[w["item"]] = camp.get(w["item"], 0) + int(w.get("amt") or 0)
         if w.get("why") == "supply drop": crate = w.get("who")
+        if w.get("why") == "the Courier" and w.get("part"): notes.append(f"The Courier: {w.get('who')} caught it.")
+        if w.get("why") == "a locked box" and w.get("part") and w.get("who") not in boxed: boxed.append(w.get("who"))
         if not who or who.get("status") == "dead": continue
         if w.get("why") == "gift":          # a present
             if w.get("gear") and (spent(BROKEN, who["name"], w["gear"].get("name")) or spent(HANDED, who["name"], w["gear"].get("name"))):
@@ -1477,10 +1479,12 @@ def daily_settle(data, notes, day):
         if w.get("part"):
             part_in(data, who, w["part"], notes); parts.setdefault(who["name"], []).append(w["part"].lower())
         if w.get("gear"):
+            src = {"the Courier": "The Courier's pack", "a locked box": "Locked box"}.get(w.get("why"), "Supply crate")
             if spent(BROKEN, who["name"], w["gear"].get("name")) or spent(HANDED, who["name"], w["gear"].get("name")):
-                notes.append(f"Supply crate: {who['name']} pulled a {w['gear']['name'].lower()} out of it, and has had it since."); continue
+                notes.append(f"{src}: {who['name']} pulled a {w['gear']['name'].lower()} out of it, and has had it since."); continue
             went = gear_in(data, who, w["gear"], notes)
-            notes.append(f"Supply crate: {who['name']} pulled a {w['gear']['name'].lower()} out of it. " + ("They carry it now." if went == "carried" else f"It went to their {went}."))
+            notes.append(f"{src}: {who['name']} pulled a {w['gear']['name'].lower()} out of it. " + ("They carry it now." if went == "carried" else f"It went to their {went}."))
+    if boxed: notes.append("Locked boxes opened by: " + ", ".join(boxed) + ".")
     if crate: notes.append(f"Supply drop: {crate} got to the crate first.")
     if j.get("full"): notes.append("All three daily challenges: " + ", ".join(j["full"]) + ".")
     if camp: notes.append("Daily rewards for the Cache: " + ", ".join(f"+{a} {i.lower()}" for i, a in camp.items()) + ".")
