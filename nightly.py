@@ -1268,7 +1268,14 @@ MILL_MISSIONS = [      # Millbrook's four locked buildings, once the town is ope
     ("high", "millschool", "Millbrook High", 3, "Clear the high school, where the Guard set up before they left.", "Whatever the Guard left behind", {"Medicine": 4, "Ammo": 25}),
 ]
 
-def cargo_settle(data, notes, day, add):
+CARGO_PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister"]
+def cargo_parts(pts, hands, rng):
+    """What one person gets for loading her: 10 points is a sure part, less is a chance at one, and every 10 past that is another chance, better the more hands there were.
+    The page (cargoOdds) tells people the same numbers."""
+    more = min(.8, .3 + .05 * min(10, hands))
+    n = (rng.random() < min(1, pts / 10)) + sum(rng.random() < more for _ in range(max(0, pts // 10 - 1)))
+    return [rng.choice(CARGO_PARTS) for _ in range(n)]
+def cargo_settle(data, notes, day, add, rng):
     """The cargo run to Millbrook, every third night: what people loaded (GET /cargo) goes over, and what they asked for comes back into the stockpile.
     data.json "cargo" remembers which trip was counted and when (cut), so anything loaded after that waits for the next one."""
     if not (data.get("millbrook") or {}).get("open"): return
@@ -1293,8 +1300,15 @@ def cargo_settle(data, notes, day, add):
     for k, v in back.items(): add(k, v, "the cargo run to Millbrook")
     by = sorted((j.get("by") or {}).items(), key=lambda kv: -kv[1]["p"])
     say = lambda o: ", ".join(f"{v} {k.lower()}" for k, v in o.items())
-    C["last"] = {"day": day, "out": out, "back": back, "by": {n: q["p"] for n, q in by}}
+    S, got, full = {x["name"]: x for x in data.get("survivors", [])}, {}, []
+    for n, q in by:                                  # and a thank-you for everyone who loaded her: parts for the workbench
+        if n not in S or S[n].get("status") == "dead": continue
+        ps = cargo_parts(int(q["p"]), len(by), rng)
+        if ps: got[n] = ps
+        if [part_in(data, S[n], x, notes) for x in ps].count("bin"): full.append(n)
+    C["last"] = {"day": day, "out": out, "back": back, "by": {n: q["p"] for n, q in by}, "got": got, "full": full}
     notes.append(f"THE CARGO RUN: the tugboat went over to Millbrook with {say(out)} and came back with {say(back) or 'nothing much'}. Loaded by " + ", ".join(n for n, _ in by[:6]) + (f" and {len(by) - 6} more" if len(by) > 6 else "") + ". Name them in the Reel.")
+    if got: notes.append("Workbench parts for the people who loaded her: " + "; ".join(f"{n} got {', '.join(x.lower() for x in ps)}" for n, ps in got.items()) + ".")
 
 def mill_settle(data, notes, day):
     """Millbrook's locked buildings (data.json "millbrook"): what the players cleared today, what the squad cleared, and the next one for the ballot. Does nothing until the town is open."""
@@ -1886,7 +1900,7 @@ def keep_stockpile(data, outings, rng, new_day):
     parts_banked(data, runs, notes)              # parts for Hudson's workbench
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
     boat_settle(data, notes, new_day - 1)        # the tugboat to Millbrook
-    cargo_settle(data, notes, new_day - 1, add)  # what went over on her, and what came back
+    cargo_settle(data, notes, new_day - 1, add, rng)  # what went over on her, and what came back
     mill_settle(data, notes, new_day - 1)        # Millbrook's locked buildings, once it's open
     crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
     streaks_settle(data, notes, new_day - 1, add)   # the day's kill streaks: a shoutout, and scrap for the big ones
