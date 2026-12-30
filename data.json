@@ -10015,6 +10015,12 @@
  ],
  "makegood": [
   {
+   "who": "Hudson",
+   "day": 54,
+   "give": 1,
+   "why": "Shot a beaver out in the water and couldn't get to it."
+  },
+  {
    "who": "Javier",
    "day": 48,
    "rounds": true,

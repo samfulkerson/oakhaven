@@ -8000,9 +8000,19 @@ function unstick(e) {
 }
 // data.json "makegood": rounds given back after a bug cost someone their haul (once, on that day, in their own browser)
 function makeGood(d) {
+  giveBack(d);
   try { const m = ((window.LIVE_DATA || {}).makegood || []).find(q => q.who === d.name && q.day === DATA.day && q.rounds), k = 'oak-mg-' + DATA.day; if (!m || localStorage.getItem(k)) return;
     const t = JSON.parse(localStorage.getItem('oak-rounds') || 'null'); if (t && t.used) { delete t.used[d.name]; delete t.used[d.name + '#bow']; localStorage.setItem('oak-rounds', JSON.stringify(t)); }
     localStorage.setItem(k, '1'); setTimeout(() => scavToast('Sorry about that fence. Your rounds are back, and your batteries are in your pouch.', 6000), 1500); } catch (e) {}
+}
+// a set number back instead of all of them: { who, day, give: 1 }. From the gun if they've fired it today, else the bow; waits until they've used one
+function giveBack(d) {
+  try { const m = ((window.LIVE_DATA || {}).makegood || []).find(q => q.who === d.name && q.day === DATA.day && q.give), k = 'oak-give-' + DATA.day; if (!m || localStorage.getItem(k)) return;
+    const t = JSON.parse(localStorage.getItem('oak-rounds') || 'null'); if (!t || t.day !== DATA.day) return;
+    const key = [d.name, d.name + '#bow'].find(x => t.used[x] > 0); if (!key) return;
+    const n = Math.min(m.give, t.used[key]); t.used[key] -= n; localStorage.setItem('oak-rounds', JSON.stringify(t)); localStorage.setItem(k, '1');
+    const what = key !== d.name || !fireOf(d) ? 'arrow' : 'round';
+    setTimeout(() => scavToast(`Sorry about that beaver. You've got ${n} ${what}${n === 1 ? '' : 's'} back.`, 6000), 1500); } catch (e) {}
 }
 // data.json "gifts": a present on the Today sheet (Christmas). The first time you play that day, you're told where it is
 function giftShow(d) {
@@ -9523,7 +9533,7 @@ async function dropOpen() {
 }
 bdgFill();
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 174, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 175, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
