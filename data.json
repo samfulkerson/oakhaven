@@ -84,6 +84,11 @@
      "kind": "weapon",
      "name": "Machete",
      "icon": "blade"
+    },
+    {
+     "kind": "armor",
+     "name": "Kevlar vest",
+     "icon": "vest"
     }
    ],
    "parts": {
