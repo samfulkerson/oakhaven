@@ -1217,7 +1217,7 @@ def looks_sync(data):
 # ---- the Weaponsmith (Day 44, Hudson's idea): parts from runs go in each survivor's parts pouch; orders placed at the yard
 # workbench are built overnight by Hudson and go on the weapon for good (g["mods"]). Same list as the scavenging server's MODS.
 PARTS = ["Duct tape", "Insulated wire", "Batteries", "Springs", "Oil filter", "Small fuel canister", "Leather", "Steel pipe", "Nails", "Binoculars", "Whetstone", "Scythe blade", "Empty bottle"]
-PARTS_MAX = 16                     # empty bottles don't count: they're for the shared Molotov crate, so a full pouch never costs the camp one
+PARTS_MAX = 20                     # empty bottles don't count: they're for the shared Molotov crate, so a full pouch never costs the camp one
 MODS = {
     "suppressor": ("Makeshift suppressor", {"Oil filter": 1, "Duct tape": 1}, "gun"),
     "rounds": ("Extra rounds", {"Springs": 2}, "gun"),

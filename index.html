@@ -1173,7 +1173,7 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                     <li><b>Cut it off.</b> It won't turn round once it's running, so get ahead of it: take the short way round the corner, or have somebody waiting. After a bolt it's out of breath for a few seconds. That's your chance.</li>
                     <li><b>Sneak</b> and it doesn't notice you until you're right on it. It still takes three hits, and you still get five minutes.</li></ul>
                     <h4>Day 54 · More on Hudson's bench</h4>
-                    <ul><li><b>Four new materials:</b> leather, steel pipe, nails and binoculars. Parts turn up a little more often too, and your pouch holds 16.</li>
+                    <ul><li><b>Four new materials:</b> leather, steel pipe, nails and binoculars. Parts turn up a little more often too, and your pouch holds 20.</li>
                     <li><b>Six new upgrades:</b> rifle scope, smooth action, long handle, weighted head, nail studs and fire wrap. A weapon holds up to four, so choose.</li>
                     <li><b>Three things to build from scratch:</b> a shock baton, a scrap rifle and a leather jacket.</li>
                     <li><b>Armor works when you play.</b> Whatever you're wearing turns some of the bites.</li></ul>
@@ -1367,7 +1367,7 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                     <h4>Your job's edge when you play</h4>
                     <ul class="cols"><li>Scout: 30% faster</li><li>Decoy: 20% faster, noticed sooner</li><li>Guard: 15 health</li><li>Sharpshooter: longer reach, quicker swings</li><li>Gunsmith, Mechanic: never miss</li><li>Scavenger: faster searches</li><li>Engineer, Builder: 12 health, heal fast at camp</li><li>Medic, EMT: heal out there</li><li>Radio Operator: noticed later</li><li>Farmer, Chef: bitten less</li></ul>
                     <h4>Parts and Hudson's workbench</h4>
-                    <ul><li>About <b>1 search in 10</b> turns up a <b>part</b> (up to 2 a run, 20 a day for the whole camp). A part takes a slot in your arms; get it home and it goes in your <b>parts pouch</b> (holds 16, separate from your footlocker; empty bottles don't count).</li>
+                    <ul><li>About <b>1 search in 10</b> turns up a <b>part</b> (up to 2 a run, 20 a day for the whole camp). A part takes a slot in your arms; get it home and it goes in your <b>parts pouch</b> (holds 20, separate from your footlocker; empty bottles don't count).</li>
                     <li>Some places are better for some parts: wire at the hardware store and hangar, fuel and oil filters at the gas station, springs at the gun shop and surplus store, batteries at the pharmacy, market and police station, wire and batteries at the airport terminal. Leather at the mall, Maple Court, the farm and the diner. Steel pipe at the harbor, storage, freight and hardware. Nails at the hardware store, farm and harbor. Binoculars at the ranger station, gun shop, checkpoint and airport. Duct tape is everywhere. Whetstones and scythe blades are very rare, and can turn up anywhere.</li>
                     <li>Walk up to the <b>workbench</b> in the yard and tap <b>USE</b>. Hudson builds your order overnight; 2 orders a day each. A weapon holds up to 4 upgrades, and they stay on it even if you trade it.</li>
                     <li><b>Armor</b> counts when you play: shin guards turn 5% of bites, a leather jacket or Kevlar vest 10%, a riot vest or plate carrier 15%.</li>
@@ -9717,7 +9717,7 @@ if (typeof LOOT_ART !== 'undefined') { const pic = (n, draw) => { const [c, g] =
   pic('Whetstone', D => { D(3, 12, 26, 11, '#100c08'); D(4, 13, 24, 5, '#aeb6bc'); D(4, 13, 24, 1, '#e4eaee'); D(4, 18, 24, 4, '#6c757c'); for (let x = 7; x < 27; x += 5) D(x, 15, 2, 1, '#8d979e'); });
   pic('Scythe blade', D => { for (let i = 0; i < 22; i++) { const x = 4 + i, y = 8 + Math.round(i * i / 34), h = 2 + Math.round(i / 6); D(x, y - 1, 1, h + 2, '#100c08'); D(x, y, 1, h, '#cfd7dc'); D(x, y + h - 1, 1, 1, '#f4f8fa'); D(x, y, 1, 1, '#8d979e'); } D(25, 24, 4, 6, '#100c08'); D(26, 22, 2, 7, '#5c6268'); }); }
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 185, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 186, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10192,8 +10192,8 @@ scavLeftLoad(); setInterval(scavLeftLoad, 120000);
 const SW = { data: null, err: '', ok: '', busy: false };
 const swEsc = v => esc(String(v == null ? '' : v));
 const meD = () => ACCT.me && DATA.survivors.find(d => d.name === ACCT.me);
-// the parts pouch holds 12 (empty bottles don't count; same as PARTS_MAX in nightly.py). Past that, the nightly bins new ones, so say so up front
-const POUCH_MAX = 16;
+// the parts pouch holds 20 (empty bottles don't count; same as PARTS_MAX in nightly.py). Past that, the nightly bins new ones, so say so up front
+const POUCH_MAX = 20;
 const pouchCount = (more = []) => Object.entries((meD() || {}).parts || {}).reduce((a, [p, n]) => a + (p === 'Empty bottle' ? 0 : n), 0) + more.filter(p => p !== 'Empty bottle').length;
 const POUCH_WARN = 'Your parts pouch is full, so extra parts get binned at the nightly. Use some at Hudson\u2019s workbench or trade them.';
 // ---- carrying something out of a footlocker counts right away: the server keeps today's changes, every page puts them on, and the
@@ -10777,7 +10777,7 @@ function cgVidShut() { const v = $('cgVidEl'); v.pause(); v.hidden = true; $('cg
 $('cgVidGo').addEventListener('click', () => { const v = $('cgVidEl'); if (!v.hidden) return cgVidShut(); if (!v.src) v.src = 'tutorial/trade.mp4?v=1'; v.hidden = false; $('cgVidGo').setAttribute('aria-expanded', 'true'); if (SND.ac && SND.ac.state === 'running') { CG.hush = true; SND.ac.suspend(); } const p = v.play(); if (p) p.catch(() => {}); });
 new MutationObserver(() => { if ($('boatOv').hidden && !$('cgVidEl').hidden) cgVidShut(); }).observe($('boatOv'), { attributes: true, attributeFilter: ['hidden'] });
 function wbVidShut() { const v = $('wbVidEl'); v.pause(); v.hidden = true; $('wbVidGo').setAttribute('aria-expanded', 'false'); if (BENCH.hush && SND.on && SND.ac) SND.ac.resume(); BENCH.hush = false; }
-$('wbVidGo').addEventListener('click', () => { const v = $('wbVidEl'); if (!v.hidden) return wbVidShut(); if (!v.src) v.src = 'tutorial/workbench.mp4?v=1'; v.hidden = false; $('wbVidGo').setAttribute('aria-expanded', 'true'); if (SND.ac && SND.ac.state === 'running') { BENCH.hush = true; SND.ac.suspend(); } const p = v.play(); if (p) p.catch(() => {}); });
+$('wbVidGo').addEventListener('click', () => { const v = $('wbVidEl'); if (!v.hidden) return wbVidShut(); if (!v.src) v.src = 'tutorial/workbench.mp4?v=2'; v.hidden = false; $('wbVidGo').setAttribute('aria-expanded', 'true'); if (SND.ac && SND.ac.state === 'running') { BENCH.hush = true; SND.ac.suspend(); } const p = v.play(); if (p) p.catch(() => {}); });
 new MutationObserver(() => { if ($('benchOv').hidden && !$('wbVidEl').hidden) wbVidShut(); }).observe($('benchOv'), { attributes: true, attributeFilter: ['hidden'] });
 // ---- surprises (Day 54, Sam's picks): the Courier, locked boxes, and one more search.
 // The server decides everything that's worth something; this shows it.
