@@ -268,7 +268,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 105;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 106;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -701,7 +701,7 @@ const breakRoll = name => { const [scrap, p, parts] = BREAK[name], hit = Math.ra
 // ---- today's finds, yours the moment you're home. Parts and bottles: the pouch as it'll be tonight, counted in the order the nightly puts them in
 // (rewards and the supply crate, what came off a broken-down spare, then the runs). Past a full pouch the nightly bins them, so those don't count;
 // empty bottles never fill it (part_in in nightly.py). Gear: a 'find' next to the armory's claims, which the nightly writes down the same way.
-const POUCH = 16;
+const POUCH = 20;
 async function rewardsToday(env, game) { const d = await dayTry(env, 'public', { day: game.day, tz: game.tz, who: '' }); return (d && d.rw) || []; }
 function partsToday(game, log, deals, rw) {
   const out = {}, n = {}, add = (w, p) => { if (!PARTS.includes(p)) return;
