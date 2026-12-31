@@ -155,7 +155,7 @@ const FISH_SPECIES = {
   fish_mlake: [null, [["brook trout", 0.3, 5, 1]], [["smallmouth bass", 1, 9, 1]], [["lake trout", 4, 38, 3], ["northern pike", 4, 32, 2]]],
   fish_mriver: [null, [["brook trout", 0.3, 5, 1]], [["brown trout", 1, 16, 3], ["smallmouth bass", 1, 9, 1]], [["salmon", 5, 34, 1]]],
   fish_mharbor: [null, [["herring", 0.3, 1.6, 1]], [["haddock", 1.5, 15, 1]], [["cod", 5, 62, 3], ["halibut", 15, 280, 1]]] };
-const SHINY_P = 1 / 500, SHINY_FOOD = 6;          // one fish in five hundred comes up shiny: a different colour, huge, and worth more
+const SHINY_P = 1 / 300, SHINY_FOOD = 6;          // one fish in three hundred comes up shiny: a different colour, huge, and worth more
 function fishPick(list) { let x = Math.random() * list.reduce((a, k) => a + k[3], 0); for (const k of list) if ((x -= k[3]) < 0) return k; return list[0]; }
 function fishWeight([, lo, hi]) {
   const r = Math.random(), k = Math.random() < .03 ? Math.pow(r, .4) : Math.pow(r, 2.2);      // a trophy about one cast in thirty

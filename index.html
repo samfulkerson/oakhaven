@@ -1393,7 +1393,7 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                     <ul><li><b>Fish anywhere.</b> Any shore, bank, dock or bridge with open water in reach: press FISH (or E).</li>
                     <li><b>15 casts</b> a run, and the stringer holds <b>5 fish</b>.</li>
                     <li>Bay: nothing 15% · 1 food 40% · 2 food 30% · 3 food 12% · a tackle box with shells 3%. Pond: nothing 8% · 1 food 45% · 2 food 33% · 3 food 14%.</li>
-                    <li>13 kinds of fish. About 1 cast in 30 is a trophy. <b>1 fish in 500 comes up shiny</b>: a different colour, huge, and +6 food.</li></ul>
+                    <li>13 kinds of fish. About 1 cast in 30 is a trophy. <b>1 fish in 300 comes up shiny</b>: a different colour, huge, and +6 food.</li></ul>
                     <h4>Hunting</h4>
                     <ul><li>Tracks in the west woods: 6 reads and 3 animals a trip. Hold SHIFT / tap SNEAK to creep up, F / SHOOT to aim and fire.</li>
                     <li>Rabbit 30% · squirrel 22% · turkey 20% · deer 15% · boar 7% · cold trail about 1 in 9. Food: 1 · 1 · 2 · 4 · 3. <b>The white stag</b>: 1 deer in 150, +8 food.</li>
@@ -9446,7 +9446,7 @@ const BDG = {
   rampage: ['Legend', 'Hit a 12x kill streak', 3, ['....r....', '...rr....', '..rro.r..', '.rroo.rr.', '.rooyorr.', 'rrooyyorr', 'rooyyyoor', '.rooyyor.', '..rrrrr..']],
   angler: ['Angler', 'Landed 25 fish', 1, ['.........', '....bb...', '..bbbbb.b', '.bkbbbbbb', 'bbbbbbbb.', '.bcccbbbb', '..ccccc.b', '....bb...', '.........']],
   trophy: ['Trophy Catch', 'Landed a trophy-size fish', 2, ['.yyyyyyy.', 'yyyyyyyyy', 'y.yyyyy.y', 'yyyyyyyyy', '..yyyyy..', '...yyy...', '....y....', '...yyy...', '..ooooo..']],
-  shiny: ['Shiny', 'Landed a shiny fish (1 in 500)', 3, ['....c....', '....c....', '...ccc...', '..cwwwc..', 'cccwwwccc', '..cwwwc..', '...ccc...', '....c....', '....c....']],
+  shiny: ['Shiny', 'Landed a shiny fish (1 in 300)', 3, ['....c....', '....c....', '...ccc...', '..cwwwc..', 'cccwwwccc', '..cwwwc..', '...ccc...', '....c....', '....c....']],
   hunter: ['Hunter', 'Brought home 10 animals', 2, ['...o.o...', '..oo.oo..', 'o.oo.oo.o', 'oo.....oo', 'oo.ooo.oo', '..ooooo..', '.ooooooo.', '.ooooooo.', '..oo.oo..']],
   stag: ['White Stag', 'Brought down the white stag', 3, ['w.w...w.w', 'w.w...w.w', '.ww...ww.', '..ww.ww..', '...www...', '..wkwkw..', '...www...', '...www...', '....k....']],
   scout: ['Scavenger', 'Searched 50 buildings', 1, ['..ggg....', '.g.c.g...', 'g.ccc.g..', 'g.ccc.g..', '.g.c.g...', '..gggo...', '.....oo..', '......oo.', '.......o.']],
@@ -9717,7 +9717,7 @@ if (typeof LOOT_ART !== 'undefined') { const pic = (n, draw) => { const [c, g] =
   pic('Whetstone', D => { D(3, 12, 26, 11, '#100c08'); D(4, 13, 24, 5, '#aeb6bc'); D(4, 13, 24, 1, '#e4eaee'); D(4, 18, 24, 4, '#6c757c'); for (let x = 7; x < 27; x += 5) D(x, 15, 2, 1, '#8d979e'); });
   pic('Scythe blade', D => { for (let i = 0; i < 22; i++) { const x = 4 + i, y = 8 + Math.round(i * i / 34), h = 2 + Math.round(i / 6); D(x, y - 1, 1, h + 2, '#100c08'); D(x, y, 1, h, '#cfd7dc'); D(x, y + h - 1, 1, 1, '#f4f8fa'); D(x, y, 1, 1, '#8d979e'); } D(25, 24, 4, 6, '#100c08'); D(26, 22, 2, 7, '#5c6268'); }); }
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 186, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 187, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}

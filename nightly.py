@@ -1859,10 +1859,10 @@ def keep_stockpile(data, outings, rng, new_day):
     if caught:                                       # fishing: how many came home, and the biggest one
         lb, sp, who = max(caught)
         notes.append(f"Fishing: {len(caught) + len(shiny)} fish landed and carried home. Biggest today: {who}'s {lb} lb {sp}.")
-    for sp, lb, who in shiny:                        # one fish in 500 comes up shiny: a shoutout in the Reel, and a place on the list for good
+    for sp, lb, who in shiny:                        # one fish in 300 comes up shiny: a shoutout in the Reel, and a place on the list for good
         title = SHINY_TITLE.get(sp, "shiny " + sp)
         ig = next((x.get("ig") for x in data.get("survivors", []) if x.get("name") == who), None)
-        notes.append(f"SHINY CATCH: {who}{f' (@{ig})' if ig else ''} landed a {title.lower()}, {lb} lb (+6 food). One fish in 500 comes up shiny. Shout them out in the Reel and tag them in the caption.")
+        notes.append(f"SHINY CATCH: {who}{f' (@{ig})' if ig else ''} landed a {title.lower()}, {lb} lb (+6 food). One fish in 300 comes up shiny. Shout them out in the Reel and tag them in the caption.")
         data.setdefault("shiny_catches", []).append({"who": who, "species": sp, "lb": lb, "day": new_day - 1})
     game = [(f[1], f[0], r.get("who")) for r in runs for f in (r.get("game") or []) if not (len(f) > 2 and f[2])]
     stags = [(f[0], f[1], r.get("who")) for r in runs for f in (r.get("game") or []) if len(f) > 2 and f[2]]
