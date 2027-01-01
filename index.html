@@ -1184,7 +1184,7 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
                     <h4>Day 55 · Hudson's new workbench</h4>
-                    <ul><li><b>A real bench.</b> It's bigger, it has a lamp and a sign, and it lights up when you're close enough to use it. Your weapons are laid out on top: tap one to see what's on it and what Hudson can add.</li>
+                    <ul><li><b>A real bench.</b> It's bigger, with a tin awning and a lamp. Your weapons are laid out on top: tap one to see what's on it and what Hudson can add.</li>
                     <li><b>See your upgrades.</b> Every weapon has a new look, and whatever Hudson builds onto it shows: on the bench, in your hands and when you swing or shoot. Everyone near you sees it too.</li>
                     <li><b>Every gun looks like itself now,</b> and so does every axe. Build new, Molotovs and Break down are the three buttons at the bottom of the bench.</li></ul>
                     <h4>Day 54 · The Courier's got wise</h4>
@@ -6726,11 +6726,6 @@ function draw() {
       vctx.fillStyle = '#ffd23a'; vctx.fillRect(sx, sy, u, u * 4); vctx.fillRect(sx, sy + u * 6, u, u);
       vctx.fillStyle = '#fff3b0'; vctx.fillRect(sx, sy, u, u);
     }
-    if (hasFeature('workshop') && 467 > camX - 20 && 467 < camX + view.width / scale + 20 && 480 > camY - 30 && 480 < camY + view.height / scale + 30) {      // Hudson's bench: a hammer on a sign, and corners round the whole thing once you're near enough to use it
-      const q = (x, y, w, h, c) => { const a = Math.round((x - camX) * scale), b = Math.round((y - camY) * scale); vctx.fillStyle = c; vctx.fillRect(a, b, Math.round((x + w - camX) * scale) - a, Math.round((y + h - camY) * scale) - b); };
-      q(462, 463 + bob, 9, 9, 'rgba(20,14,6,.92)'); WB_SIGN.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') q(463 + i, 464 + j + bob, 1, 1, c === 'y' ? '#ffd23a' : '#e8b04a'); }));
-      if (PLAY.on && PLAY.e && !ROOM.on && inFence(PLAY.e.x, PLAY.e.y) && benchNear(PLAY.e)) for (const [x, y, a, b] of [[453, 474, 1, 1], [478, 474, -1, 1], [453, 496, 1, -1], [478, 496, -1, -1]]) { q(a > 0 ? x : x - 3, y, 4, 1, '#ffd65a'); q(x, b > 0 ? y : y - 3, 1, 4, '#ffd65a'); }
-    }
   }
   drawWeatherSky(scale, h);
   // district names on the zoomed-out map
@@ -9755,7 +9750,7 @@ if (typeof LOOT_ART !== 'undefined') { const pic = (n, draw) => { const [c, g] =
   pic('Whetstone', D => { D(3, 12, 26, 11, '#100c08'); D(4, 13, 24, 5, '#aeb6bc'); D(4, 13, 24, 1, '#e4eaee'); D(4, 18, 24, 4, '#6c757c'); for (let x = 7; x < 27; x += 5) D(x, 15, 2, 1, '#8d979e'); });
   pic('Scythe blade', D => { for (let i = 0; i < 22; i++) { const x = 4 + i, y = 8 + Math.round(i * i / 34), h = 2 + Math.round(i / 6); D(x, y - 1, 1, h + 2, '#100c08'); D(x, y, 1, h, '#cfd7dc'); D(x, y + h - 1, 1, 1, '#f4f8fa'); D(x, y, 1, 1, '#8d979e'); } D(25, 24, 4, 6, '#100c08'); D(26, 22, 2, 7, '#5c6268'); }); }
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 188, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 189, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10065,8 +10060,8 @@ window.addEventListener('keydown', ev => { if (!CB.open) return; if (ev.target.c
   const k = ev.key.toLowerCase(); if (k === 'escape' || k === 'e') { ev.preventDefault(); ev.stopImmediatePropagation(); closeBoard(); } else if (PLAY.on && PLAY_KEYS.has(k)) ev.stopImmediatePropagation(); }, true);
 // ---- things in the camp you can walk up to: the board by the gate, the radio on Sam's desk, the scrapbook on the shelf
 const RADIO_AT = [406, 476], BOOK_AT = [439, 465];
-const PROP_MARKS = [[441, 508], [424, 460], [394, 480], [434, 477], [CARDS_AT[0], CARDS_AT[1] - 13]];   // + the map table inside, the generator in the yard   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
-const benchNear = e => Math.hypot((e.x - 467) * .8, e.y - 493) < 13.5, WB_SIGN = ['..yyyy.', '.yyyyyy', '.yyyyyy', '...bb..', '...bb..', '...bb..', '...bb..'];
+const PROP_MARKS = [[441, 508], [424, 460], [394, 480], [434, 477], [467, 469], [CARDS_AT[0], CARDS_AT[1] - 13]];   // + the map table inside, the generator in the yard   // where the "!" floats: over the board, the radio desk, the scrapbook on the shelf
+const benchNear = e => Math.hypot((e.x - 467) * .8, e.y - 493) < 13.5;
 const PROPS = [
   { k: 'twr', lbl: 'GO ON AIR', near: e => twrOk() && !TWR.on && Math.hypot(e.x - TWR_GEN[0], e.y - TWR_GEN[1] - 2) < 13, open: () => twrStart() },
   { k: 'board', lbl: 'READ', near: e => boardNear(e), open: () => openBoard() },
