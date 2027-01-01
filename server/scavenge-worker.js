@@ -268,7 +268,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 107;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 108;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -368,7 +368,7 @@ const worker = {
         const w = await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/where', { headers: { 'X-Where': encodeURIComponent(who) } })).json();
         return json(await dayAsk(env, 'spook', { day: game.day, tz: game.tz, who, at: w.at, hit: !!body.hit, spd: +body.spd || 1 }));
       }
-      if (path === '/box' || path === '/courier') {      // surprises (Day 54): a locked box, the Courier's pack
+      if (path === '/box' || path === '/courier' || path === '/envelope') {      // surprises (Day 54): a locked box, the Courier's pack, the morning letter
         const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
         const q = { day: game.day, tz: game.tz, who };
         if (path === '/courier' || path === '/box') { const w = await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/where', { headers: { 'X-Where': encodeURIComponent(who) } })).json(); q.at = w.at; }
@@ -1086,7 +1086,7 @@ async function dailyOp(S, op, q) {
     if (!who) return null;
     const u = await get('u:' + who, {}), c = (await get('c:' + day, {}))[who] || { p: {}, done: [] };
     const on = u.last === day || u.last === day - 1, streak = on ? u.streak : 0;
-    return { box: u.bx || 0, streak, claimed: u.last === day, best: u.best || 0, gift: u.gf && u.gf.day === day ? u.gf : null, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, last: c.last || null, full: c.done.length >= 3 ? c.part || true : null };
+    return { box: u.bx || 0, env: u.en === day, streak, claimed: u.last === day, best: u.best || 0, gift: u.gf && u.gf.day === day ? u.gf : null, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, last: c.last || null, full: c.done.length >= 3 ? c.part || true : null };
   };
   if (op === 'public') return { rw: (await get('r:' + day, [])).filter(x => x.part || x.gear).map(({ who, part, gear }) => ({ who, part, gear })), day, drop: pubDrop, cour: pubCour, feed: feed.slice(0, 20), badges, ch: challengesFor(day), login: LOGIN, news, me: await mine() };
   if (op === 'settle') { const c = await get('c:' + day, {}); return { day, rewards: await get('r:' + day, []), badges, firsts, full: Object.keys(c).filter(w => c[w].done.length >= 3), feed: feed.filter(f => f.day === day) }; }
@@ -1148,6 +1148,9 @@ async function dailyOp(S, op, q) {
     if (!cr || cr.by) return { cour: pubCour }; const ms = now - cr.at, c = courAt(cr, ms);
     if (!q.at || Math.hypot(q.at[0] - c[0], q.at[1] - c[1]) > COUR_NEAR || (q.hit ? cr.m && ms - cr.m[0] < 500 : c[4] >= 2)) return { cour: pubCour };      // already running, or too worn out to
     cr.m = courSpook(cr, ms, q.at[0], q.at[1], q.spd); await S.put('cour', cour); return { ok: true, spooked: { ...pubCour, m: cr.m }, cour: { ...pubCour, m: cr.m } };
+  }
+  if (op === 'envelope') {                        // the morning letter, read once a game day (what's in it is in data.json): remembered here, so it's read on every phone and computer they use
+    const u = await get('u:' + who, {}); u.en = day; await S.put('u:' + who, u); return { ok: true, me: await mine() };
   }
   if (op === 'courier') {                         // three hits landed: whose is it?
     if (!cr) return { error: 'It got away.' }; if (cr.by) return { error: `${cr.by} caught it first.`, cour: pubCour };
