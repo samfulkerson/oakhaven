@@ -792,6 +792,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .playui .swapw{position:absolute;right:118px;bottom:164px;width:52px;height:52px;border-radius:50%;background:rgba(58,42,26,.85);border:2px solid rgba(214,170,110,.6);color:#ecd0a0;font-family:var(--f-head);font-weight:700;font-size:10px;line-height:1.15;letter-spacing:.04em;pointer-events:auto;touch-action:none;cursor:pointer}
 .playui .swapw[hidden]{display:none}
 .bpbox .bpsw{margin-left:6px;padding:3px 8px;border-radius:6px;border:1px solid rgba(214,170,110,.6);background:rgba(58,42,26,.85);color:#ecd0a0;font:inherit;font-size:12px;cursor:pointer}
+/* bandages (Day 56): hold still and wrap it. The ring fills while you do */
+.playui .aid{position:absolute;right:38px;bottom:206px;width:56px;height:56px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:radial-gradient(circle,#7c2a22 0 60%,transparent 61%),conic-gradient(#8fe07a calc(var(--k,0)*1turn),rgba(20,14,12,.85) 0);color:#fff;font:700 11px/1.05 var(--f-head);letter-spacing:.03em;pointer-events:auto;touch-action:none;cursor:pointer}
+.playui .aid[hidden]{display:none}.playui .aid small{display:block;font:700 11px/1.1 var(--f-body);letter-spacing:0;color:#ffd9cf}.playui .aid.low{border-color:#ff9a86;animation:aidp 1.1s ease-in-out infinite}.playui .aid.on{animation:none;border-color:#d8ffcb}
+@keyframes aidp{50%{box-shadow:0 0 0 7px rgba(255,120,96,.28)}}@media (prefers-reduced-motion:reduce){.playui .aid.low{animation:none}}.playui.fishing .aid,.screen.inroom .aid,.screen.onboat .aid,.screen.mbtalk .aid{display:none}
+@media (pointer:fine){.playui .aid{right:22px;bottom:110px}}
 @media (pointer:fine){.playui .stick,.playui .atk,.playui .srch,.playui .shoot,.playui .swapw,.playui .sneak{display:none}.playui .srch.prop{display:block}}
 @media (pointer:coarse){.playui .hint{display:none}}
 .playui .fishkeys{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;font-family:var(--f-mono);font-size:11.5px;color:#e6ebed;background:rgba(10,13,15,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:7px 12px;white-space:nowrap;pointer-events:none}
@@ -1141,10 +1146,11 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
               <button type="button" class="atk" id="pAtk">HIT</button>
               <button type="button" class="shoot" id="pShoot" hidden>SHOOT<small id="pShootN"></small></button>
               <button type="button" class="swapw" id="pSwap" hidden>USE<br>BOW</button>
+              <button type="button" class="aid" id="pAid" hidden></button>
               <button type="button" class="sneak" id="pSneak" hidden>SNEAK</button>
               <div class="aimbar" id="pAim" hidden><b>TAKE THE SHOT</b><div class="at"><i class="az"></i><i class="an"></i></div><small class="ak"></small></div>
               <div class="fishkeys" id="pFishKeys" hidden></div>
-              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun<span id="pHintQ" hidden> · Q to swap gun and bow</span> · E to search, fish or use · B for your backpack · T to emote · Esc to stop</div>
+              <div class="hint">WASD / arrows to move · Space to swing (or reel) · F to shoot, if you carry a gun<span id="pHintQ" hidden> · Q to swap gun and bow</span> · E to search, fish or use · H to bandage up · B for your backpack · T to emote · Esc to stop</div>
               <div class="party" id="pParty"></div>
               <div class="down" id="pDown">Knocked down</div>
               <div class="fishbar" id="pFish" hidden><div class="fl">LINE</div><div class="ft"><i class="fz"></i><i class="fn"></i></div><div class="fl">REELED</div><div class="fp"><i></i></div><div class="fw" id="pFishTxt"></div></div>
@@ -1197,6 +1203,10 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 56 · Bandages</h4>
+                    <ul><li><b>Patch yourself up out there.</b> Carry up to two bandages. When you're hurt, tap HEAL (or press H) and hold still for three seconds. A bite stops it, but you keep the bandage.</li>
+                    <li><b>Where to get them.</b> The medicine cabinet in the laundromat's infirmary gives out two a day each, while the camp has medicine to spare. You might find one in the hospital and other places with medical supplies.</li>
+                    <li><b>Medics.</b> They wrap faster, heal more, and can bandage a hurt teammate in their group.</li></ul>
                     <h4>Day 56 · A letter every morning</h4>
                     <ul><li><b>The morning letter.</b> The first time you open the game each day there's an envelope for you: what you did yesterday, how the camp did, and what's coming today. The first one is delivered tomorrow morning.</li>
                     <li><b>Back in the yard.</b> Come home from a run and you get a proper look at what you brought, where it went and how many runs you've got left.</li></ul>
@@ -1401,6 +1411,7 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                     <h4>Staying alive out there</h4>
                     <ul><li>You have <b>10 health</b> (Guards 15, Engineers and Builders 12). A bite lands 70% of the time and takes 1; a big one, or any bite on horde night, takes 2.</li>
                     <li><b>At night</b> the dead notice you from further away, move faster, and bite more often (+15%). <small>Night runs 7:30 PM to 5:30 AM Central.</small> On <b>horde night</b> they come from every direction, and now and then something big.</li>
+                    <li><b>Bandages.</b> Carry up to 2. Tap HEAL (or H) and hold still for 3 seconds: +4 health. A bite or a step stops it, but you keep the bandage. Medics take 2 seconds, heal 6, and can bandage a teammate. They come from the <b>medicine cabinet</b> in the laundromat's infirmary, 2 a day each, as long as the camp can spare the medicine. You'll find some out there too, wherever there's a first-aid box. Not on Signal Night.</li>
                     <li>Go down and you wake up in the yard, and <b>you drop everything you were carrying</b>, rare finds too. Back in camp you heal on your own.</li>
                     <li><b>Run with a group</b> (walk up to another player and tap RUN WITH) and a teammate has 10 seconds to stand over you and get you up, with everything still on you.</li></ul>
                     <h4>Your job's edge when you play</h4>
@@ -7625,7 +7636,7 @@ function buildHome(opt = {}) {
     return { c, W: MW, H: MH, walls, wins, objs: [], cars, sol, cols, lights, glow, smoke, npc, water: new Uint8Array(MW * MH), places };
 }
 var ROOM = { on: false, play: false, M: null, me: { x: 184, y: 240, v: 'n', step: 0, mv: 0 }, folk: [], cam: [184, 180], z: 0, zAdj: 0, fade: 0, next: null, card: '', mark: null, drag: null };
-const ROOM_SAY = {"The armory chest":"Spares nobody had room for. Take one thing a day.","The map table":"Every run starts here.","The machines":"One still turns. The rest hold blankets, firewood and whatever needs hiding.","The dryers":"Six dryers, no gas. Warmest shelves in the building once the stove's been going.","The price list":"Wash, $3.25. The corner's missing. Asa needed something to draw a map on.","Supper table":"Seven at a time, in shifts.","Felipe's table":"Everything in, everything out, all of it in the book.","The footlockers":"One each, more or less. Yours is the one that sticks.","The scrapbook":"Notes and pictures from people who didn't get to finish the story.","Vending machine":"Somebody broke the glass in week one. Somebody else left a quarter anyway.","The rack":"Take one on your way out. Bring it back.","Tex":"Followed the crew home from the water tower. Goes where Kim goes.","Front door":"Out to the yard.","The infirmary":"The old back room. Real beds, and quiet.","Medicine cabinet":"Locked. The medics have the key, and they count.","Victoria's kitchen":"She started with one corner. Nobody argued about the rest.","Rain tank tap":"Straight down from the still on the roof.","The radio":"Padlocked since the night Asa called Millbrook at three in the morning.","Patient Zero table":"Lab gear from Mercy Hospital. Elder got the lights on so they could carry it out.","The board":"What they know so far. It isn't enough yet.","The bunks":"Nine beds and a lot of floor.","Reyes's cot":"Kowalski's belt hangs on the nail above it. Badge and all.","Asa's cot":"Two hooks for the greataxe. They're empty. He sleeps with it.","Elder's shelf":"Someone keeps the candle lit."};
+const ROOM_SAY = {"The armory chest":"Spares nobody had room for. Take one thing a day.","The map table":"Every run starts here.","The machines":"One still turns. The rest hold blankets, firewood and whatever needs hiding.","The dryers":"Six dryers, no gas. Warmest shelves in the building once the stove's been going.","The price list":"Wash, $3.25. The corner's missing. Asa needed something to draw a map on.","Supper table":"Seven at a time, in shifts.","Felipe's table":"Everything in, everything out, all of it in the book.","The footlockers":"One each, more or less. Yours is the one that sticks.","The scrapbook":"Notes and pictures from people who didn't get to finish the story.","Vending machine":"Somebody broke the glass in week one. Somebody else left a quarter anyway.","The rack":"Take one on your way out. Bring it back.","Tex":"Followed the crew home from the water tower. Goes where Kim goes.","Front door":"Out to the yard.","The infirmary":"The old back room. Real beds, and quiet.","Medicine cabinet":"Two bandages each, once a day. The medics have the key, and they count.","Victoria's kitchen":"She started with one corner. Nobody argued about the rest.","Rain tank tap":"Straight down from the still on the roof.","The radio":"Padlocked since the night Asa called Millbrook at three in the morning.","Patient Zero table":"Lab gear from Mercy Hospital. Elder got the lights on so they could carry it out.","The board":"What they know so far. It isn't enough yet.","The bunks":"Nine beds and a lot of floor.","Reyes's cot":"Kowalski's belt hangs on the nail above it. Badge and all.","Asa's cot":"Two hooks for the greataxe. They're empty. He sleeps with it.","Elder's shelf":"Someone keeps the candle lit."};
 const ROOM_TALK = { 'Seth': ['Millbrook checks in at eight. Everyone else, I just listen for.', 'The padlock stays on.'], 'Victoria': ["Supper's when I say it is.", 'Tanny brings it in, I make it look like food.'], 'Felipe': ["If it's not in the book, it didn't come in.", "You want to trade, there's a sheet for that."], 'Kim': ["He was under the water tower. Now he's here.", 'Tex, stay. Good boy.'], 'Officer Reyes': ["Ski would've hated this place. Too clean.", "I've got second watch."], 'Tanny': ['I can do the north road in a day, if the weather holds.', 'Always count the doors first.'],
   Medic: ['Wash your hands. Yes, you.', "Keep your voice down. They're almost mended."], EMT: ['Sit down before you fall down.', "We're low on gauze. We're always low on gauze."], Guard: ["I've got the gate next.", 'Quiet out there. I hate quiet.'], Engineer: ["Don't touch that. It's holding up the other thing."], Mechanic: ["If it's humming, leave it alone."], Builder: ["That wall wasn't there last week. You're welcome."], Scout: ['Always count the doors first.'], Sharpshooter: ['Count your rounds before you leave. Count them again after.'], Farmer: ["First greens are up. Don't tell everyone."], Chef: ["Wash your own cup."], Gunsmith: ['Bring it back clean or bring it back never.'], 'Radio Operator': ['Mostly static. Sometimes not.'], Scavenger: ['Found socks. Clean ones.', "I'm out again at first light."], Decoy: ['Somebody has to be loud.'], any: ['Warm in here.', 'Save me a seat at supper.'] };
 // what you can use in here: [key, button, rectangle, where its "!" floats, what it opens]
@@ -7733,7 +7744,7 @@ function cardBig(id) {                               // one card in the hand: it
   frame();
 }
 window.addEventListener('keydown', ev => { if (ALBUM.open && ev.key === 'Escape') { ev.stopImmediatePropagation(); albumClose(); } }, true);
-const ROOM_PROPS = [['map', 'LOOK', [152, 76, 64, 32], [184, 66], () => govOpen('map')], ['radio', 'LISTEN', [271, 28, 46, 27], [287, 20], () => openRadio()], ['book', 'OPEN', [245, 122, 14, 14], [252, 112], () => openBook()], ['swaps', 'SWAPS', [111, 112, 32, 20], [127, 88], () => openBoard('swaps')], ['stock', 'STOCK', [109, 141, 9, 50], [113, 133], () => openBoard('stock')], ['armory', 'ARMORY', [128, 174, 34, 17], [144, 164], () => armOpen()], ['pantry', 'STOCK', [80, 132, 17, 30], [88, 122], () => openBoard('stock')], ['bunk', 'MY BUNK', [286, 170, 56, 16], [312, 142], () => bunkOpen()], ['cards', 'CARDS', [80, 247, 18, 15], [89, 240], () => albumOpen()]].map(([k, lbl, r, at, open]) => ({ k, lbl, r, at, open }));
+const ROOM_PROPS = [['meds', 'MEDS', [70, 22, 27, 28], [83, 8], () => aidTake()], ['map', 'LOOK', [152, 76, 64, 32], [184, 66], () => govOpen('map')], ['radio', 'LISTEN', [271, 28, 46, 27], [287, 20], () => openRadio()], ['book', 'OPEN', [245, 122, 14, 14], [252, 112], () => openBook()], ['swaps', 'SWAPS', [111, 112, 32, 20], [127, 88], () => openBoard('swaps')], ['stock', 'STOCK', [109, 141, 9, 50], [113, 133], () => openBoard('stock')], ['armory', 'ARMORY', [128, 174, 34, 17], [144, 164], () => armOpen()], ['pantry', 'STOCK', [80, 132, 17, 30], [88, 122], () => openBoard('stock')], ['bunk', 'MY BUNK', [286, 170, 56, 16], [312, 142], () => bunkOpen()], ['cards', 'CARDS', [80, 247, 18, 15], [89, 240], () => albumOpen()]].map(([k, lbl, r, at, open]) => ({ k, lbl, r, at, open }));
 const rdist = (x, y, r) => Math.hypot(Math.max(r[0] - x, 0, x - r[0] - r[2]), Math.max(r[1] - y, 0, y - r[1] - r[3]));
 const roomProp = () => { if (!ROOM.on || !ROOM.play || ROOM.next) return null; let b = null, d = 10; for (const p of ROOM_PROPS) { const q = rdist(ROOM.me.x, ROOM.me.y, p.r); if (q < d) { d = q; b = p; } } return b; };
 function roomHit(x, y) { const M = ROOM.M; if (x < 5 || y < 12 || x > M.W - 5 || y > M.H - 3) return true; for (const q of M.sol) if (x > q[0] - 2.5 && x < q[0] + q[2] + 2.5 && y > q[1] - 1 && y < q[1] + q[3] + 2) return true; return false; }
@@ -8269,6 +8280,7 @@ function stopPlay() {
   if (FISH.on || FISH.idle) fishEnd('', 0, true);
   if (!PLAY.on) return; if (MB.on) mbClose(); if (ROOM.on) { ROOM.play = false; roomClose(); PLAY.e.hidden = false; PLAY.e.x = HOME.door[0]; PLAY.e.y = INSIDE_HOME.y + 14; }      // left off indoors: they stay in
   const e = PLAY.e; PLAY.on = false; PLAY.e = null; scavReset(); killFlush(); killHud();
+  if (AID.on) aidOff(); $('pAid').hidden = true; AID.html = '';
   if (PLAY.bleed) { PLAY.bleed = 0; scavDropped(); } e.lying = false; grpLeave(true);
   HUNT.a = null; huntAimEnd(); PLAY.sneakTog = false; $('pSneak').classList.remove('on');
   if (e.mode === 'player') {                       // hand them back: in the yard they just carry on; out in town they head home (off screen)
@@ -8345,7 +8357,7 @@ function clearShot(x0, y0, x1, y1) {              // no shooting through walls
   for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (inSolid(x, y)) return false; }
   return true;
 }
-function playShoot() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbShoot(); return; }
+function playShoot() { if (ROOM.on) return; if (AID.on) aidOff(); if (MB.on) { if (PLAY.on) mbShoot(); return; }
   if (!PLAY.on || PLAY.down || PLAY.bleed || !PLAY.e) return;
   if (!FISH.on && !SCAV.srch && !PLAY.e.hidden && huntShootTry()) return;   // hunting: an animal in range gets the shot
   const e = PLAY.e, d = e.d, g = gunOf(d);
@@ -8406,7 +8418,7 @@ function actGot(m) {
   if (!m.k) { aimDrop(e); e.flip = !!m.f; if (m.v) e.view = m.v; swingOn(e); return; }
   if (Math.abs(m.x - e.x) > 320 || Math.abs(m.y - e.y) > 320) return; if (m.k === 2) e.bowT = frame + 55; else e.gunT = frame + 55; faceToward(e, m.x, m.y); gunFig(e, e.look, { name: m.s, bow: m.k === 2 }, m.x, m.y); const [mx, my] = muzzle(e); shots.push({ x1: mx, y1: my, x2: m.x, y2: m.y, life: 5, arrow: m.k === 2 });
 }
-function playSwing() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbSwing(); return; }
+function playSwing() { if (ROOM.on) return; if (AID.on) aidOff(); if (MB.on) { if (PLAY.on) mbSwing(); return; }
   if (!PLAY.on || PLAY.down || PLAY.bleed || PLAY.atkCool > 0) return;
   const e = PLAY.e; PLAY.atkCool = PLAY.T.cd; aimDrop(e); sfx('swing', e.x, e.y, { vol: .8 });
   const wire = TWR.on && Math.hypot(e.x - 1536, e.y - 973) < 90; let t = null, td = PLAY.T.atkReach + (wire ? 4 : 0);      // through the chain-link
@@ -8418,12 +8430,56 @@ function playSwing() { if (ROOM.on) return; if (MB.on) { if (PLAY.on) mbSwing();
   else { swingOn(e); }
   actSay(0);
 }
+// ---- bandages (Day 56): up to two on you, from the medicine cabinet in the infirmary or found out on a run. Hold still to put one on; a bite or a step and you have to
+// start again, but the bandage isn't used up until it's on. Medics do it better, and can do it for a teammate
+const AID_MAX = 2, AID_HP = 4, AID_MS = 3000, AID_MED = [6, 2000], AID = { on: null, html: '', hu: null };
+const aidN = () => (ACCT.me && PLAY.e && ACCT.me === PLAY.e.d.name && DAILY.me && DAILY.me.aid) || 0, aidMedic = () => { const r = PLAY.e && PLAY.e.d.role; return (ROLE_AS[r] || r) === 'Medic'; }, aidAt = () => MB.on ? [MB.me.x, MB.me.y] : [PLAY.e.x, PLAY.e.y];
+const aidFree = () => PLAY.on && PLAY.e && !PLAY.down && !PLAY.bleed && !ROOM.on && !TWR.on && !FISH.on && !FISH.idle && !SCAV.srch && !LOOT.walk && !HUNT.aim && (MB.on ? MB.A && !MB.srch && !MB.ride && !MB.next && !MB.lift && !MB.sled : !PLAY.e.hidden && !inFence(PLAY.e.x, PLAY.e.y));
+function aidMate() {                                  // a medic, standing by somebody in their group who's been bitten
+  if (!GRP.id || !aidMedic()) return null; const [x, y] = aidAt(); let b = null, bd = 18;
+  for (const o of grpMates()) { const q = !o.dn && !o.h && o.hu && mbRel(o); if (q) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; b = o; } } } return b;
+}
+function aidGo() {
+  if (AID.on) return aidOff(); if (!aidFree() || !aidN()) return;
+  const mate = aidMate(), self = PLAY.hp < PLAY.max, to = mate && (!self || PLAY.hp / PLAY.max >= .7) ? mate : null; if (!to && !self) { scavToast('You\u2019re not hurt. Save it.', 1800); return; }
+  const n = PLAY.e.d.name; AID.on = { t0: performance.now(), ms: aidMedic() ? AID_MED[1] : AID_MS, at: aidAt(), to: to ? to.n : '' };
+  emGot(n, 'wrap'); if (NET.as === n && NET.ws && NET.ws.readyState === 1) try { NET.ws.send('{"t":"e","k":"wrap"}'); } catch (err) {}
+  scavToast(to ? `Bandaging ${to.n.split(' ')[0]}. Hold still.` : 'Hold still\u2026', 2200); sfx('rummage', null, null, { vol: .3 });
+}
+function aidOff(why) {
+  if (!AID.on) return; AID.on = null; emEnd(PLAY.e.d.name, true); if (why === 'bit') scavToast('Bitten! The bandage came loose. You still have it.', 2600); else if (why === 'moved') scavToast('You moved. You still have the bandage.', 2000);
+}
+function aidDone() {
+  const to = AID.on.to, hp = aidMedic() ? AID_MED[0] : AID_HP; AID.on = null; emEnd(PLAY.e.d.name, true);
+  if (to) { if (!grpSend('aid', to, '', { h: hp })) { scavToast('They\u2019re out of reach.', 2000); return; } const o = NET.others.get(to); if (o) o.hu = 0; scavToast(`${to.split(' ')[0]} is patched up.`, 2400); }
+  else { const was = PLAY.hp; PLAY.hp = Math.min(PLAY.max, PLAY.hp + hp); playHud(); scavToast(`Patched up. +${PLAY.hp - was} health.`, 2200); }
+  sfx('pop', null, null, { vol: .5, f: 660 }); if (DAILY.me) DAILY.me.aid = Math.max(0, (DAILY.me.aid || 0) - 1);
+  scavCall('/aid', { survivor: ACCT.me, key: ACCT.key || undefined, act: 'use' }).then(r => { if (r && r.me) DAILY.me = r.me; }).catch(() => {});
+}
+function aidStep() {                                   // every sixtieth of a second while you're playing, wherever you are
+  const A = AID.on, b = $('pAid');
+  if (A) { const [x, y] = aidAt(), t = performance.now() - A.t0;
+    if (!aidFree()) aidOff(); else if (Math.hypot(x - A.at[0], y - A.at[1]) > 1.5) aidOff('moved'); else if (A.to && !aidMate()) aidOff(); else if (t >= A.ms) aidDone(); else b.style.setProperty('--k', (t / A.ms).toFixed(3)); }
+  if (PLAY.tick % 6) return;
+  const hu = PLAY.hp < PLAY.max ? 1 : 0; if (GRP.id && (hu !== AID.hu || PLAY.tick % 300 === 0)) { AID.hu = hu; const to = grpMates().map(o => o.n); if (to.length) grpSend('hu', to, '', { h: hu }); } else if (!GRP.id) AID.hu = null;
+  const k = aidN(), m = k && aidFree() ? aidMate() : null, show = !!k && (!!AID.on || aidFree()) && !!(hu || m || AID.on); if (b.hidden === show) b.hidden = !show; if (!show) { AID.html = ''; return; }
+  const self = hu && !(m && PLAY.hp / PLAY.max >= .7), h = AID.on ? 'HOLD<br>STILL' : `${self || !m ? 'HEAL' : esc(m.n.split(' ')[0].slice(0, 7).toUpperCase())}<small>\u00d7${k}</small>`; if (h !== AID.html) { AID.html = h; b.innerHTML = h; b.setAttribute('aria-label', AID.on ? 'Stop bandaging' : self || !m ? `Put on a bandage. You have ${k}` : `Bandage ${m.n}. You have ${k}`); }
+  b.classList.toggle('on', !!AID.on); b.classList.toggle('low', !AID.on && PLAY.hp <= PLAY.max * .4); if (!AID.on) b.style.setProperty('--k', 0);
+}
+let aidBusy = false;
+async function aidTake() {                             // the medicine cabinet in the infirmary
+  if (aidBusy) return; if (!ACCT.me || ACCT.me !== PLAY.e.d.name) { scavToast('Locked. Sign in with your own link and a medic will open it.', 3000); return; }
+  aidBusy = true; let r = null; try { r = await scavCall('/aid', { survivor: ACCT.me, key: ACCT.key || undefined, act: 'take' }); } catch (err) {} aidBusy = false;
+  if (r && r.me) DAILY.me = r.me; if (!r || r.error) { scavToast((r && r.error) || 'Couldn\u2019t reach the camp. Try again in a minute.', 3200); return; }
+  sfx('door', null, null, { vol: .35 }); setTimeout(() => sfx('pop'), 220); scavToast(`${r.got === 1 ? 'A bandage' : `${r.got} bandages`}. You\u2019re carrying ${r.me.aid}. Hurt out there? Tap HEAL and hold still.`, 4600);
+}
 function playStep() {
   if (!PLAY.on) return;
   const e = PLAY.e;
   if (e.mode !== 'player' || (typeof EPI !== 'undefined' && EPI.on)) { stopPlay(); return; }   // a run took them, or a Reel started
   selected = e; follow = true;
   if (++PLAY.tick % 30 === 0) playTune();
+  aidStep();
   if (ROOM.on) { roomStep(e); return; }            // indoors
   if (MB.on) { SND.oak = false; mbStep(e); SND.oak = MB.on; return; }                // over the water
   if (!PLAY.down && !PLAY.bleed && Math.abs(e.x - HOME.door[0]) < 6 && e.y > HOME.door[1] - 12 && e.y < HOME.door[1] + 1.5) { sfx('door', null, null, { vol: .45 }); roomOpen(true); return; }      // through the front door
@@ -8500,6 +8556,7 @@ window.addEventListener('keydown', ev => {
   if (k === 'e') { const pr = !scavNear(PLAY.e) && propNear(PLAY.e); if (pr) { if (!ev.repeat) pr.open(); } else if (!MB.on && !ROOM.on && !scavNear(PLAY.e) && fishNear(PLAY.e)) { if (!ev.repeat) fishStart(); } else scavTrySearch(); }                  // a quick tap counts too
   if (k === 'f' && !ev.repeat) playShoot();
   if (k === 'q' && !ev.repeat && !ev.ctrlKey && !ev.metaKey) armSwap();
+  if (k === 'h' && !ev.repeat && !ev.ctrlKey && !ev.metaKey) aidGo();
   if (k === ' ' && HUNT.aim && !ev.repeat) { huntFire(); PLAY.noSwing = performance.now() + 500; }
   if (k === ' ' && FISH.on && !ev.repeat) fishTap();   // Space sets the hook on a bite (and is too early before one)
 });
@@ -8523,6 +8580,7 @@ sideways = () => PLAY.on && ASPECT < .94 && screenEl.classList.contains('full') 
   for (const id of ['pAtk', 'pShoot']) $(id).addEventListener('touchstart', ev => ev.preventDefault(), { passive: false });   // a held finger never starts a text selection
   document.addEventListener('selectstart', ev => { if (PLAY.on) ev.preventDefault(); });
   $('pShoot').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); playShoot(); });
+  $('pAid').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); aidGo(); }); $('pAid').addEventListener('click', ev => { ev.stopPropagation(); if (ev.detail === 0) aidGo(); });
   $('pSwap').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); armSwap(); });
 }
 
@@ -8817,7 +8875,7 @@ function liveTags(t, inView) {           // names over the heads of everyone pla
 // ---- the emote wheel: eight things you can do that everybody else sees. No words, so nobody can say anything they shouldn't. Out in town,
 // in the yard, inside buildings and over in Millbrook. The people who live in the yard join in, so it's never just you.
 const EMO = [['wave', 'Wave', 2400], ['cheer', 'Cheer', 2200], ['laugh', 'Laugh', 2400], ['five', 'High five', 6000], ['here', 'Over here', 3200], ['shh', 'Shh', 2600], ['sit', 'Sit', 0], ['dance', 'Dance', 0]];      // [id, name, how long; 0 = until you move]
-const EM = new Map(), EM_MS = Object.fromEntries(EMO.map(q => [q[0], q[2]]));
+const EM = new Map(), EM_MS = { ...Object.fromEntries(EMO.map(q => [q[0], q[2]])), wrap: 0 };      // wrap: putting a bandage on. Not on the wheel, but everyone sees it
 const EM_PAL = { y: '#e8a52e', Y: '#b8741a', k: '#2a2118', r: '#c8322a', o: '#f07a2a', b: '#3a8ad0', g: '#2f8a3c', p: '#8a3ab0', d: '#7a4a26', w: '#ffffff' };
 const EM_ART = {
   wave: ['..y.y.y..b.', '..y.y.y.y.b', '..yyyyy.y..', 'y.yyyyyyy..', 'yyyyyyyy...', '.yyyyyYy...', '..yyyYy....', '..yyyyy....'],
@@ -8827,6 +8885,7 @@ const EM_ART = {
   here: ['....ggg....', '....ggg....', '....ggg....', '.ggggggggg.', '..ggggggg..', '...ggggg...', '....ggg....', '.....g.....'],
   shh: ['...........', '.kk.k.k.k.k', 'k...k.k.k.k', 'k...k.k.k.k', '.k..kkk.kkk', '..k.k.k.k.k', '..k.k.k.k.k', 'kk..k.k.k.k'],
   sit: ['.....o.....', '....oo..o..', '..o.oyo.o..', '..ooyyooo..', '...oywyo...', '...oywyo...', '.dddddddd..', '..dddddddd.'],
+  wrap: ['..rrrrrrr..', '.rrrwwwrrr.', '.rrrwwwrrr.', '.rwwwwwwwr.', '.rwwwwwwwr.', '.rrrwwwrrr.', '.rrrwwwrrr.', '..rrrrrrr..'],
   dance: ['...pppppp..', '...pppppp..', '...p....p..', '...p....p..', '...p....p..', '.ppp..ppp..', '.ppp..ppp..', '..p....p...'] };
 const emOf = n => n ? EM.get(n) || null : null;
 const emWhere = n => { if (ROOM.on) { const q = ROOM.play && PLAY.e && PLAY.e.d.name === n ? ROOM.me : ROOM.folk.find(q => q.e.d.name === n); if (q) return [q.x, q.y]; const o = NET.others.get(n); return o && o.st === 'mill' && inLnd(o) && o.mx != null && o.mm === 'lnd' ? [o.mx, o.my] : null; } if (PLAY.on && PLAY.e && PLAY.e.d.name === n) return MB.on ? [MB.me.x, MB.me.y] : [PLAY.e.x, PLAY.e.y]; const o = NET.others.get(n); if (o && o.st === 'mill') return o.mx == null || inLnd(o) ? null : [o.mx, o.my]; const e = byName[n] || people.find(p => p.d && p.d.name === n); return e ? [e.x, e.y] : null; };
@@ -8844,7 +8903,7 @@ function emFive(n, w) {                               // two people close togeth
 }
 // the yard joins in: a few of the people near you wave back, dance along, come over when you call
 function emYard(n, k, w) {
-  if (!inFence(w[0], w[1]) || k === 'sit' || k === 'shh') return;
+  if (!inFence(w[0], w[1]) || k === 'sit' || k === 'shh' || k === 'wrap') return;
   const near = people.filter(e => e.mode === 'wander' && !e.hidden && !e.inside && !e.atCards && !(e.d && e.d.npc) && e.d && !EM.has(e.d.name) && Math.hypot(e.x - w[0], e.y - w[1]) < (k === 'five' ? 26 : 42)).sort((a, b) => Math.hypot(a.x - w[0], a.y - w[1]) - Math.hypot(b.x - w[0], b.y - w[1]));
   near.slice(0, k === 'five' ? 1 : k === 'here' ? 2 : 4).forEach((e, i) => setTimeout(() => {
     if (e.mode !== 'wander' || e.hidden || !EM.has(n) || EM.has(e.d.name)) return; const p = emWhere(n); if (!p) return; const m = EM.get(n);
@@ -8854,7 +8913,7 @@ function emYard(n, k, w) {
 }
 // the laundromat joins in too: the same as the yard, except they were busy with something and go back to it
 function rlJoin(k, me, at) {      // me: whoever started it, you or another player
-  if (k === 'sit' || k === 'shh') return; const m = { x: at[0], y: at[1] }; if (k === 'five' && [...(ROOM.play ? [[PLAY.e.d.name, ROOM.me.x, ROOM.me.y]] : []), ...roomOthers().map(q => [q.o.n, q.o.mx, q.o.my])].some(q => q[0] !== me && Math.hypot(q[1] - m.x, q[2] - m.y) < 45)) return;      // there's a real person right there: leave it to them
+  if (k === 'sit' || k === 'shh' || k === 'wrap') return; const m = { x: at[0], y: at[1] }; if (k === 'five' && [...(ROOM.play ? [[PLAY.e.d.name, ROOM.me.x, ROOM.me.y]] : []), ...roomOthers().map(q => [q.o.n, q.o.mx, q.o.my])].some(q => q[0] !== me && Math.hypot(q[1] - m.x, q[2] - m.y) < 45)) return;      // there's a real person right there: leave it to them
   const near = ROOM.folk.filter(q => !q.out && !q.gone && !/^(sleep|tend|cards|guitar|come)$/.test(q.act || '') && !EM.has(q.e.d.name) && Math.hypot(q.x - m.x, q.y - m.y) < (k === 'here' || k === 'five' ? 110 : 80) && rlSee(q.x, q.y, m.x, m.y)).sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y));
   near.slice(0, k === 'five' ? 1 : k === 'here' ? 2 : 4).forEach((q, i) => setTimeout(() => {
     if (!ROOM.on || !ROOM.folk.includes(q) || q.out || EM.has(q.e.d.name)) return; const mine = EM.get(me); if (!mine || mine.k !== k || mine.clap) return; const p = emWhere(me); if (!p) return; m.x = p[0]; m.y = p[1];
@@ -8889,6 +8948,10 @@ function emPose(g, L, x, y, m, sc) {                  // the same little person,
   else if (k === 'five') { if (m.side) v = m.side > 0 ? 'e' : 'w'; const c = m.clap ? (now - m.clap) / 260 : 1; if (c < 1) { up = Math.round(Math.sin(c * Math.PI) * 3); dx = (m.side || 1) * Math.round(Math.sin(c * Math.PI) * 2); } }      // they turn to each other and jump in
   if (calmly) up = dx = 0; if (calmly && k === 'wave') v = 's';
   const fl = { w: 'e', sw: 'se', nw: 'ne' }[v], q = g === f ? 1 : ROOM.on ? ROOM.sq || 1 : MB.S || 1, im = sprite(B, 'stand:' + (fl || v)); g.save(); g.translate(Math.round(x * q) / q, Math.round(y * q) / q); g.scale(sc, sc); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-3, 0, 7, 1);
+  if (k === 'wrap') {                                  // down on one knee, winding it round an arm
+    const q2 = (t * 5 | 0) % 4; g.drawImage(im, 0, 0, GW, 11, -5, -9, GW, 11); g.fillStyle = '#0e0c0a'; g.fillRect(-4, 1, 9, 1); g.fillStyle = L.pants || '#2f3540'; g.fillRect(-3, 0, 4, 1); g.fillRect(2, 0, 2, 1);
+    g.fillStyle = '#0e0c0a'; g.fillRect(-4, -5, 4, 4); g.fillStyle = '#f4efe2'; g.fillRect(-3, -4, Math.min(3, 1 + (t * 1.4 | 0)), 2); g.fillStyle = L.skin || '#d9a679'; g.fillRect([-1, 0, 1, 0][q2], [-4, -5, -4, -3][q2], 2, 2); g.fillStyle = '#c8322a'; g.fillRect([0, 1, 2, 1][q2], [-5, -6, -5, -4][q2], 1, 1); g.restore(); return;
+  }
   if (k === 'sit') { g.drawImage(im, 0, 0, GW, 10, -5, -9, GW, 10); g.fillStyle = '#0e0c0a'; g.fillRect(-4, 0, 9, 2); g.fillStyle = L.pants || '#2f3540'; g.fillRect(-3, 0, 7, 1); g.fillStyle = '#231c16'; g.fillRect(-3, 0, 2, 1); g.fillRect(2, 0, 2, 1); g.restore(); return; }
   g.translate(dx, -up); if (fl) g.scale(-1, 1); g.drawImage(im, -5, 1 - GH); g.restore();
 }
@@ -8969,7 +9032,7 @@ setTimeout(liveConnect, 1500);
 // ---- group runs (live multiplayer, phase 2): run with other players who are online. Everyone keeps their own runs and finds;
 // a group shows in a little party list, with arrows to teammates off screen. Go down with a teammate out there and you lie
 // there ten seconds: they stand over you for two and you're back up, still carrying everything. The worker only relays.
-const GRP = { id: '', inv: null, sentTo: {} }, GRP_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk', 'mb'], GRP_MAX = 4, GRP_BLEED = 10000, GRP_REV = 2000;
+const GRP = { id: '', inv: null, sentTo: {} }, GRP_T = ['inv', 'acc', 'no', 'rev', 'hu', 'aid', 'z', 'zh', 'zk', 'mb'], GRP_MAX = 4, GRP_BLEED = 10000, GRP_REV = 2000;
 function grpSend(t, to, g, d) { const ws = NET.ws; if (!ws || ws.readyState !== 1) return false; try { ws.send(JSON.stringify(d === undefined ? { t, to, g: g || '' } : { t, to, d })); return true; } catch (err) { return false; } }
 function grpMates() { return GRP.id ? [...NET.others.values()].filter(o => o.g === GRP.id && o.st !== 'look') : []; }
 function grpSize(g) { return [...NET.others.values()].filter(o => o.g === g && o.st !== 'look').length + (GRP.id === g ? 1 : 0); }
@@ -8988,6 +9051,11 @@ function grpGot(m) {
   if (m.t === 'inv') { if (GRP.id && GRP.id === m.g) return; GRP.inv = { from: m.from, g: m.g, at: Date.now() }; }
   else if (m.t === 'acc') { if (!GRP.sentTo[m.from]) return; delete GRP.sentTo[m.from]; if (!GRP.id) GRP.id = m.g || NET.as; scavToast(`${first} is running with you.`, 2600); }
   else if (m.t === 'no') { if (GRP.sentTo[m.from]) { delete GRP.sentTo[m.from]; scavToast(`${first} can't run right now.`, 2400); } }
+  else if (m.t === 'hu') { const o = NET.others.get(m.from); if (o) o.hu = m.d && m.d.h ? 1 : 0; }      // a teammate's been bitten, or is whole again
+  else if (m.t === 'aid') {                          // a medic in your group put a bandage on you
+    const o = NET.others.get(m.from); if (!o || o.g !== GRP.id || PLAY.down || PLAY.bleed || PLAY.hp >= PLAY.max) return;
+    PLAY.hp = Math.min(PLAY.max, PLAY.hp + Math.max(1, Math.min(6, Math.round(+(m.d && m.d.h)) || 4))); playHud(); sfx('pop', null, null, { vol: .5, f: 660 }); scavToast(`${first} patched you up.`, 2600);
+  }
   else if (m.t === 'rev') {
     if (!PLAY.bleed) return; const o = NET.others.get(m.from); if (!o || o.g !== GRP.id) return;
     PLAY.bleed = 0; PLAY.e.lying = false; PLAY.e.riseF = frame; if (MB.on) MB.me.riseF = frame; PLAY.hp = Math.min(PLAY.max, 3); PLAY.grace = performance.now() + 2500;   // a moment to get your feet under you
@@ -9249,7 +9317,7 @@ function packDraw() {
   if (fish.length) h += `<h5>Fish: ${fish.length}, +${sum(fish)} food</h5><div class="bpg">${fish.map(f => packTile(f[2] || '', f[2] ? `${esc(cap1(f[2]))}${f[3] ? `<br>${f[3]} lb` : ''}` : `Fish<br>+${f[1]} food`)).join('')}</div>`;
   if (game.length) h += `<h5>Game: ${game.length}, +${sum(game)} food</h5><div class="bpg">${game.map(g => packTile(g[2], `${esc(cap1(g[2]))}<br>${g[3]} lb`)).join('')}</div>`;
   const wear = (e.d.gear || []).filter(g => g.kind !== 'pack');
-  if (wear.length) h += `<h5>On you</h5><div class="bpg">${wear.map(g => packTile(LOOT_ART[g.name] ? g.name : PACK_ART[g.icon], esc(g.name) + (g.kind === 'weapon' && !isGunG(g) ? `<small style="display:block;opacity:.75">${handLine(g)}</small>` : ''))).join('')}</div>`;
+  if (wear.length || aidN()) h += `<h5>On you</h5><div class="bpg">${aidN() ? packTile('Bandage', `Bandage<br>\u00d7${aidN()}`) : ''}${wear.map(g => packTile(LOOT_ART[g.name] ? g.name : PACK_ART[g.icon], esc(g.name) + (g.kind === 'weapon' && !isGunG(g) ? `<small style="display:block;opacity:.75">${handLine(g)}</small>` : ''))).join('')}</div>`;
   if (slow) h += `<p>The weight is slowing you down ${slow}%.</p>`;
   if (PACK.gun) h += `<p>${esc(cap1(PACK.gun))}${PLAY.e && bothArms(PLAY.e.d) ? ` <button type="button" class="bpsw" data-arm>${gunOf(PLAY.e.d).bow ? 'use the gun' : 'use the bow'}</button>` : ''}</p>`;
   if (PACK.perk) h += `<p>${esc(PACK.perk)}</p>`;
@@ -9399,8 +9467,9 @@ async function scavRoll(p) {                     // what this building turns up 
       const r = await runCall(run, '/search', { spot: p.id, kind: p.kind, ...(run.more === 1 ? { more: 1 } : {}) }); if (!r) { run.searched.delete(p.id); return { item: null, amt: 0, picked: 0 }; }
       if (r.token) run.token = r.token;
       item = r.item; amt = r.amt || 0;
+      if (r.aid && DAILY.me) DAILY.me.aid = r.aid;
       if (r.daily) dayResult(r.daily);                                       // today's challenges move the moment you've searched it (the banner waits for the cards)
-      return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, bpart: r.bpart || null, box: r.box || 0, find: r.find || null, infest: r.infest || null, picked: r.picked || 0, card: r.card || null };
+      return { item, amt, gear: r.gear || null, note: r.note || null, part: r.part || null, bpart: r.bpart || null, box: r.box || 0, aid: r.aid || 0, find: r.find || null, infest: r.infest || null, picked: r.picked || 0, card: r.card || null };
     } catch (err) {}
   } else if (rand() < .8) { const pool = SCAV_FUN[p.kind] || SCAV_FUN.crate; item = pool[rand() * pool.length | 0]; amt = 1 + (rand() * 2 | 0); }
   return { item, amt, card: /^i:.*:card$/.test(p.id) };
@@ -9417,6 +9486,7 @@ function lootCards(res) {
   const c = [];
   if (res.item && res.amt) c.push({ art: res.item, big: '+' + res.amt, name: res.item, rar: res.amt >= 4 ? 1 : 0 });
   if (res.part) c.push({ art: res.part, big: '', name: res.part, rar: 1, tag: 'PART' });
+  if (res.aid) c.push({ art: 'Bandage', big: '', name: 'Bandage', rar: 1, tag: 'YOURS' });
   if (res.bpart) c.push({ art: res.bpart, big: '', name: res.bpart, rar: 2, tag: 'TUGBOAT' });
   if (res.card) c.push({ art: (HS.b && HS.b.lock.item) || 'Keycard', big: '', name: (HS.b && HS.b.lock.item) || 'Keycard', rar: 2, tag: 'KEY' });
   if (res.box) c.push({ art: 'Locked box', big: '', name: 'Locked box', rar: 3, tag: 'LOCKED' });
@@ -9788,10 +9858,11 @@ async function dropOpen() {
 bdgFill();
 // the two rare parts' pictures
 if (typeof LOOT_ART !== 'undefined') { const pic = (n, draw) => { const [c, g] = mk(32, 32), D = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; draw(D); LOOT_ART[n] = c.toDataURL(); };
+  pic('Bandage', D => { D(7, 8, 18, 17, '#100c08'); D(6, 10, 20, 13, '#100c08'); D(8, 9, 16, 15, '#efe8d6'); D(7, 11, 18, 11, '#efe8d6'); D(8, 9, 16, 2, '#fffaf0'); D(8, 21, 16, 2, '#c9bfa6'); D(23, 21, 6, 5, '#100c08'); D(22, 21, 6, 4, '#e2d9c3'); D(14, 12, 4, 9, '#c8322a'); D(11, 14, 10, 4, '#c8322a'); });
   pic('Whetstone', D => { D(3, 12, 26, 11, '#100c08'); D(4, 13, 24, 5, '#aeb6bc'); D(4, 13, 24, 1, '#e4eaee'); D(4, 18, 24, 4, '#6c757c'); for (let x = 7; x < 27; x += 5) D(x, 15, 2, 1, '#8d979e'); });
   pic('Scythe blade', D => { for (let i = 0; i < 22; i++) { const x = 4 + i, y = 8 + Math.round(i * i / 34), h = 2 + Math.round(i / 6); D(x, y - 1, 1, h + 2, '#100c08'); D(x, y, 1, h, '#cfd7dc'); D(x, y + h - 1, 1, 1, '#f4f8fa'); D(x, y, 1, 1, '#8d979e'); } D(25, 24, 4, 6, '#100c08'); D(26, 22, 2, 7, '#5c6268'); }); }
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 193, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 194, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -13442,7 +13513,7 @@ const luOf = z => z.luF != null && frame - z.luF >= 0 && frame - z.luF < LU_N ? 
 function lunge(z, tx, ty) { z.luF = frame; z.luD = 0; z.luA = Math.atan2(ty - z.y, tx - z.x); }
 function zBite(z, m) {                                 // called every tick you're in reach: it winds up, then the bite lands. Step away in between and it closes on nothing
   const a = z.luF == null || z.luF > frame ? 1e9 : frame - z.luF; if (a >= 50) { lunge(z, m.x, m.y); return false; } if (z.luD || a < LU_HIT || a > LU_HIT + 6) return false; z.luD = 1; return true; }
-function bitten(z, m) { const big = !!z.brute || z.twin != null; PLAY.hurtF = frame; PLAY.hurtN = big ? 26 : 18; PLAY.hurtA = Math.atan2(z.y - m.y, z.x - m.x); PLAY.hurtBig = big; if (big) SHAKE = Math.max(SHAKE, 5); }
+function bitten(z, m) { if (AID.on) aidOff('bit'); const big = !!z.brute || z.twin != null; PLAY.hurtF = frame; PLAY.hurtN = big ? 26 : 18; PLAY.hurtA = Math.atan2(z.y - m.y, z.x - m.x); PLAY.hurtBig = big; if (big) SHAKE = Math.max(SHAKE, 5); }
 const hurtOf = () => PLAY.hurtF != null && frame - PLAY.hurtF >= 0 && frame - PLAY.hurtF < PLAY.hurtN ? (frame - PLAY.hurtF) / PLAY.hurtN : -1, viewOf = a => { const o = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8; return [OCT[o], o > 2 && o < 6]; };
 // a picture bent at the waist and the neck, onto a sheet of its own: head and chest are pushed (hx, hy) and (tx, ty), the feet stay where they are
 function bend(A, img, fl, b, clear = true) { const x = A.x; if (clear) x.clearRect(0, 0, ANG_W, ANG_W); const R = Math.round; for (const [y0, y1, dx, dy] of [[OY + 8, GH, 0, 0], [OY + 5, OY + 8, b.tx || 0, b.ty || 0], [0, OY + 5, b.hx || 0, b.hy || 0]]) { x.save(); x.translate(ANG_X + R((b.x || 0) + dx), ANG_Y + R((b.y || 0) + dy)); if (fl) x.scale(-1, 1); x.drawImage(img, 0, y0, GW, y1 - y0, -5, 1 - GH + y0, GW, y1 - y0); x.restore(); } }
