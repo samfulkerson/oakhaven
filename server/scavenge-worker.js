@@ -268,7 +268,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 106;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 107;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1072,7 +1072,7 @@ async function dailyOp(S, op, q) {
     const l = [], gap = (COUR_TO - COUR_FROM) / COUR_N; for (let i = 0; i < COUR_N; i++) { const m = COUR_FROM + gap * i + Math.random() * (gap - 90); if (m > lt.min + 2) l.push({ id: lt.date + '-' + i, at: now + Math.floor((m - lt.min) * 60000), k: Math.floor(Math.random() * COUR_LOOPS.length), by: null }); }
     cour = { date: lt.date, l }; await S.put('cour', cour);
   }
-  const cr = cour.l.find(c => now >= c.at && now < c.at + COUR_MS) || null, pubCour = cr ? { id: cr.id, at: cr.at, k: cr.k, m: cr.m || null, by: cr.by, now, ms: COUR_MS } : null;
+  const cr = cour.l.find(c => now >= c.at && now < c.at + COUR_MS) || null, pubCour = cr ? { id: cr.id, at: cr.at, k: cr.k, m: cr.m || null, by: cr.by, now, ms: COUR_MS, p: [COUR_BOLT, COUR_WIND, COUR_V] } : null;
   const feed = await get('feed', []), firsts = await get('firsts', {}), badges = await get('badges', {});
   const say = (s, big) => { const f = { id: now.toString(36) + Math.floor(Math.random() * 1296).toString(36), at: now, day, who, s, ...(big ? { b: big } : {}) }; feed.unshift(f); news.push(f); };
   const first = id => { if (firsts[id]) return false; firsts[id] = { who, day }; return true; };
@@ -1187,7 +1187,7 @@ const COUR_LOOPS = [[[216,312],[456,312],[624,312],[624,552],[384,552],[216,552]
 const courLen = p => p.reduce((a, q, i) => a + Math.hypot(p[(i + 1) % p.length][0] - q[0], p[(i + 1) % p.length][1] - q[1]), 0);
 // Left alone it jogs its loop, with a sprint every ten seconds. Spooked (somebody gets close, or lands one on it), it bolts away from them flat out for COUR_BOLT seconds
 // and won't turn round, then it's winded for COUR_WIND. m = [when, where on the loop, which way, how fast, how many times it's been spooked]. The same sum is in the page
-const COUR_BOLT = 5.5, COUR_WIND = 5, COUR_V = 70;
+const COUR_BOLT = 5, COUR_WIND = 5.5, COUR_V = 62;      // sent with every Courier as p; the page uses whatever it's told
 const courJog = s => { const u = s % 10; return Math.floor(s / 10) * 224 + (u < 8 ? u * 18 : 144 + (u - 8) * 40); };
 function courD(c, ms) {                               // [how far round, which way, 0 jogging / 1 a sprint / 2 bolting / 3 winded]
   const m = c.m; if (!m) { const s = Math.max(0, ms) / 1000; return [courJog(s), 1, s % 10 >= 8 ? 1 : 0]; }
