@@ -615,6 +615,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 .playbtn{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:5;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r);padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .playui{position:absolute;inset:0;pointer-events:none;z-index:6}
 .playui,.playui *,body.playing,body.playing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* holding REEL / HIT never selects the word or pops up Copy */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .playui .phud{position:absolute;left:50%;top:46px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto}
 .playui .hp{width:120px;height:10px;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
 .playui .pkills{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.04em;color:#e9d9b0;background:rgba(10,13,15,.8);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:2px 6px;white-space:nowrap;text-shadow:0 1px 2px #000}
@@ -756,6 +757,7 @@ html,body{overflow-x:clip}   /* the closed notebook sits just off the right edge
 @media (prefers-reduced-motion:reduce){.playui .bpbtn.bump{animation:none}}
 .screen:has(#bpBox:not([hidden])) .nbtab{visibility:hidden}
 @media (max-height:480px) and (pointer:coarse){.screen:has(#playUI:not([hidden])) .nbtab{top:88px;padding:9px 8px 9px 10px;font-size:0;letter-spacing:0}.screen:has(#playUI:not([hidden])) .nbtab::before{margin:0;font-size:20px}} /* phone on its side: just the book, clear of the buttons */
+@media (max-height:480px) and (pointer:coarse){.screen.playing .playui .phud{top:44px}.screen.playing .playui .ptoast{top:82px;max-width:min(440px,52%);font-size:12px;padding:6px 10px}.screen.playing .playui .pstreak{top:92px;right:60px}.screen.playing .playui .party{top:48px;max-width:30%}.screen.playing #roomCard,.screen.playing #mbCard{left:150px;top:auto;bottom:14px;max-width:38%}}
 @media (max-width:400px){.playui .phud .hp{width:min(120px,24vw)}.playui .phud{gap:6px;max-width:98%}}
 .playui.fishing .bpbtn,.playui.fishing .bpbox{display:none}
 .playui .party{position:absolute;left:10px;top:calc(var(--ptop,46px) + 62px);display:flex;flex-direction:column;gap:4px;pointer-events:auto;font-family:var(--f-mono);font-size:11px;max-width:46%}
@@ -1183,6 +1185,9 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 55 · Sideways phones and a slower Courier</h4>
+                    <ul><li><b>Turn your phone.</b> The picture keeps its shape and size sideways now, and the stick gets you to a full run with less of a push.</li>
+                    <li><b>The Courier is a fairer chase.</b> It lets you get closer before it notices, it takes a moment longer to react, and it doesn't run as fast or as far.</li></ul>
                     <h4>Day 55 · Hudson's new workbench</h4>
                     <ul><li><b>A real bench.</b> It's bigger, with a tin awning and a lamp. Your weapons are laid out on top: tap one to see what's on it and what Hudson can add.</li>
                     <li><b>See your upgrades.</b> Every weapon has a new look, and whatever Hudson builds onto it shows: on the bench, in your hands and when you swing or shoot. Everyone near you sees it too.</li>
@@ -4974,7 +4979,9 @@ let ASPECT = .75;   // screen height / width; 4:3 normally, whatever the screen 
 let WEATHER_OVR = new URLSearchParams(location.search).get('weather');   // ?weather=rain previews a sky; an episode can set its own
 const BRUTE_SC = 1.6;      // brutes are drawn this much bigger than everyone else (same sprite, just scaled)
 let CAM_W = 0, HOUR_OVR = null, EPI_BRUTE = null;   // set by the episode studio: a smooth zoom (world width), a scripted hour of the day, and a scripted brute only the script's blows can fell
-const vw = () => Math.min(CAM_W || ZOOMS[zi], W, H / ASPECT), vh = () => vw() * ASPECT;
+// a phone held sideways shows the same size of world as one held upright: without this the same width was stretched across the long side, and everything was huge
+let sideways = () => 1;
+const vw = () => Math.min((CAM_W || ZOOMS[zi]) * sideways(), W, H / ASPECT), vh = () => vw() * ASPECT;
 function clampCam() { camX = clamp(camX, 0, W - vw()); camY = clamp(camY, 0, H - vh()); }
 function centerOn(x, y) { camX = x - vw() / 2; camY = y - vh() / 2; clampCam(); }
 function setZoom(i, cx, cy) {
@@ -4985,11 +4992,22 @@ function setZoom(i, cx, cy) {
 function fit() {
   const r = view.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   const h = r.height || r.width * .75;
-  view.width = Math.round(r.width * dpr); view.height = Math.round(h * dpr);
+  const pw = Math.round(r.width * dpr), ph = Math.round(h * dpr); if (!pw || !ph) return;
+  if (view.width !== pw) view.width = pw; if (view.height !== ph) view.height = ph;
   ASPECT = view.height / Math.max(1, view.width);
   clampCam();
 }
-window.addEventListener('resize', fit);
+// turning a phone: some say "resize" before the page has really changed shape, so the picture was left stretched. Measure again once it has settled
+const refit = () => { fit(); if (PLAY.on && PLAY.e && !EPI.on) centerOn(PLAY.e.x, PLAY.e.y - 6); };
+let wasTall = innerHeight >= innerWidth;
+function turned() { refit(); const tall = innerHeight >= innerWidth; if (tall !== wasTall) { wasTall = tall; if (PLAY.stickOff) PLAY.stickOff(); unpinch(); } for (const ms of [120, 400, 900]) setTimeout(refit, ms); }
+for (const ev of ['resize', 'orientationchange']) window.addEventListener(ev, turned);
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (PLAY.on) refit(); });
+if (window.ResizeObserver) new ResizeObserver(() => { const r = view.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (r.width && Math.abs(r.width * d - view.width) + Math.abs(r.height * d - view.height) > 3) refit(); }).observe(view);
+// two thumbs on the glass used to pinch the whole page bigger in the middle of a run. Not while you're playing; and if it's already happened, put it back
+function unpinch() { const v = window.visualViewport, m = document.querySelector('meta[name=viewport]'); if (!PLAY.on || !v || v.scale < 1.02 || !m) return; const was = m.content; m.content = 'width=device-width, initial-scale=1, maximum-scale=1'; setTimeout(() => { m.content = was; refit(); }, 350); }
+document.addEventListener('gesturestart', ev => { if (PLAY.on) ev.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', ev => { if (PLAY.on && ev.touches.length > 1 && ev.cancelable) ev.preventDefault(); }, { passive: false });
 $('zIn').addEventListener('click', () => { follow = false; setZoom(zi + 1); });
 $('zOut').addEventListener('click', () => { follow = false; setZoom(zi - 1); });
 $('zHome').addEventListener('click', () => { follow = false; setZoom(Math.max(zi, 4), HOME_CENTER[0], HOME_CENTER[1]); });
@@ -8225,6 +8243,7 @@ function startPlay(e) {
   $('pWho').textContent = e.d.name; $('playUI').hidden = false; $('playBtn').hidden = true; screenEl.classList.add('playing');
   if (matchMedia('(pointer:coarse)').matches && !screenEl.classList.contains('full')) { setFull(true); PLAY.full = true; }
   const zoomIn = () => { if (PLAY.on && PLAY.e === e) { setZoom(PLAY.full ? ZOOMS.length - 1 : Math.max(zi, 5), e.x, e.y); centerOn(e.x, e.y - 6); } }; setTimeout(zoomIn, 60); setTimeout(zoomIn, 400);   // again once full screen has resized the view
+  unpinch();
   $('world').scrollIntoView({ block: 'center', behavior: 'smooth' }); playHud(); if (ROOM.on) roomClose(); if (wasIn) roomOpen(true, [184, 115, 's']);
 }
 function stopPlay() {
@@ -8468,15 +8487,18 @@ window.addEventListener('keydown', ev => {
 });
 window.addEventListener('keyup', ev => PLAY.keys.delete(ev.key.toLowerCase()));
 window.addEventListener('blur', () => PLAY.keys.clear());
+sideways = () => PLAY.on && ASPECT < .94 && screenEl.classList.contains('full') && matchMedia('(pointer:coarse)').matches ? .94 / ASPECT : 1;
 { // the thumb stick
   const st = $('pStick'), knob = st.querySelector('b'); let id = null;
   const set = ev => { const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
     let dx = (ev.clientX - cx) / R, dy = (ev.clientY - cy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
-    PLAY.ax = dx; PLAY.ay = dy; knob.style.transform = `translate(${dx * R * .6}px, ${dy * R * .6}px)`; };
+    const k = Math.min(1, m / .65) / Math.max(.001, Math.min(1, m)); PLAY.ax = dx * k; PLAY.ay = dy * k; knob.style.transform = `translate(${dx * R * .6}px, ${dy * R * .6}px)`; };      // two thirds of the way out is already a full run
   st.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); id = ev.pointerId; st.setPointerCapture(id); set(ev); });
   st.addEventListener('pointermove', ev => { if (ev.pointerId === id) set(ev); });
   const end = ev => { if (ev.pointerId !== id) return; id = null; PLAY.ax = PLAY.ay = 0; knob.style.transform = ''; };
-  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('lostpointercapture', end);
+  PLAY.stickOff = () => { if (id != null) end({ pointerId: id }); };       // the phone turned under your thumb: let go, so nobody runs off by themselves
+  window.addEventListener('blur', PLAY.stickOff); document.addEventListener('visibilitychange', () => { if (document.hidden) PLAY.stickOff(); });
   $('pAtk').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); PLAY.reelHeld = true; if (FISH.on) fishTap(); else playSwing(); });
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('pAtk').addEventListener(t, () => { PLAY.reelHeld = false; });
   $('playUI') && $('playUI').addEventListener('contextmenu', ev => ev.preventDefault());   // no long-press menu on the controls
@@ -9750,7 +9772,7 @@ if (typeof LOOT_ART !== 'undefined') { const pic = (n, draw) => { const [c, g] =
   pic('Whetstone', D => { D(3, 12, 26, 11, '#100c08'); D(4, 13, 24, 5, '#aeb6bc'); D(4, 13, 24, 1, '#e4eaee'); D(4, 18, 24, 4, '#6c757c'); for (let x = 7; x < 27; x += 5) D(x, 15, 2, 1, '#8d979e'); });
   pic('Scythe blade', D => { for (let i = 0; i < 22; i++) { const x = 4 + i, y = 8 + Math.round(i * i / 34), h = 2 + Math.round(i / 6); D(x, y - 1, 1, h + 2, '#100c08'); D(x, y, 1, h, '#cfd7dc'); D(x, y + h - 1, 1, 1, '#f4f8fa'); D(x, y, 1, 1, '#8d979e'); } D(25, 24, 4, 6, '#100c08'); D(26, 22, 2, 7, '#5c6268'); }); }
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 190, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 191, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10872,10 +10894,10 @@ const COUR_LOOPS = [[[216,312],[456,312],[624,312],[624,552],[384,552],[216,552]
 const courLen = COUR_LOOPS.map(p => p.reduce((a, q, i) => a + Math.hypot(p[(i + 1) % p.length][0] - q[0], p[(i + 1) % p.length][1] - q[1]), 0));
 // Left alone it jogs its loop, with a sprint every ten seconds. Spooked (somebody gets close, or lands one on it), it bolts away from them flat out for COUR_BOLT seconds
 // and won't turn round, then it's winded for COUR_WIND. m = [when, where on the loop, which way, how fast, how many times it's been spooked]. The same sum is in the worker
-const COUR_BOLT = 5.5, COUR_WIND = 5, COUR_V = 70;
+let COUR_BOLT = 5.5, COUR_WIND = 5, COUR_V = 70;             // the server says these with every Courier (c.p), so they can be tuned without the two ever disagreeing
 const courJog = s => { const u = s % 10; return Math.floor(s / 10) * 224 + (u < 8 ? u * 18 : 144 + (u - 8) * 40); };
 function courD(c, ms) {                               // [how far round, which way, 0 jogging / 1 a sprint / 2 bolting / 3 winded]
-  const m = c.m; if (!m) { const s = Math.max(0, ms) / 1000; return [courJog(s), 1, s % 10 >= 8 ? 1 : 0]; }
+  if (c.p) [COUR_BOLT, COUR_WIND, COUR_V] = c.p; const m = c.m; if (!m) { const s = Math.max(0, ms) / 1000; return [courJog(s), 1, s % 10 >= 8 ? 1 : 0]; }
   const u = Math.max(0, ms - m[0]) / 1000, v = m[3]; if (u < COUR_BOLT) return [m[1] + m[2] * v * u, m[2], 2]; if (u < COUR_BOLT + COUR_WIND) return [m[1] + m[2] * (v * COUR_BOLT + 8 * (u - COUR_BOLT)), m[2], 3];
   const s = u - COUR_BOLT - COUR_WIND; return [m[1] + m[2] * (v * COUR_BOLT + 8 * COUR_WIND + courJog(s)), m[2], s % 10 >= 8 ? 1 : 0];
 }
@@ -10896,7 +10918,7 @@ function courSync() {
   if (!c || z || SURP.got === c.id) return; const [x, y] = courAt(c, Date.now() + SURP.off - c.at); spawnZombie(false, true); z = zombies[zombies.length - 1];
   Object.assign(z, { x, y, cour: 1, cid: c.id, own: true, ztype: '', hp: 1e6, hits: 3, free: null, street: null, brute: false, fade: 0, look: { zombie: 1, skin: '#8a9a6a', hair: '#2a2520', jacket: '#39424a', pants: '#26303a', tear: 0, arm: 0, orl: 0 } }); SURP.z = z;
 }
-const COUR_SEE = 42, COUR_SNEAK = 20;                 // how close you get before it notices
+const COUR_SEE = 30, COUR_SNEAK = 16;                 // how close you get before it notices
 function courStep(z) {
   const c = courLive(); if (!c) { z.vanish = true; return; } if (z.fade < 1) z.fade = Math.min(1, z.fade + .04);
   const [cx, cy, dx, dy, st] = courAt(c, Date.now() + SURP.off - c.at), gap = Math.hypot(cx - z.x, cy - z.y), k = gap > 70 || gap < .05 ? 1 : .3;      // word of where it went comes a moment late: ease over, don't jump
@@ -10907,7 +10929,7 @@ function courStep(z) {
   // it's seen you: a beat, then it's gone. Round a corner or low and slow, you get closer first
   const e = PLAY.on && PLAY.e, mine = e && !e.hidden && !PLAY.down && !MB.on && !ROOM.on && ACCT.key && ACCT.me === e.d.name; if (!mine || st >= 2) { if (st >= 2) z.spot = 0; return; }
   if (!z.spot && Math.hypot(x - e.x, y - e.y) < (PLAY.sneak ? COUR_SNEAK : COUR_SEE) && clearShot(e.x, e.y - 6, x, y - 6)) { z.spot = performance.now(); SCAV.floats.push({ x, y: y - 24, s: '!', col: '#ffe03a', life: 40 }); sfx('knock', x, y); }
-  if (z.spot && performance.now() - z.spot > 350) { z.spot = 0; courBolt(false); }
+  if (z.spot && performance.now() - z.spot > 600) { z.spot = 0; courBolt(false); }
 }
 async function courBolt(hit) {                        // it goes here straight away; the server says the same to everybody else, and has the last word
   const c = courLive(), e = PLAY.e; if (!c || !e) return; const spd = (PLAY.T && PLAY.T.spd) || 1; SURP.c = { ...c, m: courSpook(c, Date.now() + SURP.off - c.at, e.x, e.y, spd) };
