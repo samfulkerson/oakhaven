@@ -212,8 +212,9 @@ const PART_AT = {                                   // where each part is likeli
   'Nails': ['hardware', 'storage', 'farm', 'greenhouse', 'showbarn', 'maple', 'harbor', 'port', 'fair'],
   'Binoculars': ['ranger', 'hunter', 'gunshop', 'surplus', 'checkpoint', 'police', 'terminal', 'harbor'],
 };
+const PART_SPOT = { 'Scythe blade': [14, ['farm', 'greenhouse', 'showbarn']] };      // a rare one with a few places it belongs: about 1 part in 20 there, 1 in 80 anywhere else
 function partPick(dest) {
-  const w = Object.entries(PART_BASE).map(([p, b]) => [p, b + ((PART_AT[p] || []).includes(dest) ? 45 : 0)]);
+  const w = Object.entries(PART_BASE).map(([p, b]) => [p, b + ((PART_AT[p] || []).includes(dest) ? 45 : 0) + (PART_SPOT[p] && PART_SPOT[p][1].includes(dest) ? PART_SPOT[p][0] : 0)]);
   let x = Math.random() * w.reduce((a, [, v]) => a + v, 0); for (const [p, v] of w) if ((x -= v) < 0) return p; return w[0][0];
 }
 const MODS = {                                      // what Hudson can build, and from what (the game and the nightly use the same list)
@@ -268,7 +269,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 108;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 109;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
