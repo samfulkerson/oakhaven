@@ -1,80 +1,67 @@
-# Oakhaven: Day 54 recap
+# Oakhaven: Day 55 recap
 
-**Vote:** STORAGE UNITS 2, PHARMACY 3. Winner: PHARMACY.
-**Run: Pharmacy** (easy), squad: Jack
+**Vote:** STORAGE UNITS 4, AIR FREIGHT 1. Winner: STORAGE UNITS.
+**Second group:** 3 of 5 voters asked for AIR FREIGHT as well, so a separate group went there too.
+**Run: U-Store-It units** (easy), squad: Casey
+- Casey (@casey.kohlman) was hurt: hurt clearing the infestation, out until Day 57
+**Second group run: Air Freight terminal** (medium), squad: Johnny, Javier, Bob
 - Everyone came back in one piece.
-**Small runs today:** Albert & Don → Hangar 2 (11:50): +2 food · EJ & Weston → Starlight Arcade (13:30): +1 water · Percival & Carl → Hollow Creek Farm (15:05): +1 water
-**Found a note:** Albert found a note on a flight plan clipboard at Hangar 2, written by Capt. R. Abbott. Full text on the Found Notes page. For the Reel, end on a line or two of it:
-> Nine hours on the taxiway waiting on the tower. Tower never answered.
-> 
-> 64 passengers. When they asked me what was happening I said weather. I said it nine hours in a row in my calm voice.
-> 
-> At seven we opened the doors and let everyone walk home. A woman hugged me on the stairs and said I'd done a good job.
-> I hadn't done anything. I just didn't want to be the one to tell them.
-**Undead in Oakhaven:** 28,857 (−5 killed, +7 newly turned)
-**Stockpile:** Food 145 (+2 small runs, +3 Pharmacy, +5 foraging the block, +4 snares and hunting, +3 the farm plots, +6 Victoria's cooking, +15 followers' scavenging runs, +2 Mateen's roof garden, +3 Greenhouse salvage, +4 Millbrook trade, +2 Victoria's bread from the Millbrook grain, +2 Stray cattle, -53 eaten, +2 Rosie’s freezer generator) · Water 167 (+2 small runs, +14 pipe taps and filters, +13 rain catchers, +10 followers' scavenging runs, +4 The windmill pump, +10 Tap the water tower, +5 the water still, -53 drunk) · Ammo 375 (-2 Pharmacy run, +20 followers' scavenging runs) · Medicine 50 (+4 Pharmacy, +3 followers' scavenging runs, -7 no room, into the Cache) · Scrap 200 (+10 followers' scavenging runs, +3 gear broken down at the workbench, +6 kill streaks, -3 fence repairs, -6 no room, into the Cache) · Fuel 47 (+2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, -2 Radio tower generator, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
-**Supplies left:** food for 2 days, water for 3 days, 375 rounds, fence at 100%
-**Camp:** Camp jobs: 5 of them (foraging the block): +5 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 7 of them (pipe taps and filters): +14 water; Victoria stretched every meal: +6 food.
-**Camp:** Rain catchers: 53 of us, barrels on every roof and gutter: +13 water. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen), Felipe (@felipe.m.mundel) and EJ.
-**Camp:** Scavenging: 28 runs out on foot by followers playing as their survivors brought in +10 scrap, +20 ammo, +10 water, +15 food, +3 medicine. Busiest out there: Sam, Hudson, Don.
-**Camp:** The Courier: Sam caught it.
-**Camp:** Sam's parts pouch is full (16): the oil filter went in the bin by the workbench.
-**Camp:** Albin Parson's parts pouch is full (16): the oil filter went in the bin by the workbench.
-**Camp:** Javier's parts pouch is full (16): the insulated wire went in the bin by the workbench.
-**Camp:** Steve's parts pouch is full (16): the duct tape went in the bin by the workbench.
-**Camp:** Steve's parts pouch is full (16): the duct tape went in the bin by the workbench.
-**Camp:** Locked box: Steve pulled a padlock chain out of it, and has had it since.
-**Camp:** Locked boxes opened by: Steve.
+**Small runs today:** Don & Albert → Oakhaven Mall (08:40): +2 water · EJ & Kathryn → Hardware store (11:50): +2 scrap · Vic & Shawn → Fairground (13:30): nothing (a close call)
+**Undead in Oakhaven:** 28,845 (−14 killed, +2 newly turned)
+**Stockpile:** Water 190 (+2 small runs, +12 pipe taps and filters, +7 rain catchers, +10 followers' scavenging runs, +26 the cargo run to Millbrook, +4 The windmill pump, +10 Tap the water tower, +5 the water still, -53 drunk) · Scrap 200 (+2 small runs, +10 U-Store-It units, +10 followers' scavenging runs, +3 gear broken down at the workbench, +6 kill streaks, -3 fence repairs, -28 no room, into the Cache) · Ammo 391 (-2 U-Store-It units run, -6 Air Freight terminal run, +4 the pile the dead were guarding at U-Store-It units, +18 followers' scavenging runs, +2 the Cache) · Food 167 (+5 U-Store-It units, +4 foraging the block, +4 snares and hunting, +3 the farm plots, +6 Victoria's cooking, +6 the pile the dead were guarding at U-Store-It units, +15 followers' scavenging runs, +17 the cargo run to Millbrook, +2 Mateen's roof garden, +3 Greenhouse salvage, +4 Millbrook trade, +2 Victoria's bread from the Millbrook grain, +2 Stray cattle, -53 eaten, +2 Rosie’s freezer generator) · Medicine 50 (+10 Air Freight terminal, +3 followers' scavenging runs, -13 no room, into the Cache) · Fuel 58 (+13 the cargo run to Millbrook, +2 gas station pumps, -2 Laundromat generator, -3 Gas station standby, -2 Rosie’s freezer generator, -3 Hangar ground power unit, -2 Radio tower generator, +8 Gas station standby) · Barricades 100 (-2 the dead at the fence (the floodlight keeps them back), +2 Francis rebuilt a section)
+**Supplies left:** food for 3 days, water for 3 days, 391 rounds, fence at 100%
+**Camp:** Camp jobs: 4 of them (foraging the block): +4 food; 4 of them (snares and hunting): +4 food; Mateen (the farm plots): +3 food; 6 of them (pipe taps and filters): +12 water; Victoria stretched every meal: +6 food.
+**Camp:** Rain catchers: 53 of us, barrels on every roof and gutter: +7 water. Most of it froze, but the barrels still caught some. Shoutout to the engineers who set them up and keep them running: Artemis (@artemistheproto), Frost (@sir_waffles45), Kim (@kim.cheyanne), Hudson (@hay_ant_hud), Johnny (@just_johnny_nguyen), Felipe (@felipe.m.mundel) and EJ.
+**Camp:** INFESTATION at U-Store-It units: players had already found it, so the crew knew what was waiting. They fought through and cleared it out: the pile the dead were sitting on came home (+6 food, +4 ammo). Casey got hurt doing it.
+**Camp:** Somewhere in town, 1 infestation nobody has found yet. (Don't say where: nobody knows.)
+**Camp:** Scavenging: 22 runs out on foot by followers playing as their survivors brought in +10 water, +10 scrap, +18 ammo, +15 food, +3 medicine. Busiest out there: Sam, Steve, Hudson.
+**Camp:** Steve's parts pouch is full (20): the insulated wire went in the bin by the workbench.
+**Camp:** Steve's parts pouch is full (20): the batteries went in the bin by the workbench.
+**Camp:** Steve's parts pouch is full (20): the springs went in the bin by the workbench.
+**Camp:** Locked box: Hudson pulled a boat hook out of it, and has had it since.
+**Camp:** Locked boxes opened by: Sam, Steve, Asa, Hudson.
 **Camp:** Supply drop: Javier got to the crate first.
-**Camp:** All three daily challenges: Sam, Hudson, Don, Javier, EJ, Asa, Albert, Albin Parson, Gary Finklestein, Steve.
-**Camp:** Daily rewards for the Cache: +36 ammo, +31 food, +26 water, +2 medicine, +2 scrap.
-**Camp:** Parts earned: Sam (duct tape, oil filter); Hudson (batteries); Don (insulated wire); EJ (batteries, duct tape); Asa (small fuel canister, batteries); Javier (insulated wire, leather, insulated wire); Albert (duct tape); Albin Parson (oil filter); Gary Finklestein (duct tape); Steve (duct tape, duct tape).
-**Camp:** New badges: Asa (Regular), Asa (Angler), Asa (Scavenger), Albert (Scavenger), Albert (Trophy Catch), EJ (Reaper).
-**Camp:** Big moment: Steve opened a locked box: a padlock chain.
-**Camp:** Big moment: Steve hit a 20x kill streak.
-**Camp:** Big moment: Sam hit a 21x kill streak.
-**Camp:** Big moment: Sam caught the Courier.
-**Camp:** Big moment: Albin Parson hit a 26x kill streak.
-**Camp:** Big moment: EJ found a kevlar vest.
-**Camp:** Big moment: Albert hit a 34x kill streak.
-**Camp:** Big moment: Asa hit a 27x kill streak.
-**Camp:** The Cache: runs brought in more than the stockpile takes in a day, so 248 food, 39 scrap, 29 medicine, 56 water, 59 ammo went into the Cache outside the fence.
-**Camp:** Top scavenger today: Steve, +68 brought home. Name them in the Reel.
-**Camp:** Fishing: 87 fish landed and carried home. Biggest today: Asa's 19.8 lb halibut.
-**Camp:** Hunting: 12 animals brought home (3 geese, 3 black bears, 2 snowshoe hares, 1 deer, 1 turkey, 1 beaver, 1 moose). Biggest: Albin Parson's 872.9 lb moose.
-**Camp:** Footlocker: EJ took the fire axe out of their footlocker and carries it now.
-**Camp:** Broken down at the workbench: Don's hiking pack; Don's military rucksack. +3 scrap.
-**Camp:** Sold to Odell in Millbrook: Sam's boat hook; EJ's daypack; Albert's hiking pack; Albert's daypack; Asa's fire axe; Albin Parson's crowbar.
-**Camp:** Off Odell's shelf in Millbrook: EJ got duct tape.
-**Camp:** Spares put aboard the tugboat for the next cargo run: Hudson's fire axe; Javier's padlock chain; Don's crowbar.
-**Camp:** The armory: Hudson took a fire axe; Albert took a daypack; EJ took a fire axe; Asa took a fire axe; Albin Parson took a crowbar; Gary Finklestein took a hiking pack; Don took a crowbar; Steve took a crowbar; EJ left a crowbar; EJ left a crowbar; Steve left a padlock chain. 5 things in it now.
-**Camp:** Rare find: Sam found a boat hook scavenging at town, and has had it since they got home.
-**Camp:** Rare find: EJ found a hiking pack scavenging at town, and has had it since they got home.
-**Camp:** Rare find: EJ found a kevlar vest scavenging at town, and has had it since they got home.
-**Camp:** Rare find: Gary Finklestein found a hiking pack scavenging at Gas station, and has had it since they got home.
-**Camp:** Javier's parts pouch is full (16): the insulated wire went in the bin by the workbench.
-**Camp:** Albin Parson's parts pouch is full (16): the oil filter went in the bin by the workbench.
-**Camp:** Albin Parson's parts pouch is full (16): the duct tape went in the bin by the workbench.
-**Camp:** Javier's parts pouch is full (16): the duct tape went in the bin by the workbench.
-**Camp:** Javier's parts pouch is full (16): the duct tape went in the bin by the workbench.
-**Camp:** Albin Parson's parts pouch is full (16): the steel pipe went in the bin by the workbench.
-**Camp:** Steve's parts pouch is full (16): the oil filter went in the bin by the workbench.
-**Camp:** Steve's parts pouch is full (16): the springs went in the bin by the workbench.
-**Camp:** Parts for the workbench, brought home today: Don: insulated wire, Hudson: duct tape, Javier: insulated wire, EJ: small fuel canister, EJ: insulated wire, EJ: insulated wire, EJ: empty bottle, Asa: duct tape, Asa: batteries, Albert: insulated wire, Albert: insulated wire, Albert: empty bottle, Albert: batteries, Gary Finklestein: empty bottle, Albin Parson: oil filter, Albin Parson: duct tape, Javier: duct tape, Javier: duct tape, Hudson: batteries, Hudson: duct tape, Albin Parson: steel pipe, Steve: oil filter, Steve: springs.
-**Camp:** Trade: Sam gave their kevlar vest to Albin Parson, no strings attached. Name it in the Reel.
-**Camp:** Trade: Don gave their daypack to Adam, no strings attached. Name it in the Reel.
-**Camp:** Trade: Javier gave their batteries to Don, no strings attached. Name it in the Reel.
-**Camp:** Trade: EJ swapped their insulated wire to Asa for a greataxe. Name it in the Reel.
-**Camp:** Trade: Albert gave their duct tape to Adam, no strings attached. Name it in the Reel.
-**Camp:** Trade: Albin Parson gave their duct tape to Connor, no strings attached. Name it in the Reel.
-**Camp:** The tugboat's hold for the next trip (night of Day 55): 100 of 100 full.
-**Camp:** CLEARED: Bay State Cannery, over in Millbrook. It's open to everyone now. Holding the doorway: Javier, Albin Parson, Sam.
-**Camp:** Molotovs: 2 more in the crate (Don, Albert), 4 L of fuel. 11 of 15 for the horde, +22 defense. Most filled: Sam.
-**Camp:** The workbench: Hudson, the camp's Weaponsmith, built weapon light for Javier's riot shotgun; a hunting bow for Don; a hunting bow for Sam; wrapped grip for Asa's dottie's greataxe; a hunting bow for Albert; weapon light for Sam's pump shotgun; fire wrap for Javier's fire axe; weapon light for Albin Parson's crowbar. Shout him out in the Reel.
-**Camp:** Kill streaks: Steve 102x, Sam 90x, Don 47x. The big ones brought in 6 scrap.
-**Camp:** The stockpile is full, so the extra went into the Cache: 7 medicine, 6 scrap.
-**Camp:** In the Cache now: 1735 food, 399 water, 120 medicine, 582 ammo, 261 scrap. (Build projects can be paid from it.)
-**Horde:** reaches the fence in 1 day (Day 56).
+**Camp:** All three daily challenges: Sam, Albin Parson, Javier, Don, Steve, Hudson, Asa.
+**Camp:** Daily rewards for the Cache: +43 ammo, +26 food, +18 water, +6 scrap, +2 medicine.
+**Camp:** Parts earned: Sam (small fuel canister, duct tape); Don (small fuel canister, insulated wire); Steve (insulated wire, batteries, springs); Javier (insulated wire, duct tape, binoculars); Asa (nails, steel pipe, oil filter); Hudson (batteries, duct tape); Albin Parson (duct tape).
+**Camp:** New badges: Sam (Dutiful), Steve (Dutiful), Albin Parson (Dutiful), Albin Parson (Shiny), Don (Regular), Gary Finklestein (Legend), Gary Finklestein (Slayer), Victoria (Legend).
+**Camp:** Big moment: Don hit a 21x kill streak.
+**Camp:** Big moment: Albin Parson landed a shiny brook trout, 8.3 lb.
+**Camp:** Big moment: Albin Parson hit a 21x kill streak.
+**Camp:** Big moment: EJ found a military rucksack.
+**Camp:** Big moment: Asa hit a 22x kill streak.
+**Camp:** The Cache: runs brought in more than the stockpile takes in a day, so 199 food, 73 scrap, 60 water, 14 medicine, 43 ammo went into the Cache outside the fence.
+**Camp:** The Cache topped up the stockpile: +2 ammo.
+**Camp:** Top scavenger today: Hudson, +80 brought home. Name them in the Reel.
+**Camp:** Fishing: 77 fish landed and carried home. Biggest today: Sam's 48.3 lb cod.
+**Camp:** SHINY CATCH: Albin Parson (@beniiioz) landed a violet brook trout, 8.3 lb (+6 food). One fish in 300 comes up shiny. Shout them out in the Reel and tag them in the caption.
+**Camp:** Hunting: 13 animals brought home (3 rabbits, 3 deer, 2 beavers, 2 snowshoe hares, 1 pheasant, 1 turkey, 1 goose). Biggest: Hudson's 154.8 lb deer.
+**Camp:** Footlocker: Victoria took the crowbar out of their footlocker and carries it now.
+**Camp:** Footlocker: Don took the machete out of their footlocker and carries it now.
+**Camp:** Footlocker: Albin Parson took the kevlar vest out of their footlocker and carries it now.
+**Camp:** Albin Parson's parts pouch is full (20): the binoculars went in the bin by the workbench.
+**Camp:** Broken down at the workbench: Hudson's boat hook. +3 scrap.
+**Camp:** Sold to Odell in Millbrook: Don's padlock chain; Asa's crowbar; Albert's crowbar.
+**Camp:** Off Odell's shelf in Millbrook: Don got a machete; Albin Parson got binoculars.
+**Camp:** The armory: Don took a padlock chain; Hudson took a halligan bar; Asa took a crowbar; Albert took a crowbar; Victoria took a crowbar. 0 things in it now.
+**Camp:** Signal Night at the radio tower: 5 of 5 waves held, +20 defense against the horde. There: Albin Parson, Don, Hudson, Javier, Sam, Victoria. Earned the KOAK jacket: Sam, Hudson, Victoria, Albin Parson, Javier, Don.
+**Camp:** Rare find: Steve found a hunting rifle scavenging at town, and has had it since they got home.
+**Camp:** Rare find: Hudson found a revolver scavenging at town, and has had it since they got home.
+**Camp:** Rare find: EJ found a military rucksack scavenging at town, and has had it since they got home.
+**Camp:** Steve's parts pouch is full (20): the nails went in the bin by the workbench.
+**Camp:** Albin Parson's parts pouch is full (20): the insulated wire went in the bin by the workbench.
+**Camp:** Parts for the workbench, brought home today: Sam: steel pipe, Sam: springs, Sam: duct tape, Sam: leather, Sam: duct tape, Don: batteries, Don: insulated wire, Javier: springs, Hudson: duct tape, Hudson: small fuel canister, Steve: nails, Gary Finklestein: springs, Gary Finklestein: whetstone, Asa: small fuel canister, Asa: steel pipe, Asa: batteries, Hudson: batteries, Hudson: duct tape, EJ: duct tape, Albert: batteries, Albin Parson: insulated wire.
+**Camp:** Trade: Albin Parson gave their duct tape to Amnic0re, no strings attached. Name it in the Reel.
+**Camp:** Steve's parts pouch is full (20): the insulated wire went in the bin by the workbench.
+**Camp:** Trade: Albert swapped their insulated wire to Steve for a crowbar. Name it in the Reel.
+**Camp:** Steve's parts pouch is full (20): the springs went in the bin by the workbench.
+**Camp:** THE CARGO RUN: the tugboat went over to Millbrook with 4 crowbar, 2 fire axe, 1 machete, 4 medicine, 31 scrap, 18 ammo, 1 padlock chain and came back with 26 water, 17 food, 13 fuel. Loaded by Sam, Hudson, Steve, Don, Albin Parson, Javier and 2 more. Name them in the Reel.
+**Camp:** Workbench parts for the people who loaded her: Sam got insulated wire, oil filter; Hudson got small fuel canister; Steve got springs; Don got insulated wire; Albin Parson got leather; Javier got insulated wire; Albert got small fuel canister.
+**Camp:** The workbench: Hudson, the camp's Weaponsmith, built a shock baton for Sam (in their footlocker); weapon light for Sam's fire axe; makeshift suppressor for Steve's hunting rifle; extra rounds for Steve's hunting rifle; weapon light for Asa's dottie's greataxe; weighted head for Asa's dottie's greataxe; wrapped grip for EJ's fire axe; sharpened edge for EJ's fire axe; rifle scope for Javier's riot shotgun; sharpened edge for Don's machete; weapon light for Don's machete. Shout him out in the Reel.
+**Camp:** Kill streaks: Albin Parson 135x, Sam 88x, Steve 76x. The big ones brought in 6 scrap.
+**Camp:** The stockpile is full, so the extra went into the Cache: 13 medicine, 28 scrap.
+**Camp:** In the Cache now: 1934 food, 459 water, 147 medicine, 623 ammo, 362 scrap. (Build projects can be paid from it.)
+**Horde:** arrives TONIGHT (Day 56). Fence 100%, 391 rounds.
 **New survivors (0):** none
-**Followers:** 136  |  **Tomorrow is Day 55**
-**Tomorrow's vote:** Day 55. The horde reaches the fence tomorrow, and food lasts two days. Where do we send the squads? 🛫 AIR FREIGHT (Medium risk, and we've been here before. Known ground, known dangers.) / 📦 STORAGE UNITS (Easy, but packed with the dead the twins led there. Spreads if left.) / 🕹 ARCADE (Medium risk, visited before. EJ and Weston brought water back today.)
+**Followers:** 137  |  **Tomorrow is Day 56**
+**Tomorrow's vote:** Day 56. The horde hits tonight, and the fence is holding at 100%. Where do we send the squad before dark? 🤡 FUNHOUSE (Been here before. Familiar ground, but nothing is promised.) / 🕹 ARCADE (Known ground from an earlier run. Quick in and out, or not.) / 🎡 FAIR (Vic and Shawn came back from here empty-handed today. A close call.)
