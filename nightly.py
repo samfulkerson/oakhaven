@@ -1291,6 +1291,17 @@ def cargo_parts(pts, hands, rng):
     more = min(.8, .3 + .05 * min(10, hands))
     n = (rng.random() < min(1, pts / 10)) + sum(rng.random() < more for _ in range(max(0, pts // 10 - 1)))
     return [rng.choice(CARGO_PARTS) for _ in range(n)]
+def aid_settle(data, notes, day, add):
+    """Bandages people took from the infirmary's cabinet the day that's closing: one medicine each."""
+    if data.get("aid_paid", 0) >= day: return
+    try:
+        import requests
+        r = requests.get(f"{SCAV_API}/daily", params={"day": day, "settle": 1}, timeout=20); r.raise_for_status(); k = int(r.json().get("aid") or 0)
+    except Exception as e:
+        log(f"!! bandages not counted: {e}"); return
+    data["aid_paid"] = day
+    if k: add("Medicine", -k, "bandages"); notes.append(f"Bandages: {k} medicine went into the ones people took out on runs.")
+
 def cargo_settle(data, notes, day, add, rng):
     """The cargo run to Millbrook, every third night: what people loaded (GET /cargo) goes over, and what they asked for comes back into the stockpile.
     data.json "cargo" remembers which trip was counted and when (cut), so anything loaded after that waits for the next one."""
@@ -1925,6 +1936,7 @@ def keep_stockpile(data, outings, rng, new_day):
     parts_banked(data, runs, notes)              # parts for Hudson's workbench
     swaps_settle(data, notes, new_day - 1)       # trades agreed on the camp board today
     boat_settle(data, notes, new_day - 1)        # the tugboat to Millbrook
+    aid_settle(data, notes, new_day - 1, add)
     cargo_settle(data, notes, new_day - 1, add, rng)  # what went over on her, and what came back
     mill_settle(data, notes, new_day - 1)        # Millbrook's locked buildings, once it's open
     crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
