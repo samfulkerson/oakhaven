@@ -1455,6 +1455,7 @@ def streaks_settle(data, notes, day, add):
         best = {k: int(v) for k, v in ((requests.get(f"{SCAV_API}/kills", params={"day": day}, timeout=20).json() or {}).get("best") or {}).items() if int(v) >= 3}
     except Exception as e:
         log(f"!! kill streaks unavailable: {e}"); return
+    data.setdefault("overnight", {})["best"] = best      # for the morning letter: where everybody came on the board
     if not best:
         return
     scrap = min(STREAK_SCRAP_MAX, sum(next((s for k, s in STREAK_SCRAP if v >= k), 0) for v in best.values()))
@@ -1833,6 +1834,7 @@ def keep_stockpile(data, outings, rng, new_day):
                      + ", ".join(f"+{a} {i.lower()}" for i, a in got.items()) + (f". Busiest out there: {top}." if top else "."))
     # Scavenging v2: what came in past the day's amount went to the Cache outside the fence. The Cache tops the stockpile up to
     # a full day's worth of each item on slower days, so the camp grows at a steady pace however busy it gets.
+    data["overnight"] = {}                       # last night's news for the morning letter, written fresh every time
     daily_settle(data, notes, new_day - 1)       # login rewards, challenges and the supply crate: camp items join tonight's Cache
     cache = data.setdefault("cache", {})
     for item, amt in CACHE_IN.items():
@@ -1851,6 +1853,7 @@ def keep_stockpile(data, outings, rng, new_day):
     if runs:
         haul = Counter()
         for r in runs: haul[r.get("who")] += sum(int(v) for v in (r.get("got") or {}).values())
+        data.setdefault("overnight", {})["home"] = {w: n for w, n in haul.items() if w and n > 0}      # for the morning letter
         best, n_best = haul.most_common(1)[0] if haul else (None, 0)
         if best and n_best > 0:
             notes.append(f"Top scavenger today: {best}, +{n_best} brought home. Name them in the Reel.")
@@ -1925,7 +1928,7 @@ def keep_stockpile(data, outings, rng, new_day):
     cargo_settle(data, notes, new_day - 1, add, rng)  # what went over on her, and what came back
     mill_settle(data, notes, new_day - 1)        # Millbrook's locked buildings, once it's open
     crafts_settle(data, notes, new_day - 1)      # what Hudson built at the workbench tonight
-    streaks_settle(data, notes, new_day - 1, add)   # the day's kill streaks: a shoutout, and scrap for the big ones
+    streaks_settle(data, notes, new_day - 1, add); data.setdefault("overnight", {})["day"] = new_day   # the day's kill streaks: a shoutout, and scrap for the big ones
     looks_sync(data)                             # the camp mirror
     for inc in data.get("income", []):          # the windmill, the milk cows, Mateen's roof garden once it grows...
         if new_day >= inc.get("from_day", 0):
