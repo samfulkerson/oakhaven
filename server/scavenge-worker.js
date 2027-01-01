@@ -269,7 +269,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 109;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 110;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -375,6 +375,10 @@ const worker = {
         if (path === '/courier' || path === '/box') { const w = await (await env.ROOM.get(env.ROOM.idFromName('town')).fetch('https://room/where', { headers: { 'X-Where': encodeURIComponent(who) } })).json(); q.at = w.at; }
         const r = await dayAsk(env, path.slice(1), q); return json(r.ok && r.paid ? { ...r, ...await handNow(env, who) } : r);
       }
+      if (path === '/aid') {                                         // bandages
+        const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
+        const act = ['take', 'use'].includes(body.act) ? body.act : ''; return json(await dayAsk(env, 'aid', { day: game.day, tz: game.tz, who, act, med: game.med || 0 }));
+      }
       if (path === '/gift') {                                       // a present under the tree (data.json gifts): opened once each, on its day
         const who = await ownLink(body, env, key, game); if (!who) return json({ error: 'You need your own link for that.' }, 403);
         const g = (game.gifts || []).find(x => x.day === game.day && x.part); if (!g) return json({ error: 'There\u2019s nothing under the tree today.' }, 400);
@@ -478,8 +482,9 @@ const worker = {
         }
         if (nid && !run.n && !(t.notes || []).includes(nid) && (t.notes || []).length < NOTES_PER_DAY && Math.random() < NOTE_P) { run.n = nid; note = { what: game.noteWhat[dest] }; }
         let box = null; if (!fish && !run.bx && (t.boxes || 0) < BOX_PER_DAY && Math.random() < BOX_P * (more ? MORE_X : 1)) { run.bx = 1; box = 1; }      // a locked box: it only opens at home
+        let aid = 0; if (!fish && !run.ad && AID_KINDS.includes(kind) && Math.random() < AID_P) { const q = await dayTry(env, 'aid', { day: game.day, tz: game.tz, who: run.w, act: 'find' }); if (q && q.got) { run.ad = 1; aid = q.aid; } }      // a bandage: yours to use right there
         let find = null; if (!fish && !run.pc) { try { find = await cardFind(env, game, run.w); } catch (err) {} if (find) run.pc = 1; }      // a card: a bonus on top, never instead
-        return json({ find, item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, box, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: Math.max(0, SEARCHES_PER_RUN - run.s.length) });
+        return json({ find, aid, item: amt ? item : null, amt: inf && amt ? amt * 2 : amt, box, gear, note, part, bpart, fish: catchOf, infest: inf, daily: dl, card, picked: Math.round(picked * 100), token: await sign(key, run), left: Math.max(0, SEARCHES_PER_RUN - run.s.length) });
       }
       if (path === '/putdown') {                                 // a full pack: something stays behind. Asking twice does no harm
         if (body.part) { for (const l of [run.pt, run.bp]) { const i = (l || []).indexOf(String(body.part)); if (i >= 0) { l.splice(i, 1); break; } } }
@@ -650,7 +655,7 @@ async function gameData(env) {
   }
   const own = Object.fromEntries((d.survivors || []).map(s => [s.name, new Set([...(s.gear || []), ...(s.locker || [])].map(g => g.name))])), bows = new Set((d.survivors || []).filter(s => [...(s.gear || []), ...(s.locker || [])].some(g => g.kind === 'bow')).map(s => s.name));
   GAME = { day: d.day, tz: d.timezone, own, open: [...(d.runs || []).filter(r => r && r.done_day).map(r => r.dest), ...(d.missions || []).filter(m => m.status === 'done' && m.search).map(m => m.poi)], names, graves: new Set((d.survivors || []).filter(s => s.status === 'dead').map(s => s.name)), notes, noteWhat, packs, lockers, gear, parts, arms, bows,
-    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, cargo: d.cargo || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], at: Date.now() };
+    roster: (d.survivors || []).filter(s => s.status !== 'dead').map(s => ({ name: s.name, ig: s.ig || '', joined: s.joined || 1, away: s.status === 'away' })), board: (d.features || []).some(f => f.id === 'board'), boat: d.boat && (d.boat.needs || []).length ? d.boat : null, mill: d.millbrook || null, cargo: d.cargo || null, gifts: d.gifts || [], armory: armoryIds(d.surplus || []), armOn: d.armory && d.day >= (d.armory.from_day || 0), molo: d.molotovs || null, fuel: ((d.stock || []).find(r => r[0] === 'Fuel') || [0, 0])[1], med: ((d.stock || []).find(r => r[0] === 'Medicine') || [0, 0])[1], at: Date.now() };
   GAME.cards = cards; GAME.air = d.tower_defense || null; GAME.horde = d.horde || null;
   return GAME;
 }
@@ -1087,10 +1092,10 @@ async function dailyOp(S, op, q) {
     if (!who) return null;
     const u = await get('u:' + who, {}), c = (await get('c:' + day, {}))[who] || { p: {}, done: [] };
     const on = u.last === day || u.last === day - 1, streak = on ? u.streak : 0;
-    return { box: u.bx || 0, env: u.en === day, streak, claimed: u.last === day, best: u.best || 0, gift: u.gf && u.gf.day === day ? u.gf : null, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, last: c.last || null, full: c.done.length >= 3 ? c.part || true : null };
+    return { box: u.bx || 0, aid: u.ba || 0, env: u.en === day, streak, claimed: u.last === day, best: u.best || 0, gift: u.gf && u.gf.day === day ? u.gf : null, next: u.last === day ? streak : streak + 1, prog: c.p, done: c.done, last: c.last || null, full: c.done.length >= 3 ? c.part || true : null };
   };
   if (op === 'public') return { rw: (await get('r:' + day, [])).filter(x => x.part || x.gear).map(({ who, part, gear }) => ({ who, part, gear })), day, drop: pubDrop, cour: pubCour, feed: feed.slice(0, 20), badges, ch: challengesFor(day), login: LOGIN, news, me: await mine() };
-  if (op === 'settle') { const c = await get('c:' + day, {}); return { day, rewards: await get('r:' + day, []), badges, firsts, full: Object.keys(c).filter(w => c[w].done.length >= 3), feed: feed.filter(f => f.day === day) }; }
+  if (op === 'settle') { const c = await get('c:' + day, {}); return { day, aid: (await get('aid:' + day, { n: 0 })).n, rewards: await get('r:' + day, []), badges, firsts, full: Object.keys(c).filter(w => c[w].done.length >= 3), feed: feed.filter(f => f.day === day) }; }
   if (op === 'gift') {                            // what's inside is picked the moment it's opened, and stays picked
     const u = await get('u:' + who, {}), again = !!(u.gf && u.gf.day === day);
     if (!again) { const own = (q.g.only || {})[who] || {}, it = own.gear ? { gear: own.gear } : { part: own.part || (q.g.part === 'rare' ? RARE_PARTS[Math.floor(Math.random() * RARE_PARTS.length)] : q.g.part) }; u.gf = { day, ...it, tok: q.g.give || 0, ...(own.note ? { note: own.note } : {}) }; await S.put('u:' + who, u); await pay([{ who, ...it, why: 'gift' }]); }      // "only" sets one aside for somebody in particular: a part, or a piece of gear
@@ -1149,6 +1154,17 @@ async function dailyOp(S, op, q) {
     if (!cr || cr.by) return { cour: pubCour }; const ms = now - cr.at, c = courAt(cr, ms);
     if (!q.at || Math.hypot(q.at[0] - c[0], q.at[1] - c[1]) > COUR_NEAR || (q.hit ? cr.m && ms - cr.m[0] < 500 : c[4] >= 2)) return { cour: pubCour };      // already running, or too worn out to
     cr.m = courSpook(cr, ms, q.at[0], q.at[1], q.spd); await S.put('cour', cour); return { ok: true, spooked: { ...pubCour, m: cr.m }, cour: { ...pubCour, m: cr.m } };
+  }
+  if (op === 'aid') {                             // bandages: out of the cabinet, found on a run, or put on
+    const u = await get('u:' + who, {}), A = await get('aid:' + day, { n: 0 }), used = u.bt && u.bt[0] === day ? u.bt[1] : 0, has = u.ba || 0;
+    if (q.act === 'use') { if (!has) return { error: 'You haven\u2019t got one.', me: await mine() }; u.ba = has - 1; await S.put('u:' + who, u); return { ok: true, me: await mine() }; }
+    if (q.act === 'find') { if (has >= AID_MAX) return { got: 0 }; u.ba = has + 1; await S.put('u:' + who, u); return { got: 1, aid: u.ba }; }
+    if (q.act !== 'take') return { error: 'bad request' };
+    if (has >= AID_MAX) return { error: 'You\u2019re already carrying two.', me: await mine() };
+    if (used >= AID_MAX) return { error: 'That\u2019s your two for today. The medics count.', me: await mine() };
+    const spare = Math.max(0, (q.med || 0) - AID_KEEP - A.n), got = Math.min(AID_MAX - has, AID_MAX - used, spare);
+    if (got <= 0) return { error: 'The medics are keeping what\u2019s left for the injured. Bring home some medicine.', me: await mine() };
+    u.ba = has + got; u.bt = [day, used + got]; A.n += got; await S.put({ ['u:' + who]: u, ['aid:' + day]: A }); return { ok: true, got, me: await mine() };
   }
   if (op === 'envelope') {                        // the morning letter, read once a game day (what's in it is in data.json): remembered here, so it's read on every phone and computer they use
     const u = await get('u:' + who, {}); u.en = day; await S.put('u:' + who, u); return { ok: true, me: await mine() };
@@ -1209,6 +1225,7 @@ function courSpook(c, ms, x, y, spd) {                // which way it goes: whic
   return [Math.round(ms), Math.round(d * 10) / 10, Math.hypot(a[0] - x, a[1] - y) >= Math.hypot(b[0] - x, b[1] - y) ? 1 : -1, Math.round(COUR_V * Math.max(1, Math.min(1.3, +spd || 1))), ((c.m && c.m[4]) || 0) + 1];
 }
 // Locked boxes: about one search in 45, one a trip, and they only open on the table in the yard. MORE_X: how much luckier the extra search is
+const AID_MAX = 2, AID_KEEP = 15, AID_P = .12, AID_KINDS = ['med', 'hosp', 'mb_med', 'in_vault', 'in_guard'];      // bandages: two on you, two a day from the cabinet, one medicine each, none once the camp's down to 15; and now and then one in a first-aid box
 const BOX_P = 1 / 45, BOX_PER_DAY = 10, MORE_X = 4, BOX_GEAR_P = .4, BOX_AT = [452, 527], BOX_MAX = 5;
 // ---- zombie kills: the player's own game counts them and sends them in batches. Only a survivor's own link counts.
 // The totals live in their own copy of the Room (named 'kills'), whose storage takes one change at a time, so no batch is lost.
@@ -1555,9 +1572,9 @@ async function live(req, url, env) {
   h.set('X-Who', who);
   return env.ROOM.get(env.ROOM.idFromName('town')).fetch(new Request(req.url, { headers: h }));
 }
-const EMOTES = ['wave', 'cheer', 'laugh', 'dance', 'sit', 'five', 'shh', 'here'], EMOTE_STAY = ['dance', 'sit'];      // the emote wheel: these eight and nothing else, so nobody can send words. Two of them last until you move
+const EMOTES = ['wave', 'cheer', 'laugh', 'dance', 'sit', 'five', 'shh', 'here', 'wrap'], EMOTE_STAY = ['dance', 'sit'];      // the emote wheel: these eight and nothing else, so nobody can send words. Two of them last until you move
 const LIVE_ST = ['town', 'camp', 'look', 'mill'];      // mill: over in Millbrook
-const LIVE_T = ['inv', 'acc', 'no', 'rev', 'z', 'zh', 'zk', 'mb'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
+const LIVE_T = ['inv', 'acc', 'no', 'rev', 'hu', 'aid', 'z', 'zh', 'zk', 'mb'];   // group runs (invite, yes, no, revive) and shared zombies (where they are, a hit, a kill)
 // ---- Millbrook's own book, kept in one place (the room named 'mill'): the four buildings the camp has to clear, the trade stall, the jobs, the notes.
 // Until Millbrook opens to everyone the testers have a copy of their own ('test'), so trying it out doesn't open anything for real.
 // Clearing: hold the door for a minute while they pour out. Every hold counts for the whole camp, and when a building's had enough it's open to all.
