@@ -21,14 +21,14 @@
     "🎡"
    ],
    [
-    "PRISON",
+    "DINER",
     0,
-    "Deadly. Cross to the island, take Blackrock. A lantern burns up top.",
-    "prison",
-    ""
+    "Easy, and we've been before. Food and water, and we have three days of each.",
+    "diner",
+    "🍳"
    ]
   ],
-  "how": "Comment GAS, FAIR or PRISON (or its emoji) on the Day 57 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
+  "how": "Comment GAS, FAIR or DINER (or its emoji) on the Day 57 Reel. One vote per account, your last comment counts. Name a second place too, and if enough of you ask for it, a separate group goes there as well."
  },
  "survivors": [
   {
@@ -2434,7 +2434,9 @@
    "crew": "A boat + 8 fighters",
    "reward": "The safest walls in Oakhaven",
    "name": "Blackrock Penitentiary",
-   "area": "The Bay"
+   "area": "The Bay",
+   "from_day": 999,
+   "held": "Held back by Sam on Day 57: Blackrock stays off the ballot until he says so."
   },
   {
    "poi": "fort",
