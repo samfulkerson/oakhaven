@@ -1204,6 +1204,10 @@ body:has(.morebox:not([hidden])) .nbtab{visibility:hidden}
                   <div data-sheet="runs" hidden><h3>Runs</h3></div>
                   <div data-sheet="swaps" hidden><h3>Swaps <small id="cbSwapNote"></small></h3><p class="hand" style="margin:-2px 0 6px">Kept by Felipe, the camp's quartermaster. Questions about a trade? Ask him.</p><div id="swapBody"><p class="hand">Reading the board…</p></div></div>
                   <div data-sheet="updates" hidden class="info"><h3>Update notes <small>· what changed, and whose idea it was</small></h3>
+                    <h4>Day 57 · Grabbers</h4>
+                    <ul><li><b>A new kind of dead.</b> Pale, in a torn red coat, with arms down to its knees. Get too close and it takes hold of you, and the rest of them catch up.</li>
+                    <li><b>Tap HIT (or Space) as fast as you can</b> to pull loose. It squeezes the whole time. Step back while its arms are still coming out and it misses.</li>
+                    <li><b>It takes more putting down</b> than the others: two swings of a fire axe, one from a sledgehammer. A friend can knock it off you.</li></ul>
                     <h4>Day 56 · Bandages</h4>
                     <ul><li><b>Patch yourself up out there.</b> Carry up to two bandages. When you're hurt, tap HEAL (or press H) and hold still for three seconds. A bite stops it, but you keep the bandage.</li>
                     <li><b>Where to get them.</b> The medicine cabinet in the laundromat's infirmary gives out two a day each, while the camp has medicine to spare. You might find one in the hospital and other places with medical supplies.</li>
@@ -5165,6 +5169,146 @@ function retarget(z) {
 // is a point on the camera right now (with a margin)? used so the dead never pop in or vanish where someone is looking
 const onScreen = (x, y, m = 40) => x > camX - m && x < camX + vw() + m && y > camY - m && y < camY + vh() + m;
 const CORPSE = 3600;   // frames a body stays on the street (about a minute), fading out over the last 10 seconds
+// ---- five new kinds of dead, each let out on its own by data.json zombie_types. The grabber takes hold of you, the screamer calls the rest, the bloater bursts into a cloud,
+// the riot dead hides behind a shield, and the stalker only moves while you're not looking (after dark). deadStep runs them, deadBlock is the shield, deadDraw and deadTop draw what's theirs
+Object.assign(ZT, {
+  grabber: { c: { h: '#4a4638', g: '#b9c2a4', r: '#ffb52e', j: '#7a4636', k: '#58302a', p: '#34343c', b: '#1c1815' }, g: ['...hhhh....', '...hggh....', '...grgr....', '...gggg....', '..jjkjjj...', '.gjjkjjjg..', '.gjjkjjjg..', '.g.jjjj.g..', '.g.jkjj.g..', '.g.pppp.g..', '.g.p..p.g..', '...bb.bb...', '...........'], w: { 10: '.g..pp..g..', 11: '..bb..bb...' } },
+  riot: { c: { m: '#2b3d54', n: '#40577a', v: '#8fb0c4', r: '#ff5436', g: '#93a080', k: '#31415a', w: '#c2c9cd', p: '#222831', b: '#14120f' }, g: ['...mmmm....', '..mnnnnm...', '..mvvvvm...', '..mvrvrm...', '...gggg....', '..kkkkkk...', '.gkwwwwkg..', '.gkkkkkkg..', '..kkkkkk...', '...pppp....', '...p..p....', '..bb..bb...', '...........'], w: { 10: '....pp.....', 11: '...bbbb....' } },
+  stalker: { ...ZT.runner, c: { h: '#8b8d88', g: '#a6a8a2', r: '#ffffff', x: '#4a4b4a', j: '#1d1e22', p: '#17181b', b: '#0d0d0f' } } });
+ZT.screamer = { c: { h: '#75644c', g: '#8b9a74', r: '#3a1010', O: '#120a0a', j: '#8d8371', k: '#6f6656', p: '#3a4048', b: '#231c16' }, g: ['...........', '...hhhh....', '..hhhhhh...', '..hggggh...', '..hrggrh...', '..hgOOgh...', '..hjOOjh...', '.gjjjjjjg..', '.g.jjkj.g..', '...jkjj....', '...p..p....', '..bb..bb...', '...........'], w: { 10: '...pp.p....', 11: '...bb.bb...' } };
+ZT.screamerx = { c: ZT.screamer.c, g: ['...........', '...hhhh....', '..hhgghh...', '..hrggrh...', '..hOOOOh...', '..hOOOOh...', 'g.hgOOgh.g.', '.gjjjjjjg..', '...jjkj....', '...jkjj....', '...p..p....', '..bb..bb...', '...........'] };
+{ const G = ZT.grabber, no = r => r.replace(/g/g, (m, q) => q < 3 || q > 7 ? '.' : m); ZT.grabberx = { c: G.c, g: G.g.map((r, y) => y > 4 && y < 11 ? no(r) : r), w: { 10: '....pp.....' } }; }      // with its arms off: they're drawn reaching out instead
+Object.assign(ZT.bloater.c, { g: '#a9b05a', o: '#e6dc6a', j: '#a39a80' });
+Object.assign(ZT_VIEWS, {
+  grabber: { ne: { 1: '...hhhh....', 2: '...hhhg....' }, n: { 1: '...hhhh....', 2: '...hhhh....', 3: '...ghhg....' }, e: { 1: '...hhgg....', 2: '...hggr....' }, se: { 2: '...ggrgr...' } },
+  riot: { ne: { 2: '..mmmmvm...', 3: '..mmmmmm...' }, n: { 2: '..mmmmmm...', 3: '..mmmmmm...', 4: '...mmmm....' }, e: { 2: '..mmmvvv...', 3: '..mmmvrv...' }, se: { 3: '..mmvrvr...' } },
+  stalker: ZT_VIEWS.runner,
+  screamer: { se: { 3: '..hhgggh...', 4: '..hgrgrh...', 5: '..hhgOOh...' }, e: { 3: '..hhhggg...', 4: '..hhhggr...', 5: '..hhhgOO...', 6: '..hhjjO....', 7: '...jjjgg...', 8: '...jjkj....' }, ne: { 3: '..hhhhhg...', 4: '..hhhhhh...', 5: '..hhhhhh...', 6: '..hhhhhh...' }, n: { 3: '..hhhhhh...', 4: '..hhhhhh...', 5: '..hhhhhh...', 6: '..hhhhhh...' } } });
+const BLOAT_T = 34, GAS_R = 36, GRAB_T = 17;      // how long its arms take to come out at you
+const DEAD = { hold: null, free: 0, gas: [], rings: [], fa: 0, px: 0, py: 0, warn: {} }, DEAD_NEW = [['screamer', .03], ['bloater', .05], ['riot', .03], ['stalker', .06]], NEW_TYPES = ['grabber', 'screamer', 'bloater', 'riot', 'stalker'];
+const RUN_FAST = () => !!DATA.fast_runners, runSpd = () => RUN_FAST() ? .28 + rand() * .03 : .14 + rand() * .06;      // the quick ones: about four fifths of your own walk
+const DEAD_SAY = { grabber: 'It\u2019s got you! Tap HIT as fast as you can.', screamer: 'A screamer. Shut it up before it calls the rest.', bloater: 'Don\u2019t stand next to that one when it goes down.', riot: 'It\u2019s got a shield. Get round behind it, or hit it with something heavy.', stalker: 'It only moves when you look away. Face it and it stops.' };
+const deadSay = k => { if (DEAD.warn[k]) return; DEAD.warn[k] = 1; scavToast(DEAD_SAY[k], 3600); };
+function deadSet(z, t) {                               // make this one of them
+  z.ztype = t; z.look = { ...z.look, ztype: t }; z.brute = false; z.hp = { grabber: 3.5, screamer: 1, bloater: 1, riot: 3, stalker: 2 }[t]; z.spd = { grabber: .17, screamer: .12, bloater: .05, riot: .085, stalker: .3 }[t]; z.cd = frame + 40; if (t === 'riot') { z.sh = 1; z.fa = rand() * 6.28; } return z;
+}
+function deadRoll() { if (!PLAY.on) return ''; const r = rand(); let a = 0; for (const [t, p] of DEAD_NEW) { if (!zUnlocked(t) || t === 'stalker' && !isNight()) continue; a += p; if (r < a) return zombies.filter(z => z.ztype === t && !z.dying).length < (t === 'bloater' ? 5 : 3) ? t : ''; } return ''; }
+const angD = (a, b) => { let d = (a - b) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return d; };
+const deadHeld = () => !!DEAD.hold, deadSlow = () => DEAD.hold ? 0 : 1;
+function deadTug() {                                   // a tap while it's holding on
+  const H = DEAD.hold; if (!H) return false; H.n++; H.sh = frame; sfx('swing', MB.on ? null : PLAY.e.x, MB.on ? null : PLAY.e.y, { vol: .5 }); SHAKE = Math.max(SHAKE, 2); if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {} if (H.n >= H.need) deadLet(true); return true;
+}
+function deadLet(won) { const H = DEAD.hold, e = PLAY.e; if (!H) return; DEAD.hold = null; DEAD.free = frame + 200; const z = H.z, m = inMe(); z.cd = frame + 260; if (won && !z.dying) { z.stun = frame + 80; z.flash = 4; const a = Math.atan2(z.y - m.y, z.x - m.x); if (!z.ghost) { if (MB.on) { z.kx = Math.cos(a) * 1.6; z.ky = Math.sin(a) * 1.6; z.kt = 8; } else { z.kb = [Math.cos(a) * 11, Math.sin(a) * 11]; z.kbT = 8; } } zReel(z, a); sfx('hit', MB.on ? null : z.x, MB.on ? null : z.y); scavToast('You\u2019re loose!', 1200); } }
+window.addEventListener('keydown', ev => { if (ev.key === ' ' && DEAD.hold && !ev.repeat) deadTug(); }, true); setTimeout(() => $('pAtk').addEventListener('pointerdown', () => { if (DEAD.hold) deadTug(); }, true), 0);
+const gas = (x, y) => { DEAD.gas.push({ x, y, t0: frame, n: 400, s: rand() * 99 }); sfx('burst', x, y); SHAKE = Math.max(SHAKE, 3); };
+// every sixtieth of a second while you're out there, before any of them move
+function deadTick() {
+  const e = PLAY.e; if (e) { const dx = e.x - DEAD.px, dy = e.y - DEAD.py, m = Math.hypot(dx, dy); if (m > .05 && m < 8) DEAD.fa = Math.atan2(dy, dx); DEAD.px = e.x; DEAD.py = e.y; }
+  const H = DEAD.hold; if (H) { const z = H.z; const m = inMe(); if (!PLAY.on || PLAY.down || PLAY.bleed || ROOM.on || H.at !== (MB.on ? MB.map + '|' + MB.oak : '') || !MB.on && e.hidden || z.dying || z.gone || z.vanish || !shareLot().includes(z) || Math.hypot(z.x - m.x, z.y - m.y) > 46 * grabK() || frame - H.t0 > 360) { if (z.dying && PLAY.on && !PLAY.down) scavToast('It let go.', 1200); deadLet(false); } else if (frame >= H.sq) { H.sq = frame + 75; PLAY.hp -= 1; bitten(z, m); PLAY.hurtA = Math.atan2(z.y - m.y, z.x - m.x); sfx('hurt'); playHud(); if (MB.on) DEAD.hit = 1; } }
+  grabSeed(); for (const z of zombies) if (z.ztype === 'bloater' && z.dying && z.dying < 30 && !z.pop) { z.pop = 1; if (!z.gone && !z.vanish) gas(z.x, z.y - 2); }
+  for (let i = DEAD.gas.length - 1; i >= 0; i--) { const g = DEAD.gas[i], t = frame - g.t0; if (t > g.n) { DEAD.gas.splice(i, 1); continue; } if (e && PLAY.on && !PLAY.down && !PLAY.bleed && !e.hidden && !MB.on && !ROOM.on && t > 12 && t < g.n - 50 && Math.hypot(e.x - g.x, (e.y - g.y) * 1.25) < GAS_R && frame % 50 === 0) { PLAY.hp -= 1; PLAY.hurtF = frame; PLAY.hurtN = 14; PLAY.hurtA = Math.atan2(g.y - e.y, g.x - e.x); PLAY.hurtBig = false; sfx('hurt'); sfx('cough'); playHud(); } }
+  for (let i = DEAD.rings.length - 1; i >= 0; i--) if (frame - DEAD.rings[i].t0 > 70) DEAD.rings.splice(i, 1);
+}
+// the grab itself, the same on the street, in Millbrook and inside: its arms come out, and if you're still there it has hold of you. true: it's busy, so it doesn't walk or bite
+const inMe = () => MB.on ? MB.me : PLAY.e, grabK = () => MB.on && MB.oak ? HS_K : 1, grabSt = z => z.ztype !== 'grabber' || z.dying ? 0 : DEAD.hold && DEAD.hold.z === z ? 2 : z.wu ? 1 : 0;
+function grabStep(z, m, out, sees) {
+  if (z.ztype !== 'grabber' || z.dying) return false; const H = DEAD.hold, k = grabK(), d = Math.hypot(m.x - z.x, m.y - z.y); if (H && H.z === z) return true; if (z.stun > frame) return true;
+  if (z.wu) { if (frame - z.wu < GRAB_T) return true; z.wu = 0; if (!out && d < 25 * k && !H && frame > DEAD.free && sees()) { DEAD.hold = { z, n: 0, need: 7, t0: frame, sq: frame + 75, sh: 0, at: MB.on ? MB.map + '|' + MB.oak : '' }; if (AID.on) aidOff('bit'); sfx('grab', MB.on ? null : m.x, MB.on ? null : m.y); SHAKE = Math.max(SHAKE, 4); scavToast(DEAD_SAY.grabber, 2600); } else z.cd = frame + 60; return true; }
+  if (!out && !z.hs && d < 22 * k && frame > (z.cd || 0) && frame > DEAD.free && !H && sees()) { z.wu = frame; sfx('groan', MB.on ? null : z.x, MB.on ? null : z.y, { big: true, reach: 160 }); return true; } return false;
+}
+// who its arms are out to, and how far: you, or (in somebody else's game) them
+function grabTo(z) { if (DEAD.hold && DEAD.hold.z === z) return [inMe(), 1]; if (z.wu) return [inMe(), Math.min(1, (frame - z.wu) / GRAB_T)]; if (z.ghost && z.hs) { const o = NET.others.get(SHARE.host); if (o) { const p = MB.on ? { x: o.mx, y: o.my } : byName[o.n] || { x: o.x, y: o.y }; if (p && Math.hypot(p.x - z.x, p.y - z.y) < 40) return [p, z.hs === 2 ? 1 : .5]; } } return null; }
+// its own two arms, swinging up off its sides and out at you
+function grabArms(c, x, y, ex, ey, u, sc = 1, jx = 0) {
+  const k = u * u * (3 - 2 * u), X = Math.round(x), Y = Math.round(y), dx = ex - x, dy = ey - 7 * sc - (Y - 10 * sc), D = Math.hypot(dx, dy) || 1, far = Math.min(D, 26 * sc), side = Math.abs(dx) > Math.abs(dy) * 1.4;
+  for (const o of [-1, 1]) { const sx = X + jx + o * (side ? 2 : 4) * sc, sy = Y - 10 * sc + (side ? o : 0), hx = sx + (o + dx / D * far - o * (side ? 0 : 2)) * k, hy = sy + 9 * sc * (1 - k) + (dy / D * far + (side ? o : 0)) * k - Math.sin(k * Math.PI) * 3, mx = (sx + hx) / 2 + o * (1 - k), my = (sy + hy) / 2 + (1 - k) * 1.5;
+    for (const [a, b] of [[0, -1], [0, 2], [-1, 0], [1, 0], [-1, 1], [1, 1]]) { line(c, sx + a, sy + b, mx + a, my + b, '#0e0c0a'); line(c, mx + a, my + b, hx + a, hy + b, '#0e0c0a'); } for (const b of [0, 1]) { line(c, sx, sy + b, mx, my + b, b ? '#98a287' : '#b9c2a4'); line(c, mx, my + b, hx, hy + b, b ? '#98a287' : '#b9c2a4'); } P(c, Math.round(sx) - (o < 0 ? 1 : 0), Math.round(sy) - 1, '#7a4636', 2, 3); P(c, Math.round(hx) - 1, Math.round(hy) - 1, '#d2d9bf', 2, 3); }
+}
+const zSc = z => z.ztype === 'grabber' ? 1.25 : 1;
+// in Millbrook and indoors: the figure, with its arms out if it's reaching
+function mbGrabDraw(g, q, sc, who) { const T = q.ztype === 'grabber' && !q.dying && grabTo(q); if (!T) return false; const L = q.look, back = T[0].y < q.y - 6, arms = () => grabArms(g, q.x, q.y, T[0].x, T[0].y, T[1], sc); if (back) arms(); q.look = q.lx || (q.lx = { ...L, ztype: 'grabberx' }); who(); q.look = L; if (!back) arms(); return true; }
+// they turn up a few at a time: one of the plain ones, well out of sight, is one of these instead. Never more than two about you, never by the camp
+function grabSeed() { if (frame % 120 || !PLAY.on || MB.on || !PLAY.e || !zUnlocked('grabber') || SHARE.mode === 'guest' || frame < (DEAD.next || 0)) return; const e = PLAY.e; if (inFence(e.x, e.y)) return; const near = z => Math.hypot(z.x - e.x, z.y - e.y); if (zombies.filter(z => z.ztype === 'grabber' && !z.dying && near(z) < 420).length >= 2) return;
+  const off = z => z.x < camX - 20 || z.x > camX + vw() + 20 || z.y < camY - 10 || z.y > camY + vh() + 24, l = zombies.filter(z => !z.ztype && !z.brute && !z.dying && !z.ghost && !z.vanish && !z.tw && !z.cour && !z.horde && z.twin == null && z.hp === 1 && off(z) && near(z) < 330 && Math.hypot(z.x - HOME_CENTER[0], z.y - HOME_CENTER[1]) > 190); if (!l.length) return; deadSet(l[rand() * l.length | 0], 'grabber'); DEAD.next = frame + 1500 + rand() * 1500; }
+// one of them, one tick. true: it's dealt with, and the ordinary walk-up-and-bite is skipped
+function deadStep(z) {
+  const t = z.ztype; if (!NEW_TYPES.includes(t) || z.horde || z.ghost) return false; const e = PLAY.e, out = PLAY.on && e && !PLAY.down && !PLAY.bleed && !e.hidden && !inFence(e.x, e.y) && !MB.on && !ROOM.on; if (z.stun > frame) return true;
+  const px = z.x, py = z.y, d = out ? Math.hypot(e.x - z.x, e.y - z.y) : 1e9, a = out ? Math.atan2(e.y - z.y, e.x - z.x) : 0, clear = () => clearShot(z.x, z.y - 4, e.x, e.y - 4), go = (x, y, s) => { moveToward(z, x, y, s); if (inWall(z.x, z.y) || isWater(z.x, z.y)) { z.x = px; z.y = py; } };
+  if (!out) return false;
+  if (t === 'grabber') {
+    const H = DEAD.hold; if (H && H.z === z) { z.flip = e.x < z.x; if (d > 15) go(e.x, e.y, .5); return true; } const was = z.wu, r = grabStep(z, e, PLAY.grace > performance.now(), clear); if (r && (was || z.wu)) z.flip = e.x < z.x; return r;
+  }
+  if (t === 'screamer') {
+    if (z.wu) { z.flip = e.x < z.x; const n = frame - z.wu; if (n === 50) deadScream(z); if (n > 120) { z.wu = 0; z.cd = frame + 620; } return true; } if (d > 150) return false;
+    deadSay('screamer'); z.state = 'chase'; if (d < 84 && frame > (z.cd || 0) && clear()) { z.wu = frame; return true; } if (d < 42) go(z.x - Math.cos(a) * 30, z.y - Math.sin(a) * 30, .22); else if (d > 64) go(e.x, e.y, z.spd * 1.5); else z.flip = e.x < z.x; return true;
+  }
+  if (t === 'bloater') { if (d < 60) deadSay('bloater'); if (z.wu) { if (d > 4) go(e.x, e.y, z.spd * 1.3); if (frame - z.wu > BLOAT_T) { z.hp = 0; z.dying = 1; z.dk = 'drop'; } return true; } if (d < 33 && clear()) { z.wu = frame; sfx('groan', z.x, z.y, { big: true }); return true; } return false; }
+  if (t === 'riot') {
+    if (d > 105) return false; if (d < 70) deadSay('riot'); z.state = 'chase'; z.fa += clamp(angD(a, z.fa), -.026, .026); z.flip = Math.cos(z.fa) < 0; if (d > 5) go(e.x, e.y, z.spd * PLAY.T.chase * (z.sh ? 1 : 1.7)); return true;
+  }
+  if (t === 'stalker') {
+    const off = z.x < camX - 14 || z.x > camX + vw() + 14 || z.y < camY - 6 || z.y > camY + vh() + 20, bolt = () => { z.run = Math.atan2(z.y - e.y, z.x - e.x) + (rand() - .5) * .5; z.runT = frame; sfx('whisper', z.x, z.y); }; z.fade = null;
+    if (!isNight() && z.run == null) bolt();
+    if (z.run != null) { z.state = 'chase'; z.seen = false; if (off && frame - z.runT > 20) { z.dying = CORPSE + 1; z.gone = true; return true; } go(z.x + Math.cos(z.run) * 40, z.y + Math.sin(z.run) * 40, 1.15); if (Math.hypot(z.x - px, z.y - py) < .4) { z.run += .5; } else if (d < 60) { const w = angD(Math.atan2(z.y - e.y, z.x - e.x), z.run); z.run += clamp(w, -.05, .05); } return true; }      // flat out, faster than you can run, round whatever's in the way
+    if (d > 190) return false; z.state = 'chase'; if (d < 120) deadSay('stalker'); const seen = Math.abs(angD(a + 3.1416, DEAD.fa)) < 1.05; if (seen && !z.seen) z.stare = frame; z.seen = seen; if (z.flash > 0 && z.hp > 0) { bolt(); return true; }
+    if (seen) { if (d < 32 || frame - z.stare > 80) bolt(); return true; }      // it stops dead when you look at it. Come close, or keep staring, and it's off
+    if (d > 7) go(e.x, e.y, .47); else if (!(PLAY.grace > performance.now())) { PLAY.hp -= 2; bitten(z, e); PLAY.hurtA = Math.atan2(z.y - e.y, z.x - e.x); sfx('hurt'); playHud(); bolt(); } return true;
+  }
+  return false;
+}
+function deadScream(z) {                               // everything that hears it comes, and comes quicker, and a few more turn up out of the dark
+  const e = PLAY.e; sfx('scream', z.x, z.y); SHAKE = Math.max(SHAKE, 4); for (const k of [0, 9, 18]) DEAD.rings.push({ z, t0: frame + k }); scavToast('They all heard that.', 2200); PLAY.noise = { x: e.x, y: e.y }; PLAY.reach = Math.max(PLAY.reach, 210); PLAY.loud = { x: e.x, y: e.y, until: performance.now() + 7000, reach: 210 };
+  for (const q of zombies) if (!q.dying && !q.ghost && q.twin == null && !q.cour && !NEW_TYPES.includes(q.ztype) && Math.hypot(q.x - z.x, q.y - z.y) < 210) q.rage = frame + 420;
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 24; k++) { const a = rand() * 6.283, d = 95 + rand() * 40, x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d; if (playBlocked(x, y, x, y) || inFence(x, y) || Math.hypot(x - HOME_CENTER[0], y - HOME_CENTER[1]) < 95) continue; spawnZombie(false, true); const q = zombies[zombies.length - 1]; q.own = true; q.ztype = ''; q.look = lookFor('z' + q.id, '', true); q.hp = 1; q.spd = .1 + rand() * .04; q.x = x; q.y = y; q.street = null; q.free = null; q.state = 'chase'; q.fade = 0; q.fin = 1; q.rage = frame + 420; break; }
+}
+// the riot shield: true if this blow goes no further. From behind, nothing's in the way. Something really heavy, or a rifle or shotgun, knocks it out of its hand
+function deadBlock(z, from, heavy) {
+  if (z.ztype !== 'riot' || !z.sh || !from || Math.abs(angD(Math.atan2(from.y - z.y, from.x - z.x), z.fa)) > 1.25) return false; z.flash = 2; sfx('clank', z.x, z.y); const a = z.fa; for (let i = 0; i < 6 && parts.length < 420; i++) parts.push({ x: z.x + Math.cos(a) * 6, y: z.y - 6 + Math.sin(a) * 4, vx: Math.cos(a) * .4 + (rand() - .5) * .7, vy: (rand() - .8) * .6, life: 12, col: i % 2 ? '#ffe7a0' : '#ffffff', hot: 1 });
+  if (heavy) { z.sh = 0; z.stun = frame + 45; DEAD.rings.push({ sh: 1, x: z.x, y: z.y, vx: Math.cos(a + 1.2) * .7, t0: frame }); scavToast('The shield\u2019s gone!', 1600); zReel(z, a + 3.14); } else deadSay('riot'); return true;
+}
+// ---- the bloater's drawn at its own size, not stretched: front, side and back, with a waddle. The belly lags a step behind the rest of it
+const BLOAT_C = { h: '#4a4636', s: '#a0a753', l: '#b9c069', d: '#7b843f', e: '#3a0f0f', E: '#8c1f1a', m: '#1c0b0b', o: '#d9d3ae', y: '#d9cf5c', Y: '#f8f3ac', v: '#6f7d42', t: '#8b8272', T: '#a09786', k: '#655d4f', p: '#3b3629', q: '#2c281f', b: '#211a14' };
+const BLOAT_A = {
+  s: ['......h..hh......', '.....hslllhs.....', '....hslllllsh....', '....sllllllss....', '....seelsleed....', '....sEelsleEd....', '....slllslssd....', '...dsmmommmsdd...', '..ssdmmmmomddss..', '.slTTTTdddTTTTsd.', 'slTTTTTtttTTTTlsd', 'slTTTTtttttttTtsd', 'slTTTttyyttkttttd', 'sdtTttyYytkttttdd', '.dttttttttkttktd.', '..ttkttttttttkk..', '..kttttttttttkk..', '...kktttttttkk...'],
+  e: ['.......hh.h......', '......hsslls.....', '.....hhsllll.....', '.....hhsllll.....', '.....hsslseel....', '.....hssslEel....', '.....sdsssllls...', '....ddssssmmm....', '....sdddsmmoms...', '...TTTTddTTTTs...', '..tTTTTTTTTTTTt..', '..tTsslTTTTTTTtt.', '.kttsllsTTTTTtttt', '.kttsllstTTyytttt', '.ktttssttTyYytttk', '..ktttttttttttkk.', '..kktttttttttkk..', '....ktttttttkk...'],
+  n: ['......h..hh......', '.....hhhhhhh.....', '....hhhshhhhh....', '....hhssshhhs....', '....shssssshs....', '....ssssssssd....', '....dssssssdd....', '...ddsdsssddd....', '..ssddddddddss...', '.sltTTTTTTTTtlsd.', 'slTTttttkttttTlsd', 'sltTtttktttttttsd', 'sltttttktttkttttd', 'sdttkttttttktttdd', '.dtttyytttttttkd.', '..tttyYttkttttk..', '..kttttttkttttk..', '...kkttttttkk....'] };
+const BLOAT_L = [['...pppp..pppp....', '...ppqp..pqpp....', '..bbbbb..bbbbb...'], ['...pppp..pppp....', '..bbbbb..pqpp....', '.........bbbbb...'], ['...pppp..pppp....', '...ppqp..bbbbb...', '..bbbbb..........']], BLOAT_E = [['.....ppp.ppp.....', '.....pqp.pqp.....', '.....bbbbbbbb....'], ['.....ppppppp.....', '....pqp...pqp....', '....bbbb..bbbb...'], ['......ppppp......', '......pqqpp......', '......bbbbb......']];
+const BLOAT_P = new Map();
+function bloatPic(v, st) {                             // v: s, e or n; st: 0 standing, 1 and 2 the two halves of a step
+  const key = v + st; let c = BLOAT_P.get(key); if (c) return c; const legs = (v === 'e' ? BLOAT_E : BLOAT_L)[st], g = Array.from({ length: 23 }, () => Array(21).fill(null)), lean = v === 'e' ? 0 : st === 1 ? 1 : st === 2 ? -1 : 0, up = st ? 1 : 0;
+  legs.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') g[19 + y][2 + x] = BLOAT_C[ch]; })); BLOAT_A[v].forEach((r, y) => { const dx = y < 9 ? lean : y > 11 ? 0 : 0, dy = y < 9 ? 1 - up : 1 - (st === 2 && y < 12 ? 1 : 0); [...r].forEach((ch, x) => { if (ch !== '.' && g[y + dy + 1]) g[y + dy + 1][2 + x + dx] = BLOAT_C[ch]; }); });
+  for (let y = 1; y < 20; y++) for (let x = 0; x < 21; x++) if (!g[y][x] && g[y - 1][x] && g[y + 1][x]) g[y][x] = g[y - 1][x];      // no gap where the top half rises off the bottom
+  const im = document.createElement('canvas'); im.width = 21; im.height = 23; const q = im.getContext('2d'); for (let y = 0; y < 23; y++) for (let x = 0; x < 21; x++) { const k = g[y][x] || ((g[y - 1] || [])[x] || (g[y + 1] || [])[x] || g[y][x - 1] || g[y][x + 1] ? '#0e0c0a' : null); if (k) P(q, x, y, k); } BLOAT_P.set(key, im); return im;
+}
+const bloatView = z => { const v = String(z._bv || 's'); return v === 'e' ? 'e' : v === 'n' || v === 'ne' ? 'n' : 's'; };
+function bloatDraw(a, al) {
+  a._bv = faceOf(a); const v = bloatView(a), n = a.wu ? Math.min(1, (frame - a.wu) / BLOAT_T) : 0, st = a.moving || a.wu ? [1, 0, 2, 0][((a.step || 0) / 2.2 | 0) % 4] : 0, im0 = bloatPic(v, st), glow = a.flash > 2 ? .75 : n && (frame >> 2) % 2 ? .25 + n * .3 : 0, w = 21 + Math.round(n * 7), h = 23 + Math.round(n * 5), r = a.rcF != null && frame - a.rcF < 10 ? Math.round(Math.cos(a.rcA) * 2 * (1 - (frame - a.rcF) / 10)) : 0, was = f.imageSmoothingEnabled;
+  f.save(); f.imageSmoothingEnabled = false; f.globalAlpha = al; f.translate(Math.round(a.x) + r, Math.round(a.y)); if (a.flip) f.scale(-1, 1); f.drawImage(im0, -(w >> 1), 2 - h, w, h); litFig(im0, -(w >> 1), 2 - h, w, h); if (glow) { f.globalAlpha = al * glow; f.drawImage(whiteOf(im0), -(w >> 1), 2 - h, w, h); } f.restore(); f.imageSmoothingEnabled = was;
+}
+function bloatEyes(c, z, x, y) { const v = bloatView(z), k = z.flip ? -1 : 1, L = v === 's' ? [-3, -2, 2, 3] : v === 'e' ? [2, 3] : []; for (const q of L) P(c, x + q * k, y - 15, '#ff3b2a'); }      // its eyes after dark: none when its back's to you
+function bloatRag(a) { const t = a.dying, al = Math.max(0, Math.min(1, (420 - t) / 90)), X = Math.round(a.x), Y = Math.round(a.y); if (al <= 0) return; f.globalAlpha = al; ['....kkkk.........', '..kkTTtkkkkk.....', '.kttTttttttTkkk..', 'ksttkttyyttttbbk.', '.kkpptttkttpbbk..', '...kkkkkkkkkkk...'].forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') P(f, X - 8 + x, Y - 4 + y, ch === 'k' ? '#1a1612' : ch === 's' ? '#7b843f' : ch === 'b' ? '#332a20' : BLOAT_C[ch]); })); f.globalAlpha = 1; }      // what's left: an empty heap of clothes
+// what's drawn over the plain figure. true: it's been drawn
+function deadSprite(...q) { const was = f.imageSmoothingEnabled; f.imageSmoothingEnabled = false; drawSprite(...q); f.imageSmoothingEnabled = was; }
+function deadDraw(a) {
+  const t = a.ztype; if (t === 'bloater' && a.dying) { bloatRag(a); return true; } if (!NEW_TYPES.includes(t) || a.dying) return false; const X = Math.round(a.x), Y = Math.round(a.y), e = PLAY.e, still = t === 'stalker' && a.seen || a.wu, al = a.fade == null ? 1 : a.fade, img0 = sprite(a.look, still ? 'stand:' + faceOf(a) : poseOf(a)), img = a.flash > 2 ? whiteOf(img0) : img0;
+  if (t === 'grabber') {
+    const T = grabTo(a), H = DEAD.hold && DEAD.hold.z === a; if (!T) { if (!zActs(f, a, a.x, a.y, img, a.flip, 1.25, al)) deadSprite(img, a.x, a.y, a.flip, 1.25, al); return true; }
+    const jx = H && frame - DEAD.hold.sh < 6 ? Math.round(Math.sin(frame / 2)) : 0, im0 = sprite({ ...a.look, ztype: 'grabberx' }, still || H ? 'stand:' + faceOf(a) : poseOf(a)), im = a.flash > 2 ? whiteOf(im0) : im0, back = T[0].y < a.y - 6, arms = () => grabArms(f, a.x, a.y, T[0].x, T[0].y, T[1], 1, jx); if (back) arms(); deadSprite(im, a.x + jx, a.y, a.flip, 1.25, al); if (!back) arms(); return true;
+  }
+  if (t === 'screamer') { const n = a.wu ? frame - a.wu : 0; if (!n && zActs(f, a, a.x, a.y, img, a.flip, 1, al)) return true; const j = n > 48 && n < 110 ? (frame >> 1) % 2 : 0; const open = n > 34 ? sprite({ ...a.look, ztype: 'screamerx' }, 'stand') : null; deadSprite(open ? a.flash > 2 ? whiteOf(open) : open : img, a.x + j, a.y, a.flip, 1, al); if (n && n < 50) for (let i = 0; i < 10; i++) { const q = i / 10 * 6.283, r = 15 - n / 50 * 11; P(f, Math.round(X + Math.cos(q) * r), Math.round(Y - 8 + Math.sin(q) * r), '#ff6a4a'); } return true; }
+  if (t === 'bloater') { bloatDraw(a, al); if ((frame + a.id) % 9 === 0 && parts.length < 400) parts.push({ x: a.x + (rand() - .5) * 8, y: a.y - 4 - rand() * 8, vx: (rand() - .5) * .1, vy: -.12, life: 34, col: '#a8b85a' }); return true; }
+  if (t === 'riot') {
+    const back = Math.sin(a.fa) < -.3, sh = () => { if (!a.sh) return; const c = Math.cos(a.fa), s = Math.sin(a.fa), w = Math.max(3, Math.round(3 + 5 * Math.abs(s))), x = X + Math.round(c * 6) - (w >> 1), y = Y - 12 + Math.round(s * 2); P(f, x - 1, y - 1, '#0e0c0a', w + 2, 13); P(f, x, y, '#4a6078', w, 11); P(f, x, y, '#8fa3b0', w, 1); P(f, x, y + 2, '#7d97a8', w, 2); P(f, x, y + 2, '#a9bcc8', 1, 2); if (w > 5) P(f, x + 1, y + 6, '#c2c9cd', w - 2, 1); P(f, x + w - 1, y + 8, '#6e4a35', 1, 2); }; if (back) sh(); if (!zActs(f, a, a.x, a.y, img, a.flip, 1.15, al)) deadSprite(img, a.x, a.y, a.flip, 1.15, al); if (!back) sh(); return true;
+  }
+  if (!still && zActs(f, a, a.x, a.y, img, a.flip, 1, al)) return true; deadSprite(img, a.x, a.y, a.flip, 1, al); return true;
+}
+function deadTop() {                                   // over everybody: gas, a scream, and the way out of its hands
+  for (const g of DEAD.gas) { const t = frame - g.t0, k = Math.min(1, t / 14), al = Math.min(1, (g.n - t) / 70); for (let i = 0; i < 120; i++) { const a = i * 2.4 + g.s, r = Math.sqrt(i / 120) * GAS_R * k, x = g.x + Math.cos(a + t / 160) * r + Math.sin(t / 30 + i) * 1.6, y = g.y - 3 + Math.sin(a + t / 160) * r * .78 - (i % 5), s = 4 + i % 3; f.globalAlpha = al * (.2 + (i % 4) * .05); P(f, Math.round(x - s / 2), Math.round(y - s / 2), ['#8fa03c', '#a8b85a', '#6f7f34', '#c2cc78'][i % 4], s, s - 1); } f.globalAlpha = 1; }
+  for (const r of DEAD.rings) { const t = frame - r.t0; if (t < 0) continue; if (r.sh) { const x = Math.round(r.x + r.vx * t * .5), y = Math.round(r.y - 8 - Math.sin(Math.min(1, t / 24) * 3.14) * 9 + Math.min(1, t / 24) * 9); f.globalAlpha = Math.max(0, 1 - Math.max(0, t - 40) / 30); P(f, x - 1, y - 1, '#0e0c0a', 11, 6); P(f, x, y, '#39495a', 9, 4); P(f, x, y, '#8fa3b0', 9, 1); f.globalAlpha = 1; continue; } const R = 8 + t * 2.6; f.globalAlpha = Math.max(0, .75 - t / 70); for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283; P(f, Math.round(r.z.x + Math.cos(a) * R), Math.round(r.z.y - 8 + Math.sin(a) * R * .8), '#ffd9c8'); } f.globalAlpha = 1; }
+  if (!MB.on) grabMeter(f, PLAY.e, 1);
+}
+function grabMeter(f, e, sc) { const H = DEAD.hold; if (!H || !e) return; const x = Math.round(e.x), y = Math.round(e.y - 27 * sc), s = 'TAP HIT', w = s.length * 4; P(f, x - w / 2 - 2, y - 2, 'rgba(10,8,6,.85)', w + 3, 13); text(f, s, x - w / 2, y, (frame >> 3) % 2 ? '#ffe26b' : '#ffffff'); P(f, x - w / 2, y + 7, '#4a3a18', w - 1, 2); P(f, x - w / 2, y + 7, '#ffb03a', Math.round((w - 1) * H.n / H.need), 2);
+}
 function spawnZombie(brute, nearOk, edge) {
   const z = { kind: 'z', id: zId++, wait: 0, state: 'roam', spd: brute ? .06 : .06 + rand() * .06, step: rand() * 10, flip: false, hp: brute ? 3 : 1, brute, dying: 0, bang: 60 + rand() * 60, stuck: 0,
     look: lookFor('z' + zId + (brute ? 'b' : ''), '', true) };
@@ -5173,14 +5317,12 @@ function spawnZombie(brute, nearOk, edge) {
   if (!brute) {
     const roll = rand();
     if (zUnlocked('runner') && roll < .12) t = 'runner';
-    else if (zUnlocked('bloater') && roll < .18) t = 'bloater';
-    else if (zUnlocked('screamer') && roll < .2) t = 'screamer';
     else if (zUnlocked('soldier') && roll < .27) t = 'soldier';
     else if (zUnlocked('patient') && roll < .34) t = 'patient';
     else if (zUnlocked('crawler') && roll < .4 && rand() < .5) t = 'crawler';      // half of what the roll gives them: the corn is creepy, not crowded
   }
   if (t) { z.look.ztype = t; z.ztype = t; }
-  if (t === 'runner') z.spd = .14 + rand() * .06;
+  if (t === 'runner') z.spd = runSpd(); if (!t && !brute) { const q = deadRoll(); if (q) deadSet(z, q); }
   if (t === 'bloater' || t === 'crawler') z.spd = .035;
   if (t === 'soldier') z.hp = 2;
   if (ZONES_FOR[t]) {                                  // soldiers stay by the fort, patients by Mercy, crawlers in the corn
@@ -5406,6 +5548,12 @@ function sfx(name, x, y, opt = {}) {
   { const f = SMP_FOR[name];                                                            // a recording when we have one
     if (f && smpPlay(b, f(), SMP_VOL[name] || .7, v)) { if (name === 'shotgun') smpPlay(b, 'pump', .55, v, .5); return; } }   // the shotgun racks the next one in
   switch (name) {
+    case 'scream': sTone(b, 'sawtooth', 620 * v, 1500, .32, .55); sTone(b, 'sawtooth', 1480 * v, 900, 1.1, .5, .3); sTone(b, 'square', 1530 * v, 870, 1.1, .2, .3); sNoise(b, 1.2, .35, 'bandpass', 2600 * v, 1500); break;
+    case 'grab': sTone(b, 'sine', 120 * v, 50, .2, .9); sNoise(b, .16, .6, 'lowpass', 900, 260); break;
+    case 'burst': sNoise(b, .5, .9, 'lowpass', 1400 * v, 160); sTone(b, 'sine', 160 * v, 40, .3, .8); sNoise(b, 1.4, .22, 'highpass', 2600, 4200); break;
+    case 'clank': sTone(b, 'square', 880 * v, 700, .07, .35); sTone(b, 'sine', 1900 * v, 1500, .22, .35); sNoise(b, .05, .5, 'highpass', 2400, 3000); break;
+    case 'whisper': sNoise(b, .6, .3, 'bandpass', 3200 * v, 900); break;
+    case 'cough': sNoise(b, .09, .4, 'bandpass', 700 * v, 400); break;
     case 'twig': { const A = SND.ac, t = A.currentTime; for (const [d, fr, g0] of [[0, 2100, .5], [.035, 1300, .32], [.07, 2600, .16]]) { const n = Math.floor(A.sampleRate * .05), b2 = A.createBuffer(1, n, A.sampleRate), D = b2.getChannelData(0); for (let i = 0; i < n; i++) D[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 9); const q = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); q.buffer = b2; fl.type = 'bandpass'; fl.frequency.value = fr * v; fl.Q.value = 1.4; g.gain.value = g0; q.connect(fl); fl.connect(g); g.connect(b); q.start(t + d); } return; }
     case 'swing': {                                       // a swoosh: the air swells as the blade comes through, then falls away
       const A = SND.ac, t = A.currentTime, d = .26 * v, s = A.createBufferSource(), fl = A.createBiquadFilter(), f2 = A.createBiquadFilter(), g = A.createGain();
@@ -6181,6 +6329,7 @@ function update() {
       if (z) { m.cool = 28 + rand() * 16 | 0; melee(m, z, .45); }
     }
   }
+  deadTick();
   for (const z of zombies) {
     z.moving = false;
     if (z.flash > 0) z.flash--;
@@ -6191,7 +6340,7 @@ function update() {
     if (z.dying) { if (z.tg) twrHit(z); if (z.ghost) ghostHit(z); z.dying++; continue; }   // a ghost we just dropped: tell whoever runs it
     if (z.vanish) { z.fade = Math.max(0, (z.fade == null ? 1 : z.fade) - .06); if (z.fade <= 0) z.dying = CORPSE + 1; continue; }   // giving way to a shared one
     if (z.cour) { courStep(z); continue; }           // the Courier keeps to its round
-    if (z.ghost) { ghostStep(z); continue; }         // someone else's game is running this one (shared zombies, below)
+    if (z.ghost) { ghostStep(z); if (PLAY.on && PLAY.e) grabStep(z, PLAY.e, PLAY.down || PLAY.bleed || PLAY.e.hidden || MB.on || ROOM.on || inFence(PLAY.e.x, PLAY.e.y) || PLAY.grace > performance.now(), () => clearShot(z.x, z.y - 4, PLAY.e.x, PLAY.e.y - 4)); continue; }         // someone else's game is running this one (shared zombies, below)
     if (z.tw) { twrZ(z); continue; }
     if (z.horde) {
       if (z.intoDoor != null) {                        // a mob point [x, y, 0, 0, 'poiKey'] at a door: they file inside and fade into the dark doorway
@@ -6209,6 +6358,8 @@ function update() {
       }
       z.state = 'siege'; continue;
     }
+    if (z.fin) { z.fade += .04; if (z.fade >= 1) { z.fade = null; z.fin = 0; } }
+    if (z.ztype && deadStep(z)) continue;
     const px = z.x, py = z.y;
     let target = null, td = 1e9;
     const gz = z.guardUntil && PLAY.guard && performance.now() < z.guardUntil ? PLAY.guard : null;   // guarding a twin someone just hit
@@ -6221,7 +6372,7 @@ function update() {
     const nearHome = !z.free && Math.abs(z.x - HOME_CENTER[0]) + Math.abs(z.y - HOME_CENTER[1]) < 340;
     if (target === PLAY.e && td < 4.8 && !gz) { z.state = 'chase'; if (luOf(z) < 0 && Math.abs(target.x - z.x) > 1) z.flip = target.x < z.x; }
     else if (target && z.state !== 'chase' && moodCall(z, target.x, target.y, td) || target && z.md && moodCall(z, target.x, target.y, td)) ;
-    else if (target) { moveToward(z, target.x, target.y, z.spd * (gz && target === PLAY.e ? PLAY.T.chase * 1.3 : target === PLAY.e || target === PLAY.noise || target.mode === 'remote' ? PLAY.T.chase : 1.6)); z.state = 'chase'; if (target !== PLAY.e && td < 9 && !target.guard && target.d && !(frame - (z.luF ?? -99) < 60)) lunge(z, target.x, target.y); }
+    else if (target) { moveToward(z, target.x, target.y, z.spd * (z.rage > frame ? 2.6 : 1) * (gz && target === PLAY.e ? PLAY.T.chase * 1.3 : target === PLAY.e || target === PLAY.noise || target.mode === 'remote' ? PLAY.T.chase : 1.6)); z.state = 'chase'; if (target !== PLAY.e && td < 9 && !target.guard && target.d && !(frame - (z.luF ?? -99) < 60)) lunge(z, target.x, target.y); }
     else if (gz) z.state = 'guard';
     else if (dark > .45 && nearHome) {
       if (inRect(z.x, z.y, HOME_ZONE)) {
@@ -6453,8 +6604,9 @@ function drawEmissive(c, dark, inView, part) {
       if (z.dying || !inView(z.x, z.y) || (dark <= .4 && !(z.twin != null && dark > .12))) continue;    // the twins' eyes show first, at dusk
       const lk = luOf(z), lq = lk >= 0 ? luAt(z, lk) : null, zx = Math.round(z.x + (lq ? Math.cos(z.luA) * (lq[1] + lq[3]) : 0)), zy = Math.round(z.y + (lq ? Math.sin(z.luA) * .8 * lq[1] - lq[2] : 0)), fx = z.flip ? -1 : 1;
       if (z.brute) { const w = Math.round(GW * BRUTE_SC), h = Math.round(GH * BRUTE_SC); for (const [X, Y] of eyeCells(z.look, z.view || 's')) { const a = Math.round((X + .5) * w / GW - 1), b = a + 2, t = Math.round(Y * h / GH), l = Math.floor(w / 2); P(c, z.flip ? zx + l - b : zx - l + a, zy - h + 1 + t, '#ff3b2a', b - a, Math.round((Y + 1) * h / GH) - t); } }
+      else if (z.ztype === 'bloater') bloatEyes(c, z, zx, zy);
       else if (z.ztype === 'crawler') { for (const [ex, ey] of z.ceye || []) P(c, zx + ex, zy + ey, '#ff3b2a'); }     // low to the ground, at the head
-      else { P(c, zx - fx, zy - 8, '#ff3b2a'); P(c, zx + fx, zy - 8, '#ff3b2a'); }
+      else { const k = z.ztype === 'stalker' ? '#f2f6ee' : '#ff3b2a', Y = zy - ({ bloater: 12, grabber: 12, riot: 10 }[z.ztype] || 8); P(c, zx - fx, Y, k); P(c, zx + fx, Y, k); }
     }
     if (TWINS.length && (vw() <= 300 || TWINS.includes(selected)) && inView(TWINS[0].x, TWINS[0].y) && !epiOn())
       textC(c, 'THE TWINS', Math.round(TWINS[0].x - 3), Math.round(TWINS[0].y) - 24, '#9ab4ff');
@@ -6690,11 +6842,12 @@ function draw() {
     if (a.kind === 'up') { if (a.c) f.drawImage(a.c, MAST.x, MAST.y); for (const [x, y, w, h] of a.bits) f.drawImage(BG, x, y, w, h, x, y, w, h); continue; }
     if (a.kind === 'twr') { twrDraw(a); continue; }
     if (a.kind === 'z' && a.ztype === 'crawler') { const k = luOf(a); if (k >= 0 && !a.dying) { const q = luAt(a, k), X = a.x, Y = a.y; a.x += Math.cos(a.luA) * q[1]; a.y += Math.sin(a.luA) * q[1] * .8; drawCrawler(a); a.x = X; a.y = Y; a._fx = X; a._fy = Y; } else drawCrawler(a); continue; }
+    if (a.kind === 'z' && a.ztype && deadDraw(a)) continue;
     if (a.kind === 'z') {
       let img = sprite(a.look, a.dying ? 'stand' : poseOf(a)); if (a.flash > 2) img = whiteOf(img);
-      if (a.dying && a.dk) deathDraw(f, a, a.x, a.y, img, a.flip, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667), a.dying, a.fallDir || 1);
+      if (a.dying && a.dk) deathDraw(f, a, a.x, a.y, img, a.flip, a.brute ? BRUTE_SC : zSc(a), a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667), a.dying, a.fallDir || 1);
       else if (!a.dying && zActs(f, a, a.x, a.y, img, a.flip, a.brute ? BRUTE_SC : 1, a.fade == null ? 1 : a.fade)) ;
-      else if (a.dying) drawFall(img, a, a.brute ? BRUTE_SC : 1, a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667));   // bodies go down, lie where they fell, then fade
+      else if (a.dying) drawFall(img, a, a.brute ? BRUTE_SC : zSc(a), a.dying < CORPSE - 600 ? .9 : Math.max(0, (CORPSE - a.dying) / 667));   // bodies go down, lie where they fell, then fade
       else drawSprite(img, a.x, a.y, a.flip, a.brute ? BRUTE_SC : 1, a.fade == null ? 1 : a.fade);   // a.fade: going in through a doorway
     } else {
       { const m = emOf(a.d && a.d.name); if (m && !a.lying && !a.moving && !(a.swingT > 0)) { emPose(f, a.look, a.x, a.y, m, 1); continue; } }
@@ -6717,7 +6870,7 @@ function draw() {
   if (fSeen) fNext(1e9);
   for (const [im, x, y] of swingers) f.drawImage(im, Math.round(x) - ANG_X, Math.round(y) - ANG_Y);
   candleTag(inView);
-  emStep(); liveTags(performance.now() / 1000, inView); emBubbles(inView); if (twrOk()) twrTop();   // other players, live: names over their heads
+  emStep(); liveTags(performance.now() / 1000, inView); emBubbles(inView); if (twrOk()) twrTop(); deadTop();   // other players, live: names over their heads
   grpDraw(VX, VY, VW, VH, inView);              // your group: revive rings, and arrows to teammates off screen
   if (PLAY.on) { drawScav(inView); drawFish(inView); } drawYardLights(inView);
   for (const n of FISHERS.keys()) { const F = fisher(n), e = F && fishWho(n); if (F && inView(e.x, e.y, 60)) { fishEase(F, e); e.flip = F.s.flip; e.fh = Math.atan2(F.s.bob[1] - e.y, F.s.bob[0] - e.x); drawFish(inView, f, e, F); } }
@@ -8361,6 +8514,7 @@ function clearShot(x0, y0, x1, y1) {              // no shooting through walls
 function playShoot() { if (ROOM.on) return; if (AID.on) aidOff(); if (MB.on) { if (PLAY.on) mbShoot(); return; }
   if (!PLAY.on || PLAY.down || PLAY.bleed || !PLAY.e) return;
   if (!FISH.on && !SCAV.srch && !PLAY.e.hidden && huntShootTry()) return;   // hunting: an animal in range gets the shot
+  if (deadHeld()) return;
   const e = PLAY.e, d = e.d, g = gunOf(d);
   if (!g || FISH.on || FISH.idle || SCAV.srch || e.hidden || (PLAY.shotCool || 0) > 0) return;
   if (inSolid(e.x, e.y)) { scavToast('Not in here. Get outside first.', 1800); return; }
@@ -8381,7 +8535,7 @@ function playShoot() { if (ROOM.on) return; if (AID.on) aidOff(); if (MB.on) { i
   const [mx, my] = muzzle(e);
   shots.push({ x1: mx, y1: my, x2: t.x + (hit ? 0 : (rand() - .5) * 10), y2: ty + (hit ? 0 : (rand() - .5) * 8), life: 5, arrow: !!g.bow }); { const S = shots[shots.length - 1]; actSay(g.bow ? 2 : 1, S.x2, S.y2, g.name, !g.bow && modsOn(d, 'gun').has('suppressor')); }
   if (!g.bow) SHAKE = Math.max(SHAKE, g === GUNS.shotgun ? 8 : g === GUNS.rifle ? 6 : 4);
-  if (hit) { zHit(t, e, g === GUNS.shotgun ? 2.6 : 1.4); t.hp -= g === GUNS.pistol || g.bow ? 2 : 3; if (t.hp <= 0) { t.dying = 1; t.dk = gunDK(g, close); if (t.dk === 'fly') flung(t, Math.atan2(t.y - e.y, t.x - e.x), .8); killAdd(t); } }
+  if (hit && !deadBlock(t, e, !g.bow && g !== GUNS.pistol)) { zHit(t, e, g === GUNS.shotgun ? 2.6 : 1.4); t.hp -= g === GUNS.pistol || g.bow ? 2 : 3; if (t.hp <= 0) { t.dying = 1; t.dk = gunDK(g, close); if (t.dk === 'fly') flung(t, Math.atan2(t.y - e.y, t.x - e.x), .8); killAdd(t); } }
   if (g.spread) for (const z of zombies) if (z !== t && !z.dying && z.twin == null && z.hp !== Infinity && z !== EPI_BRUTE && Math.hypot(z.x - t.x, z.y - t.y) < g.spread && rand() < .6) {
     shots.push({ x1: mx, y1: my, x2: z.x, y2: z.y - 6, life: 4 }); zHit(z, e, 2); if ((z.hp -= 2) <= 0) { z.dying = 1; z.dk = 'back'; killAdd(z); } break;
   }
@@ -8420,6 +8574,7 @@ function actGot(m) {
   if (Math.abs(m.x - e.x) > 320 || Math.abs(m.y - e.y) > 320) return; if (m.k === 2) e.bowT = frame + 55; else e.gunT = frame + 55; faceToward(e, m.x, m.y); gunFig(e, e.look, { name: m.s, bow: m.k === 2 }, m.x, m.y); const [mx, my] = muzzle(e); shots.push({ x1: mx, y1: my, x2: m.x, y2: m.y, life: 5, arrow: m.k === 2 });
 }
 function playSwing() { if (ROOM.on) return; if (AID.on) aidOff(); if (MB.on) { if (PLAY.on) mbSwing(); return; }
+  if (deadHeld()) return;
   if (!PLAY.on || PLAY.down || PLAY.bleed || PLAY.atkCool > 0) return;
   const e = PLAY.e; PLAY.atkCool = PLAY.T.cd; aimDrop(e); sfx('swing', e.x, e.y, { vol: .8 });
   const wire = TWR.on && Math.hypot(e.x - 1536, e.y - 973) < 90; let t = null, td = PLAY.T.atkReach + (wire ? 4 : 0);      // through the chain-link
@@ -8505,7 +8660,7 @@ function playStep() {
   if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1;
   const m = Math.hypot(vx, vy);
   if (m > .15 && !SCAV.srch && !FISH.on) {
-    const spd = .6 * PLAY.T.spd * carrySlow() * (PLAY.sneak ? .45 : 1) * [.88, 1, .7][footing(e.x, e.y)] * Math.min(1, m) / m, px = e.x, py = e.y;   // a full load home is a slower walk; sneaking, slower still
+    const spd = .6 * PLAY.T.spd * carrySlow() * deadSlow() * (PLAY.sneak ? .45 : 1) * [.88, 1, .7][footing(e.x, e.y)] * Math.min(1, m) / m, px = e.x, py = e.y;   // a full load home is a slower walk; sneaking, slower still
     const nx = e.x + vx * spd, ny = e.y + vy * spd;
     if (playBlocked(px, py, px, py)) unstick(e);      // already somewhere you can't stand (nudged into the wire, say): step back out instead of being held there
     else {
@@ -8529,6 +8684,7 @@ function playStep() {
   for (const z of zombies) {
     if (z.cour || e.hidden || z.dying || z.vanish || PLAY.grace > performance.now() || Math.hypot(z.x - e.x, z.y - e.y) > (z.twin != null ? 7 : 6)) continue;
     if (z.twin != null) { if (!(PLAY.twinBite > 0)) { PLAY.twinBite = 60; if (rand() < .9) { PLAY.hp -= TWIN_BITE; hit = true; bitten(z, e); lunge(z, e.x, e.y); z.luF -= LU_HIT; z.luD = 1; } } continue; }   // one bite a second between the two of them
+    if (z.ztype === 'bloater' || z.ztype === 'stalker' || z.ztype === 'grabber' || z.ztype === 'screamer' || z.stun > frame) continue;
     if (zBite(z, e)) { if (rand() < PLAY.T.biteP) { bitten(z, e); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } }
   }
   if (hit) { sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); }
@@ -9109,7 +9265,7 @@ function grpDraw(VX, VY, VW, VH, inView) {
 // leaves, the next one takes over the ghosts where they stand, so nothing vanishes. Twins, the horde and the story stay local.
 var SHARE = { mode: '', host: '', last: 0, sent: 0, pend: new Map(), ghosts: new Map(), clk: { off: null, jit: [], del: 60, want: 40 } };   // var: the frame loop asks before this line has run
 const SHARE_R = 150, SHARE_HZ = 100, SHARE_MAX = 32;
-const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute'];
+const SHARE_ZT = ['', 'runner', 'bloater', 'screamer', 'soldier', 'patient', 'crawler', 'brute', 'grabber', 'riot', 'stalker'];
 const shareLot = () => MB.on ? MB.dead : zombies;      // whose dead we're sharing: Oakhaven's or Millbrook's
 function shareMe() { if (MB.on) return MB.A && !mbSafe() && !MB.next && !MB.ride && !MB.lift && PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down ? MB.me : null; return PLAY.on && PLAY.e && NET.ws && NET.as === PLAY.e.d.name && !PLAY.down && !inFence(PLAY.e.x, PLAY.e.y) ? PLAY.e : null; }
 function shareNear(e) { if (MB.oak) return [...NET.others.values()].map(mbRel).filter(Boolean); return [...NET.others.values()].filter(o => (MB.on ? o.st === 'mill' && o.x > 0 && o.x < 2000 : o.st === 'town') && Math.hypot(o.x - e.x, o.y - e.y) < SHARE_R); }
@@ -9120,7 +9276,7 @@ function shareChasers(list) {                     // running them: they come for
 }
 function shareable(z) { return !z.ghost && !z.dying && !z.vanish && z.twin == null && !z.horde && z !== EPI_BRUTE && z.hp !== Infinity && !z.own; }
 function shareAdopt() {                           // the ghosts become ours to run, right where they stand
-  for (const z of SHARE.ghosts.values()) { z.ghost = false; z.fade = 1; if (!z.dying) { z.state = 'roam'; z.free = null; z.to = null; if (!z.mb) nearestStreet(z); } }
+  for (const z of SHARE.ghosts.values()) { z.ghost = false; z.hs = 0; z.fade = 1; if (z.ztype === 'grabber') z.spd = .17; if (!z.dying) { z.state = 'roam'; z.free = null; z.to = null; if (!z.mb) nearestStreet(z); } }
   SHARE.ghosts.clear(); SHARE.pend.clear();
 }
 function shareEnd() { if (SHARE.ghosts.size) shareAdopt(); SHARE.mode = ''; SHARE.host = ''; SHARE.last = 0; }
@@ -9141,7 +9297,7 @@ setInterval(() => {
       let d = 1e9; for (const q of pts) d = Math.min(d, Math.hypot(q.x - z.x, q.y - z.y)); if (d < (far || 140)) list.push([d, z]);
     }
     list.sort((a, b) => a[0] - b[0]);
-    const d = list.slice(0, SHARE_MAX).map(([, z]) => [z.id, Math.round(z.x * 10), Math.round(z.y * 10), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(0, z.hp), z.flip || z.fall < 0 && z.mb ? 1 : 0, z.dying ? 1 : 0, ...(z.md ? [MOODS.indexOf(z.md)] : [])]);
+    const d = list.slice(0, SHARE_MAX).map(([, z]) => [z.id, Math.round(z.x * 10), Math.round(z.y * 10), Math.max(0, SHARE_ZT.indexOf(z.ztype || '')), z.brute ? 1 : 0, Math.max(0, z.hp), z.flip || z.fall < 0 && z.mb ? 1 : 0, z.dying ? 1 : 0, ...(z.md || grabSt(z) ? [Math.max(0, MOODS.indexOf(z.md || '')), grabSt(z)] : [])]);
     d.unshift([-1, Math.round(performance.now())]);      // our clock, so a late one still lands at the right moment (older pages skip this row)
     grpSend('z', near.map(o => o.n).slice(0, 3), '', d);
   } else {
@@ -9172,13 +9328,13 @@ function shareGot(m) {
       if (dy) continue;
       if (MB.on) { z = { ...mbZed(x / 10, y / 10, b), id: zId++, rid: id, ghost: true, fade: 0, hp, ztype: SHARE_ZT[t] || '', look: mbZLook(id, b, SHARE_ZT[t]) }; SHARE.ghosts.set(id, z); MB.dead.push(z); } else {
       const zt = SHARE_ZT[t] || '';
-      z = { kind: 'z', id: zId++, rid: id, ghost: true, fade: 0, wait: 0, state: 'chase', spd: zt === 'runner' ? .16 : zt === 'bloater' || zt === 'crawler' ? .035 : .09, step: 0, flip: !!fl, hp, brute: !!b, dying: 0, bang: 60, stuck: 0, x: x / 10, y: y / 10, look: lookFor('z' + (id + 1) + (b ? 'b' : ''), '', true) };
+      z = { kind: 'z', id: zId++, rid: id, ghost: true, fade: 0, wait: 0, state: 'chase', spd: zt === 'grabber' ? .17 : zt === 'runner' ? .16 : zt === 'bloater' || zt === 'crawler' ? .035 : .09, step: 0, flip: !!fl, hp, brute: !!b, dying: 0, bang: 60, stuck: 0, x: x / 10, y: y / 10, look: lookFor('z' + (id + 1) + (b ? 'b' : ''), '', true) };
       if (zt) { z.ztype = zt; z.look.ztype = zt; }
       zOutfit(z); SHARE.ghosts.set(id, z); zombies.push(z); }
     }
     ghostHit(z); if (z.dying) continue;
     z.rx = x / 10; z.ry = y / 10; z.rflip = !!fl; const mc = r[8] | 0; if (mc !== (z.mc | 0)) { z.mc = mc; z.md = MOODS[mc] || ''; z.mf = frame; z.mn = 1e9; }
-    trailAdd(z.rb || (z.rb = []), ts, z.rx, z.ry);
+    z.hs = r[9] | 0; trailAdd(z.rb || (z.rb = []), ts, z.rx, z.ry);
     const p = SHARE.pend.get(id), owed = p && now - p.at < 700 ? p.h : 0;
     if (hp < z.lastHp) z.flash = 6; z.hp = Math.max(owed ? 1 : 0, hp - owed); z.lastHp = z.hp;      // somebody else landed one on it
     if (dy) z.dying = 1;
@@ -9863,7 +10019,7 @@ if (typeof LOOT_ART !== 'undefined') { const pic = (n, draw) => { const [c, g] =
   pic('Whetstone', D => { D(3, 12, 26, 11, '#100c08'); D(4, 13, 24, 5, '#aeb6bc'); D(4, 13, 24, 1, '#e4eaee'); D(4, 18, 24, 4, '#6c757c'); for (let x = 7; x < 27; x += 5) D(x, 15, 2, 1, '#8d979e'); });
   pic('Scythe blade', D => { for (let i = 0; i < 22; i++) { const x = 4 + i, y = 8 + Math.round(i * i / 34), h = 2 + Math.round(i / 6); D(x, y - 1, 1, h + 2, '#100c08'); D(x, y, 1, h, '#cfd7dc'); D(x, y + h - 1, 1, 1, '#f4f8fa'); D(x, y, 1, 1, '#8d979e'); } D(25, 24, 4, 6, '#100c08'); D(26, 22, 2, 7, '#5c6268'); }); }
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 198, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 199, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10194,7 +10350,7 @@ const PROPS = [
   { k: 'bench', lbl: 'USE', near: e => hasFeature('workshop') && inFence(e.x, e.y) && !inHouse(e.x, e.y) && benchNear(e), open: () => benchOpen() }];
 const boatHere = e => !!DATA.boat && (DATA.day >= (DATA.boat.from_day || 0) || mbTester()) && e.x > 921 && e.x < 938 && e.y > 837 && e.y < 860;      // on the pier, by the plank
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) PROP_MARKS.push([930, 834]);
-const propNear = e => MB.on ? mbProp() : ROOM.on ? roomProp() : PROPS.find(p => p.near(e)) || null;
+const propNear = e => deadHeld() ? null : MB.on ? mbProp() : ROOM.on ? roomProp() : PROPS.find(p => p.near(e)) || null;
 const ovOpen = () => CB.open || RD.open || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cargo || GOV.env || GOV.cards || GOV.shop || GOV.boat || GOV.mbt || ALBUM.open;
 var GOV = { map: false, gen: false, look: false, bench: false, grave: false, cards: false, shop: false, boat: false, full: false, mbt: false };
 const ovSync = () => document.body.classList.toggle('ovl', !!(CB.open || (RD && RD.open) || BK.open || GOV.map || GOV.gen || GOV.look || GOV.bench || GOV.grave || GOV.catch || GOV.bunk || GOV.odell || GOV.cargo || GOV.env || GOV.cards || GOV.shop || GOV.boat || GOV.full || GOV.mbt || (typeof NB !== 'undefined' && NB.open)));   // the page behind stays put while something is open
@@ -11648,7 +11804,7 @@ function hsGotFloor(from, d) {
   if (d.fq) { if (d.fq === HS.b.id) for (const k of new Set([...Object.keys(HS.known || {}), HS.map])) if (HS.floors[k]) hsTell(k, k === HS.map ? MB.dead : HS.floors[k], [from]); return; }
   if (d.fl !== HS.b.id || !HS.b.floors.includes(d.m) || !Array.isArray(d.l)) return; const here = d.m === MB.map;
   if (here && (performance.now() - (HS.askAt || -1e9) > 1500 || SHARE.mode)) return;      // the one you're standing on is only ever swapped as you come through the front door
-  const l = []; for (const r of d.l.slice(0, 40)) { if (!Array.isArray(r) || r.length < 6 || !r.every(Number.isFinite)) continue; const [id, x, y, t, b, hp] = r, zt = SHARE_ZT[t] || '', z = mbZed(x, y, b); if (zt) z.ztype = zt; if (zt === 'runner') z.spd = .14 + rand() * .06; if (zt === 'bloater') z.spd = .035; z.hp = Math.max(1, Math.min(5, hp)); z.look = hsLook(id, b, zt); z.wait = 0; l.push(z); }
+  const l = []; for (const r of d.l.slice(0, 40)) { if (!Array.isArray(r) || r.length < 6 || !r.every(Number.isFinite)) continue; const [id, x, y, t, b, hp] = r, zt = SHARE_ZT[t] || '', z = mbZed(x, y, b); if (zt) z.ztype = zt; if (zt === 'runner') z.spd = .14 + rand() * .06; if (zt === 'bloater') z.spd = .035; if (zt === 'grabber') z.spd = .17; z.hp = Math.max(1, Math.min(5, hp)); z.look = hsLook(id, b, zt); z.wait = 0; l.push(z); }
   (HS.known = HS.known || {})[d.m] = 1; HS.floors[d.m] = l; if (here) MB.dead = l;
 }
 function hsNear(e) {                                  // the building whose doors you're standing at
@@ -11700,7 +11856,7 @@ function hsPlace(map, from, min) {                    // the same mix as the str
   for (let k = 0; k < 80; k++) {
     const x = 12 + rand() * (m.W - 24), y = 30 + rand() * (m.H - 40), d = D[(y >> 2) * m.cw + (x >> 2)]; if (d < 0 || d * 3.4 < min) continue; const big = isNight() && rand() < .07, z = mbZed(x, y, big), roll = rand();
     const t = big ? (zUnlocked('brute') ? 'brute' : '') : zUnlocked('runner') && roll < .12 ? 'runner' : zUnlocked('bloater') && roll < .18 ? 'bloater' : zUnlocked('screamer') && roll < .2 ? 'screamer' : zUnlocked('patient') && HS.b.id === 'hospital' && roll < .34 ? 'patient' : '';
-    if (t) z.ztype = t; if (t === 'runner') z.spd = .14 + rand() * .06; if (t === 'bloater') z.spd = .035; z.look = hsLook(z.id, big, t); z.wait = 0; return z; }
+    if (t) z.ztype = t; if (t === 'runner') z.spd = .14 + rand() * .06; if (t === 'bloater') z.spd = .035; z.look = hsLook(z.id, big, t); z.wait = 0; if (!t && !big && zUnlocked('grabber') && rand() < .045) deadSet(z, 'grabber'); return z; }
   return null;
 }
 // where they wander to: a dozen spots round the floor, the way they drift from corner to corner outside. Each spot keeps its own way there
@@ -11743,11 +11899,12 @@ function hsDeadStep(reach) {
   if (MB.dead.some(z => z.vanish || z.gone)) MB.dead = HS.floors[MB.map] = MB.dead.filter(z => !z.vanish && !z.gone);
   const loud = PLAY.loud && !gone ? PLAY.loud : null, mine = Math.max(reach, loud ? loud.reach * (PLAY.T.horde ? 1.3 : 1) : 0) * HS_K;
   if (!HS.f || HS.fl !== loud || PLAY.tick % 10 === 0) { HS.fl = loud; HS.f = [[m, 0], ...(loud ? [[loud, 0]] : []), ...pals.slice(0, 3).map(p => [p, 70 * HS_K])].map(([p, r]) => ({ p, r, D: hsFlow(MB.map, p.x, p.y) })); }
-  const bite = z => { if (zBite(z, m)) { if (rand() < PLAY.T.biteP) { bitten(z, m); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } };
+  const bite = z => { if (z.ztype !== 'grabber' && zBite(z, m)) { if (rand() < PLAY.T.biteP) { bitten(z, m); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } };
   for (const z of MB.dead) { z.mv = 0;
     if (z.dying) { z.dying++; if (z.dying < (z.dk === 'fly' ? 13 : 6) && mbFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } continue; }
-    if (z.ghost) { const px = z.x, py = z.y; ghostStep(z); if (z.moving) { z.mv = 1; if (Math.hypot(z.x - px, z.y - py) > .04) z.v = mbFace(z.x - px, z.y - py); } if (!out && Math.hypot(m.x - z.x, m.y - z.y) < 6 * HS_K && hsSee(z, m)) bite(z); continue; }
+    if (z.ghost) { const px = z.x, py = z.y; ghostStep(z); if (z.moving) { z.mv = 1; if (Math.hypot(z.x - px, z.y - py) > .04) z.v = mbFace(z.x - px, z.y - py); } if (!grabStep(z, m, out, () => hsSee(z, m)) && !out && Math.hypot(m.x - z.x, m.y - z.y) < 6 * HS_K && hsSee(z, m)) bite(z); continue; }
     if (z.kt > 0) { z.kt--; if (mbFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
+    if (grabStep(z, m, out, () => hsSee(z, m))) { z.v = mbFace(m.x - z.x, m.y - z.y); continue; }
     const c = (z.y >> 2) * A.cw + (z.x >> 2); let who = null, wd = 1e9; z.pd = HS.f[0].D[c] < 0 ? 1e9 : HS.f[0].D[c] * 3.4;
     for (const f of HS.f) { if (gone && f.p === m || f.D[c] < 0) continue; const far = Math.hypot(f.p.x - z.x, f.p.y - z.y); if (far < (f.r || mine) && far < wd) { wd = far; who = f; } }
     if (who && (!z.on || z.md) && moodCall(z, who.p.x, who.p.y, wd)) ;
@@ -11758,7 +11915,7 @@ function hsDeadStep(reach) {
     if (!out && Math.hypot(m.x - z.x, m.y - z.y) < 6 * HS_K && hsSee(z, m)) bite(z); }
   if (PLAY.tick % 3 === 0) for (let i = 0; i < MB.dead.length; i++) { const a = MB.dead[i]; if (a.dying || a.ghost) continue; for (let j = i + 1; j < MB.dead.length; j++) { const b = MB.dead[j]; if (b.dying) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 7) { const px = d ? dx / d * .35 : .3, py = d ? dy / d * .35 : 0; if (mbFree(a.x - px, a.y - py)) { a.x -= px; a.y -= py; } if (!b.ghost && mbFree(b.x + px, b.y + py)) { b.x += px; b.y += py; } } } }      // they jostle, they don't stack
   if (PLAY.tick % 60 === 0) { if (MB.dead.some(z => z.dying >= CORPSE)) MB.dead = HS.floors[MB.map] = MB.dead.filter(z => !(z.dying >= CORPSE)); if (SHARE.mode !== 'guest' && PLAY.tick % 1500 === 0 && MB.dead.filter(z => !z.dying).length < hsCap(MB.map)) { const z = hsPlace(MB.map, [m.x, m.y], 200); if (z && !hsSee(z, m)) MB.dead.push(z); } }
-  return hit;
+  if (DEAD.hit) { DEAD.hit = 0; hit = true; } return hit;
 }
 // ---- rats. Every so often one breaks cover and runs along to somewhere else (now and then a few in a line). They stop to sniff, bolt if you're close, and nothing in
 // here pays them any mind. Only for show, and only on your screen. b.rats: how many (1 as standard, 0 none)
@@ -11888,7 +12045,7 @@ const hsDark = d => { const [a, b, r] = HS.b.dark[MB.map] || [.4, .3, 15]; HS.la
 function hsMarks(mark, bob, see) { const F = HS.b.mark || {}; for (const s of MB.A[MB.map].sites) if (!hsGot(s) && see(s[2], s[3], 20)) mark(s[2], s[3] - (F[s[0]] || 36) + bob, s[5] && !HS.open ? '#e0564a' : '#ffd23a'); }
 function hsOver(g, t, see) {
   if (hsDark(darkness(hourNow()) / .78) > .55) {
-    const q = MB.S || 1, R = v => Math.round(v * q) / q, big = z => ROOM_SC * (z.brute ? BRUTE_SC : 1), front = MB.dead.filter(z => !z.dying).map(z => [z.x, z.y, big(z)]); front.push([MB.me.x, MB.me.y, ROOM_SC]); for (const p of mbOthers()) front.push([p.o.mx, p.o.my, ROOM_SC]);
+    const q = MB.S || 1, R = v => Math.round(v * q) / q, big = z => ROOM_SC * (z.brute ? BRUTE_SC : zSc(z)), front = MB.dead.filter(z => !z.dying).map(z => [z.x, z.y, big(z)]); front.push([MB.me.x, MB.me.y, ROOM_SC]); for (const p of mbOthers()) front.push([p.o.mx, p.o.my, ROOM_SC]);
     g.fillStyle = '#ff3b2a'; for (const z of MB.dead) {
       if (z.dying || !see(z.x, z.y)) continue; const k = big(z), f = { w: 'e', sw: 'se', nw: 'ne' }[z.v];
       for (const [X, Y] of eyeCells(z.look, f || z.v)) {
@@ -11964,7 +12121,7 @@ function mbClose() {                                  // back on the Oakhaven si
 // ---- the dead: about 340 of them, thickest downtown. They keep off the museum steps, where Millbrook's guards stand
 const mbZLook = (id, big, t) => { if (MB.oak) return hsLook(id, big, t); const l = lookFor('mb' + (id % 40) + (big ? 'b' : ''), '', true); return t ? { ...l, ztype: t } : l; };      // by number, so everyone sees the same one
 // the same mix as Oakhaven's streets: mostly walkers, with the runners, bloaters and screamers the story has met, and brutes after dark
-function mbKind(z) { const roll = rand(), t = z.brute ? (zUnlocked('brute') ? 'brute' : '') : zUnlocked('runner') && roll < .12 ? 'runner' : zUnlocked('bloater') && roll < .18 ? 'bloater' : zUnlocked('screamer') && roll < .2 ? 'screamer' : ''; if (!t) return z; z.ztype = t; if (t === 'runner') z.spd = .14 + rand() * .06; if (t === 'bloater') z.spd = .035; z.look = mbZLook(z.id, z.brute, t); return z; }
+function mbKind(z) { if (!z.brute && zUnlocked('grabber') && rand() < .03) return deadSet(z, 'grabber'); const roll = rand(), t = z.brute ? (zUnlocked('brute') ? 'brute' : '') : zUnlocked('runner') && roll < .12 ? 'runner' : zUnlocked('bloater') && roll < .18 ? 'bloater' : zUnlocked('screamer') && roll < .2 ? 'screamer' : ''; if (!t) return z; z.ztype = t; if (t === 'runner') z.spd = .14 + rand() * .06; if (t === 'bloater') z.spd = .035; z.look = mbZLook(z.id, z.brute, t); return z; }
 function mbZed(x, y, brute) { const big = brute == null ? rand() < .035 : !!brute, id = zId++; return { kind: 'z', mb: true, id, x, y, v: 's', step: rand() * 10, wait: rand() * 5, to: null, mv: 0, hp: big ? 3 : 1, brute: big, spd: big ? .06 : .06 + rand() * .06, look: mbZLook(id, big), dying: 0, bite: 0, kx: 0, ky: 0 }; }
 // the museum yard: planks, wire and two buses all the way round, and one gate out front. People go through it; the dead don't, ever
 const MB_YARD = [836, 574, 1086, 853], MB_GATE = [951, 969, 850];
@@ -11999,24 +12156,28 @@ function mbDeadStep(reach, noise) {
   if (MB.dead.some(z => z.vanish || z.gone)) MB.dead = MB.dead.filter(z => !z.vanish && !z.gone);
   const show = MB.map === 'town' && mvNow() >= 0 && (mvLot(m.x, m.y) || mbOthers().some(q => mvLot(q.o.mx, q.o.my)));
   const home = mbYard(m.x, m.y); for (const z of MB.dead) { z.mv = 0;
-    if (z.ghost && !z.dying) { const px = z.x, py = z.y; ghostStep(z); if (z.moving) { z.mv = 1; if (Math.hypot(z.x - px, z.y - py) > .04) z.v = mbFace(z.x - px, z.y - py); } if (!out && Math.hypot(m.x - z.x, m.y - z.y) < 6 && !MB.srch && zBite(z, m)) { if (rand() < PLAY.T.biteP) { bitten(z, m); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; } if (z.dying) { z.dying++; if (z.dying < (z.dk === 'fly' ? 13 : 6) && !mbYard(z.x + z.kx, z.y + z.ky, 2)) { z.x += z.kx; z.y += z.ky; } continue; } const dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 620 && !bell) continue; if (z.kt > 0) { z.kt--; if (mbDeadFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
+    if (z.ghost && !z.dying) { const px = z.x, py = z.y; ghostStep(z); if (z.moving) { z.mv = 1; if (Math.hypot(z.x - px, z.y - py) > .04) z.v = mbFace(z.x - px, z.y - py); } const gr = grabStep(z, m, out || home || !!MB.srch, () => mbSeeing(z, m)); if (!gr && z.ztype !== 'grabber' && !out && Math.hypot(m.x - z.x, m.y - z.y) < 6 && !MB.srch && zBite(z, m)) { if (rand() < PLAY.T.biteP) { bitten(z, m); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; } if (z.dying) { z.dying++; if (z.dying < (z.dk === 'fly' ? 13 : 6) && !mbYard(z.x + z.kx, z.y + z.ky, 2)) { z.x += z.kx; z.y += z.ky; } continue; } const dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 620 && !bell) continue; if (z.kt > 0) { z.kt--; if (mbDeadFree(z.x + z.kx, z.y + z.ky)) { z.x += z.kx; z.y += z.ky; } }
+    if (grabStep(z, m, out || home || !!MB.srch, () => mbSeeing(z, m))) { z.v = mbFace(dx, dy); continue; }
     const safe = Math.hypot(z.x - 960, z.y - 862) < (home ? 52 : 0);      // you're behind the fence: they lose you, and drift off from the gate
     // the same as in Oakhaven: whoever's nearest of you, the noise you made, and anybody else out here (seen from 70). Out of reach, they lose you
     const R = z.rush ? 400 : reach; let o = null, od = 1e9; if (!out && !home) { if (d < R) { o = m; od = d; } if (PLAY.loud) { const w = Math.hypot(PLAY.loud.x - z.x, PLAY.loud.y - z.y); if (w < R && w < od) { o = PLAY.loud; od = w; } } } for (const q of pals) { const w = Math.hypot(q.x - z.x, q.y - z.y); if (w < (z.rush ? 400 : 70) && w < od) { od = w; o = q; } }
     if (o && (!z.on || z.md) && moodCall(z, o.x, o.y, od)) continue;
-    if (o) { z.on = 1; if (od > (o === m ? 4.8 : .6)) mbWalk(z, o.x - z.x, o.y - z.y, Math.min(od, z.spd * chase)); else if (o === m) z.v = mbFace(dx, dy); if (!out && !home && d < 6 && !MB.srch && zBite(z, m)) { if (rand() < PLAY.T.biteP) { bitten(z, m); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; }
+    if (o) { z.on = 1; if (od > (o === m ? 4.8 : .6)) mbWalk(z, o.x - z.x, o.y - z.y, Math.min(od, z.spd * chase)); else if (o === m) z.v = mbFace(dx, dy); if (!out && !home && d < 6 && !MB.srch && z.ztype !== 'grabber' && zBite(z, m)) { if (rand() < PLAY.T.biteP) { bitten(z, m); PLAY.hp -= z.brute || PLAY.T.horde ? 2 : 1; hit = true; } } continue; }
     z.on = 0; if (show && !bell && z.id % 7 < 2 && !(home && safe)) { const inn = (z.id * 13 + (now / 40000 | 0)) % 9 === 0, a = (inn ? 980 + z.id * 37 % 150 - 75 : z.id % 2 ? 1084 + z.id * 37 % 10 : 880 + z.id * 37 % 10) - z.x, b = (inn ? 1300 : 1272) + z.id * 53 % (inn ? 60 : 104) - z.y, q = Math.hypot(a, b); if (q < 430) { if (q > 8 && mbWalk(z, a, b, z.spd * 1.5) > .02) continue; if (q <= 8) { z.v = 'n'; continue; } } } if (bell && Math.hypot(z.x - MB_BELL[0], z.y - MB_BELL[1]) < 620) { const bx = MB_BELL[0] - z.x, by = MB_BELL[1] - z.y; if (Math.hypot(bx, by) > 14 + z.id % 26 && mbWalk(z, bx, by, z.spd * 2.4) > .02) continue; z.v = 's'; continue; } if (d > 620) continue; if (safe) { mbWalk(z, z.x - 960 || .5, Math.max(.3, z.y - 850), z.spd); continue; }
     if (moodStep(z)) continue;
     if (z.to) { const a = z.to[0] - z.x, b = z.to[1] - z.y; if (Math.hypot(a, b) < 2 || (z.wait -= dt) < -45) { z.to = null; z.wait = rand() * 2.7; } else if (mbWalk(z, a, b, z.spd) < .02) z.to = null; } else if ((z.wait -= dt) < 0) { const a = rand() * 6.28, r = 40 + rand() * 110, x = z.x + Math.cos(a) * r, y = z.y + Math.sin(a) * r; if (mbDeadFree(x, y)) z.to = [x, y]; z.wait = z.to ? 0 : .3; } }
   if (PLAY.tick % 30 === 0) { MB.dead = MB.dead.filter(z => !(z.dying >= 1500)); if (PLAY.tick % 360 === 0 && MB.dead.filter(z => !z.dying).length < (isNight() ? 380 : 320)) { const z = mbPlace(true); if (z) MB.dead.push(z); } }
-  return hit;
+  if (DEAD.hit) { DEAD.hit = 0; hit = true; } return hit;
 }
 function mbHurt(z, kb, n) { z.flash = 6; const dx = z.x - MB.me.x, dy = z.y - MB.me.y, d = Math.hypot(dx, dy) || 1; if (!z.brute) { const k = kb / 4 * (MB.oak ? HS_K : 1); z.kx = dx / d * k; z.ky = dy / d * k; z.kt = 4; } z.fall = dx < 0 ? -1 : 1; zReel(z, Math.atan2(dy, dx)); sfx('hit'); for (let i = 0; i < 4; i++) MB.bits.push({ x: z.x, y: z.y - 6, vx: dx / d * (.3 + rand() * .5), vy: (rand() - .7) * .5, t: 14 + rand() * 10 | 0, k: rand() < .6 ? '#4a1a14' : '#2e2a24' }); const dead = (z.hp -= n) <= 0; if (z.ghost) { z.lastHp = z.lastHp == null ? z.hp + n : z.lastHp; ghostHit(z); } if (dead) { z.dying = 1; z.dk = PLAY.dk; if (z.dk === 'fly') flung(z, Math.atan2(dy, dx), PLAY.dkFar || 1); sfx('kill'); return true; } return false; }
+const mbSeeing = (z, m) => { const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
 function mbSwing() {
+  if (deadHeld()) return;
   if (PLAY.down || PLAY.bleed || PLAY.atkCool > 0 || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk || MB.next) return; const m = MB.me; PLAY.atkCool = PLAY.T.cd; aimDrop(m); sfx('swing', null, null, { vol: .8 }); m.sw = m.swN = swN(PLAY.e.d); let t = null, td = PLAY.T.atkReach * (MB.oak ? 1.35 : 1);
   for (const z of MB.dead) if (!z.dying) { const d = Math.hypot(z.x - m.x, z.y - m.y); if (d < td && (!MB.oak || hsSee(m, z))) { td = d; t = z; } } if (t) m.v = mbFace(t.x - m.x, t.y - m.y); actSay(0); if (!t) return; blowSet(t, m.swN);
 }
 function mbShoot() {
+  if (deadHeld()) return;
   if (PLAY.down || FISH.on || FISH.idle || (PLAY.shotCool || 0) > 0 || PLAY.bleed || mbSafe() || MB.srch || MB.ride || MB.lift || MB.talk) return; if (huntShootTry()) return; const d = PLAY.e.d, g = gunOf(d), m = MB.me; if (!g) return; if (!roundsLeft(d)) { scavToast(emptyMsg(d, g), 3200); return; }
   const clear = z => { if (MB.oak) return hsSee(m, z); const n = Math.ceil(Math.hypot(z.x - m.x, z.y - m.y) / 4); for (let i = 1; i < n; i++) if (mbWall(m.x + (z.x - m.x) * i / n, m.y + (z.y - m.y) * i / n)) return false; return true; };
   const G = gunTune(d, g); let t = null, td = G.range; for (const z of MB.dead) if (!z.dying) { const q = Math.hypot(z.x - m.x, z.y - m.y); if (q < td && clear(z)) { td = q; t = z; } } if (!t) { scavToast('Nothing in range to shoot at.', 2000); return; }
@@ -12044,7 +12205,7 @@ function mbStep(e) {
   if (MB.next) { mbPrompt(); return; }
   let vx = PLAY.ax, vy = PLAY.ay; if (K.has('a') || K.has('arrowleft')) vx -= 1; if (K.has('d') || K.has('arrowright')) vx += 1; if (K.has('w') || K.has('arrowup')) vy -= 1; if (K.has('s') || K.has('arrowdown')) vy += 1; const l = Math.hypot(vx, vy); if (RC.q) sledQTick(); if (MB.talk && (MB.talk.sq || MB.talk.sled || MB.talk.race)) PLAY.grace = Math.max(PLAY.grace, performance.now() + 1200); if (MB.film && (l > .15 || MB.talk || PLAY.bleed)) mvLeave(); bfStep();
   if (FISH.on) fishStep(m, l > .15, K.has(' ') || PLAY.reelHeld); else if (FISH.idle && l > .15) fishLeave(); fishKeys();
-  if (l > .15 && !FISH.on && !MB.srch && !MB.talk && !ovOpen()) { const sp = (inn ? .85 : (MB.oak ? .8 : .6) * PLAY.T.spd * carrySlow() * (PLAY.sneak ? .45 : 1)) * Math.min(1, l); if (mbWalk(m, vx, vy, sp) > .05) sfxStep(e); m.v = mbFace(vx, vy); }
+  if (l > .15 && !FISH.on && !MB.srch && !MB.talk && !ovOpen()) { const sp = (inn ? .85 : (MB.oak ? .8 : .6) * PLAY.T.spd * carrySlow() * deadSlow() * (PLAY.sneak ? .45 : 1)) * Math.min(1, l); if (mbWalk(m, vx, vy, sp) > .05) sfxStep(e); m.v = mbFace(vx, vy); }
   huntStep(m, l > .15); if (K.has(' ') && !FISH.on && !FISH.idle && !HUNT.aim && !(PLAY.noSwing > performance.now())) mbSwing();
   if (!inn && !SCAV.run) scavLeave();
   if (!inn) { let r = PLAY.T.reach * (PLAY.sneak ? .5 : 1) * (MB.srch ? (MB.oak ? 1.55 + HS.din * .35 : 1.9) : 1); if (PLAY.loud) r = Math.max(r, MB.oak ? 0 : PLAY.loud.reach); if (FISH.on || FISH.idle) r = Math.max(r, FISH.on ? PLAY.reach : PLAY.T.reach * Math.min(3.4, 1.4 + (performance.now() - FISH.since) / 12000)); if (MB.film) r *= .4; if (mbDeadStep(r, true)) { if (MB.film) { mvLeave(); scavToast('They\u2019re right behind you!', 2400); } sfx('hurt'); playHud(); const h = $('pHurt'); h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 180); } if (PLAY.hp <= 0 && grpHelp()) { if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.srch = null; PLAY.bleed = performance.now(); PLAY.keys.clear(); $('pDown').style.opacity = .6; mvLeave(); scavToast('You\u2019re down. Hang on: a teammate has 10 seconds to get you up.', 4000); return; } if (PLAY.hp <= 0) { MB.hold = null; if (FISH.on || FISH.idle) fishEnd('', 0, true); MB.srch = null; PLAY.down = 1; $('pDown').style.opacity = .92; scavDropped(); return; } }
@@ -12614,14 +12775,15 @@ function mbDraw() {
   if (!inn && !MB.oak && !lp) bfGround(g, see); if (!inn && !MB.oak && !lp && SCAV.run) huntMarks(g, see, m);
   const L = []; if (!inn && HUNT.a && HUNT.a.mb) L.push([HUNT.a.y, 6, c => huntBeast(c, see, m)]); if (!inn && !MB.oak && !lp && SCAV.run) L.push([1e9, 6, c => huntAsk(c, see, m)]); if (MB.oak || mbSafe()) for (const q of HS.rats) L.push([q.y, 6, c => hsRatDraw(c, q)]); for (const o of A.objs) if (o[1] - A.pos[o[0]][4] + A.pos[o[0]][2] > cx - 60 && o[1] - A.pos[o[0]][4] < cx + w + 60 && o[2] - A.pos[o[0]][5] + A.pos[o[0]][3] > cy - 4 && o[2] - A.pos[o[0]][5] < cy + h + 60) if (!(HS.open && o[4] === 'vdoor')) L.push([o[2], 0, o]); for (const f of A.folk) L.push([f.y, 1, f]); if (!inn || MB.oak) for (const q of MB.dead) if (see(q.x, q.y)) L.push([q.dying ? q.y - 4 : q.y, 2, q]); for (const q of oth) L.push([q.o.my, 3, q]); if (lp) { if (!ML.on) L.push([lp.y + 34, 7]); } else if ((!MB.srch || MB.oak) && !(PLAY.down > 70 && !inn)) L.push([m.y, 4]); if (!inn && see(960, 850, 20)) L.push([MB_GATE[2], 5]); if (!inn && !MB.oak) for (const q of [...BF_TREES, [BF_BOOK[0], 307]]) if (see(q[0], q[1])) { L.push([q[1] + .1, 6, c => bfMarks(c, (x, y) => y === (q[1] === 307 ? 306 : q[1]) && x === q[0])]); } if (MB.map === 'hall' && bfFound().length) L.push([BF_CASE[1], 6, bfCase]); if (!inn && see(575, 470, 40)) L.push([467, 6, mbSpring]); if (!inn && see(694, 481, 40)) L.push([502, 6, mbWheel]); if (!inn && see(960, 820, 130)) for (const q of MB_LIVELY) L.push([q[0], 6, q[1]]); L.sort((a, b) => a[0] - b[0]); const sc = inn ? ROOM_SC : 1;
   const HL = MB.oak ? hsLight() : null, wk = inn ? '' : wxNow(), wsn = wk === 'snow' && !!MB_CAPS, wwt = wk === 'rain' || wk === 'storm';
-  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1, sk = MB.shake && q[1] === MB.shake.x && q[2] === MB.shake.y ? (performance.now() - MB.shake.t < 1500 ? Math.round(Math.sin(t * 38) * 1.4) : (MB.shake = null, 0)) : 0; g.drawImage(wsn ? MB_CAPS : A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4] + sk, q[2] - p[5] * s, p[2] * s, p[3] * s); if (wwt && q[0] > 59 && p[2] < 21 && p[3] < 14) { const X = q[1] - p[4], Y = q[2] - p[5]; P(g, X + 3, Y + 1, 'rgba(200,220,240,.4)', Math.max(2, p[2] >> 1), 1); if ((frame + q[1] * 7) % 46 < 5) P(g, X + 2 + (hash2(q[1], frame / 46 | 0, 895) * (p[2] - 4) | 0), Y - 1, 'rgba(214,228,240,.7)'); } } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; mbWho(g, q.look, q.x, q.y, q.v, q.mv, MB.oak ? q.step * 1.6 / HS_K : q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : 1) * sc, q.dying ? { z: q, lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { z: q, flash: q.flash }); } else if (k === 3 && !q.o.dn && SEAT.has(q.o.n)) orgFig(g, q.e.look, q.o.mx, q.o.my, sc, SEAT.get(q.o.n), q.o.n); else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); anglerDraw(g, q.e.look, at, F); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame || q.o.am > 31 || q.o.gf)) mbMe(g, { who: q.o, d: q.e.d, sw: q.o.asw || 0, swN: q.o.aswN, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : { cr: q.o.cr, ac: q.o.ac, key: q.o, an: q.o.ac ? actFace(q.o, [...oth.filter(p => p.o.dn).map(p => [p.o.mx, p.o.my]), ...(PLAY.bleed ? [[m.x, m.y]] : [])]) : 0, rise: rising(q.o) }); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (HUNT.fig && !inn && hunting(m, m.mv)) hunterDraw(g, PLAY.e.look, m, HUNT.fig); else if (angUp(FISH) && !inn) { anglerDraw(g, PLAY.e.look, m, FISH); drawFish(null, g, m); } else if (SEAT.has(PLAY.e.d.name)) orgFig(g, PLAY.e.look, me[0], me[1], sc, SEAT.get(PLAY.e.d.name), PLAY.e.d.name); else if (MB.film) mbWho(g, PLAY.e.look, me[0], me[1], 'n', 0, 0, sc); else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
+  for (const [, k, q] of L) { if (HL) { if (k === 1) HL.shadow(g, q.x, q.y, 7); else if (k === 2 && !q.dying) HL.shadow(g, q.x, q.y, 7); else if (k === 3) HL.shadow(g, q.o.mx, q.o.my, 7); else if (k === 4) HL.shadow(g, me[0], me[1], 7); } if (k === 5) mbGate(g); else if (k === 7) mbLiftDraw(g, { ...lp, x: cx + Math.round((lp.x - rx) * S) / S, y: cy + Math.round((lp.y - ry) * S) / S }); else if (k === 6) q(g, CALM.matches ? 3 : t); else if (k === 0) { const p = A.pos[q[0]], s = q[3] || 1, sk = MB.shake && q[1] === MB.shake.x && q[2] === MB.shake.y ? (performance.now() - MB.shake.t < 1500 ? Math.round(Math.sin(t * 38) * 1.4) : (MB.shake = null, 0)) : 0; g.drawImage(wsn ? MB_CAPS : A.atlas, p[0], p[1], p[2], p[3], q[1] - p[4] + sk, q[2] - p[5] * s, p[2] * s, p[3] * s); if (wwt && q[0] > 59 && p[2] < 21 && p[3] < 14) { const X = q[1] - p[4], Y = q[2] - p[5]; P(g, X + 3, Y + 1, 'rgba(200,220,240,.4)', Math.max(2, p[2] >> 1), 1); if ((frame + q[1] * 7) % 46 < 5) P(g, X + 2 + (hash2(q[1], frame / 46 | 0, 895) * (p[2] - 4) | 0), Y - 1, 'rgba(214,228,240,.7)'); } } else if (k === 1) mbWho(g, q.look, q.x, q.y, q.v, 0, 0, sc); else if (k === 2) { if (q.flash) q.flash--; if (mbGrabDraw(g, q, sc, () => mbWho(g, q.look, q.x, q.y, q.v, 0, q.step, 1.25 * sc, { flash: q.flash }))) continue; mbWho(g, q.look, q.x, q.y, q.v, q.mv, MB.oak ? q.step * 1.6 / HS_K : q.step, (q.brute ? (MB.oak ? BRUTE_SC : 1.35) : zSc(q)) * sc, q.dying ? { z: q, lie: q.fall || 1, d: q.dying, a: MB.oak ? Math.min(.9, (CORPSE - q.dying) / 667) : Math.min(1, (1500 - q.dying) / 240) } : { z: q, flash: q.flash }); } else if (k === 3 && !q.o.dn && SEAT.has(q.o.n)) orgFig(g, q.e.look, q.o.mx, q.o.my, sc, SEAT.get(q.o.n), q.o.n); else if (k === 3 && !q.o.dn && !q.o.mmv && emOf(q.o.n)) emPose(g, q.e.look, q.o.mx, q.o.my, emOf(q.o.n), sc); else if (k === 3 && !q.o.dn && !q.o.mmv && FISHERS.size && fisher(q.o.n)) { const F = fisher(q.o.n), at = { x: q.o.mx, y: q.o.my }; fishEase(F, at); anglerDraw(g, q.e.look, at, F); drawFish(null, g, at, F); } else if (k === 3 && !q.o.dn && (q.o.asw > 0 || q.o.agun > frame || q.o.am > 31 || q.o.gf)) mbMe(g, { who: q.o, d: q.e.d, sw: q.o.asw || 0, swN: q.o.aswN, gunT: q.o.agun, v: q.o.mv2 || 's', mv: q.o.mmv, step: q.o.ms || 0 }, [q.o.mx, q.o.my], sc, q.e.look); else if (k === 3) mbWho(g, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc, q.o.dn ? { lie: 1, d: 10, a: 1 } : { cr: q.o.cr, ac: q.o.ac, key: q.o, an: q.o.ac ? actFace(q.o, [...oth.filter(p => p.o.dn).map(p => [p.o.mx, p.o.my]), ...(PLAY.bleed ? [[m.x, m.y]] : [])]) : 0, rise: rising(q.o) }); else if (PLAY.down || PLAY.bleed) mbWho(g, PLAY.e.look, me[0], me[1], 's', 0, 0, sc, { lie: 1, d: PLAY.down || 10, a: 1 }); else if (HUNT.fig && !inn && hunting(m, m.mv)) hunterDraw(g, PLAY.e.look, m, HUNT.fig); else if (angUp(FISH) && !inn) { anglerDraw(g, PLAY.e.look, m, FISH); drawFish(null, g, m); } else if (SEAT.has(PLAY.e.d.name)) orgFig(g, PLAY.e.look, me[0], me[1], sc, SEAT.get(PLAY.e.d.name), PLAY.e.d.name); else if (MB.film) mbWho(g, PLAY.e.look, me[0], me[1], 'n', 0, 0, sc); else if (!m.mv && !(m.sw > 0) && emOf(PLAY.e.d.name)) emPose(g, PLAY.e.look, me[0], me[1], emOf(PLAY.e.d.name), sc); else mbMe(g, m, me, sc); }
   if (!inn && !lp && m.x > 1324 && m.x < 1406 && m.y > 1228 && m.y < 1267 && !PLAY.down) { g.globalAlpha = .38; mbWho(g, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc); g.globalAlpha = 1; }      // behind the welcome sign: a faint you, so you don't lose yourself
   emStep(); for (const q of oth) emBubble(g, emOf(q.o.n), q.o.mx, q.o.my - 27 * sc); if (!MB.film && !ML.on) emBubble(g, emOf(PLAY.e.d.name), me[0], me[1] - 18 * sc);
+  grabMeter(g, { x: me[0], y: me[1] }, sc);
   for (const b of MB.bits) { b.x += b.vx; b.y += b.vy; b.vy += .04; b.t--; g.fillStyle = b.k; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); } if (MB.bits.length) MB.bits = MB.bits.filter(b => b.t > 0);
   for (const s of MB.shots) { s[4]--; const n = Math.hypot(s[2] - s[0], s[3] - s[1]) | 0; g.fillStyle = s[5] ? '#d8c8a0' : '#fff0b0'; for (let i = 0; i < n; i += s[5] ? 1 : 2) if (!s[5] || i > n - 6) g.fillRect(Math.round(s[0] + (s[2] - s[0]) * i / n), Math.round(s[1] + (s[3] - s[1]) * i / n), 1, 1); if (!s[5] && s[4] > 2) { g.fillStyle = '#ffd86a'; g.fillRect(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3); } } if (MB.shots.length) MB.shots = MB.shots.filter(s => s[4] > 0);
   if (!inn && see(1300, 400, 90)) mbMist(g, t, dark);
   for (const [x, y] of A.smoke) if (see(x, y, 40)) for (let i = 0; i < 7; i++) { const q = (t * .35 + i / 7) % 1; g.fillStyle = `rgba(200,204,210,${.34 * (1 - q)})`; const s = 2 + q * 5 | 0; g.fillRect(Math.round(x + q * 14 + Math.sin(t + i) * 2), Math.round(y - q * 30), s, s); }
-  const dk = MB.oak ? hsDark(dark) : inn ? .42 + .58 * dark : dark; if (MB.oak) { hsLight().draw(g, t, hr, dark, { clear: 1, wind: 1 }[wxNow()] || .35, [m.x, m.y, HS.lamp * 8, .85 * dk], dk, [...(PLAY.down || PLAY.bleed ? [] : [[me[0], me[1], sc, c => mbWho(c, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc)]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, sc, c => mbWho(c, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc)]), ...MB.dead.filter(q => !q.dying && see(q.x, q.y)).map(q => { const k = (q.brute ? BRUTE_SC : 1) * sc; return [q.x, q.y, k, c => mbWho(c, q.look, q.x, q.y, q.v, q.mv, q.step * 1.6 / HS_K, k)]; })]); g.imageSmoothingEnabled = false; } else if (!inn || dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = inn ? 'rgb(48,54,98)' : skyC; tg.fillRect(0, 0, W4, H4); if (!inn && dark < 1) { tg.globalAlpha = 1 - dark; mbTile(tg, mbCloud().day, 0, 0, W4, H4, 1, ox - t * 1.1, oy - t * .3); tg.globalAlpha = 1; } if (inn) tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; tg.globalAlpha = inn ? 1 : dk; if (!inn && dk > .01) tg.drawImage(A.lit, -ox, -oy); mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, inn ? 9 : 20, inn ? .4 : .75, '255,220,160'); if (!inn && dark > .02 && !(PLAY.down > 70)) { mbTorch(tg, m, m.x, m.y, m.v, ox, oy, dark, fb); for (const q of oth) if (!q.o.dn) mbTorch(tg, q.o, q.o.mx, q.o.my, q.o.mv2 || 's', ox, oy, dark); } for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
+  const dk = MB.oak ? hsDark(dark) : inn ? .42 + .58 * dark : dark; if (MB.oak) { hsLight().draw(g, t, hr, dark, { clear: 1, wind: 1 }[wxNow()] || .35, [m.x, m.y, HS.lamp * 8, .85 * dk], dk, [...(PLAY.down || PLAY.bleed ? [] : [[me[0], me[1], sc, c => mbWho(c, PLAY.e.look, me[0], me[1], m.v, m.mv, m.step, sc)]]), ...oth.filter(q => !q.o.dn).map(q => [q.o.mx, q.o.my, sc, c => mbWho(c, q.e.look, q.o.mx, q.o.my, q.o.mv2 || 's', q.o.mmv, q.o.ms || 0, sc)]), ...MB.dead.filter(q => !q.dying && see(q.x, q.y)).map(q => { const k = (q.brute ? BRUTE_SC : zSc(q)) * sc; return [q.x, q.y, k, c => mbWho(c, q.look, q.x, q.y, q.v, q.mv, q.step * 1.6 / HS_K, k)]; })]); g.imageSmoothingEnabled = false; } else if (!inn || dk > .01) { const W4 = Math.ceil(w / 4) + 2, H4 = Math.ceil(h / 4) + 2, tc = MB.tc, tg = MB.tg; if (tc.width !== W4 || tc.height !== H4) { tc.width = W4; tc.height = H4; } const ox = Math.floor(cx / 4), oy = Math.floor(cy / 4); tg.globalCompositeOperation = 'source-over'; tg.fillStyle = inn ? 'rgb(48,54,98)' : skyC; tg.fillRect(0, 0, W4, H4); if (!inn && dark < 1) { tg.globalAlpha = 1 - dark; mbTile(tg, mbCloud().day, 0, 0, W4, H4, 1, ox - t * 1.1, oy - t * .3); tg.globalAlpha = 1; } if (inn) tg.drawImage(A.lit, -ox, -oy); tg.globalCompositeOperation = 'lighter'; tg.globalAlpha = inn ? 1 : dk; if (!inn && dk > .01) tg.drawImage(A.lit, -ox, -oy); mbSpot(tg, m.x / 4 - ox, m.y / 4 - oy - 1, inn ? 9 : 20, inn ? .4 : .75, '255,220,160'); if (!inn && dark > .02 && !(PLAY.down > 70)) { mbTorch(tg, m, m.x, m.y, m.v, ox, oy, dark, fb); for (const q of oth) if (!q.o.dn) mbTorch(tg, q.o, q.o.mx, q.o.my, q.o.mv2 || 's', ox, oy, dark); } for (const q of oth) mbSpot(tg, q.o.mx / 4 - ox, q.o.my / 4 - oy - 1, inn ? 7 : 13, .5, '255,220,160');
     if (!inn && mvNow() >= 0) { const q = tg.createRadialGradient(980 / 4 - ox, 1240 / 4 - oy, 4, 980 / 4 - ox, 1240 / 4 - oy, 44); q.addColorStop(0, `rgba(235,232,215,${(.42 + .07 * hash2(t * 12 | 0, 1, 862)).toFixed(2)})`); q.addColorStop(1, 'rgba(235,232,215,0)'); tg.globalAlpha = Math.max(.25, dark); tg.fillStyle = q; tg.fillRect(0, 0, W4, H4); tg.globalAlpha = 1; } if (!inn) { const a = t * .5, lx = 1824 / 4 - ox, ly = 1103 / 4 - oy; for (const s of [0, Math.PI]) { tg.save(); tg.translate(lx, ly); tg.rotate(a + s); const q = tg.createLinearGradient(0, 0, 95, 0); q.addColorStop(0, 'rgba(255,240,190,.6)'); q.addColorStop(1, 'rgba(255,240,190,0)'); tg.fillStyle = q; tg.beginPath(); tg.moveTo(0, -1); tg.lineTo(95, -13); tg.lineTo(95, 13); tg.lineTo(0, 1); tg.fill(); tg.restore(); } } tg.globalAlpha = 1;
     g.imageSmoothingEnabled = true; g.globalAlpha = inn ? dk : 1; g.globalCompositeOperation = 'multiply'; g.drawImage(tc, ox * 4, oy * 4, W4 * 4, H4 * 4); g.globalCompositeOperation = 'source-over'; if (!inn && dk > .05) mbBeams(g, A, cx, cy, w, h, dk); g.globalAlpha = dk; for (const [x, y, a, b, k] of A.glow) if (see(x, y)) { g.fillStyle = k; g.fillRect(x, y, a, b); } g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
   if (!inn) { if (see(980, 1228, 90)) mbFilmDraw(g, t); if (see(900, 942, 50)) mbMarquee(g, t); mbOver(g, t, see); if (wwt && dk > .12) mbWetGlow(g, t, dk, see, A); mbPaper(g, t, w, h, cx, cy); mbLeaves(g, t, w, h, cx, cy); g.imageSmoothingEnabled = true; if (dark > .05) { g.globalAlpha = Math.min(1, dark); mbTile(g, mbCloud().haze, cx, cy, w, h, 4, cx - t * 1.8, cy - t * .6); g.globalAlpha = 1; } g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(mbVig(w, h), 0, 0, c.width, c.height); drawWeatherSky(S, hr, g, c.width, c.height, cx, cy); g.restore(); g.imageSmoothingEnabled = false; } if (MB.oak) hsOver(g, t, see);
@@ -13652,7 +13814,7 @@ function blowStep() {
   let t = lot.includes(q.t) && ok(q.t) && dist(q.t) < R + (q.t.cour ? 24 : 9) ? q.t : null; if (!t) { let td = R; for (const z of lot) if (ok(z) && dist(z) < td) { td = dist(z); t = z; } } if (!t) return;
   const dk = handDK(PLAY.e); PLAY.dk = dk; PLAY.dkFar = dk === 'fly' && PLAY.T.dmg < 2.4 ? .6 : 1;
   if (mb) handBlow(me, t, lot.filter(sees), PLAY.T.hit, (z, n) => { if (mbHurt(z, PLAY.T.kb, n)) killAdd(z, true); }, sc);
-  else handBlow(me, t, zombies, PLAY.T.hit, (z, n) => { zHit(z, me, PLAY.T.kb); if ((z.hp -= n) <= 1e-6) { z.dying = 1; z.dk = dk; if (dk === 'fly') flung(z, Math.atan2(z.y - me.y, z.x - me.x), PLAY.dkFar); killAdd(z, true); } }, 1);
+  else handBlow(me, t, zombies, PLAY.T.hit, (z, n) => { if (deadBlock(z, me, PLAY.T.dmg >= 2.2)) return; zHit(z, me, PLAY.T.kb); if ((z.hp -= n) <= 1e-6) { z.dying = 1; z.dk = dk; if (dk === 'fly') flung(z, Math.atan2(z.y - me.y, z.x - me.x), PLAY.dkFar); killAdd(z, true); } }, 1);
   if (PLAY.blow && PLAY.blow.n && PLAY.T.shock) sparkOff(t, lot, sc, mb);
   if (PLAY.blow && PLAY.blow.n && PLAY.T.fire && rand() < PLAY.T.fire) burnCatch(t, lot, ok, sc, mb);
   PLAY.dk = null; if (PLAY.blow && PLAY.blow.n) { const h = PLAY.T.dmg >= 1.8 ? 4 : PLAY.T.dmg >= 1.3 ? 3 : 2; me.hs = h; if (h > 2 && !mb) SHAKE = Math.max(SHAKE, h - 1); }
