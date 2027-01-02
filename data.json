@@ -9192,7 +9192,8 @@
   "walker",
   "crawler",
   "runner",
-  "brute"
+  "brute",
+  "grabber"
  ],
  "milestones_hit": [
   2,
