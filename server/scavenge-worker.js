@@ -269,7 +269,7 @@ function boatPut(B, st, who, day, parts, scrap) {
 }
 // the townspeople's notes in the places only scavengers search (data.json notes with scav: true): one a day, camp-wide
 const NOTE_P = 0.35, NOTES_PER_DAY = 1;
-const SERVER_V = 110;                    // bump with a change to the Room: GET /health shows which version each room is really running
+const SERVER_V = 111;                    // bump with a change to the Room: GET /health shows which version each room is really running
 const SITE = 'https://surviveoakhaven.com';
 const ORIGINS = [SITE, 'https://www.surviveoakhaven.com', 'https://samfulkerson.github.io'];
 
@@ -1765,13 +1765,13 @@ export class Room {
     }
     const num = v => Math.max(0, Math.min(16000, Math.round(+v * 10) / 10 || 0));      // 16000: floors inside buildings are sent as x from 3000 up, 1000 to every ten floors (room for 130)
     a.x = num(m.x); a.y = num(m.y); a.h = m.h ? 1 : 0; a.st = LIVE_ST.includes(m.st) ? m.st : 'look';
-    a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0; a.q = Math.max(0, Math.min(3, Math.round(+m.q) || 0)); a.ho = m.ho ? 1 : 0; a.cr = Math.max(0, Math.min(99, Math.round(+m.cr) || 0)); a.ac = Math.max(0, Math.min(9, Math.round(+m.ac) || 0)); a.am = Math.max(0, Math.min(159, Math.round(+m.am) || 0));      // what's in their arms, and what their hands are doing
+    a.g = typeof m.g === 'string' ? m.g.slice(0, 40) : ''; a.dn = m.dn ? 1 : 0; a.pc = m.pc ? 1 : 0; a.q = Math.max(0, Math.min(3, Math.round(+m.q) || 0)); a.ho = m.ho ? 1 : 0; a.cr = Math.max(0, Math.min(99, Math.round(+m.cr) || 0)); a.ac = Math.max(0, Math.min(9, Math.round(+m.ac) || 0)); a.hu = Math.max(0, Math.min(2, Math.round(+m.hu) || 0)); a.am = Math.max(0, Math.min(159, Math.round(+m.am) || 0));      // what's in their arms, and what their hands are doing
       // on a computer: better at running the shared zombies than a phone   // which group they run with (by name), and whether they're down waiting for a teammate
     a.ts = Math.max(0, Math.min(9e14, Math.round(+m.ts) || 0));   // the sender's own clock, so others can replay their walk smoothly
     const vel = v => Math.max(-1500, Math.min(1500, Math.round(+v) || 0)); a.l = Math.max(0, Math.min(250, Math.round(+m.l) || 0)); a.vx = vel(m.vx); a.vy = vel(m.vy);      // how long their news takes to get here, and which way they're going (tenths of a pixel a second)
     ws.serializeAttachment(a);
     // anyone close enough to see them gets every step of it; the rest of town hears five times a second, unless something besides their place changed
-    const now = Date.now(), F = this.far || (this.far = new Map()), k = [a.st, a.h, a.g, a.dn, a.q, a.ho, a.pc, a.cr, a.ac, a.am >> 5].join(), L = F.get(a.n), all = !L || L.k !== k || now - L.at > 190 || L.x === a.x && L.y === a.y; if (all) F.set(a.n, { k, at: now, x: a.x, y: a.y }); else { L.x = a.x; L.y = a.y; }
+    const now = Date.now(), F = this.far || (this.far = new Map()), k = [a.st, a.h, a.g, a.dn, a.q, a.ho, a.pc, a.cr, a.ac, a.hu, a.am >> 5].join(), L = F.get(a.n), all = !L || L.k !== k || now - L.at > 190 || L.x === a.x && L.y === a.y; if (all) F.set(a.n, { k, at: now, x: a.x, y: a.y }); else { L.x = a.x; L.y = a.y; }
     const out = JSON.stringify({ t: 'p', ...a }); for (const w of this.open()) { if (w === ws) continue; if (!all) { const o = w.deserializeAttachment() || {}; if (!o.n || o.st === 'look' || (o.st === 'mill') !== (a.st === 'mill') || Math.abs(o.x - a.x) > 340 || Math.abs(o.y - a.y) > 340) continue; } try { w.send(out); } catch (err) {} }
   }
   async air(who, d) {                              // the tower's book
