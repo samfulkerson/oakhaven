@@ -3157,7 +3157,7 @@
   ],
   [
    "Medicine",
-   49,
+   45,
    50,
    "doses"
   ],
@@ -8702,7 +8702,7 @@
     "Scrap": 0,
     "Ammo": 14,
     "Food": -6,
-    "Medicine": -1,
+    "Medicine": -5,
     "Fuel": -2,
     "Barricades": 0
    },
@@ -8764,7 +8764,8 @@
     "The workbench: Hudson, the camp's Weaponsmith, built wrapped grip for Sam's shock baton; smooth action for Steve's hunting rifle; fire wrap for Sam's shock baton; fire wrap for Albert's red-handled fire axe; long handle for Albert's red-handled fire axe; wrapped grip for Don's machete. Shout him out in the Reel.",
     "Kill streaks: Albin Parson 130x, Asa 116x, Sam 83x. The big ones brought in 6 scrap.",
     "The stockpile is full, so the extra went into the Cache: 22 scrap.",
-    "In the Cache now: 2169 food, 507 water, 155 medicine, 693 ammo, 431 scrap. (Build projects can be paid from it.)"
+    "In the Cache now: 2169 food, 507 water, 155 medicine, 693 ammo, 431 scrap. (Build projects can be paid from it.)",
+    "The infirmary: John Oakhaven and Spenz were bitten pushing the dead back out. 4 medicine has gone into them so far, and the medics are watching them closely."
    ],
    "horde": {
     "day": 56,
@@ -8877,7 +8878,7 @@
   "Scrap": 0,
   "Ammo": 14,
   "Food": -6,
-  "Medicine": -1,
+  "Medicine": -5,
   "Fuel": -2,
   "Barricades": 0
  },
