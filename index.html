@@ -720,6 +720,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lwalk.r4 .wsp:nth-child(3n){background:#fff6d0}
 @media (max-width:600px){.lwalk .lrays{width:380px;height:380px}.lwalk .lbig .lcard{scale:1.9}.lwalk .lbanner{font-size:26px}}
 @media (max-width:600px){.lootrev{bottom:150px;gap:7px}.lcard{width:62px;height:86px}.lcard .lfr img{width:34px;height:34px}}
+.lcard .lfr img.wpn,#dayPrize .lcard .lfr img.wpn,.xgcards .lcard .lfr img.wpn{width:calc(100% - 4px);object-fit:contain}.lmenu.boat .bneed:has(img.wpn){grid-template-columns:62px 1fr auto}.bneed img.wpn{width:62px!important;object-fit:contain}.fr.arm img.wpn{width:58px;object-fit:contain}.haul .hx img.wpn{width:48px;object-fit:contain}.letter li img.wpn{width:48px}.bpbox .bpi img.wpn{max-width:64px;width:100%}
 @media (prefers-reduced-motion:reduce){.lcard{transition:none;animation:none}.lcard.tease .lbk{animation:none}}
 @media (prefers-reduced-motion:reduce){.playui .pstreak.pop b,.playui .pstreak.up span{animation:none}}
 .playui .who{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);text-shadow:0 1px 2px #000}
@@ -9289,7 +9290,7 @@ function carrySlow() { return Math.max(.7, 1 - CARRY_SLOW * carryLoad()); }
 // ---- the backpack: one button with how full your arms are; open it to see everything you've got on you. The town keeps moving while it's open.
 const PACK = { open: false, swap: false, gun: '', perk: '', html: '', n: 0 };
 const PACK_ART = { sledge: 'Sledgehammer', nailbat: 'Nail bat', sign: 'Stop sign', chain: 'Padlock chain', sickle: 'Sickle', baton: 'Shock baton', jacket: 'Leather jacket', rifle: 'Hunting rifle', blade: 'Machete', axe: 'Fire axe', greataxe: 'Fire axe', club: 'Crowbar', hook: 'Boat hook', spear: 'Boat hook', pistol: 'Revolver', vest: 'Kevlar vest', pack: 'Daypack' };
-const packTile = (art, txt, cls = '') => { const a = LOOT_ART[art] || FISH_ART[art] || GAME_ART[art]; return `<div class="bpi ${cls}">${a ? `<img src="${a}" alt="">` : ''}<span>${txt}</span></div>`; };
+const packTile = (art, txt, cls = '') => { const a = art && art.name ? gearImg(art) : LOOT_ART[art] || FISH_ART[art] || GAME_ART[art]; return `<div class="bpi ${cls}">${a ? `<img${wpCls(a)} src="${a}" alt="">` : ''}<span>${txt}</span></div>`; };
 function packDraw() {
   const b = $('bpBtn'), e = PLAY.e; if (!b || !PLAY.on || !e || typeof LOOT_ART === 'undefined') return;
   const run = SCAV.run, st = SCAV.status, cap = scavCarry(), finds = run ? run.finds : [], parts = (run && run.parts) || [], fish = (run && run.stringer) || [], game = (run && run.game) || [];
@@ -9313,11 +9314,11 @@ function packDraw() {
   h += finds.map(([i, a]) => packTile(i, `+${a} ${esc(i.toLowerCase())}`)).join('') + parts.map(p => packTile(p, esc(p))).join('');
   for (let i = used; i < cap; i++) h += '<div class="bpi no">empty</div>';
   h += '</div>';
-  if (run && (run.gear || run.note || run.box)) h += `<h5>Rare finds</h5><div class="bpg">${run.gear ? packTile(LOOT_ART[run.gear.name] ? run.gear.name : PACK_ART[run.gear.icon], esc(run.gear.name), 'gold') : ''}${run.note ? packTile('note', 'A note', 'gold') : ''}${run.box ? packTile('Locked box', 'Locked box', 'gold') : ''}</div>`;
+  if (run && (run.gear || run.note || run.box)) h += `<h5>Rare finds</h5><div class="bpg">${run.gear ? packTile(run.gear, esc(run.gear.name), 'gold') : ''}${run.note ? packTile('note', 'A note', 'gold') : ''}${run.box ? packTile('Locked box', 'Locked box', 'gold') : ''}</div>`;
   if (fish.length) h += `<h5>Fish: ${fish.length}, +${sum(fish)} food</h5><div class="bpg">${fish.map(f => packTile(f[2] || '', f[2] ? `${esc(cap1(f[2]))}${f[3] ? `<br>${f[3]} lb` : ''}` : `Fish<br>+${f[1]} food`)).join('')}</div>`;
   if (game.length) h += `<h5>Game: ${game.length}, +${sum(game)} food</h5><div class="bpg">${game.map(g => packTile(g[2], `${esc(cap1(g[2]))}<br>${g[3]} lb`)).join('')}</div>`;
   const wear = (e.d.gear || []).filter(g => g.kind !== 'pack');
-  if (wear.length || aidN()) h += `<h5>On you</h5><div class="bpg">${aidN() ? packTile('Bandage', `Bandage<br>\u00d7${aidN()}`) : ''}${wear.map(g => packTile(LOOT_ART[g.name] ? g.name : PACK_ART[g.icon], esc(g.name) + (g.kind === 'weapon' && !isGunG(g) ? `<small style="display:block;opacity:.75">${handLine(g)}</small>` : ''))).join('')}</div>`;
+  if (wear.length || aidN()) h += `<h5>On you</h5><div class="bpg">${aidN() ? packTile('Bandage', `Bandage<br>\u00d7${aidN()}`) : ''}${wear.map(g => packTile(g, esc(g.name) + (g.kind === 'weapon' && !isGunG(g) ? `<small style="display:block;opacity:.75">${handLine(g)}</small>` : ''))).join('')}</div>`;
   if (slow) h += `<p>The weight is slowing you down ${slow}%.</p>`;
   if (PACK.gun) h += `<p>${esc(cap1(PACK.gun))}${PLAY.e && bothArms(PLAY.e.d) ? ` <button type="button" class="bpsw" data-arm>${gunOf(PLAY.e.d).bow ? 'use the gun' : 'use the bow'}</button>` : ''}</p>`;
   if (PACK.perk) h += `<p>${esc(PACK.perk)}</p>`;
@@ -9491,13 +9492,13 @@ function lootCards(res) {
   if (res.card) c.push({ art: (HS.b && HS.b.lock.item) || 'Keycard', big: '', name: (HS.b && HS.b.lock.item) || 'Keycard', rar: 2, tag: 'KEY' });
   if (res.box) c.push({ art: 'Locked box', big: '', name: 'Locked box', rar: 3, tag: 'LOCKED' });
   if (res.note) c.push({ art: 'note', big: '', name: 'A note', rar: 2 });
-  if (res.gear) c.push({ art: res.gear.name, big: '', name: res.gear.name, rar: LOOT_GOLD.includes(res.gear.name) ? 4 : 3 });
+  if (res.gear) c.push({ art: res.gear.name, img: gearImg(res.gear), big: '', name: res.gear.name, rar: LOOT_GOLD.includes(res.gear.name) ? 4 : 3 });
   if (!c.length) c.push({ art: null, big: '', name: res.picked >= 100 ? 'Picked clean' : 'Nothing here', rar: -1 });
   return c.sort((a, b) => a.rar - b.rar);
 }
 const lootCardHtml = (c, i) => {
   const r = LOOT_RAR[Math.max(0, c.rar)], art = c.img || c.art && LOOT_ART[c.art];
-  return `<div class="lcard r${c.rar}" style="--rc:${c.rar < 0 ? '#5a5650' : r[1]};animation-delay:${i * 90}ms"><div class="lbk"></div><div class="lfr">${art ? `<img src="${art}" alt="">` : '<div style="height:48px"></div>'}<b>${esc(c.big)}</b><span>${esc(c.name)}</span>${c.rar >= 0 ? `<i>${c.tag || r[0]}</i>` : ''}</div></div>`;
+  return `<div class="lcard r${c.rar}" style="--rc:${c.rar < 0 ? '#5a5650' : r[1]};animation-delay:${i * 90}ms"><div class="lbk"></div><div class="lfr">${art ? `<img${wpCls(art)} src="${art}" alt="">` : '<div style="height:48px"></div>'}<b>${esc(c.big)}</b><span>${esc(c.name)}</span>${c.rar >= 0 ? `<i>${c.tag || r[0]}</i>` : ''}</div></div>`;
 };
 function lootBurst(card, n, dist) {                          // sparks off a card as it turns
   for (let k = 0; k < n; k++) {
@@ -9729,7 +9730,7 @@ function giftSheet() {
 const giftSaid = g => `${g.note ? esc(g.note) + '<br>' : ''}<b>${esc(g.gear ? g.gear.name : g.part)}</b> ${g.gear ? 'is yours' : 'is in your parts pouch'} now${g.tok ? `, and <b>${g.tok} tokens</b> to spend right now` : ''}.`;
 function giftCards(g, still) {
   const box = $('dayGift').querySelector('.xgcards'); if (!box) return;
-  box.innerHTML = lootCardHtml({ art: g.gear ? g.gear.name : g.part, big: '', name: g.gear ? g.gear.name : g.part, rar: g.gear ? 4 : 3, tag: 'YOURS' }, 0) + (g.tok ? lootCardHtml({ art: 'Tokens', big: '+' + g.tok, name: 'Tokens', rar: 4, tag: 'YOURS' }, 1) : '');
+  box.innerHTML = lootCardHtml({ art: g.gear ? g.gear.name : g.part, img: g.gear ? gearImg(g.gear) : '', big: '', name: g.gear ? g.gear.name : g.part, rar: g.gear ? 4 : 3, tag: 'YOURS' }, 0) + (g.tok ? lootCardHtml({ art: 'Tokens', big: '+' + g.tok, name: 'Tokens', rar: 4, tag: 'YOURS' }, 1) : '');
   [...box.children].forEach((c, i) => { if (still) { c.style.transition = c.style.animation = 'none'; c.classList.add('flip'); } else setTimeout(() => { c.classList.add('flip', 'pop'); lootBurst(c, 20, 70); sfx('flip'); sfx(i ? 'part' : 'rare', null, null, { gold: 1 }); }, 350 + i * 450); });
 }
 function giftBits(n, pw, coins) {
@@ -9851,7 +9852,7 @@ async function dropOpen() {
   let r = null; const w = new Promise(z => setTimeout(z, 1100)); try { r = await scavCall('/drop', { survivor: ACCT.me, key: ACCT.key }); } catch (err) {} await w; DAILY.opening = false;
   if (r && r.drop) { DAILY.drop = r.drop; dayPills(); daySheet(); }
   if (!r || !r.ok) { scavToast((r && r.error) || 'Couldn\u2019t reach the camp. Try again.', 3600); return; }
-  lootReveal({ cards: [...r.items.map(([item, amt]) => ({ art: item, big: '+' + amt, name: item, rar: item === 'Medicine' ? 2 : amt >= 4 ? 1 : 0, tag: 'FOR CAMP' })), ...r.parts.map(p => ({ art: p, big: '', name: p, rar: 2, tag: 'YOURS' })), ...(r.gear ? [{ art: r.gear.name, big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, D);
+  lootReveal({ cards: [...r.items.map(([item, amt]) => ({ art: item, big: '+' + amt, name: item, rar: item === 'Medicine' ? 2 : amt >= 4 ? 1 : 0, tag: 'FOR CAMP' })), ...r.parts.map(p => ({ art: p, big: '', name: p, rar: 2, tag: 'YOURS' })), ...(r.gear ? [{ art: r.gear.name, img: gearImg(r.gear), big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, D);
   lootToast(`You got there first. The supplies go to the Cache, and ${r.gear ? `the ${r.gear.name.toLowerCase()} and the parts are` : 'the parts are'} yours now.${r.gear && r.handed ? ' ' + handSaid(r) : ''}${pouchCount(r.parts) > POUCH_MAX ? ' ' + POUCH_WARN : ''}`, pouchCount(r.parts) > POUCH_MAX ? 9000 : 5200); homeSync(r);
   dayBadges(r.newBadges);
 }
@@ -9862,7 +9863,7 @@ if (typeof LOOT_ART !== 'undefined') { const pic = (n, draw) => { const [c, g] =
   pic('Whetstone', D => { D(3, 12, 26, 11, '#100c08'); D(4, 13, 24, 5, '#aeb6bc'); D(4, 13, 24, 1, '#e4eaee'); D(4, 18, 24, 4, '#6c757c'); for (let x = 7; x < 27; x += 5) D(x, 15, 2, 1, '#8d979e'); });
   pic('Scythe blade', D => { for (let i = 0; i < 22; i++) { const x = 4 + i, y = 8 + Math.round(i * i / 34), h = 2 + Math.round(i / 6); D(x, y - 1, 1, h + 2, '#100c08'); D(x, y, 1, h, '#cfd7dc'); D(x, y + h - 1, 1, 1, '#f4f8fa'); D(x, y, 1, 1, '#8d979e'); } D(25, 24, 4, 6, '#100c08'); D(26, 22, 2, 7, '#5c6268'); }); }
 // a newer version of the site is out while this page is open (or this one came from the browser's cache): offer a refresh, never force it
-const PAGE_V = 197, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
+const PAGE_V = 198, SITE_LIVE = /surviveoakhaven\.com$|localhost$/.test(location.hostname);
 async function newVersion() {
   if (EPI.on || !SITE_LIVE || document.hidden) return;
   try { const t = await (await fetch('version.txt?x=' + Date.now(), { cache: 'no-store' })).text(); $('verPill').hidden = !(parseInt(t, 10) > PAGE_V) && !DAILY.stale; $('verPill').textContent = DAILY.stale ? `It's Day ${DAILY.stale} now. Tap to refresh.` : 'New version is out. Tap to refresh.'; } catch (e) {}
@@ -10447,8 +10448,8 @@ function armRender() {                                 // what's in the armory c
   else { h += `<p class="sub"><b>Your footlocker:</b> ${n} of ${cap}${n >= cap ? '. It\'s full, so make room first (Swaps, or the workbench)' : ''}.</p>`; if (took.length) h += `<p class="sub sdeal">✓ You took the ${swEsc(took[0].ag)} today. <button type="button" class="bbtn" data-sw="cancel" data-id="${took[0].id}">put it back</button></p>`;
     for (const x of left) h += `<p class="sub">Your ${swEsc(x.ag)} goes in tonight. <button type="button" class="bbtn" data-sw="cancel" data-id="${x.id}">keep it</button></p>`; }
   for (const x of [...L].sort((p, q) => (q.from === ACCT.me) - (p.from === ACCT.me))) {
-    const held = x.hold >= DATA.day && x.from !== ACCT.me && DATA.survivors.some(d => d.name === x.from && d.status !== 'dead'), art = LOOT_ART[x.name] || LOOT_ART[PACK_ART[x.icon]];
-    h += `<div class="fr arm${x.from === ACCT.me ? ' own' : ''}">${art ? `<img alt="" src="${art}">` : '<i></i>'}<div><b>${swEsc(x.name)}</b><small>${x.from === ACCT.me ? 'You found this one' : `From ${swEsc(x.from)}`}, Day ${x.day}${(x.mods || []).length ? ' · ' + x.mods.map(k => MODS[k] ? swEsc(MODS[k].name.toLowerCase()) : '').join(', ') : ''}${held ? ` · ${swEsc(x.from)} has first pick until Day ${x.hold + 1}` : ''}</small></div>${!ACCT.me || took.length || held ? '' : n >= cap ? '<em class="no">no room</em>' : `<button type="button" class="bbtn go" data-sw="claim" data-sid="${swEsc(x.id)}" data-give="${swEsc(x.name)}">take it</button>`}</div>`;
+    const held = x.hold >= DATA.day && x.from !== ACCT.me && DATA.survivors.some(d => d.name === x.from && d.status !== 'dead'), art = gearImg(x);
+    h += `<div class="fr arm${x.from === ACCT.me ? ' own' : ''}">${art ? `<img${wpCls(art)} alt="" src="${art}">` : '<i></i>'}<div><b>${swEsc(x.name)}</b><small>${x.from === ACCT.me ? 'You found this one' : `From ${swEsc(x.from)}`}, Day ${x.day}${(x.mods || []).length ? ' · ' + x.mods.map(k => MODS[k] ? swEsc(MODS[k].name.toLowerCase()) : '').join(', ') : ''}${held ? ` · ${swEsc(x.from)} has first pick until Day ${x.hold + 1}` : ''}</small></div>${!ACCT.me || took.length || held ? '' : n >= cap ? '<em class="no">no room</em>' : `<button type="button" class="bbtn go" data-sw="claim" data-sid="${swEsc(x.id)}" data-give="${swEsc(x.name)}">take it</button>`}</div>`;
   }
   box.innerHTML = h;
 }
@@ -10577,6 +10578,15 @@ function wbDraw(c, n, mods, fr = 0) {
   for (const q of glow) if (q[0] === 'spark') { const s = [1, 2, 2, 1, 1, 0][(fr >> 1) % 6]; for (let k = -s; k <= s; k++) { R(q[1] + k, q[2], k ? '#8fe8ff' : '#ffffff'); R(q[1], q[2] + k, k ? '#8fe8ff' : '#ffffff'); } }
 }
 const wbCan = (g, cls = '') => `<canvas class="wbc ${cls}" width="${WB_W * 8}" height="${WB_H * 8}" data-wb="${esc(wbName(g))}" data-mods="${esc((g.mods || []).join())}" aria-hidden="true"></canvas>`;
+// ---- one picture of every weapon, everywhere: whatever a menu, a card, a tag or a letter shows is the weapon off this bench, upgrades and all (Day 57).
+// So a new look drawn here is the new look all over the game. Put a weapon's picture up with gearImg(g), never with a drawing of its own
+const WP_PIC = new Map(), WP_URL = new Set(), wpCls = u => WP_URL.has(u) ? ' class="wpn"' : '';      // they're long and low, so their picture gets more room across
+function wpnPic(n, mods = []) {
+  const id = n + '|' + mods.join(); let u = WP_PIC.get(id); if (u) return u; const C = [...wbGrid(n, mods, 0)[0].values()], X = C.map(q => q[0]), Y = C.map(q => q[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0 + 3, h = Math.max(...Y) - y0 + 3, ox = 1 - x0, oy = 1 - y0, Z = 6, [c, g] = mk(w * Z, h * Z), P2 = (x, y, k) => { g.fillStyle = k; g.fillRect((x + ox) * Z, (y + oy) * Z, Z, Z); };
+  for (const [x, y] of C) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) P2(x + i, y + j, '#0e0c0a'); for (const [x, y, k] of C) P2(x, y, WPC[k]); u = c.toDataURL(); WP_PIC.set(id, u); WP_URL.add(u); return u;
+}
+const isWpn = g => !!g && (WB[g.name] || g.kind === 'weapon' || g.kind === 'bow'), gearImg = g => !g ? '' : isWpn(g) ? wpnPic(wbName(g), g.mods || []) : LOOT_ART[g.name] || LOOT_ART[PACK_ART[g.icon]] || '';
+for (const n of Object.keys(WB)) if (n[0] !== '#') LOOT_ART[n] = wpnPic(n);
 function wbPaint(fr, moving) { for (const c of document.querySelectorAll('#benchBody canvas[data-wb]')) { const m = c.dataset.mods ? c.dataset.mods.split(',') : []; if (!moving || m.includes('fire') || m.includes('edge')) wbDraw(c, c.dataset.wb, m, fr); } }
 let WB_FR = 0; setInterval(() => { if ($('benchOv').hidden || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return; wbPaint(++WB_FR, true); }, 130);
 const WB_TAG = { suppressor: 'Suppressor', grip: 'Wrapped grip', edge: 'Sharp edge', action: 'Smooth action' };
@@ -10916,7 +10926,7 @@ function boatCard() {                                 // on the map table, with 
 $('boatCard').addEventListener('click', ev => { if (ev.target.closest('[data-boat]')) setTimeout(() => campGo('boat'), 0); });
 if (DATA.boat && DATA.day >= (DATA.boat.from_day || 0)) { document.querySelectorAll('[data-go="boat"]').forEach(b => { b.hidden = false; }); boatCard(); setTimeout(() => boatLoad().then(cargoLoad), 2500); setInterval(() => { if (!document.hidden) { boatLoad(); cargoLoad(); } }, 120000); }
 // ---- trading with Millbrook: the cargo run (load the tugboat at the pier, she's back by morning with what was asked for) and Odell's stall
-const trCap = s => s ? s[0].toUpperCase() + s.slice(1) : s, trArt = g => LOOT_ART[g.name] || LOOT_ART[PACK_ART[g.icon]] || '', trCatch = (hunt, sp, lb) => /^white /.test(sp) ? 12 : hunt ? lb < 25 ? 1 : lb < 80 ? 2 : lb < 300 ? 4 : 6 : lb < 5 ? 1 : lb < 15 ? 2 : lb < 40 ? 3 : 5, trMine = () => !!(ACCT.me && ACCT.key && (!PLAY.on || !PLAY.e || PLAY.e.d.name === ACCT.me)), trSpares = () => ((meD() || {}).locker || []).filter(g => g.kind !== 'part'), trWorth = (g, W) => W && Object.hasOwn(W, g.name) && !g.keep ? W[g.name] + 2 * (g.mods || []).length : 0;
+const trCap = s => s ? s[0].toUpperCase() + s.slice(1) : s, trArt = g => gearImg(g), trCatch = (hunt, sp, lb) => /^white /.test(sp) ? 12 : hunt ? lb < 25 ? 1 : lb < 80 ? 2 : lb < 300 ? 4 : 6 : lb < 5 ? 1 : lb < 15 ? 2 : lb < 40 ? 3 : 5, trMine = () => !!(ACCT.me && ACCT.key && (!PLAY.on || !PLAY.e || PLAY.e.d.name === ACCT.me)), trSpares = () => ((meD() || {}).locker || []).filter(g => g.kind !== 'part'), trWorth = (g, W) => W && Object.hasOwn(W, g.name) && !g.keep ? W[g.name] + 2 * (g.mods || []).length : 0;
 const trName = g => esc(g.name) + ((g.mods || []).includes('suppressor') ? ' <em>with a suppressor</em>' : (g.mods || []).length ? ' <em>upgraded</em>' : '');
 const trList = o => { const l = Object.entries(o || {}).map(([k, n]) => `${n} ${k.toLowerCase()}`); return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || ''; };
 async function trRun(run) { packSettle(run); if (run.landing) await run.landing; await runReady(run); if (run.q) await run.q.catch(() => {}); return !!run.token; }
@@ -10930,7 +10940,7 @@ function cargoHtml(at) {
   if (CG.ok) h += `<p class="msg">${esc(CG.ok)}</p>`; if (CG.err) h += `<p class="msg no">${esc(CG.err)}</p>`;
   h += `<p class="cgyou">${m ? `<b>You put in ${m.p}.</b> For you: ${cargoOdds(m.p, n)}.${m.p < 10 ? ` ${10 - m.p} more makes it a sure thing.` : m.p < v.each ? ` Put in ${v.each} and you get a chance at another.` : ''}` : `<b>Put in 10 and you get a workbench part for sure.</b> Put in ${v.each} and you get a chance at another.`}</p>`;
   if (m) h += `<div class="cgask"><b>For the camp, ask for</b><span>${['Food', 'Water', 'Fuel'].map(a => `<button type="button" data-cga="${a}" aria-pressed="${m.ask === a}">${a}</button>`).join('')}</span></div>`;
-  if (at && me) { const row = (img, name, note, btn) => `<div class="bneed"><img src="${img}" alt=""><div><b>${name}</b><small>${note}</small></div>${btn}</div>`, off = CG.busy || room < 1 ? ' disabled' : ''; let l = '';
+  if (at && me) { const row = (img, name, note, btn) => `<div class="bneed"><img${wpCls(img)} src="${img}" alt=""><div><b>${name}</b><small>${note}</small></div>${btn}</div>`, off = CG.busy || room < 1 ? ' disabled' : ''; let l = '';
     if (run && run.counted) for (const it of ['Scrap', 'Ammo', 'Medicine']) { const k = mbHas(it); if (k) l += row(LOOT_ART[it] || '', `${k} ${it.toLowerCase()}`, `Off this run. Worth ${v.pt[it]} each`, `<button type="button" class="trb" data-cgl="${it}"${off}>${CG.busy === it ? '\u2026' : 'Load'}</button>`); }
     for (const g of trSpares()) { const p = trWorth(g, v.worth); if (p) l += row(trArt(g), trName(g), `From your footlocker. Worth ${p}`, `<button type="button" class="trb" data-cgg="${esc(g.name)}"${CG.busy || room < p ? ' disabled' : ''}>${CG.busy === g.name ? '\u2026' : OD.sure === 'b' + g.name ? 'Sure?' : 'Load'}</button>`); }
     h += `<div class="bw"><h4>What you could load</h4>${l || '<p class="sub">Nothing right now. They want scrap, ammo and medicine off a run, or a spare from your footlocker.</p>'}</div>`; if (room < 1) h += `<p class="sub">${v.pts >= v.hold ? 'She\u2019s full. Nothing more fits until she\u2019s been.' : `That\u2019s your ${v.each}. The rest is for somebody else to fill.`}</p>`; else if (run && run.counted && l) h += '<p class="sub">Loading something off a run counts as one of your 3 today. You keep the rest of what you\u2019re carrying.</p>'; }
@@ -11036,7 +11046,7 @@ async function courCatch(x, y) {
   if (!(ACCT.key && ACCT.me && PLAY.e && ACCT.me === PLAY.e.d.name)) { scavToast('Only your own survivor can keep what\u2019s in the pack. DM @surviveoakhaven for your link.', 3800); return; }
   SURP.opening = true; let r = null; for (let i = 0; i < 3 && !r; i++) { try { r = await scavCall('/courier', { survivor: ACCT.me, key: ACCT.key }); } catch (err) { await nap(700); } } setTimeout(() => { SURP.opening = false; }, 60);
   if (r && r.cour) { SURP.c = r.cour; courPill(); } if (!r || !r.ok) { scavToast((r && r.error) || 'Couldn\u2019t reach the camp. It got away.', 3800); return; }
-  if (r.me) DAILY.me = r.me; lootReveal({ cards: [{ art: r.item, big: '+' + r.amt, name: r.item, rar: r.item === 'Medicine' ? 1 : 0, tag: 'FOR CAMP' }, { art: r.part, big: '', name: r.part, rar: 1, tag: 'YOURS' }, ...(r.gear ? [{ art: r.gear.name, big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, { x, y });
+  if (r.me) DAILY.me = r.me; lootReveal({ cards: [{ art: r.item, big: '+' + r.amt, name: r.item, rar: r.item === 'Medicine' ? 1 : 0, tag: 'FOR CAMP' }, { art: r.part, big: '', name: r.part, rar: 1, tag: 'YOURS' }, ...(r.gear ? [{ art: r.gear.name, img: gearImg(r.gear), big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, { x, y });
   lootToast(`You caught the Courier. ${r.gear ? `The ${r.gear.name.toLowerCase()} and the part are` : 'The part is'} yours already.${r.gear && r.handed ? ' ' + handSaid(r) : ''}`, 5200); homeSync(r); dayBadges(r.newBadges);
 }
 function courOver(inView) {                           // over the people: the glowing pack, and an arrow to it while you're out
@@ -11065,7 +11075,7 @@ async function boxOpen() {
   let r = null; const w = nap(1500); try { r = await scavCall('/box', { survivor: ACCT.me, key: ACCT.key }); } catch (err) {} await w; setTimeout(() => { SURP.opening = false; }, 60);
   if (!r || !r.ok) { SURP.fx = null; scavToast((r && r.error) || 'Couldn\u2019t reach the camp. Try again.', 3600); return; }
   fx.gold = !!r.gear; sfx('kill', ...BOX_AT); SHAKE = Math.max(SHAKE, 5); if (r.me) DAILY.me = r.me;
-  lootReveal({ cards: [...r.parts.map((p, i) => ({ art: p, big: '', name: p, rar: i ? 2 : 1, tag: 'YOURS' })), ...(r.gear ? [{ art: r.gear.name, big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, { x: BOX_AT[0], y: BOX_AT[1] });
+  lootReveal({ cards: [...r.parts.map((p, i) => ({ art: p, big: '', name: p, rar: i ? 2 : 1, tag: 'YOURS' })), ...(r.gear ? [{ art: r.gear.name, img: gearImg(r.gear), big: '', name: r.gear.name, rar: LOOT_GOLD.includes(r.gear.name) ? 4 : 3 }] : [])] }, { x: BOX_AT[0], y: BOX_AT[1] });
   lootToast(`It\u2019s all yours already.${r.gear && r.handed ? ' ' + handSaid(r) : ''}${r.left ? ` You\u2019ve got ${r.left} more to open.` : ''}`, 4600); homeSync(r); dayBadges(r.newBadges);
 }
 // ---- one more search: eight is the trip, unless you want to push it
@@ -11093,7 +11103,7 @@ const ENV = { on: false }, ordN = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' 
 function envDue() { return !!(ACCT.me && ACCT.key && DAILY.me && DAILY.me.env === false && DAILY.on && !DAILY.stale && (DATA.overnight || {}).day === DATA.day); }
 function envNews() {                                  // [[heading, [[picture, line], ...]], ...] out of what the nightly wrote down
   const me = ACCT.me, y = DATA.day - 1, O = (DATA.overnight || {}).day === DATA.day ? DATA.overnight : {}, d = DATA.survivors.find(q => q.name === me) || {}, L = (DATA.log || []).find(q => q.day === y) || {}, art = n => LOOT_ART[n], B = s => `<b>${esc(s)}</b>`, you = [], camp = [], now = [];
-  const rank = o => { const l = Object.entries(o || {}).sort((a, b) => b[1] - a[1]), i = l.findIndex(q => q[0] === me); return { l, i, n: i < 0 ? 0 : l[i][1] }; }, hm = rank(O.home), st = rank(O.best), wArt = n => art(n) || art(/gun|rifle/i.test(n) ? 'Hunting rifle' : /revolver|pistol/i.test(n) ? 'Revolver' : /axe|hatchet|maul/i.test(n) ? 'Fire axe' : 'Crowbar');
+  const rank = o => { const l = Object.entries(o || {}).sort((a, b) => b[1] - a[1]), i = l.findIndex(q => q[0] === me); return { l, i, n: i < 0 ? 0 : l[i][1] }; }, hm = rank(O.home), st = rank(O.best), wArt = n => gearImg([...(d.gear || []), ...(d.locker || [])].find(g => g.name === n) || { name: n, kind: 'weapon', icon: /gun|rifle/i.test(n) ? 'rifle' : /revolver|pistol/i.test(n) ? 'pistol' : /axe|hatchet/i.test(n) ? 'axe' : 'club' });
   if (hm.i >= 0) you.push([art('Daypack'), `You brought home ${B(hm.n + ' supplies')}. ${hm.i ? `${ordN(hm.i + 1)} in camp.` : 'Most in camp.'}`]);
   if (st.i >= 0) you.push([bdgImg('rampage'), `Your best streak was ${B(st.n + 'x')}. ${st.i ? `${ordN(st.i + 1)} on the board.` : 'Nobody beat it.'}`]);
   const md = k => { const t = ((MODS[k] || {}).name || k).toLowerCase(); return /s$|^smooth/.test(t) ? t : 'a ' + t; }, wn = t => t.toLowerCase().replace(/^dottie/, 'Dottie'); for (const q of DATA.craft_log || []) if (q.day === y && q.who === me) you.push(q.weapon ? [wArt(q.weapon), `Your ${esc(wn(q.weapon))} has ${B(md(q.mod))} now.`] : [art((MODS[q.mod] || {}).name) || wArt((MODS[q.mod] || {}).name || ''), `Hudson built you ${B(md(q.mod))}.`]);
@@ -11120,7 +11130,7 @@ function envShow() {
   bx.innerHTML = `<div class="envw"><button type="button" class="envl" id="envGo" aria-label="Open your letter about Day ${DATA.day - 1}"><span class="ef"><span class="stamp"><b>${DATA.day - 1}</b><small>OAKHAVEN</small></span><span class="pm"></span><span class="to">${esc(ACCT.me)}<br>The Laundromat<br>3rd Street, Oakhaven</span></span><span class="eb"><span class="slip"></span><span class="pocket"></span><span class="flap"></span><span class="seal">O</span></span></button><p class="sub">Tap to open it</p></div>`; govOpen('env'); sfx('paper');
   $('envGo').addEventListener('click', async () => { const b = $('envGo'); if (b.disabled) return; b.disabled = true; bx.querySelector('.sub').style.opacity = 0; scavCall('/envelope', { survivor: ACCT.me, key: ACCT.key }).then(r => { if (r && r.me) DAILY.me = r.me; dayPills(); }).catch(() => {}); DAILY.me.env = true; dayPills();
     const w = ms => nap(calm ? 0 : ms); b.classList.add('turn'); sfx('flip'); await w(760); b.classList.add('crack'); sfx('knock', null, null, { vol: .5 }); await w(260); b.classList.add('open'); sfx('paper'); await w(430); b.classList.add('out'); sfx('swing', null, null, { vol: .5 }); await w(620); if (!GOV.env) return;
-    let n = 0; bx.innerHTML = `<div class="letter"><h3>Day ${DATA.day - 1}</h3><p class="lsub">What happened yesterday</p>${envNews().map(([t, l]) => `<h4 style="--d:${n++}">${t}</h4><ul>${l.map(([i, s]) => `<li style="--d:${n++}"><img src="${i || ''}" alt=""><span>${s}</span></li>`).join('')}</ul>`).join('')}<div class="lend" style="--d:${n}"><button type="button" class="trb" id="envPlay">${PLAY.on ? 'Back to it' : 'Head out'}</button></div></div>`; bx.parentNode.scrollTop = 0; sfx('paper');
+    let n = 0; bx.innerHTML = `<div class="letter"><h3>Day ${DATA.day - 1}</h3><p class="lsub">What happened yesterday</p>${envNews().map(([t, l]) => `<h4 style="--d:${n++}">${t}</h4><ul>${l.map(([i, s]) => `<li style="--d:${n++}"><img${wpCls(i)} src="${i || ''}" alt=""><span>${s}</span></li>`).join('')}</ul>`).join('')}<div class="lend" style="--d:${n}"><button type="button" class="trb" id="envPlay">${PLAY.on ? 'Back to it' : 'Head out'}</button></div></div>`; bx.parentNode.scrollTop = 0; sfx('paper');
   });
 }
 $('envBody').addEventListener('click', ev => { if (!ev.target.closest('#envPlay')) return; govClose('env'); if (!PLAY.on && playable(byName[ACCT.me])) startPlay(byName[ACCT.me]); });
@@ -11131,9 +11141,9 @@ if (ACCT.key) { let n = 0; const t = setInterval(() => { if (++n > 60 || DAILY.m
 let HAUL_T = 0;
 function haulPop(r, note) {
   const el = $('haulPop'); if (!el || !PLAY.on) return false; const sum = {}; for (const o of [r.credited || {}, r.cached || {}]) for (const [k, v] of Object.entries(o)) sum[k] = (sum[k] || 0) + v; const rows = Object.entries(sum), n = o => Object.values(o || {}).reduce((a, v) => a + v, 0), a = n(r.credited), c = n(r.cached);
-  const ex = [...(r.gear || []).map(g => [LOOT_ART[g.name] || LOOT_ART[PACK_ART[g.icon]], g.name]), ...(r.parts || []).map(p => [LOOT_ART[p], p]), ...(r.note ? [[LOOT_ART.note, 'A note']] : []), ...((r.got || {}).box ? [[LOOT_ART['Locked box'], 'Locked box']] : [])]; if (!rows.length && !ex.length) return false;
+  const ex = [...(r.gear || []).map(g => [gearImg(g), g.name]), ...(r.parts || []).map(p => [LOOT_ART[p], p]), ...(r.note ? [[LOOT_ART.note, 'A note']] : []), ...((r.got || {}).box ? [[LOOT_ART['Locked box'], 'Locked box']] : [])]; if (!rows.length && !ex.length) return false;
   const where = a && c ? `${a} to the stockpile, ${c} to the Cache` : c ? 'All to the Cache: the stockpile\u2019s full for today' : a ? 'All to the stockpile' : '', left = r.runsLeft != null ? `${r.runsLeft} ${r.runsLeft === 1 ? 'run' : 'runs'} left` : '';
-  el.innerHTML = `<div class="hh"><b>HOME SAFE</b><span>${left}</span></div>${rows.length ? `<div class="hr">${rows.map(([k, v], i) => `<span style="--d:${i}"><img src="${LOOT_ART[k] || ''}" alt="${esc(k)}"><b>+${v}</b></span>`).join('')}</div>` : ''}${ex.map(([i, t], k) => `<div class="hx" style="--d:${rows.length + k}"><img src="${i || ''}" alt="">${esc(t)}</div>`).join('')}${where ? `<p>${where}</p>` : ''}${note ? `<p class="hn">${esc(note)}</p>` : ''}${(r.got || {}).box ? '<p class="hn">The box opens on the table by the front fence.</p>' : ''}`;
+  el.innerHTML = `<div class="hh"><b>HOME SAFE</b><span>${left}</span></div>${rows.length ? `<div class="hr">${rows.map(([k, v], i) => `<span style="--d:${i}"><img src="${LOOT_ART[k] || ''}" alt="${esc(k)}"><b>+${v}</b></span>`).join('')}</div>` : ''}${ex.map(([i, t], k) => `<div class="hx" style="--d:${rows.length + k}"><img${wpCls(i)} src="${i || ''}" alt="">${esc(t)}</div>`).join('')}${where ? `<p>${where}</p>` : ''}${note ? `<p class="hn">${esc(note)}</p>` : ''}${(r.got || {}).box ? '<p class="hn">The box opens on the table by the front fence.</p>' : ''}`;
   $('pToast').style.opacity = 0; el.hidden = false; el.classList.remove('off'); void el.offsetWidth; el.classList.add('on'); sfx('drop', null, null, { vol: .5 }); if (ex.length) setTimeout(() => sfx('part'), 90 * rows.length + 200); clearTimeout(HAUL_T); HAUL_T = setTimeout(haulOff, 5200 + ex.length * 500 + (note ? 2600 : 0)); return true;
 }
 function haulOff() { const el = $('haulPop'); clearTimeout(HAUL_T); if (el.hidden) return; el.classList.remove('on'); el.classList.add('off'); HAUL_T = setTimeout(() => { el.hidden = true; }, 260); }
@@ -11145,7 +11155,7 @@ function cargoDraw(inView) { const n = cargoCrates(); if (!n || !inView(904, 864
 async function odOpen(tab) { OD.tab = tab || 'sell'; OD.ok = OD.err = OD.sure = ''; odRender(); if (MB.talk) mbShut(); govOpen('odell'); try { const r = await scavCall('/odell', { survivor: ACCT.me, key: ACCT.key, do: 'get' }); if (r.odell) OD.v = r.odell; else OD.err = r.error || ''; } catch (err) { OD.err = 'No signal to the camp right now. Try again in a minute.'; } odRender(); }
 function odRender() {
   const box = $('odellBody'); if (!box) return; const v = OD.v, run = SCAV.run; if (!v) { box.innerHTML = `<h3>Odell\u2019s stall</h3><p class="sub">${OD.err ? esc(OD.err) : 'He\u2019s looking for his glasses\u2026'}</p>`; return; }
-  const row = (img, name, note, btn, c) => `<div class="bneed${c || ''}"><img src="${img}" alt=""><div><b>${name}</b><small>${note}</small></div>${btn}</div>`, me = v.me || { g: 0, c: 0, b: [] }; let h = `<h3>Odell\u2019s stall</h3><p class="odcr">Your credit: <b>${v.cr}</b></p><div class="ctabs"><button type="button" data-odt="sell" aria-pressed="${OD.tab === 'sell'}">Sell</button><button type="button" data-odt="buy" aria-pressed="${OD.tab === 'buy'}">His shelf</button></div>`;
+  const row = (img, name, note, btn, c) => `<div class="bneed${c || ''}"><img${wpCls(img)} src="${img}" alt=""><div><b>${name}</b><small>${note}</small></div>${btn}</div>`, me = v.me || { g: 0, c: 0, b: [] }; let h = `<h3>Odell\u2019s stall</h3><p class="odcr">Your credit: <b>${v.cr}</b></p><div class="ctabs"><button type="button" data-odt="sell" aria-pressed="${OD.tab === 'sell'}">Sell</button><button type="button" data-odt="buy" aria-pressed="${OD.tab === 'buy'}">His shelf</button></div>`;
   if (OD.ok) h += `<p class="msg">${esc(OD.ok)}</p>`; if (OD.err) h += `<p class="msg no">${esc(OD.err)}</p>`;
   if (OD.tab === 'sell') {
     const gl = v.max.g - me.g, cl = v.max.c - me.c, sp = trSpares().map(g => [g, trWorth(g, v.worth)]).filter(q => q[1]), F = (run && run.counted ? run.stringer || [] : []).map((q, i) => [0, i, q]).filter(q => q[2][2]), G = (run && run.counted ? run.game || [] : []).map((q, i) => [1, i, q]).filter(q => q[2][2]);
@@ -13972,7 +13982,7 @@ function bunkDraw() {
   const k = BUNK_C[S.b ?? (w.length * 3 % 8)], X = 10, Y = 72; R(X - 2, Y + 34, 104, 4, 'rgba(0,0,0,.35)'); R(X - 3, Y - 10, 5, 46, '#5a3e26'); R(X - 3, Y - 10, 2, 46, '#8a6242'); R(X + 93, Y - 2, 5, 38, '#5a3e26'); R(X + 93, Y - 2, 2, 38, '#8a6242'); R(X, Y + 20, 94, 9, '#6b4a2c'); R(X, Y + 20, 94, 1, '#a8784a'); R(X, Y + 28, 94, 1, '#33210f'); R(X, Y + 2, 94, 19, '#c8c0aa'); R(X, Y + 2, 94, 1, '#ece6d4');
   R(X + 3, Y - 3, 22, 11, '#e4dcc8'); R(X + 3, Y - 3, 22, 2, '#faf6ea'); R(X + 3, Y + 6, 22, 2, '#a89e88'); R(X + 10, Y, 9, 3, '#cfc6b0'); R(X + 28, Y - 1, 66, 25, k); for (let i = 0; i < 25; i++) R(X + 28, Y - 1 + i, 66, 1, shadeHex(k, i < 2 ? 1.5 : i % 6 === 4 ? .78 : i % 6 === 1 ? 1.14 : 1)); for (let i = 0; i < 5; i++) R(X + 38 + i * 12, Y + 1, 1, 22, shadeHex(k, .72)); R(X + 28, Y - 1, 7, 25, shadeHex(k, 1.55)); R(X + 34, Y - 1, 1, 25, shadeHex(k, .6)); for (let i = 0; i < 66; i += 3) R(X + 28 + i, Y + 24, 2, 2, shadeHex(k, .85));
   // their spare weapon on two nails, the jacket on its peg, boots by the bed
-  const wp = (d.gear || []).find(q => q.kind === 'weapon'), wi = wp && bkImg(LOOT_ART[wp.name] || LOOT_ART[wp.icon], again); if (wi) { R(150, 61, 2, 2, '#1a120a'); g.drawImage(wi, 138, 60, 28, 28); }
+  const wp = (d.gear || []).find(q => q.kind === 'weapon'), wi = wp && bkImg(gearImg(wp), again); if (wi) { R(150, 61, 2, 2, '#1a120a'); const wk = 34, hk = Math.round(wk * wi.naturalHeight / wi.naturalWidth), sk = Math.min(1, 26 / hk); g.drawImage(wi, Math.round(152 - wk * sk / 2), Math.round(73 - hk * sk / 2), Math.round(wk * sk), Math.round(hk * sk)); }
   // the footlocker, stencilled, with how full it is
   R(116, 104, 54, 22, 'rgba(0,0,0,.35)'); R(114, 100, 54, 23, '#33402c'); R(114, 100, 54, 7, '#56684a'); R(114, 100, 54, 1, '#7e9470'); R(114, 107, 54, 1, '#1c2418'); for (const a of [118, 160]) { R(a, 100, 3, 23, '#5a4128'); R(a, 100, 1, 23, '#8a6242'); } R(138, 105, 6, 5, '#c9a24a'); R(139, 106, 2, 2, '#fff0b0'); const nm = w.split(' ')[0].toUpperCase().replace(/[^A-Z0-9 ]/g, ''); text(g, nm, Math.round(141 - textW(nm) / 2), 113, '#c8c4a8');
   // a crate for a table: lantern, a mug
